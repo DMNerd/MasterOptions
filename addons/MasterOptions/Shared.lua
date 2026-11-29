@@ -449,8 +449,27 @@ function S.CraftersJournalBags()
     local ok, list = pcall(inv.List, inv)
     if not ok or type(list) ~= "table" then return nil end
     local by = {}
+    local keep = _G.MasterOptions_CraftersJournalKeep
     for _, e in ipairs(list) do
-        if type(e) == "table" and e.itemID then by[e.itemID] = e end
+        if type(e) == "table" and e.itemID then
+            by[e.itemID] = e
+            -- Crafter's Journal keeps only what its started routes need; CraftersJournal_Keep also counts the route you
+            -- have open and your shopping lists: what it needs beyond Crafter's Journal's own keep is kept too, taken
+            -- from what was to be sold (the later auction listings first, then the vendor's, then the auction's)
+            local need = keep and type(keep.Need) == "function" and keep.Need(e.itemID) or 0
+            local count, kept = tonumber(e.count) or 0, tonumber(e.keep) or 0
+            local more = math.min(count, need) - kept
+            if more > 0 then
+                e.keep, e.keptForPlans = kept + more, true
+                for _, k in ipairs({ "ahLater", "vendorN", "ahN" }) do
+                    local n = tonumber(e[k]) or 0
+                    local cut = math.min(n, more)
+                    if cut > 0 then e[k], more = n - cut, more - cut end
+                end
+                if (e.ahN or 0) <= 0 and (e.ahLater or 0) <= 0 then e.ahLater = nil end
+                if (e.count or 0) <= (e.keep or 0) then e.de = nil end
+            end
+        end
     end
     cjBags = by
     return by

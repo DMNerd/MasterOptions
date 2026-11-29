@@ -29,6 +29,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   the route open in a profession you have. Its materials are kept from selling and deletion, get the tick in the
   bags, and show in the tooltip as "Your Leatherworking route (not started) needs ...". Before, only started routes
   counted, as in Crafter's Journal's own Inventory.
+  - Crafter's Journal still offers those materials for the auction house or a vendor. Master Options keeps what your
+    plans need, the same way for your shopping lists, and only the rest is marked or sold.
 - **Bag icons in Baganator's bank too.** An item you only have in the bank gets the tick when your Crafter's
   Journal plans need it. Crafter's Journal's other verdicts (auction house, vendor, disenchant) cover your bags only.
 

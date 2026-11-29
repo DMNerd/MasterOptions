@@ -20,6 +20,7 @@ lua.execute(r'''
     { itemID = 7000, count = 1, keep = 0, vendorN = 1, vendorUnit = 300, de = { value = 2500 }, deCan = true }, -- disenchant
     { itemID = 7001, count = 1, keep = 0, vendorN = 1, vendorUnit = 300, de = { value = 2500 }, deCan = false }, -- can't DE
     { itemID = 6256, count = 1, keep = 1, never = true },                      -- never sell
+    { itemID = 2319, count = 10, keep = 0, ahN = 10, ahUnit = 90 },            -- auction, but a route not started needs 6
   }
   CraftersJournal = {
     db = { scans = { ["gm1-Alliance"] = { items = {} } } },
@@ -31,8 +32,8 @@ lua.execute(r'''
     OnScanComplete = function() end,
   }
   MasterOptions_CraftersJournalKeep = {
-    Need = function(id) return (id == 2589 or id == 4234) and 40 or 0 end,
-    IsNeeded = function(id) return id == 2589 or id == 4234 end,
+    Need = function(id) return (id == 2589 or id == 4234) and 40 or id == 2319 and 6 or 0 end,
+    IsNeeded = function(id) return id == 2589 or id == 4234 or id == 2319 end,
     Why = function(id) return "your Tailoring route in Crafter's Journal" end,
   }
   C_Item = { GetItemCount = function(id) return id == 2589 and 20 or 0 end }
@@ -69,6 +70,8 @@ E, L = lua.eval, lua.execute
 
 check("kept for a route: the green tick", E("Icon(2589)"), "ReadyCheck-Ready")
 check("keep some, the rest to sell: still the tick (keep wins)", E("Icon(2321)"), "ReadyCheck-Ready")
+check("Crafter's Journal says auction, but your plans (a route not started) need 6 of the 10: the tick, 6 kept, 4 left to auction",
+      (E("Icon(2319)"), E("(function() local e = MasterOptions_Shared.CraftersJournalBags()[2319]; return e.keep .. \"/\" .. e.ahN end)()")), ("ReadyCheck-Ready", "6/4"))
 check("auction house: the auctioneer", E("Icon(2592)"), "Auctioneer")
 check("disenchant worth more, and you can: the disenchant icon", E("Icon(7000)"), "INV_Enchant_Disenchant")
 check("...you can't disenchant it: its sale instead (vendor's bag)", E("Icon(7001)"), "VendorGossipIcon")
@@ -98,6 +101,7 @@ check("...with the bank: this character's bank and the account bank as Syndicato
 L('Syndicator = nil; C_Item.GetItemCount = function(id, withBank) return id == 2589 and (withBank and 26 or 20) or 0 end')
 check("...without Syndicator: the game's count with the bank", "(you carry 20, 6 in the bank)" in E("Hover(2589)"), True)
 L('C_Item.GetItemCount = function(id) return id == 2589 and 20 or 0 end')
+check("...its tooltip: keep 6, the other 4 can go", "Keep 6 for your routes - the other 4 can go" in E("Hover(2319)"), True)
 check("keep some: how many go", "Keep 12 for your routes - the other 18 can go" in E("Hover(2321)"), True)
 check("auction house: how many, net each", "Sell on the auction house: 8 at 450c each after the cut" in E("Hover(2592)"), True)
 check("vendor: how many for how much", "Sell to a vendor: 4 for 600c" in E("Hover(4306)"), True)
