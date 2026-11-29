@@ -31,10 +31,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   counted, as in Crafter's Journal's own Inventory.
   - Crafter's Journal still offers those materials for the auction house or a vendor. Master Options keeps what your
     plans need, the same way for your shopping lists, and only the rest is marked or sold.
-- **Auctionator's price wins over Crafter's Journal's "sell to a vendor".** Crafter's Journal sometimes says vendor
-  when the auction house pays more, because it weighs the deposit at risk and its market signals. When Auctionator's
-  price, after the 5% cut, is above the vendor's, the bag icon is the auctioneer, and the tooltip says "Auctionator's
-  price - Crafter's Journal said vendor". The opt-in vendor selling never sells it.
 - **Bag icons in Baganator's bank too.** An item you only have in the bank gets the tick when your Crafter's
   Journal plans need it. Crafter's Journal's other verdicts (auction house, vendor, disenchant) cover your bags only.
 
