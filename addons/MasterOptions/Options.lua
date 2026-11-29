@@ -479,6 +479,26 @@ local OPTIONS = {
         scope = "Baganator profile",
     },
     {
+        -- (Baganator corner widget "masteroptions_cj_advice", Modules\CraftersJournal_Baganator.lua; last in the top
+        -- right, so the lock and GearMatic's skull win the corner; turns GearMatic's best-gold badges off - one
+        -- verdict per slot)
+        kind = "toggle", label = "Crafter's Journal advice in bags", rec = true, since = 46, reload = true,
+        needs = { "Baganator", "MasterOptions_CraftersJournal_Baganator" },
+        tip = "What Crafter's Journal says to do with each item you carry, as an icon in the top-right corner of Baganator's bag slots: a green tick for kept for a route you started, the disenchant icon when disenchanting is worth more than selling, the auctioneer for the auction house, the vendor's bag for a vendor. No vendor's bag where the junk coin already shows it goes at the next vendor. Turns GearMatic's best-gold badges off - the vendor $, the auction price tag and the disenchant marker say the same (one verdict per slot).",
+        get = function() local p = BAG(); return p ~= nil and CornerHas(p, "masteroptions_cj_advice") end,
+        set = function(v)
+            local p = BAG(); if not p then return end
+            CornerRemove(p, "masteroptions_cj_advice")
+            if v then
+                p[CORNERS[2]] = type(p[CORNERS[2]]) == "table" and p[CORNERS[2]] or {}
+                table.insert(p[CORNERS[2]], "masteroptions_cj_advice")
+                local cb = _G.MasterOptions_CraftersJournalBaganator
+                if cb then cb.OneVerdictPerSlot(true) end
+            end
+        end,
+        scope = "Baganator profile",
+    },
+    {
         kind = "choice", label = "GearMatic vendor badge", needs = "GearMatic",
         choices = { "Gold $", "Gold coin", "Off" }, off = "Off",
         tip = "GearMatic's badge in the bottom-left corner of gear you don't need, when a vendor pays the most for it. Gold coin looks like Baganator's junk coin, which means \"will be sold\" - Gold $ keeps the two apart.",
@@ -719,6 +739,12 @@ local MODULES = {
       tip = "GearMatic's gear and low-value selling keeps what Master Options protects: the never-sell list, materials your Crafter's Journal routes and shopping lists need, and gear Pawn calls an upgrade or your best for a spec, or GearMatic rates your best or 2nd best for any spec (with GearMatic_SpecKeep) - through GearMatic's own sell guard." },
     { "DeleteCheapestItem_Protect", "Keep gear and materials from being deleted", { "DeleteCheapestItem" }, since = 10,
       tip = "DeleteCheapestItem never offers upgrades (Pawn, GearMatic), best-in-slot items, set or loadout pieces, profession tools or materials your Crafter's Journal plans need. Kept as entries in its ignore list; only those it added are removed again." },
+    { "CraftersJournal_BankMats", "Crafter's Journal materials to and from the bank", { "CraftersJournal" }, since = 46,
+      tip = "Two buttons under the bank window (the game's or Baganator's) while the bank is open. Store mats: what the routes you started and your shopping lists in Crafter's Journal still need goes into the bank - more than they need stays in your bags, to be sold. Take mats: what they need and you don't carry comes back out. A stack is split when only part of it goes. Crafter's Journal itself does nothing at the bank. Reads the plans through CraftersJournal_Keep." },
+    { "CraftersJournal_Baganator", "Crafter's Journal's advice icons in bags", { "Baganator", "CraftersJournal" }, since = 46,
+      tip = "What Crafter's Journal's Inventory tab says to do with each item you carry, as an icon in the top-right corner of Baganator's bag slots: a green tick for kept for a route, the disenchant icon when disenchanting is worth more than selling, the auctioneer for the auction house, the vendor's bag for a vendor. Crafter's Journal marks nothing in the bags itself. Shown with Bags > Crafter's Journal advice in bags." },
+    { "CraftersJournal_Tooltip", "Crafter's Journal's advice in item tooltips", { "CraftersJournal" }, since = 46,
+      tip = "Item tooltips get a Crafter's Journal part: how many the routes you started and your shopping lists need (and how many you carry), what its Inventory tab says to do with what you carry (auction house and for how much, vendor, disenchant, kept), and what it disenchants into at its last scan's prices. Crafter's Journal shows these only in its own window. Nothing is added in a fight." },
     { "CraftersJournal_CheapDisenchants", "Cheap Disenchants at the auction house", { "CraftersJournal" }, since = 45,
       tip = "A Cheap Disenchants tab in the auction house (next to Auctionator's and CheapUpgrades', in the auction house's own look): a scan reads the auction house and lists the green gear (blues too if you tick it) that disenchants into more than its buyout - by Crafter's Journal's disenchant value (Classic's disenchant table, the materials at its last scan's prices after the cut; Auctionator's for a material it hasn't priced) - the biggest profit first, or as the Cheapest list everything that can be disenchanted, the cheapest first. Click a row to open it in Buy and buy it there; Shift-click links it in chat. With Auctionator its quick and full scans are used." },
     { "CheapUpgrades_Baganator", "Upgrade badges on bag slots", { "CheapUpgrades", "Baganator" }, since = 1,

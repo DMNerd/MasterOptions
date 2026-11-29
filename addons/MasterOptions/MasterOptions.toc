@@ -40,6 +40,9 @@ Modules\DeleteCheapestItem_Protect.lua
 Modules\OpenMapMiniMap_Border.lua
 Modules\ShortestPathForever_OpenMapMiniMap.lua
 Modules\CraftersJournal_Keep.lua
+Modules\CraftersJournal_BankMats.lua
+Modules\CraftersJournal_Baganator.lua
+Modules\CraftersJournal_Tooltip.lua
 Modules\NeverSell.lua
 Modules\GearMatic_SpecKeep.lua
 Modules\GearMatic_SellGuard.lua

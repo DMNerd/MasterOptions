@@ -43,6 +43,8 @@ $tests = @(
     @("OpenMap_QuestieTownsfolk (one townsfolk menu)", "test_omtownsfolk.py", @((F "MasterOptions_OpenMap_QuestieTownsfolk"))),
     @("Chat_AddonWhispers (not-online lines)", "test_addonwhispers.py", @((F "MasterOptions_Chat_AddonWhispers"))),
     @("CraftersJournal_Keep (plan materials kept)", "test_cjkeep.py", @((F "MasterOptions_CraftersJournal_Keep"))),
+    @("CraftersJournal_BankMats (bank buttons)", "test_cjbank.py", @((F "MasterOptions_CraftersJournal_BankMats"))),
+    @("CraftersJournal_Baganator + _Tooltip (advice)", "test_cjadvice.py", @((F "MasterOptions_CraftersJournal_Baganator"))),
     @("CraftersJournal_CheapDisenchants", "test_cheapde.py", @((F "MasterOptions_CraftersJournal_CheapDisenchants"))),
     @("AuctionHouse_TabOverflow (More tab)", "test_ahtaboverflow.py", @((F "MasterOptions_AuctionHouse_TabOverflow")))
 )

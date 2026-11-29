@@ -1,0 +1,89 @@
+# CraftersJournal_BankMats: Store mats / Take mats under the bank window, as many of each material as Crafter's
+# Journal's started routes and shopping lists still need (CraftersJournal_Keep's Need) - into the bank up to that
+# less what's there, out of it what you don't carry; a stack split when only part of it goes.
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # (run with -I)
+from shared_lua import module_test, module_source, Checks
+lua = module_test(_sys.argv[1]); check = Checks()
+lua.execute(r'''
+FR, TM, PRINTS, ERRS = {}, {}, {}, 0
+function MasterOptions_ReportError(_, _, e) ERRS = ERRS + 1; io.write("ERR ", tostring(e), "\n") end
+function CreateFrame(kind, name) local f = { ev = {}, scripts = {} }; if name then _G[name] = f end
+  function f:RegisterEvent(e) self.ev[e] = true end function f:SetScript(k, fn) self[k] = fn; self.scripts[k] = fn end
+  for _, m in ipairs({ "SetSize", "SetText", "ClearAllPoints", "SetPoint" }) do f[m] = function() end end
+  function f:SetFrameStrata(s) self.strata = s end
+  function f:Show() self.shown = true end function f:Hide() self.shown = false end
+  FR[#FR+1] = f return f end
+C_Timer = { After = function(d, fn) TM[#TM+1] = fn end }
+function Run(n) for _ = 1, (n or 80) do local t = TM; TM = {}; for _, fn in ipairs(t) do fn() end end end
+function Fire(e, ...) for _, f in ipairs(FR) do if f.ev[e] and f.OnEvent then f.OnEvent(f, e, ...) end end end
+function InCombatLockdown() return COMBAT == true end
+function print(s) PRINTS[#PRINTS+1] = s end
+UIParent = {}
+GameTooltip = { Hide = function() end }
+Enum = { BankType = { Character = 0, Account = 2 } }
+BankFrame = { IsVisible = function() return true end, GetActiveBankType = function() return 0 end }
+-- what Crafter's Journal's plans need (CraftersJournal_Keep)
+NEED = { [2589] = 30, [2321] = 12, [2996] = 5 }
+REFRESHED = 0
+MasterOptions_CraftersJournalKeep = { Need = function(id) return NEED[id] or 0 end, Refresh = function() REFRESHED = REFRESHED + 1 end }
+-- bags (bag 0) and bank (bag -1): { itemID, count } per slot
+function World(bags, bank) SLOTS = { [0] = {}, [-1] = {} }
+  for i, e in ipairs(bags) do SLOTS[0][i] = { e[1], e[2] } end
+  for i, e in ipairs(bank) do SLOTS[-1][i] = { e[1], e[2] } end
+  SIZE = { [0] = 16, [-1] = 16 }; CURSOR = nil; PRINTS = {}; TM = {}
+end
+local function Count(id, where) local n = 0; for _, s in pairs(SLOTS[where]) do if s[1] == id then n = n + s[2] end end return n end
+function Has(where) local t = {} for _, s in pairs(SLOTS[where]) do if s[2] > 0 then t[s[1]] = (t[s[1]] or 0) + s[2] end end
+  local o = {} for id, n in pairs(t) do o[#o + 1] = id .. "x" .. n end table.sort(o) return table.concat(o, ",") end
+local function Free(where) local n = 0; for i = 1, SIZE[where] do local s = SLOTS[where][i]; if not s or s[2] == 0 then n = n + 1 end end return n end
+local function Put(where, id, n)   -- (the game: onto a stack of it with room, else a free slot)
+  for i = 1, SIZE[where] do local s = SLOTS[where][i]; if s and s[1] == id and s[2] > 0 and s[2] + n <= 20 then s[2] = s[2] + n; return end end
+  for i = 1, SIZE[where] do local s = SLOTS[where][i]; if not s or s[2] == 0 then SLOTS[where][i] = { id, n }; return end end
+end
+C_Item = { GetItemCount = function(id, withBank) return Count(id, 0) + (withBank and Count(id, -1) or 0) end,
+           GetItemMaxStackSizeByID = function() return 20 end }
+C_Container = {
+  GetContainerNumSlots = function(b) return SIZE[b] or 0 end,
+  GetContainerItemInfo = function(b, i) local s = SLOTS[b] and SLOTS[b][i]; if s and s[2] > 0 then return { itemID = s[1], stackCount = s[2] } end end,
+  GetContainerNumFreeSlots = function(b) if SLOTS[b] then return Free(b), 0 end return 0, 0 end,
+  UseContainerItem = function(b, i) local s = SLOTS[b][i]; Put(b == 0 and -1 or 0, s[1], s[2]); s[2] = 0 end,
+  SplitContainerItem = function(b, i, n) local s = SLOTS[b][i]; s[2] = s[2] - n; CURSOR = { s[1], n } end,
+  PickupContainerItem = function(b, i) if CURSOR then local s = SLOTS[b][i]
+    if s and s[2] > 0 then s[2] = s[2] + CURSOR[2] else SLOTS[b][i] = { CURSOR[1], CURSOR[2] } end; CURSOR = nil end end,
+}
+function CursorHasItem() return CURSOR ~= nil end
+function ClearCursor() CURSOR = nil end
+NUM_BAG_SLOTS, NUM_BANKBAGSLOTS = 0, 0
+function Click(name) PRINTS = {}; _G[name].scripts.OnClick(); Run() end
+''')
+lua.eval("function(s) local f, e = load(s, '=cjbank'); if not f then error(e) end; return f end")(module_source(_sys.argv[1]))("MasterOptions_CraftersJournal_BankMats")
+L, E = lua.execute, lua.eval
+
+# linen 2589 x20 (needs 30), thread 2321 x20 (needs 12, 4 in the bank), bolt 2996 x5 (needs 5), wool 2592 x8 (not needed)
+L('World({ { 2589, 20 }, { 2321, 20 }, { 2996, 5 }, { 2592, 8 } }, { { 2321, 4 } }); Fire("BANKFRAME_OPENED"); Run()')
+check("the two buttons show at the bank", E("MasterOptionsStoreMats.shown and MasterOptionsTakeMats.shown"), True)
+check("...above the action bars (a MEDIUM bank window: HIGH)", E("MasterOptionsTakeMats.strata"), "HIGH")
+L('Click("MasterOptionsStoreMats")')
+check("Store mats: what the plans need - all linen and bolts, of thread only the 8 not in the bank yet (a stack split)",
+      E('Has(-1)'), "2321x12,2589x20,2996x5")
+check("...the rest stays in your bags (thread beyond the need, wool nobody needs)", E('Has(0)'), "2321x12,2592x8")
+check("...the plans read afresh first; chat says how many", (E("REFRESHED"), "moved 33 items" in (E("PRINTS[1]") or "")), (1, True))
+L('World({ { 2589, 5 } }, { { 2589, 20 }, { 2321, 20 }, { 2592, 8 } }); Click("MasterOptionsTakeMats")')
+check("Take mats: what they need and you don't carry - 20 linen (25 still short), 12 thread; not the wool",
+      (E('Has(0)'), E('Has(-1)')), ("2321x12,2589x25", "2321x8,2592x8"))
+L('World({}, { { 2592, 8 } }); Click("MasterOptionsTakeMats")')
+check("nothing needed in the bank: says so", "nothing your Crafter's Journal plans need" in (E("PRINTS[1]") or ""), True)
+L('World({}, { { 2589, 20 } }); SIZE[0] = 0; Click("MasterOptionsTakeMats")')
+check("bags full: nothing taken, says so", (E('Has(-1)'), "bags are full" in (E("PRINTS[1]") or "")), ("2589x20", True))
+L('World({}, { { 2589, 20 } }); COMBAT = true; Click("MasterOptionsTakeMats"); COMBAT = false')
+check("in a fight: nothing moves", E('Has(0)'), "")
+L('World({}, { { 2589, 20 } }); CURSOR = { 1, 1 }; Click("MasterOptionsTakeMats")')
+check("something on the cursor: nothing moves", E('Has(-1)'), "2589x20")
+L('local k = MasterOptions_CraftersJournalKeep; MasterOptions_CraftersJournalKeep = nil; World({}, { { 2589, 20 } }); Click("MasterOptionsTakeMats"); MasterOptions_CraftersJournalKeep = k')
+check("CraftersJournal_Keep off: nothing moves, says which module to turn on", (E('Has(-1)'), "CraftersJournal_Keep" in (E("PRINTS[1]") or "")), ("2589x20", True))
+L('Fire("BANKFRAME_CLOSED"); BankFrame.IsVisible = function() return LATE end; Fire("BANKFRAME_OPENED"); Run(1); LATE = true; Run()')
+check("a bank window that shows late: the buttons still come", E("MasterOptionsTakeMats.shown"), True)
+L('Fire("BANKFRAME_CLOSED")')
+check("bank closed: the buttons go", E("MasterOptionsTakeMats.shown or MasterOptionsStoreMats.shown"), False)
+check("no errors", E("ERRS"), 0)
+check.done()

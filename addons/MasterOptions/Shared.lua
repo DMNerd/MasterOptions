@@ -410,3 +410,58 @@ function S.Money(c)
     if GetMoneyString then return GetMoneyString(math.floor(c + 0.5), true) end
     return ("%dg %ds %dc"):format(math.floor(c / 10000), math.floor(c / 100) % 100, math.floor(c) % 100)
 end
+
+---------------------------------------------------------------------------
+-- Crafter's Journal: what it says to do with each item in your bags (its Inventory tab's list)
+---------------------------------------------------------------------------
+-- Crafter's Journal has no API for other addons: its addon table (the global CraftersJournal) is read, every call
+-- guarded. Its Inventory:List() weighs every item you carry (auction house price, market signals, disenchanting), so
+-- the answer is kept until your bags change or it finishes a scan; used by the bag icons and the tooltip lines.
+-- S.CraftersJournalBags() -> { [itemID] = entry } or nil; entry: { count, keep, never, ahN, ahUnit, vendorN,
+-- vendorUnit, de = { value }, ... } as Crafter's Journal has it. S.CraftersJournalVerdict(entry) -> "keep" |
+-- "never" | "disenchant" | "auction" | "vendor" | nil
+function S.CraftersJournal() local cj = _G.CraftersJournal; return type(cj) == "table" and cj or nil end
+
+local cjBags, cjWatch
+local cjListeners = {}
+local function CJStale()
+    cjBags = nil
+    for _, fn in ipairs(cjListeners) do pcall(fn) end
+end
+local function CJWatch(cj)
+    if cjWatch then return end
+    cjWatch = CreateFrame("Frame")
+    cjWatch:RegisterEvent("BAG_UPDATE_DELAYED")
+    cjWatch:RegisterEvent("PLAYER_MONEY") -- (a sale at a vendor or the auction house)
+    cjWatch:SetScript("OnEvent", CJStale)
+    -- (its scan done: new prices, new verdicts)
+    if hooksecurefunc and type(cj.OnScanComplete) == "function" then pcall(hooksecurefunc, cj, "OnScanComplete", CJStale) end
+end
+-- fn() when the verdicts change (bags, a sale, a scan)
+function S.OnCraftersJournalBagsChanged(fn) cjListeners[#cjListeners + 1] = fn end
+
+function S.CraftersJournalBags()
+    local cj = S.CraftersJournal()
+    local inv = cj and cj.Inventory
+    if type(inv) ~= "table" or type(inv.List) ~= "function" or type(cj.db) ~= "table" then return nil end
+    CJWatch(cj)
+    if cjBags then return cjBags end
+    local ok, list = pcall(inv.List, inv)
+    if not ok or type(list) ~= "table" then return nil end
+    local by = {}
+    for _, e in ipairs(list) do
+        if type(e) == "table" and e.itemID then by[e.itemID] = e end
+    end
+    cjBags = by
+    return by
+end
+
+function S.CraftersJournalVerdict(e)
+    if type(e) ~= "table" then return nil end
+    if e.never then return "never" end
+    if (e.keep or 0) > 0 then return "keep" end
+    if e.de and e.deCan ~= false then return "disenchant" end
+    if (e.ahN or 0) > 0 or (e.ahLater or 0) > 0 then return "auction" end
+    if (e.vendorN or 0) > 0 then return "vendor" end
+    return nil
+end

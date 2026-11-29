@@ -1,0 +1,75 @@
+-- Master Options module: runs when Baganator and Crafter's Journal are loaded.
+MasterOptions_Module("CraftersJournal_Baganator", { "Baganator", "CraftersJournal" }, function(ADDON)
+
+-- Crafter's Journal in Baganator's bags: an icon in the top-right corner of each slot saying what its Inventory tab
+-- says to do with the item - a green tick: kept for a route you started; the disenchant icon: disenchanting it is
+-- worth more than selling it (and you can); the auctioneer: sell it on the auction house; the vendor's bag: sell it to
+-- a vendor. Crafter's Journal itself marks nothing in the bags.
+--   * not on what's on the never-sell list (the lock says it) nor where the junk coin already shows it goes
+--   * one verdict per slot: while these icons show, GearMatic's three "best gold" badges (vendor $, auction price tag,
+--     disenchant marker - the same verdicts, often disagreeing) stay off, checked at every login
+-- Its answer is worked out for what you carry (Crafter's Journal reads the bags only): the bank's slots show the
+-- same item's verdict when you carry some too.
+
+local S = MasterOptions_Shared
+local _, Check = S.ErrorReporters(ADDON) -- (caught errors to /mo > Problems)
+local api = _G.Baganator and _G.Baganator.API
+if type(api) ~= "table" then return end
+
+local ICONS = {
+    keep = "Interface\\RaidFrame\\ReadyCheck-Ready",
+    vendor = "Interface\\GossipFrame\\VendorGossipIcon",
+    auction = "Interface\\Minimap\\Tracking\\Auctioneer",
+    disenchant = "Interface\\Icons\\INV_Enchant_Disenchant",
+}
+local WIDGET = "masteroptions_cj_advice"
+
+local function Verdict(itemID)
+    local bags = S.CraftersJournalBags()
+    return bags and S.CraftersJournalVerdict(bags[itemID]) or nil
+end
+
+if api.RegisterCornerWidget then
+    local ok, err = pcall(api.RegisterCornerWidget, "Crafter's Journal (Master Options)", WIDGET,
+        function(icon, details)
+            local id = type(details) == "table" and details.itemID
+            local path = id and ICONS[Verdict(id) or ""]
+            if not path then return false end
+            -- (the junk coin already says it goes at the next vendor)
+            if details.isJunk == true and Verdict(id) == "vendor" then return false end
+            icon.tex:SetTexture(path)
+            S.RaiseCornerIcon(icon) -- (above the item's cooldown sweep)
+            return true
+        end,
+        function(button) return S.CornerIcon(button, 14) end, { corner = "top_right", priority = 3 })
+    if not ok then Check("adding Crafter's Journal's icons to Baganator", false, err) end
+end
+
+-- the verdicts changed (your bags, a sale, Crafter's Journal's scan): the icons again
+S.OnCraftersJournalBagsChanged(function() S.RefreshBagButtons() end)
+
+---------------------------------------------------------------------------
+-- One verdict per slot
+---------------------------------------------------------------------------
+local BEST_GOLD = { "bestGoldShowVendor", "bestGoldShowAuction", "bestGoldShowDisenchant" }
+-- GearMatic's badges off (force: also while the icons aren't on yet - the /mo row turning them on)
+local function OneVerdictPerSlot(force)
+    if not force and not (api.IsCornerWidgetActive and api.IsCornerWidgetActive(WIDGET)) then return end
+    local p = S.GearMaticProfile()
+    if not p then return end
+    local changed = false
+    for _, k in ipairs(BEST_GOLD) do
+        if p[k] ~= false then p[k] = false; changed = true end
+    end
+    if changed and type(_G.MasterOptions_GMRefreshBagIcons) == "function" then pcall(_G.MasterOptions_GMRefreshBagIcons) end
+end
+
+local f = CreateFrame("Frame")
+f:RegisterEvent("PLAYER_LOGIN")
+f:SetScript("OnEvent", function()
+    -- (after Baganator has put its corner settings in: it does at its own login)
+    C_Timer.After(1, function() Check("turning GearMatic's badges off", pcall(OneVerdictPerSlot)) end)
+end)
+
+MasterOptions_CraftersJournalBaganator = { OneVerdictPerSlot = OneVerdictPerSlot, ICONS = ICONS, Verdict = Verdict }
+end)

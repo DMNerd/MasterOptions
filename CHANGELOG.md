@@ -7,6 +7,35 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Store mats and Take mats at the bank, back for Crafter's Journal** (new module CraftersJournal_BankMats). Two
+  buttons appear under the bank window (the game's or Baganator's) while the bank is open. They move what the
+  routes you started and your shopping lists in Crafter's Journal still need:
+  - Store mats puts those materials into the bank. Anything beyond what the plans need stays in your bags, to be
+    sold.
+  - Take mats brings back what the plans need and you don't carry.
+  - A stack is split when only part of it goes.
+  - The buttons sit above the action bars, so a bank window near the bottom of the screen no longer hides them.
+- **Crafter's Journal's advice in Baganator's bags** (new module CraftersJournal_Baganator, and the Bags row
+  "Crafter's Journal advice in bags"). An icon in the top-right corner of a bag slot says what Crafter's Journal's
+  Inventory tab says to do with that item:
+  - a green tick: kept for a route you started
+  - the disenchant icon: disenchanting is worth more than selling, and you have the skill
+  - the auctioneer: sell it on the auction house
+  - the vendor's bag: sell it to a vendor. Where the junk coin already shows, this icon doesn't.
+
+  It turns GearMatic's best-gold badges off, so each slot shows one verdict.
+- **Crafter's Journal's advice in item tooltips** (new module CraftersJournal_Tooltip). Under a "Crafter's Journal"
+  heading, an item's tooltip says:
+  - how many your routes and shopping lists need, and how many you carry
+  - for what you carry, what to do with it: sell on the auction house (how many, and how much each after the cut),
+    sell to a vendor, disenchant, or keep
+  - what it disenchants into at Crafter's Journal's last scan's prices, and the Enchanting skill it needs when you
+    don't have it
+
+  Crafter's Journal shows these only in its own window. Nothing is added in a fight.
+
 ## [2.22.0] - 2026-11-29
 
 ### Added

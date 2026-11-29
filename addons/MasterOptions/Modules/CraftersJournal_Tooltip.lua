@@ -1,0 +1,113 @@
+-- Master Options module: runs when Crafter's Journal is loaded.
+MasterOptions_Module("CraftersJournal_Tooltip", { "CraftersJournal" }, function(ADDON)
+
+-- Crafter's Journal's word on an item, in its tooltip (bags, the auction house, links): it shows these only in its
+-- own window. Under a "Crafter's Journal" heading, only the lines that have something to say:
+--   * "Your Tailoring route needs 12 (you carry 5)" - what the routes you started and your shopping lists need
+--     (CraftersJournal_Keep's reading of them)
+--   * for what you carry, what its Inventory tab says to do with it: sell on the auction house (how many, net each),
+--     sell to a vendor, disenchant (worth more than selling), kept, or never sold
+--   * "Disenchants into about 1g 20s" - its disenchant value at its last scan's prices, and the Enchanting skill
+--     it takes when you haven't got it
+-- Nothing is said in a fight.
+
+local S = MasterOptions_Shared
+local _, Check = S.ErrorReporters(ADDON) -- (caught errors to /mo > Problems)
+
+local HEAD = "|cffd9a066Crafter's Journal|r"
+local function Money(c) return S.Money(c or 0) end
+
+local function Scan(cj)
+    local scans = type(cj.db) == "table" and cj.db.scans
+    if type(scans) ~= "table" or type(cj.RealmKey) ~= "function" then return nil end
+    local ok, key = pcall(cj.RealmKey, cj)
+    return ok and scans[key] or nil
+end
+
+local function Carried(itemID)
+    local count = (C_Item and C_Item.GetItemCount) or GetItemCount
+    return count and count(itemID, false) or 0
+end
+
+-- the lines for an item (for the tests too)
+local function Lines(itemID)
+    local cj = S.CraftersJournal()
+    if not cj or not itemID then return {} end
+    local out = {}
+    -- what your plans need
+    local keep = _G.MasterOptions_CraftersJournalKeep
+    local need = keep and keep.Need(itemID) or 0
+    if need > 0 then
+        local why = keep.Why(itemID) or "your plans"
+        why = why:gsub("^your (%a+) route in Crafter's Journal", "your %1 route")
+        out[#out + 1] = { ("%s%s needs %d (you carry %d)"):format(why:sub(1, 1):upper(), why:sub(2), need, Carried(itemID)), 1, 1, 1 }
+    end
+    -- what to do with what you carry
+    local bags = S.CraftersJournalBags()
+    local e = bags and bags[itemID]
+    local verdict = S.CraftersJournalVerdict(e)
+    local shownDE = false
+    if verdict == "never" then
+        out[#out + 1] = { "Never sold (your mark)", 0.6, 0.6, 0.6 }
+    elseif verdict == "keep" and (e.count or 0) > (e.keep or 0) then
+        out[#out + 1] = { ("Keep %d for your routes - the other %d can go"):format(e.keep, e.count - e.keep), 0.25, 1, 0.25 }
+    elseif verdict == "keep" then
+        out[#out + 1] = { "Kept for your routes", 0.25, 1, 0.25 }
+    elseif verdict == "disenchant" then
+        out[#out + 1] = { ("Disenchant it: about %s, more than selling it"):format(Money(e.de.value)), 0.6, 0.6, 1 }
+        shownDE = true
+    elseif verdict == "auction" then
+        local n = (e.ahN or 0) + (e.ahLater or 0)
+        out[#out + 1] = { ("Sell on the auction house: %d at %s each after the cut"):format(n, Money(e.ahUnit)), 1, 0.82, 0 }
+    elseif verdict == "vendor" then
+        out[#out + 1] = { ("Sell to a vendor: %d for %s"):format(e.vendorN, Money((e.vendorUnit or 0) * e.vendorN)), 1, 1, 1 }
+    end
+    -- what it disenchants into
+    local de = cj.Disenchant
+    if not shownDE and type(de) == "table" and type(de.Value) == "function" then
+        local ok, v = pcall(de.Value, de, itemID, Scan(cj))
+        if ok and type(v) == "table" and (v.value or 0) > 0 then
+            local line = ("Disenchants into about %s"):format(Money(v.value))
+            if v.partial then line = line .. " (some materials unpriced)" end
+            local okC, can = false, true
+            if type(de.CanDisenchant) == "function" and v.skill then okC, can = pcall(de.CanDisenchant, de, v.skill) end
+            if okC and can == false then line = line .. (" - needs Enchanting %d"):format(v.skill) end
+            out[#out + 1] = { line, 0.7, 0.7, 0.7 }
+        end
+    end
+    return out
+end
+
+local function ItemID(tooltip, data)
+    if type(data) == "table" and type(data.id) == "number" then return data.id end
+    local link
+    if tooltip.GetItem then link = select(2, tooltip:GetItem()) end
+    if not link then return nil end
+    local instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    return instant and instant(link) or tonumber(link:match("item:(%d+)"))
+end
+
+local function OnItem(tooltip, data)
+    if InCombatLockdown and InCombatLockdown() then return end
+    local id = ItemID(tooltip, data)
+    if not id then return end
+    local ok, lines = pcall(Lines, id)
+    if not ok then return Check("Crafter's Journal's tooltip lines", false, lines) end
+    if #lines == 0 then return end
+    tooltip:AddLine(HEAD)
+    for _, l in ipairs(lines) do tooltip:AddLine(l[1], l[2], l[3], l[4], true) end
+    tooltip:Show()
+end
+
+if TooltipDataProcessor and Enum and Enum.TooltipDataType and Enum.TooltipDataType.Item then
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
+        if tooltip == GameTooltip or tooltip == ItemRefTooltip then OnItem(tooltip, data) end
+    end)
+else
+    for _, tt in ipairs({ GameTooltip, ItemRefTooltip }) do
+        if tt and tt.HookScript then tt:HookScript("OnTooltipSetItem", function(self) OnItem(self) end) end
+    end
+end
+
+MasterOptions_CraftersJournalTooltip = { Lines = Lines } -- (for the tests)
+end)

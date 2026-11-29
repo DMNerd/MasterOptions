@@ -8,7 +8,26 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased (after 2.22.0): nothing yet.
+Unreleased (after 2.22.0):
+
+- [ ] **Store mats / Take mats at the bank** (with a started route in Crafter's Journal): open the bank. Both
+      buttons are under the bank window's bottom right, in front of the action bar.
+  - Store mats: the route's materials go into the bank, and chat says how many.
+  - Take mats: they come back, no more than the route needs.
+  - Close the bank: the buttons go.
+- [ ] **Crafter's Journal icons in bags**: turn on /mo > Bags > Crafter's Journal advice in bags, then `/reload`.
+  - A route material shows a green tick.
+  - Items that Crafter's Journal's Inventory tab sells on the auction house show the auctioneer, vendor items the
+    vendor's bag, and disenchant items the disenchant icon.
+  - Never-sell items show only the lock.
+  - After a Crafter's Journal scan the icons follow the new prices.
+  - GearMatic's $ / price tag / disenchant badges are gone.
+- [ ] **Crafter's Journal in tooltips**: hover a route material in your bags. Under "Crafter's Journal" the tooltip
+      says "Your Tailoring route needs N (you carry M)".
+  - A piece of green gear says what it disenchants into.
+  - An item to sell says where to sell it, how many, and for how much.
+  - In a fight the tooltip has no Crafter's Journal part.
+  - The tooltips don't hitch while you mouse over a full bag.
 
 Released, not confirmed yet:
 
