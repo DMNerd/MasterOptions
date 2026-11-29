@@ -14,6 +14,127 @@ addons Master Options works with, which changed since the check before, and what
 | DeleteCheapestItem | v1.11.0 | same | ok |
 | Details | #Details.20261124.15450.172 | same | ok |
 | DialogKey_Numy | v1.2.62 | same | ok |
+| ForeverDungeonJournal | 2.1.8 | **updated** (was 2.1.7) | ok |
+| GearMatic | 6.11.0 | same | ok |
+| Chattynator | 241 | same | ok |
+| CheapUpgrades | 0.18.14 | **updated** (was 0.18.13) | ok |
+| Mastercraft | 2.1.3 | same | ok |
+| OpenMap | v0.8.14 | same | ok |
+| OpenMap_MiniMap | 1.4.1 | same | ok |
+| OpenMap_Tweaks | 1.5.5 | same | ok |
+| Questie | 12.16.0 | same | ok |
+| QuestieDB | 1.1.7 | **updated** (was 1.1.6) | ok |
+| ShortestPathForever | 1.50.1 | **updated** (was 1.50.0) | ok |
+| Sparkles_Forever | 0.6.0-beta | same | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 293 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, Pawn, Pawn_Forever.
+
+**Notes:**
+- **QuestieDB 1.1.7** (its CHANGELOG.md):
+  - It publishes pet food data under contract 5 (`config.contractVersion = 5`; minSupportedContract is still 1).
+  - That fixes the mismatch with Questie 12.16.0 noted in the entry below. Questie's contract check passes again,
+    and the Problems entry "questiedb:contract" goes away.
+  - The rest is quest, NPC and translation data. Nothing to do.
+- **ShortestPathForever 1.50.1** (its CHANGELOG.md): it fixes two things. The arrival pin and objectives now show
+  when a journey starts inside a guide stop's area, and walking surfaces that had been cut off from the map are
+  connected again. Our ShortestPathForever_OpenMapPins and Navigation arrow use the same names as before (33 ok).
+  Nothing to do.
+- **CheapUpgrades 0.18.14** (CurseForge file notes): it needs a game restart, not just /reload, because it adds a
+  new file (QuestingData.lua).
+  - It adds a "Questing" weights choice for tanks: Protection Paladin, Protection Warrior and Bear. It's a third
+    scoring model beside old and puresim, picked in CheapUpgrades' Stat weights.
+  - It fixes a Gamepad UI taint (SetPreferredGamepadInteractTarget). With the Gamepad UI on, CheapUpgrades' options
+    open its own window.
+  - **Nothing to do:**
+    - Master Options sets no scoring model.
+    - CheapUpgrades_GearMatic creates its profile with `Profiles:Create` and no model argument.
+    - FollowSpec uses `CU:SetSpec`, `Scoring.SPECS` and `watchSpecs`, all still there (26 ok).
+- **ForeverDungeonJournal 2.1.8** (CurseForge file notes): it adds Dark mode, breadcrumb quests with a crumbs icon,
+  and Character Logs Best Timer and Full Stats.
+  - It fixes its own errors: "Cannot anchor to a region dependent on it" on quest clicks, and a Character Logs
+    tooltip error.
+  - Our four DungeonJournal modules use the same 25 names as before. Nothing to do.
+  - **Watch:** Dark mode greys the journal. Our "Where an item drops" row and loot marks were drawn for the light
+    journal, so check how they look with Dark mode on.
+
+## 2026-11-28 - Master Options 2.21.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 354 | same | ok |
+| Baganator | 870 | same | ok |
+| BetterBlizzFrames | v2.2.4 | same | ok |
+| BetterBlizzPlates | v2.2.5c | same | ok |
+| DeleteCheapestItem | v1.11.0 | same | ok |
+| Details | #Details.20261124.15450.172 | same | ok |
+| DialogKey_Numy | v1.2.62 | same | ok |
+| ForeverDungeonJournal | 2.1.7 | same | ok |
+| GearMatic | 6.11.0 | same | ok |
+| Chattynator | 241 | same | ok |
+| CheapUpgrades | 0.18.13 | same | ok |
+| Mastercraft | 2.1.3 | same | ok |
+| OpenMap | v0.8.14 | same | ok |
+| OpenMap_MiniMap | 1.4.1 | same | ok |
+| OpenMap_Tweaks | 1.5.5 | same | ok |
+| Questie | 12.16.0 | **updated** (was 12.15.0) | ok |
+| QuestieDB | 1.1.6 | same | ok |
+| ShortestPathForever | 1.50.0 | same | ok |
+| Sparkles_Forever | 0.6.0-beta | same | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 293 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, Pawn, Pawn_Forever.
+
+**Notes:**
+- **Questie 12.16.0** (installed after the 2.21.0 release; read from its diff against 12.15.0, since it has no
+  release notes):
+  - **What changed in Questie:**
+    - Pet food moved out of Townsfolk into a new PetFood module.
+    - Food, drink and ammo vendors now depend on your level and are redrawn on level-up.
+    - Map-icon show/hide moved out of QuestieQuest into a new MapIconVisibility module.
+    - The world map button now hides map icons and no longer turns Questie off.
+    - New options: Fade Tracker, Float Icons on Minimap Edge, and only show focused quest objective icons.
+    - A tracker quest-log button, for Forever only.
+    - The QuestieDB contract goes from 4 to 5.
+  - **Effect on Master Options: nothing we use changed.** All 23 names are still there:
+    - townsfolkConfig and its keys
+    - `Townsfolk.professionTrainers`
+    - Questie's HBDPins copy
+    - ZoneDB
+    - the announce and nameplate keys
+    - `GetQuestLinkStringById`
+    - X-QuestieDB-Contract
+  - **Nothing called the removed functions.** No Master Options code called `QuestieQuest` ToggleQuestNotes,
+    ShowQuestIcons or HideQuestIcons. None of our code switches `profile.enabled` or `profile.minimap.hide` either.
+  - **OpenMap_QuestieTownsfolk only writes townsfolkConfig.** Questie now redraws the other lists when one is turned
+    off, which only helps.
+  - **Mismatch: Questie needs QuestieDB contract 5, and QuestieDB 1.1.6 gives 4.**
+    - QuestieDB's `contractVersion` is 4 and its `minSupportedContract` is 1.
+    - So Questie's own check (`VersionCheckDB`, through `LibQuestieDB.RequireContract(5)`) fails, and Questie may
+      show no quests until QuestieDB is updated.
+    - Master Options' /mo > Problems already catches this ("questiedb:contract"): "Update Questie and QuestieDB
+      together."
+    - Nothing to change in Master Options. QuestieDB needs an update to one that gives contract 5.
+  - **QuestieTrace** is a separate optional addon listed in Questie's OptionalDeps. It isn't loaded, and its Problems
+    entry is ignored. Nothing to do.
+
+## 2026-11-28 - Master Options 2.21.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 354 | same | ok |
+| Baganator | 870 | same | ok |
+| BetterBlizzFrames | v2.2.4 | same | ok |
+| BetterBlizzPlates | v2.2.5c | same | ok |
+| DeleteCheapestItem | v1.11.0 | same | ok |
+| Details | #Details.20261124.15450.172 | same | ok |
+| DialogKey_Numy | v1.2.62 | same | ok |
 | ForeverDungeonJournal | 2.1.7 | same | ok |
 | GearMatic | 6.11.0 | same | ok |
 | Chattynator | 241 | same | ok |

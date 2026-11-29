@@ -2,7 +2,8 @@
 # Addon folder | kind | literal text that would disappear if the addon renamed or removed it | our file using it
 # Verified against the installed versions on 2026-11-27 (GearMatic 6.11.0, CheapUpgrades 0.18.13, Baganator 870, ShortestPathForever 1.49.3, OpenMap_Tweaks 1.5.5,
 # Questie 12.15.0, BetterBlizzFrames 2.2.4, ForeverDungeonJournal 2.1.7 and the rest as audited); 2026-11-28: OpenMap_MiniMap 1.4.1,
-# DeleteCheapestItem 1.11.0, ShortestPathForever 1.50.0.
+# DeleteCheapestItem 1.11.0, ShortestPathForever 1.50.0; later 2026-11-28: Questie 12.16.0, QuestieDB 1.1.7, CheapUpgrades 0.18.14,
+# ForeverDungeonJournal 2.1.8, ShortestPathForever 1.50.1.
 
 
 # --- OpenMap_Tweaks (1.5.5)
@@ -10,7 +11,7 @@ OpenMap_Tweaks|global|OpenMapTweaksDB|MasterOptions.lua
 OpenMap_Tweaks|config-key|gatherMinimap|MasterOptions.lua
 OpenMap_Tweaks|function|OPENMAPTWEAKS|MasterOptions.lua (/omt gather)
 
-# --- CheapUpgrades (0.18.13)
+# --- CheapUpgrades (0.18.14)
 CheapUpgrades|global|CheapUpgradesDB|MasterOptions.lua, CheapUpgrades_Baganator.lua
 CheapUpgrades|config-key|tooltipPrice|MasterOptions.lua
 CheapUpgrades|config-key|tooltipUpgrades|MasterOptions.lua
@@ -94,7 +95,7 @@ GearMatic|config-value|pawnScale.Hidden|MasterOptions.lua (Pawn scales)
 GearMatic|config-value|"gearmatic_upgrade_corner"|MasterOptions.lua
 GearMatic|config-value|"gearmatic_upgrade"|MasterOptions.lua
 
-# --- OpenMap (0.8.14) / OpenMap_MiniMap (1.4.0) / ForeverDungeonJournal (2.1.7) / Questie (12.15.0)
+# --- OpenMap (0.8.14) / OpenMap_MiniMap (1.4.1) / ForeverDungeonJournal (2.1.8) / Questie (12.16.0)
 OpenMap|method|function ns:GetModule|DungeonJournal_OpenMap.lua
 OpenMap|text|NewModule("worldmap"|DungeonJournal_OpenMap.lua
 OpenMap|config-key|pinsHidden|DungeonJournal_OpenMap.lua
