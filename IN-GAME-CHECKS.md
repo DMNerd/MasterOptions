@@ -8,7 +8,14 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased: nothing yet.
+Unreleased:
+
+- [ ] **UI style: the classic look**: /mo > UI style says Mixed; pick WoW, then `/reload`.
+  - The action bars and cast bars are grey, not bronze (BetterBlizzFrames).
+  - DeleteCheapestItem's window has the plain Blizzard frame.
+  - Spoken's windows have no bronze tint (at once, before the reload), and its small window is parchment.
+  - The row says WoW. Switch to Dark: Spoken's small window turns dark at once.
+- [ ] **Modules in folders**: after `/reload`, /mo > Modules shows every module running as before, and no Lua errors.
 
 Released, not confirmed yet:
 

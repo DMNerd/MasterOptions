@@ -32,6 +32,7 @@ $tests = @(
     @("Pawn scales / stat weights",  "test_pawn.py",   @($mo)),
     @("recommended defaults: upgrade", "test_defaults.py", @($mo)),
     @("Share setup (codes)",          "test_share.py",  @($mo)),
+    @("UI style (classic, not bronze)", "test_uistyle.py", @($mo)),
     @("GearMatic_Forever",           "test_forever.py", @((Join-Path $t "fixtures\sv\GearMatic.lua"), (F "MasterOptions_GearMatic_Forever"))),
     @("DeleteCheapestItem_Protect",  "test_protect.py", @((F "MasterOptions_DeleteCheapestItem_Protect"))),
     @("OpenMapMiniMap_Border",       "test_border.py", @((F "MasterOptions_OpenMapMiniMap_Border"))),

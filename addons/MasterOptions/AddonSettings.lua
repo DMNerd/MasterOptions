@@ -480,6 +480,19 @@ local function ButtonsSet(v)
     p.hoverButtons = v ~= "Round the edge"
 end
 
+-- Spoken's player-wide window settings (its profile's Frame table): only once its saved settings are set up
+local function SpokenFrame()
+    local env = Loaded("Spoken") and rawget(_G, "SpokenEnv")
+    local a = type(env) == "table" and rawget(env, "Addon")
+    local db = type(a) == "table" and a.db
+    return type(db) == "table" and type(db.profile) == "table" and type(db.profile.Frame) == "table" and db.profile.Frame or nil
+end
+local function SpokenRefresh()
+    local env = rawget(_G, "SpokenEnv")
+    local pf = type(env) == "table" and rawget(env, "PlayerFrame")
+    if type(pf) == "table" and type(pf.RefreshConfig) == "function" then pcall(pf.RefreshConfig, pf) end
+end
+
 local STYLES = {
     -- (OpenMap's minimap, square either way: WoW = its gold frame round map and zone bar, Dark = the thin
     -- dark border, its default)
@@ -515,11 +528,30 @@ local STYLES = {
           return db.darkModeUi == true
       end,
       set = function(v) local db = _G.BetterBlizzFramesDB; if type(db) == "table" then db.darkModeUi = v end end },
-    -- Forever's own bronze window frame is the WoW look; its alternative is a plain Blizzard frame, not a dark
-    -- one, so Dark leaves it alone.
-    { name = "DeleteCheapestItem", label = "DeleteCheapestItem bronze frame", wow = false, dark = nil, reload = true,
+    -- WoW is the classic look, not Forever's newer bronze: where an addon lets the bronze go, WoW takes it off. The
+    -- alternatives are plain Blizzard frames, not dark ones, so Dark leaves these alone.
+    -- (BetterBlizzFrames' Forever build: "Gray action bars" - its removeBronzeTint, for action bars and cast bars)
+    { name = "BetterBlizzFrames", label = "BetterBlizzFrames: Forever's bronze off (action bars, cast bars)", wow = true, dark = nil, reload = true,
+      get = function()
+          local db = _G.BetterBlizzFramesDB
+          if not (Loaded("BetterBlizzFrames") and type(db) == "table") then return nil end
+          return db.removeBronzeTint == true and db.removeBronzeTintActionBars ~= false and db.removeBronzeTintCastbars ~= false
+      end,
+      set = function(v)
+          local db = _G.BetterBlizzFramesDB; if type(db) ~= "table" then return end
+          db.removeBronzeTint = v
+          if v then db.removeBronzeTintActionBars, db.removeBronzeTintCastbars = true, true end
+      end },
+    { name = "DeleteCheapestItem", label = "DeleteCheapestItem: bronze frame off", wow = true, dark = nil, reload = true,
       get = function() local p = DCIProfile(); if p then return p.HideBronzeTheme == true end end,
       set = function(v) local p = DCIProfile(); if p then p.HideBronzeTheme = v end end },
+    -- Spoken (Frame settings of its profile, in its private SpokenEnv; redrawn at once, as its own options do)
+    { name = "Spoken", label = "Spoken bronze tint", wow = false, dark = nil,
+      get = function() local f = SpokenFrame(); if f then return f.BronzeTint ~= false end end,
+      set = function(v) local f = SpokenFrame(); if f then f.BronzeTint = v; SpokenRefresh() end end },
+    { name = "Spoken", label = "Spoken: small window background", wow = "parchment", dark = "dark",
+      get = function() local f = SpokenFrame(); if f then return f.MinimalBackground or "parchment" end end,
+      set = function(v) local f = SpokenFrame(); if f then f.MinimalBackground = v; SpokenRefresh() end end },
 }
 
 local function StyleAvailable(s) return Loaded(s.name) and s.get() ~= nil end
@@ -549,7 +581,7 @@ UIStyleSet = function(v)
     end
 end
 UIStyleTip = function()
-    local lines = { "Switches every addon that has its own skin to the Blizzard-like look (WoW) or its dark one. Baganator, Chattynator, BetterBlizzFrames and OpenMap's minimap (square either way - WoW: the gold frame; Dark: the thin dark border) change after a reload; Details at once. Addons without a skin setting (Auctionator, Questie, OpenMap, Pawn, GearMatic, CheapUpgrades) already use Blizzard frames.", " " }
+    local lines = { "Switches every addon that has its own skin to the classic Blizzard look (WoW) or its dark one. WoW is the classic look, not Forever's newer bronze: where an addon lets it go (BetterBlizzFrames' action bars and cast bars, DeleteCheapestItem's frame, Spoken's windows), WoW takes the bronze off; Dark leaves it as it is. Baganator, Chattynator, BetterBlizzFrames, DeleteCheapestItem and OpenMap's minimap (square either way - WoW: the gold frame; Dark: the thin dark border) change after a reload; Details and Spoken at once. Addons without a skin setting (Auctionator, Questie, OpenMap, Pawn, GearMatic, CheapUpgrades) already use Blizzard frames.", " " }
     for _, s in ipairs(STYLES) do
         if StyleAvailable(s) then
             local cur = s.get()

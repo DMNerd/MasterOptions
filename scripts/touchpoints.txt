@@ -177,6 +177,14 @@ Details|config-value|"WoW Interface"|MasterOptions.lua (UI style)
 Details|config-value|"Minimalistic"|MasterOptions.lua (UI style)
 DeleteCheapestItem|global|DCI_ProfilesDB|MasterOptions.lua
 DeleteCheapestItem|config-key|"HideBronzeTheme"|MasterOptions.lua
+BetterBlizzFrames|config-key|removeBronzeTint|AddonSettings.lua (UI style WoW: Forever's bronze off)
+BetterBlizzFrames|config-key|removeBronzeTintActionBars|AddonSettings.lua (UI style)
+BetterBlizzFrames|config-key|removeBronzeTintCastbars|AddonSettings.lua (UI style)
+Spoken|global|SpokenEnv = setmetatable|AddonSettings.lua (UI style: Spoken's private environment)
+Spoken|function|function Addon:Profile(|AddonSettings.lua (its db.profile.Frame)
+Spoken|config-key|BronzeTint|AddonSettings.lua (UI style WoW: off)
+Spoken|config-key|MinimalBackground|AddonSettings.lua (UI style: parchment / dark)
+Spoken|function|RefreshConfig|AddonSettings.lua (PlayerFrame redrawn)
 DeleteCheapestItem|global|DCI_CharDB|DeleteCheapestItem_Protect.lua, NeverSell.lua
 DeleteCheapestItem|config-key|IgnoredItems|DeleteCheapestItem_Protect.lua, NeverSell.lua
 DeleteCheapestItem|config-key|schemaVersion|NeverSell.lua (migration guard)

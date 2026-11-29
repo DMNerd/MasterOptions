@@ -64,6 +64,24 @@ def load_master_options(lua, mo_path):
     return ns
 
 
+def master_options_test(mo_path, setup="", extra_addons=()):
+    """A logged-in Master Options in the fake game (fixtures' saved variables): setup (Lua) run first for the other
+    addons' fakes, then ErrorLog, Modules, Shared and the core files, MO global, ADDON_LOADED + PLAYER_LOGIN."""
+    from lupa import LuaRuntime
+    from wow_harness import fake_wow
+    lua = LuaRuntime(unpack_returned_tuples=True)
+    fake_wow(lua, os.path.dirname(os.path.abspath(__file__)), extra_addons=extra_addons)
+    lua.execute(setup)
+    d = os.path.dirname(os.path.abspath(mo_path))
+    run = lua.eval("function(s, n) local f, e = load(s, '=' .. n); if not f then error(e) end; return f end")
+    run(open(os.path.join(d, "ErrorLog.lua"), encoding="utf-8").read(), "ErrorLog.lua")("MasterOptions")
+    run(open(os.path.join(d, "Modules.lua"), encoding="utf-8").read(), "Modules.lua")()
+    load_shared(lua, mo_path)
+    lua.globals().MO = load_master_options(lua, mo_path)
+    lua.execute('Fire("ADDON_LOADED", "MasterOptions"); Fire("PLAYER_LOGIN"); RunTimers(); RunTimers()')
+    return lua
+
+
 MODULE_STUB = "function MasterOptions_Module(name, needs, body) body('MasterOptions_' .. name) end"
 
 

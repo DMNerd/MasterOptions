@@ -9,6 +9,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Changed
 
+- **UI style WoW is the classic look, without Forever's newer bronze.** Where an addon lets the bronze go, WoW now
+  takes it off: BetterBlizzFrames' action bars and cast bars (its Gray action bars), DeleteCheapestItem's window frame,
+  and Spoken's windows (no bronze tint, the parchment small window). Dark also gives Spoken's small window its dark
+  background, and leaves the bronze as it is. Pick WoW again under /mo > UI style to apply it (the row says Mixed
+  until then); Spoken changes at once, the rest after a reload.
 - **The modules are sorted into folders by theme** inside `Modules\` (Crafter's Journal, Auction house, Gear, Vendor,
   Dungeon Journal, Maps, Chat). Nothing changes in game; a manual install replaces the whole MasterOptions folder as
   always.
