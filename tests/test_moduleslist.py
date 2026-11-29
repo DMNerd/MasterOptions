@@ -17,14 +17,16 @@ for m in re.finditer(r'\{\s*"([A-Za-z_]+)",\s*"[^"]*",\s*\{([^}]*)\}(,\s*since =
     listed[m.group(1)] = names(m.group(2))
     if m.group(3): tips.add(m.group(1))
 
-in_toc = re.findall(r'^Modules\\([A-Za-z_]+)\.lua\s*$', toc, re.M)
+# (Modules\<theme>\<module>.lua)
+in_toc_paths = re.findall(r'^Modules\\((?:[A-Za-z]+\\)?[A-Za-z_]+)\.lua\s*$', toc, re.M)
+in_toc = [p.split("\\")[-1] for p in in_toc_paths]
 declared = {}
-for name in in_toc:
-    text = open(os.path.join(root, "Modules", name + ".lua"), encoding="utf-8").read()
+for path in in_toc_paths:
+    text = open(os.path.join(root, "Modules", *path.split("\\")) + ".lua", encoding="utf-8").read()
     m = re.search(r'MasterOptions_Module\("([^"]+)",\s*\{([^}]*)\}', text)
     declared[m.group(1)] = names(m.group(2))
 
-files = sorted(f[:-4] for f in os.listdir(os.path.join(root, "Modules")) if f.endswith(".lua"))
+files = sorted(f[:-4] for _, _, fs in os.walk(os.path.join(root, "Modules")) for f in fs if f.endswith(".lua"))
 # every addon a module needs loads before Master Options (an optional dependency): its modules start at Master
 # Options' own load, and an addon that loads after it is "not loaded" then - the module never runs (Spoken_Bosses,
 # 2.12-2.14: its story module never started)

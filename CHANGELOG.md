@@ -7,6 +7,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Changed
+
+- **The modules are sorted into folders by theme** inside `Modules\` (Crafter's Journal, Auction house, Gear, Vendor,
+  Dungeon Journal, Maps, Chat). Nothing changes in game; a manual install replaces the whole MasterOptions folder as
+  always.
+
 ## [2.23.0] - 2026-11-29
 
 ### Added

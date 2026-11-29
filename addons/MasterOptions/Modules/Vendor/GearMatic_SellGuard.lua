@@ -4,9 +4,9 @@ MasterOptions_Module("GearMatic_SellGuard", { "GearMatic" }, function(ADDON)
 -- GearMatic's official way for another addon to keep an item its gear and low-value selling rules would sell:
 -- VendorAutomation.RegisterSellGuard(name, fn(link, bag, slot)) -> true keeps it (any guard keeping it wins).
 -- Master Options' guard keeps:
---   * anything on the never-sell list (Modules\NeverSell.lua; also in GearMatic's sellIgnore - this is the
+--   * anything on the never-sell list (Modules\Vendor\NeverSell.lua; also in GearMatic's sellIgnore - this is the
 --     second lock)
---   * materials your Crafter's Journal routes and shopping lists still need (Modules\CraftersJournal_Keep.lua)
+--   * materials your Crafter's Journal routes and shopping lists still need (Modules\CraftersJournal\CraftersJournal_Keep.lua)
 --   * gear Pawn says is an upgrade, or already your best or second-best item, for a scale you show - an
 --     off-spec piece in your bags, which GearMatic's own scoring (one spec) can call outgrown
 -- GearMatic asks guards only in those two rules: its junk list and items you marked "always sell" stay yours.

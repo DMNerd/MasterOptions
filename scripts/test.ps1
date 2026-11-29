@@ -12,7 +12,13 @@ if (-not (Test-Path $py)) {
 }
 $a = Join-Path $root "addons"
 $t = Join-Path $root "tests"
-function F($addon) { Join-Path $a ("MasterOptions\Modules\" + ($addon -replace "^MasterOptions_","") + ".lua") }
+# a module's file, in whichever theme folder of Modules\ it sits
+function F($addon) {
+    $n = ($addon -replace "^MasterOptions_","") + ".lua"
+    $f = Get-ChildItem (Join-Path $a "MasterOptions\Modules") -Recurse -File -Filter $n | Select-Object -First 1
+    if (-not $f) { throw "no module file $n" }
+    $f.FullName
+}
 $mo = Join-Path $a "MasterOptions\MasterOptions.lua"
 
 $tests = @(

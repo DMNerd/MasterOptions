@@ -281,7 +281,7 @@ function MasterOptions_PawnKeepsMany(links)
 end
 
 -- Should an item be kept, by Pawn or by GearMatic? Pawn's check above (when Pawn is installed), or GearMatic's
--- best / 2nd best for any of your specs (Modules\GearMatic_SpecKeep.lua, when GearMatic is loaded) - either
+-- best / 2nd best for any of your specs (Modules\Gear\GearMatic_SpecKeep.lua, when GearMatic is loaded) - either
 -- one keeps it. Used by DeleteCheapestItem_Protect and GearMatic_SellGuard.
 local function SpecKeep()
     local m = _G.MasterOptions_GearMaticSpecKeeps

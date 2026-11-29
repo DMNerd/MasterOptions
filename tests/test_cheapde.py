@@ -108,7 +108,7 @@ lua.execute(r'''
   function Order() local o = {} for _, e in ipairs(MasterOptions_CheapDisenchants.Results()) do o[#o + 1] = e.itemID .. "+" .. e.profit end return table.concat(o, ",") end
 ''')
 # Master Options' own LibStub and LibAHTab (Libs), as the .toc loads them before the modules
-libs = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(sys.argv[1]))), "Libs")
+libs = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(sys.argv[1])))), "Libs")  # (Modules\AuctionHouse\ -> the addon folder)
 lua.execute("function PanelTemplates_TabResize() end; function PanelTemplates_DeselectTab(t) t.selected = false end; function PanelTemplates_SelectTab(t) t.selected = true end")
 for lib in ("LibStub.lua", "LibAHTab.lua"):
     lua.eval("function(s, n) return load(s, '=' .. n) end")(open(_os.path.join(libs, lib), encoding="utf-8").read(), lib)()

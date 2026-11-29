@@ -12,7 +12,7 @@ lua.execute(r'''
     local o = t[k]; t[k] = function(...) local r = o(...); fn(...); return r end
   end
   STACK = "Interface/AddOns/OpenMap/Map/Friends.lua:268: in function <...>"
-  function debugstack() return "Interface/AddOns/MasterOptions/Modules/Chat_AddonWhispers.lua:1: in hook\n" .. STACK end
+  function debugstack() return "Interface/AddOns/MasterOptions/Modules/Chat/Chat_AddonWhispers.lua:1: in hook\n" .. STACK end
   C_ChatInfo = { SendAddonMessage = function() return true end, SendChatMessage = function() end }
   function SendChatMessage() end
   ERR_CHAT_PLAYER_NOT_FOUND_S = "No player named '%s' is currently playing."

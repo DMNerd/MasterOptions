@@ -104,7 +104,7 @@ local OPTIONS = {
         tip = "GearMatic repairs your gear at every vendor that can, with your own gold.",
     }, "autoRepair"),
     {
-        -- (MasterOptionsDB.repairWaitsForUpgrade; Modules\GearMatic_RepairGuard.lua)
+        -- (MasterOptionsDB.repairWaitsForUpgrade; Modules\Vendor\GearMatic_RepairGuard.lua)
         kind = "toggle", label = "Repair waits for upgrades in your bags", rec = true, since = 46,
         needs = "MasterOptions_GearMatic_RepairGuard",
         tip = "GearMatic's automatic repair is held back while you carry an upgrade (Pawn's or GearMatic's) for a damaged piece you wear - repairing the piece you're about to replace is money thrown away. Chat names the upgrade; equip it at the vendor and GearMatic repairs the rest. An upgrade for an undamaged slot holds nothing back.",
@@ -130,7 +130,7 @@ local OPTIONS = {
         end,
     },
     {
-        -- (MasterOptionsDB.cjVendorSell; Modules\CraftersJournal_VendorSell.lua)
+        -- (MasterOptionsDB.cjVendorSell; Modules\CraftersJournal\CraftersJournal_VendorSell.lua)
         kind = "choice", label = "Also sell what Crafter's Journal says to vendor", rec = "Off", since = 46,
         needs = "MasterOptions_CraftersJournal_VendorSell", choices = { "Goods", "Goods and gear", "Off" },
         tip = "At a vendor, what Crafter's Journal's Inventory tab says to sell to a vendor is sold by GearMatic with your junk (on its \"always sell\" list for that visit only). Only items it sends to the vendor whole: never what it keeps some of for a route, puts on the auction house (now or later), or hasn't an auction house price for, nor what Auctionator prices above the vendor; never the never-sell list, GearMatic's, or what your Crafter's Journal plans need. Goods: materials, potions, food and other non-gear. Goods and gear: gear too, but never Pawn or GearMatic upgrades, set or loadout pieces. Nothing is sold while GearMatic's Sell junk is off. /mo cjvendor says what would be sold, and why not.",
@@ -508,7 +508,7 @@ local OPTIONS = {
         scope = "Baganator profile",
     },
     {
-        -- (Baganator corner widget "masteroptions_never_sell", Modules\NeverSell.lua; first in the top right)
+        -- (Baganator corner widget "masteroptions_never_sell", Modules\Vendor\NeverSell.lua; first in the top right)
         kind = "toggle", label = "Never-sell lock in bags", rec = true, reload = true, needs = "Baganator",
         tip = "A lock in the top-right corner of every bag slot whose item is on the never-sell list (/mo > Never sell): no addon sells or deletes it.",
         get = function() local p = BAG(); return p ~= nil and CornerHas(p, "masteroptions_never_sell") end,
@@ -519,7 +519,7 @@ local OPTIONS = {
         scope = "Baganator profile",
     },
     {
-        -- (Baganator corner widget "masteroptions_cj_advice", Modules\CraftersJournal_Baganator.lua; last in the top
+        -- (Baganator corner widget "masteroptions_cj_advice", Modules\CraftersJournal\CraftersJournal_Baganator.lua; last in the top
         -- right, so the lock and GearMatic's skull win the corner; turns GearMatic's best-gold badges off - one
         -- verdict per slot)
         kind = "toggle", label = "Crafter's Journal advice in bags", rec = true, since = 46, reload = true,

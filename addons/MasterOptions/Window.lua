@@ -382,7 +382,7 @@ local function FillProblems()
 end
 
 ---------------------------------------------------------------------------
--- Never sell: its own section - the shared list of Modules\NeverSell.lua (MasterOptions_NeverSell)
+-- Never sell: its own section - the shared list of Modules\Vendor\NeverSell.lua (MasterOptions_NeverSell)
 ---------------------------------------------------------------------------
 local nsPane = CreateFrame("Frame", nil, body)
 nsPane:SetPoint("TOPLEFT")

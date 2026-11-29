@@ -12,7 +12,7 @@ lua.execute(r'''
 Baganator = { API = { RequestItemButtonsRefresh = function() end } }
 CheapUpgrades = {}
 SlashCmdList.PAWN_FOREVER = function(m) print("/pff " .. m) end
--- the NeverSell module's API (Modules\NeverSell.lua), faked: its own sync is tested in test_neversell.py
+-- the NeverSell module's API (Modules\Vendor\NeverSell.lua), faked: its own sync is tested in test_neversell.py
 NS_LIST = { [2589] = true, [2770] = true, [4306] = true }
 NS_SET = {}
 MasterOptions_NeverSell = {
