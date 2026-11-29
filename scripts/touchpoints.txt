@@ -180,6 +180,9 @@ DeleteCheapestItem|config-key|"HideBronzeTheme"|MasterOptions.lua
 DeleteCheapestItem|global|DCI_CharDB|DeleteCheapestItem_Protect.lua, NeverSell.lua
 DeleteCheapestItem|config-key|IgnoredItems|DeleteCheapestItem_Protect.lua, NeverSell.lua
 DeleteCheapestItem|config-key|schemaVersion|NeverSell.lua (migration guard)
+DeleteCheapestItem|config-key|AuctionPriceSource|Options.lua (DeleteCheapestItem's auction prices)
+DeleteCheapestItem|literal|DCI.AUCTION_SOURCE_AUTO = "auto"|Options.lua (Automatic)
+DeleteCheapestItem|literal|{ key = "Auctionator",|Options.lua (its provider key)
 Sparkles_Forever|global|SparklesDB|MasterOptions.lua
 Sparkles_Forever|config-key|sparkleBobber|MasterOptions.lua (Fishing bobber mark)
 Sparkles_Forever|config-key|minimapResources|MasterOptions.lua (Problems)

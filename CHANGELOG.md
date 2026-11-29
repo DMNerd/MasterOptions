@@ -9,6 +9,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- **DeleteCheapestItem's auction prices** (Vendor and bank). DeleteCheapestItem 1.12.0 lets you choose where it
+  gets auction prices. This row sets that choice:
+  - **Auctionator**, the recommended choice and set once for every character: Auctionator's prices, the same ones
+    Cheap Disenchants and CheapUpgrades read.
+  - **Automatic**: DeleteCheapestItem picks the first auction addon it finds.
+
+  It's the same setting as DeleteCheapestItem's own "Auction price source" and takes effect after a `/reload`.
+
 - **Store mats and Take mats at the bank, back for Crafter's Journal** (new module CraftersJournal_BankMats). Two
   buttons appear under the bank window (the game's or Baganator's) while the bank is open. They move what the
   routes you started and your shopping lists in Crafter's Journal still need:

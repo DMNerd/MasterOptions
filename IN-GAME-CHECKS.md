@@ -10,6 +10,10 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased (after 2.22.0):
 
+- [ ] **DeleteCheapestItem's auction prices**: /mo > Vendor and bank shows "Auctionator", and after a `/reload`
+      DeleteCheapestItem's own options say Auction price source: Auctionator. Its button's tooltip shows "Use
+      auction prices from Auctionator". Switch to Automatic and `/reload`: its dropdown shows Automatic.
+
 - [ ] **Store mats / Take mats at the bank** (with a started route in Crafter's Journal): open the bank. Both
       buttons are under the bank window's bottom right, in front of the action bar.
   - Store mats: the route's materials go into the bank, and chat says how many.

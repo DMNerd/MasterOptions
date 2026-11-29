@@ -650,6 +650,7 @@ MO.MATCH_JUNK = MATCH_JUNK
 MO.MatchedArrow = MatchedArrow
 MO.MatchedJunk = MatchedJunk
 MO.QuestieProfile = QuestieProfile
+MO.DCIProfile = DCIProfile
 MO.SetAnnoying = SetAnnoying
 MO.SetBagPlugin = SetBagPlugin
 MO.SetOMT = SetOMT

@@ -103,6 +103,24 @@ local OPTIONS = {
         kind = "choice", label = "Repair automatically", rec = "GearMatic",
         tip = "GearMatic repairs your gear at every vendor that can, with your own gold.",
     }, "autoRepair"),
+    {
+        -- (DeleteCheapestItem 1.12.0's "Auction price source": its AceDB profile's AuctionPriceSource, "auto" or a
+        -- provider's key; it resolves the source once and keeps the prices, so a change takes a reload)
+        kind = "choice", label = "DeleteCheapestItem's auction prices", rec = "Auctionator", since = 46, reload = true,
+        needs = { "DeleteCheapestItem", "Auctionator" }, choices = { "Auctionator", "Automatic" },
+        tip = "Where DeleteCheapestItem gets the auction prices it weighs what's cheapest to delete by. Auctionator: Auctionator's prices, always (as Cheap Disenchants and CheapUpgrades read them). Automatic: the first auction addon DeleteCheapestItem finds installed - Auctionator first too, unless you add another. The same as its own Auction price source.",
+        get = function()
+            local p = MO.DCIProfile and MO.DCIProfile()
+            if not p then return nil end
+            local v = p.AuctionPriceSource
+            if v == nil or v == "auto" then return "Automatic" end
+            return v
+        end,
+        set = function(v)
+            local p = MO.DCIProfile and MO.DCIProfile()
+            if p then p.AuctionPriceSource = (v == "Auctionator") and "Auctionator" or "auto" end
+        end,
+    },
 
     { header = "Gathering nodes (ore and herbs)" },
     {
