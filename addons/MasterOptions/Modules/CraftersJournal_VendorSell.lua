@@ -51,20 +51,16 @@ end
 
 -- Auctionator's price for an item (copper; nil: none) - what's worth more on the auction house isn't vendored, whatever
 -- Crafter's Journal weighed (its own scan, its market signals)
-local function AuctionatorPrice(itemID)
-    local a = _G.Auctionator
-    local api = type(a) == "table" and type(a.API) == "table" and a.API.v1
-    local get = type(api) == "table" and api.GetAuctionPriceByItemID
-    if type(get) ~= "function" then return nil end
-    local ok, p = pcall(get, "Master Options", itemID)
-    return ok and type(p) == "number" and p > 0 and p or nil
-end
+local AuctionatorPrice = S.AuctionatorPrice
 
 -- one item of the bags (Crafter's Journal's entry e, a slot of it): sold? - and why not
 local function Sells(e, bag, slot, info)
     if not e then return false, "Crafter's Journal doesn't say to sell it" end
     if e.never then return false, "on the never-sell list" end
     if (info.quality or 1) <= 0 or info.hasNoValue then return false, "grey or no vendor price (GearMatic's junk)" end
+    if e.byAuctionator then
+        return false, ("Auctionator prices it above the vendor (%s each) - the auction house's"):format(S.Money(e.byAuctionator))
+    end
     if (e.vendorN or 0) <= 0 then return false, "Crafter's Journal doesn't say vendor" end
     if (e.keep or 0) > 0 then return false, "Crafter's Journal keeps some for a route" end
     if (e.ahN or 0) > 0 or (e.ahLater or 0) > 0 then return false, "Crafter's Journal puts some on the auction house" end
@@ -169,7 +165,7 @@ local function Explain()
             local info = slotInfo(bag, slot)
             local id = info and info.itemID
             local e = id and bags[id]
-            if e and not seen[id] and (e.vendorN or 0) > 0 then
+            if e and not seen[id] and ((e.vendorN or 0) > 0 or e.byAuctionator) then
                 seen[id] = true
                 local okS, sell, reason = pcall(Sells, e, bag, slot, info)
                 if not okS then sell, reason = false, "error: " .. tostring(sell) end

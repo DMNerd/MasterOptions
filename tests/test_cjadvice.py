@@ -111,6 +111,10 @@ check("can't disenchant it: sold, and what it would disenchant into with the ski
       ("Sell to a vendor: 1 for 300c" in t, "Disenchants into about 2500c - needs Enchanting 150" in t), (True, True))
 check("never sell", "Never sold" in E("Hover(6256)"), True)
 check("nothing to say: nothing added", E("Hover(9999)"), "")
+L('Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function(_, id) return id == 4306 and 1000 or nil end } } }; Fire("BAG_UPDATE_DELAYED")')
+check("Crafter's Journal says vendor, Auctionator's price (after the cut) is higher: the auctioneer, and the tooltip says why",
+      (E("Icon(4306)"), "Auctionator's price - Crafter's Journal said vendor" in E("Hover(4306)")), ("Auctioneer", True))
+L('Auctionator = nil; Fire("BAG_UPDATE_DELAYED")')
 L('function InCombatLockdown() return true end')
 check("in a fight: nothing added", E("Hover(2589)"), "")
 L('function InCombatLockdown() return false end; CraftersJournal.Inventory.List = function() error("boom") end; Fire("BAG_UPDATE_DELAYED")')

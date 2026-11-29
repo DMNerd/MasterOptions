@@ -422,6 +422,17 @@ end
 -- "never" | "disenchant" | "auction" | "vendor" | nil
 function S.CraftersJournal() local cj = _G.CraftersJournal; return type(cj) == "table" and cj or nil end
 
+-- Auctionator's price for an item (copper; nil: none), through its API v1
+local AH_CUT = 0.05
+function S.AuctionatorPrice(itemID)
+    local a = _G.Auctionator
+    local api = type(a) == "table" and type(a.API) == "table" and a.API.v1
+    local get = type(api) == "table" and api.GetAuctionPriceByItemID
+    if type(get) ~= "function" or not itemID then return nil end
+    local ok, p = pcall(get, "Master Options", itemID)
+    return ok and type(p) == "number" and p > 0 and p or nil
+end
+
 local cjBags, cjWatch
 local cjListeners = {}
 local function CJStale()
@@ -468,6 +479,18 @@ function S.CraftersJournalBags()
                 end
                 if (e.ahN or 0) <= 0 and (e.ahLater or 0) <= 0 then e.ahLater = nil end
                 if (e.count or 0) <= (e.keep or 0) then e.de = nil end
+            end
+            -- what Crafter's Journal sends to the vendor though Auctionator's price, after the auction house's cut, is
+            -- above the vendor's (it weighs the deposit at risk and its market signals): the auction house's, by
+            -- Auctionator's price - not marked for the vendor, nor sold there
+            local vendorN = tonumber(e.vendorN) or 0
+            if vendorN > 0 and not e.never then
+                local auc = S.AuctionatorPrice(e.itemID)
+                local net = auc and math.floor(auc * (1 - AH_CUT))
+                if net and net > (tonumber(e.vendorUnit) or 0) then
+                    e.ahN, e.ahUnit = (tonumber(e.ahN) or 0) + vendorN, (tonumber(e.ahUnit) or 0) > 0 and e.ahUnit or net
+                    e.vendorN, e.byAuctionator = 0, auc
+                end
             end
         end
     end

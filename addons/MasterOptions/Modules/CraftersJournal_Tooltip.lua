@@ -88,7 +88,8 @@ local function Lines(itemID)
         shownDE = true
     elseif verdict == "auction" then
         local n = (e.ahN or 0) + (e.ahLater or 0)
-        out[#out + 1] = { ("Sell on the auction house: %d at %s each after the cut"):format(n, Money(e.ahUnit)), 1, 0.82, 0 }
+        out[#out + 1] = { ("Sell on the auction house: %d at %s each after the cut%s"):format(n, Money(e.ahUnit),
+            e.byAuctionator and (" (Auctionator's price - Crafter's Journal said vendor, %s each)"):format(Money(e.vendorUnit)) or ""), 1, 0.82, 0 }
     elseif verdict == "vendor" then
         out[#out + 1] = { ("Sell to a vendor: %d for %s"):format(e.vendorN, Money((e.vendorUnit or 0) * e.vendorN)), 1, 1, 1 }
     end
