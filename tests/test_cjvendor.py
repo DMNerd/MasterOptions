@@ -1,0 +1,81 @@
+# CraftersJournal_VendorSell: at a vendor, what Crafter's Journal's Inventory sends to the vendor whole goes on
+# GearMatic's "always sell" list for that visit and into its sell pass - opt-in (Off by default); never what it keeps
+# some of, puts on the auction house, hasn't priced, nor anything protected; gear only in "Goods and gear", never kept
+# gear; the marks taken off when the vendor closes; /mo cjvendor explains.
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # (run with -I: shared_lua beside this file)
+from shared_lua import module_test, module_source, fake_frames, Checks
+cjv = module_test(sys.argv[1])
+fake_frames(cjv, timers_now=True)
+check = Checks()
+cjv.execute(r'''
+  OUT = {}
+  function print(s) OUT[#OUT + 1] = s end
+  function GetTime() return 100 end
+  -- bag 0, one slot each
+  BAG = {
+    { itemID = 2589, hyperlink = "item:2589", quality = 1, stackCount = 5 },   -- linen: all to the vendor
+    { itemID = 2589, hyperlink = "item:2589", quality = 1, stackCount = 3 },   -- (a second stack of it)
+    { itemID = 2321, hyperlink = "item:2321", quality = 1, stackCount = 8 },   -- thread: keep some for a route
+    { itemID = 2592, hyperlink = "item:2592", quality = 1, stackCount = 4 },   -- wool: auction house
+    { itemID = 4306, hyperlink = "item:4306", quality = 1, stackCount = 2 },   -- silk: no auction price (untested)
+    { itemID = 3300, hyperlink = "item:3300", quality = 0, stackCount = 1 },   -- a grey
+    { itemID = 765,  hyperlink = "item:765",  quality = 1, stackCount = 6 },   -- herb: GearMatic's never-sell
+    { itemID = 2488, hyperlink = "item:2488", quality = 2, stackCount = 1 },   -- a sword (gear)
+    { itemID = 2961, hyperlink = "item:2961", quality = 2, stackCount = 1 },   -- boots (gear, kept: an upgrade)
+    { itemID = 2996, hyperlink = "item:2996", quality = 1, stackCount = 2 },   -- bolt: a shopping list needs it
+  }
+  GEAR = { [2488] = true, [2961] = true }
+  C_Container = {
+    GetContainerNumSlots = function(b) return b == 0 and #BAG or 0 end,
+    GetContainerItemInfo = function(b, s) return b == 0 and BAG[s] or nil end }
+  C_Item = { IsEquippableItem = function(l) return GEAR[tonumber(l:match("%d+"))] == true end }
+  MasterOptions_GearKeeps = function(l) if l == "item:2961" then return true, "Pawn: an upgrade" end return false end
+  E = function(id, t) t.itemID = id; return t end
+  ENTRIES = {
+    E(2589, { count = 8, keep = 0, vendorN = 8, ahN = 0 }),
+    E(2321, { count = 8, keep = 3, vendorN = 5, ahN = 0 }),
+    E(2592, { count = 4, keep = 0, vendorN = 0, ahN = 4 }),
+    E(4306, { count = 2, keep = 0, vendorN = 2, ahN = 0, noAH = true }),
+    E(3300, { count = 1, keep = 0, vendorN = 1, ahN = 0 }),
+    E(765,  { count = 6, keep = 0, vendorN = 6, ahN = 0 }),
+    E(2488, { count = 1, keep = 0, vendorN = 1, ahN = 0 }),
+    E(2961, { count = 1, keep = 0, vendorN = 1, ahN = 0 }),
+    E(2996, { count = 2, keep = 0, vendorN = 2, ahN = 0 }),
+  }
+  CraftersJournal = { db = {}, Inventory = { List = function() return ENTRIES end } }
+  MasterOptions_CraftersJournalKeep = { IsNeeded = function(id) return id == 2996 end }
+  -- GearMatic: Sell junk on, its sell pass and queue
+  PASSES, QUEUE = 0, {}
+  GearMaticDB = { sellIgnore = { [765] = true }, sellMark = { [9999] = true } }
+  GearMatic = { db = { profile = { autoSellJunk = true } },
+    VendorAutomation = { SellJunk = function() PASSES = PASSES + 1 end, _Queue = function() return QUEUE end } }
+  MasterOptionsDB = {}
+  function Marked() local t = {} for id in pairs(GearMaticDB.sellMark) do t[#t + 1] = id end table.sort(t) return table.concat(t, ",") end
+  function Queued() local t = {} for _, q in ipairs(QUEUE) do t[#t + 1] = q.itemID .. "@" .. q.slot end return table.concat(t, ",") end
+''')
+cjv.eval("function(s) local f, e = load(s, '=cjvendor'); if not f then error(e) end; return f end")(module_source(sys.argv[1]))("MasterOptions_CraftersJournal_VendorSell")
+E, L = cjv.eval, cjv.execute
+
+L('Fire("MERCHANT_SHOW")')
+check("Off by default: nothing marked, no sell pass", (E("Marked()"), E("PASSES")), ("9999", 0))
+L('MasterOptionsDB.cjVendorSell = "goods"; Fire("MERCHANT_SHOW")')
+check("Goods: only what goes to the vendor whole - linen (both stacks); not kept-some, auction, unpriced, grey, never-sell, gear, needed",
+      E("Marked()"), "2589,9999")
+check("...GearMatic's sell pass run, the stacks in its queue", (E("PASSES"), E("Queued()")), (1, "2589@1,2589@2"))
+L('Fire("MERCHANT_CLOSED")')
+check("vendor closed: our marks off again, yours kept", E("Marked()"), "9999")
+L('MasterOptionsDB.cjVendorSell = "all"; QUEUE = {}; Fire("MERCHANT_SHOW")')
+check("Goods and gear: the sword too, not the kept boots", E("Marked()"), "2488,2589,9999")
+L('Fire("MERCHANT_CLOSED"); GearMatic.db.profile.autoSellJunk = false; PASSES = 0; Fire("MERCHANT_SHOW")')
+check("GearMatic's Sell junk off: nothing sold", (E("Marked()"), E("PASSES")), ("9999", 0))
+L('GearMatic.db.profile.autoSellJunk = true; Fire("MERCHANT_CLOSED"); OUT = {}; MasterOptions_CraftersJournalVendorSell.Explain()')
+explain = "\n".join(E("table.concat(OUT, '\\n')").split("\n"))
+check("/mo cjvendor: each item, sold or why not",
+      ("item:2589 x8 - |cff40ff40sold" in explain, "keeps some for a route" in explain, "no auction house price" in explain,
+       "GearMatic's never-sell" in explain, "kept gear - Pawn: an upgrade" in explain, "plans need it" in explain),
+      (True, True, True, True, True, True))
+L('GearMaticDB.moSell = { [2589] = true }; GearMaticDB.sellMark[2589] = true; Fire("PLAYER_LOGIN")')
+check("a visit cut short (a disconnect): its marks off at the next login", E("Marked()"), "9999")
+check("no errors", E("ERRS"), 0)
+check.done()

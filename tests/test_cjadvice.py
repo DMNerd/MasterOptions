@@ -31,7 +31,8 @@ lua.execute(r'''
     OnScanComplete = function() end,
   }
   MasterOptions_CraftersJournalKeep = {
-    Need = function(id) return id == 2589 and 40 or 0 end,
+    Need = function(id) return (id == 2589 or id == 4234) and 40 or 0 end,
+    IsNeeded = function(id) return id == 2589 or id == 4234 end,
     Why = function(id) return "your Tailoring route in Crafter's Journal" end,
   }
   C_Item = { GetItemCount = function(id) return id == 2589 and 20 or 0 end }
@@ -72,6 +73,7 @@ check("auction house: the auctioneer", E("Icon(2592)"), "Auctioneer")
 check("disenchant worth more, and you can: the disenchant icon", E("Icon(7000)"), "INV_Enchant_Disenchant")
 check("...you can't disenchant it: its sale instead (vendor's bag)", E("Icon(7001)"), "VendorGossipIcon")
 check("vendor: the vendor's bag - not where the junk coin shows already", (E("Icon(4306)"), E("Icon(4306, true)")), ("VendorGossipIcon", None))
+check("in the bank only (Crafter's Journal's list is the bags): the tick when your plans need it", E("Icon(4234)"), "ReadyCheck-Ready")
 check("never sell (the lock says it) and items it doesn't list: no icon", (E("Icon(6256)"), E("Icon(9999)")), (None, None))
 check("Crafter's Journal's list worked out once for all those slots", E("LISTS"), 1)
 L('Fire("BAG_UPDATE_DELAYED"); Icon(2589)')

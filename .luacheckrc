@@ -16,7 +16,7 @@ files["addons/MasterOptions/Modules/DialogKey_Pawn.lua"] = { ignore = { "122/Que
 globals = {
     "MasterOptionsDB", "MasterOptions_DialogKeyPawnDB", "MasterOptions_DJOpenMapDB", "MasterOptions_GearMaticForeverDB",
     "MasterOptions_CraftersJournalKeep", "MasterOptions_CheapDisenchantsDB", "MasterOptions_CheapDisenchants", "MasterOptions_AuctionHouseTabOverflow",
-    "MasterOptions_CraftersJournalBank", "MasterOptions_CraftersJournalBaganator", "MasterOptions_CraftersJournalTooltip", "MasterOptions_CraftersJournalAuctionator",
+    "MasterOptions_CraftersJournalBank", "MasterOptions_CraftersJournalBaganator", "MasterOptions_CraftersJournalTooltip", "MasterOptions_CraftersJournalAuctionator", "MasterOptions_CraftersJournalVendorSell",
     "MasterOptions_MinimapBorderDB",
     "MasterOptions_Module", "MasterOptions_Modules", "MasterOptions_ErrorLog", "MasterOptions_ReportError",
     "MasterOptions_MinimapBorder",

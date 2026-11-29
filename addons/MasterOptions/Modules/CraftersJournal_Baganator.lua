@@ -9,7 +9,7 @@ MasterOptions_Module("CraftersJournal_Baganator", { "Baganator", "CraftersJourna
 --   * one verdict per slot: while these icons show, GearMatic's three "best gold" badges (vendor $, auction price tag,
 --     disenchant marker - the same verdicts, often disagreeing) stay off, checked at every login
 -- Its answer is worked out for what you carry (Crafter's Journal reads the bags only): the bank's slots show the
--- same item's verdict when you carry some too.
+-- same item's verdict when you carry some too, else the tick when your plans need it (CraftersJournal_Keep).
 
 local S = MasterOptions_Shared
 local _, Check = S.ErrorReporters(ADDON) -- (caught errors to /mo > Problems)
@@ -24,9 +24,15 @@ local ICONS = {
 }
 local WIDGET = "masteroptions_cj_advice"
 
+-- what you carry: its Inventory's verdict; what you don't (the bank's slots): the tick when your Crafter's Journal
+-- plans need it (CraftersJournal_Keep: routes, shopping lists) - its Inventory reads the bags only
 local function Verdict(itemID)
     local bags = S.CraftersJournalBags()
-    return bags and S.CraftersJournalVerdict(bags[itemID]) or nil
+    local v = bags and S.CraftersJournalVerdict(bags[itemID]) or nil
+    if v then return v end
+    local keep = _G.MasterOptions_CraftersJournalKeep
+    if keep and keep.IsNeeded(itemID) then return "keep" end
+    return nil
 end
 
 if api.RegisterCornerWidget then

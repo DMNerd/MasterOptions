@@ -6,6 +6,8 @@ MasterOptions_Module("CraftersJournal_Keep", { "CraftersJournal" }, function(ADD
 -- What's needed (this character's):
 --   * the routes you started (a profession's route locked in: ES:RouteLock / ES:LockedPlan) - the whole route from
 --     your skill, as Crafter's Journal's own inventory counts it (Planner.RouteNeed with keep = true)
+--   * not started, the route you have open in a profession you have (its route view: prof[key].lastRoute), as
+--     Crafter's Journal has it worked out (ES:CachedPlan) - what you're levelling by without pressing Start
 --   * your shopping lists (ES.Shopping.Lists(): what you added from a route, Earn money or the calculator)
 -- Crafter's Journal has no API for other addons: its addon table (the global CraftersJournal) is read, every call
 -- guarded, nothing of it changed. Working a route out is costly, so the answer is kept for a while and worked out
@@ -27,6 +29,24 @@ local function Add(id, n, reason)
     why[id] = why[id] or reason
 end
 
+-- the route you're following in a profession: the one you started; else the one you have open in Crafter's Journal
+-- (its route view: prof[key].lastRoute) when you have the profession - not started, but what you're levelling by.
+-- Only a route it has worked out already (ES:CachedPlan: none is worked out here)
+local function Route(cj, key, data)
+    local okL, locked = pcall(function() return cj:RouteLock(key) and cj:LockedPlan(key) end)
+    if okL and locked then return locked, true end
+    local profs = type(cj.db) == "table" and type(cj.db.prof) == "table" and cj.db.prof
+    local p = profs and profs[key]
+    if not (type(p) == "table" and type(p.lastRoute) == "table") then return nil end
+    if type(cj.CachedPlan) ~= "function" or type(cj.ProfessionTarget) ~= "function" then return nil end
+    local okR, rank, maxRank = pcall(cj.GetProfessionSkill, cj, data.skillLine)
+    if not (okR and rank) then return nil end -- (a profession you haven't got)
+    local okT, to = pcall(cj.ProfessionTarget, cj, key)
+    if not (okT and type(to) == "number") or rank >= to then return nil end
+    local okC, plan = pcall(cj.CachedPlan, cj, key, rank, to, maxRank)
+    return okC and type(plan) == "table" and plan or nil, false
+end
+
 local function FromRoutes(cj)
     local planner = cj.Planner
     if type(cj.PROFESSIONS) ~= "table" or type(cj.RouteLock) ~= "function" or type(cj.LockedPlan) ~= "function"
@@ -34,13 +54,15 @@ local function FromRoutes(cj)
     for _, prof in ipairs(cj.PROFESSIONS) do
         local key = prof.key
         local data = type(cj.Data) == "table" and cj.Data[key]
-        local okP, plan = pcall(function() return cj:RouteLock(key) and cj:LockedPlan(key) end)
-        if okP and plan and type(data) == "table" then
+        local plan, started = nil, false
+        if type(data) == "table" then plan, started = Route(cj, key, data) end
+        if plan then
             local okR, rank = pcall(cj.GetProfessionSkill, cj, data.skillLine)
             local okN, list = pcall(planner.RouteNeed, key, plan, okR and rank or nil, { keep = true })
             if okN and type(list) == "table" then
                 for id, n in pairs(list) do
-                    Add(id, type(n) == "table" and n.need, ("your %s route in Crafter's Journal"):format(key))
+                    Add(id, type(n) == "table" and n.need, started and ("your %s route in Crafter's Journal"):format(key)
+                        or ("your %s route in Crafter's Journal (not started)"):format(key))
                 end
             end
         end

@@ -180,12 +180,46 @@ CHECKS[#CHECKS + 1] = { "leftover entries", function(add)
             gdb.moKeep = nil
         end)
     end
-    if Loaded("GearMatic") and type(gdb) == "table" and type(gdb.moSell) == "table" and next(gdb.moSell) then
-        add("leftover:gmsell", "GearMatic's \"always sell\" list still has items Master Options' Mastercraft VENDOR module added for a vendor visit (retired now).", "Remove", function()
+    -- (moSell: a vendor visit's marks - CraftersJournal_VendorSell's now, Mastercraft_VendorSell's before 2.22.0; taken
+    -- off when the vendor closes, so left only by a visit cut short, or by the retired module)
+    local mf = _G.MerchantFrame
+    local merchant = mf and mf.IsShown and mf:IsShown()
+    if Loaded("GearMatic") and not merchant and type(gdb) == "table" and type(gdb.moSell) == "table" and next(gdb.moSell) then
+        add("leftover:gmsell", "GearMatic's \"always sell\" list still has items Master Options added for one vendor visit (what Crafter's Journal - or before, Mastercraft - said to vendor).", "Remove", function()
             for id in pairs(gdb.moSell) do if gdb.sellMark then gdb.sellMark[id] = nil end end
             gdb.moSell = nil
         end)
     end
+end }
+
+-- Crafter's Journal's own error log (CraftersJournalDB.errorLog: what the game blocked or forbade it, always; its Lua
+-- errors with /cj errors record): the last week's, here with ours - a blocked action can be another addon's taint
+-- (ours too) blamed on it. Clear empties its log (as /cj errors clear); Ignore hides it until a newer one.
+local CJ_ERRORS_DAYS = 7
+CHECKS[#CHECKS + 1] = { "Crafter's Journal errors", function(add)
+    local db = _G.CraftersJournalDB
+    if not (Loaded("CraftersJournal") and type(db) == "table" and type(db.errorLog) == "table") then return end
+    local since, recent, newest = time() - CJ_ERRORS_DAYS * 86400, {}, 0
+    for _, e in ipairs(db.errorLog) do
+        if type(e) == "table" and (tonumber(e.last) or 0) >= since then
+            recent[#recent + 1] = e
+            newest = math.max(newest, tonumber(e.last) or 0)
+        end
+    end
+    if #recent == 0 then return end
+    table.sort(recent, function(a, b) return (a.last or 0) > (b.last or 0) end)
+    local lines = {}
+    for i = 1, math.min(3, #recent) do
+        local e = recent[i]
+        local msg = tostring(e.msg or "?"):gsub("\n.*", "")
+        if #msg > 110 then msg = msg:sub(1, 107) .. "..." end
+        lines[#lines + 1] = ("|cffffd200%s|r: %s%s"):format(tostring(e.kind or "?"), msg,
+            (e.count or 1) > 1 and ("  |cff9d9d9dx" .. e.count .. "|r") or "")
+    end
+    if #recent > 3 then lines[#lines + 1] = ("|cff9d9d9d+%d more|r"):format(#recent - 3) end
+    add("cjerrors:" .. newest, ("Crafter's Journal logged %d error%s this week (/cj errors lists them all; a blocked action can be another addon's doing):\n%s"):format(
+        #recent, #recent == 1 and "" or "s", table.concat(lines, "\n")),
+        "Clear", function() db.errorLog = nil end)
 end }
 
 -- Details in a chat tab: it hooks the game's chat tabs (FCF_SetWindowName, FCF_Close), which Chattynator

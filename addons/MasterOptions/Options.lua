@@ -121,6 +121,20 @@ local OPTIONS = {
             if p then p.AuctionPriceSource = (v == "Auctionator") and "Auctionator" or "auto" end
         end,
     },
+    {
+        -- (MasterOptionsDB.cjVendorSell; Modules\CraftersJournal_VendorSell.lua)
+        kind = "choice", label = "Also sell what Crafter's Journal says to vendor", rec = "Off", since = 46,
+        needs = "MasterOptions_CraftersJournal_VendorSell", choices = { "Goods", "Goods and gear", "Off" },
+        tip = "At a vendor, what Crafter's Journal's Inventory tab says to sell to a vendor is sold by GearMatic with your junk (on its \"always sell\" list for that visit only). Only items it sends to the vendor whole: never what it keeps some of for a route, puts on the auction house (now or later), or hasn't an auction house price for; never the never-sell list, GearMatic's, or what your Crafter's Journal plans need. Goods: materials, potions, food and other non-gear. Goods and gear: gear too, but never Pawn or GearMatic upgrades, set or loadout pieces. Nothing is sold while GearMatic's Sell junk is off. /mo cjvendor says what would be sold, and why not.",
+        get = function()
+            local m = MasterOptionsDB and MasterOptionsDB.cjVendorSell
+            return (m == "all" and "Goods and gear") or (m == "goods" and "Goods") or "Off"
+        end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB.cjVendorSell = (v == "Goods and gear" and "all") or (v == "Goods" and "goods") or nil
+        end,
+    },
 
     { header = "Gathering nodes (ore and herbs)" },
     {
@@ -763,6 +777,8 @@ local MODULES = {
       tip = "What Crafter's Journal's Inventory tab says to do with each item you carry, as an icon in the top-right corner of Baganator's bag slots: a green tick for kept for a route, the disenchant icon when disenchanting is worth more than selling, the auctioneer for the auction house, the vendor's bag for a vendor. Crafter's Journal marks nothing in the bags itself. Shown with Bags > Crafter's Journal advice in bags." },
     { "CraftersJournal_Tooltip", "Crafter's Journal's advice in item tooltips", { "CraftersJournal" }, since = 46,
       tip = "Item tooltips get a Crafter's Journal part: how many the routes you started and your shopping lists need (and how many you carry), what its Inventory tab says to do with what you carry (auction house and for how much, vendor, disenchant, kept), and what it disenchants into at its last scan's prices. Crafter's Journal shows these only in its own window. Nothing is added in a fight." },
+    { "CraftersJournal_VendorSell", "Sell what Crafter's Journal says to vendor (opt-in)", { "CraftersJournal", "GearMatic" }, since = 46,
+      tip = "Lets GearMatic's junk selling also sell what Crafter's Journal's Inventory tab sends to a vendor - only when you pick Goods or Goods and gear under Vendor and bank > Also sell what Crafter's Journal says to vendor (Off by default). Never what it keeps some of, puts on the auction house or hasn't priced, nor anything protected. /mo cjvendor explains each item." },
     { "CraftersJournal_Auctionator", "Crafter's Journal's shopping list into Auctionator", { "CraftersJournal", "Auctionator" }, since = 46,
       tip = "A To Auctionator button over the auction house (next to Crafter's Journal's Shopping list button), and /mo cjlist: what's still to buy on the auction house in Crafter's Journal's shopping list - its started routes' and the lists you saved, how many each, its max price where it has one - becomes Auctionator's shopping list \"Crafter's Journal\" (replaced each time), so Auctionator's Shopping tab searches them all at once. What you buy at a vendor isn't in it." },
     { "CraftersJournal_CheapDisenchants", "Cheap Disenchants at the auction house", { "CraftersJournal" }, since = 45,

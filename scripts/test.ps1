@@ -46,6 +46,7 @@ $tests = @(
     @("CraftersJournal_BankMats (bank buttons)", "test_cjbank.py", @((F "MasterOptions_CraftersJournal_BankMats"))),
     @("CraftersJournal_Baganator + _Tooltip (advice)", "test_cjadvice.py", @((F "MasterOptions_CraftersJournal_Baganator"))),
     @("CraftersJournal_Auctionator (shopping list)", "test_cjauctionator.py", @((F "MasterOptions_CraftersJournal_Auctionator"))),
+    @("CraftersJournal_VendorSell (opt-in)", "test_cjvendor.py", @((F "MasterOptions_CraftersJournal_VendorSell"))),
     @("CraftersJournal_CheapDisenchants", "test_cheapde.py", @((F "MasterOptions_CraftersJournal_CheapDisenchants"))),
     @("AuctionHouse_TabOverflow (More tab)", "test_ahtaboverflow.py", @((F "MasterOptions_AuctionHouse_TabOverflow")))
 )

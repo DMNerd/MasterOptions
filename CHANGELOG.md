@@ -9,6 +9,23 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- **Sell what Crafter's Journal says to vendor, opt-in** (new module CraftersJournal_VendorSell; Vendor and bank >
+  "Also sell what Crafter's Journal says to vendor", Off by default). At a vendor, GearMatic's junk selling also sells
+  what Crafter's Journal's Inventory tab sends to a vendor:
+  - Only items it sends there whole. Never anything it keeps some of for a route, puts on the auction house, or has
+    no auction house price for.
+  - Never the never-sell list, GearMatic's never-sell list, or what your Crafter's Journal plans need.
+  - Goods means no gear. Goods and gear adds gear, but never upgrades, set pieces or loadout pieces.
+  - `/mo cjvendor` explains each item.
+- **Crafter's Journal's errors in Problems.** /mo > Problems shows what Crafter's Journal logged this week. These
+  are actions the game blocked for it, which can be another addon's doing (ours too). Clear empties its log.
+- **The route you're viewing in Crafter's Journal counts as needed, even when you haven't pressed Start.** That's
+  the route open in a profession you have. Its materials are kept from selling and deletion, get the tick in the
+  bags, and show in the tooltip as "Your Leatherworking route (not started) needs ...". Before, only started routes
+  counted, as in Crafter's Journal's own Inventory.
+- **Bag icons in Baganator's bank too.** An item you only have in the bank gets the tick when your Crafter's
+  Journal plans need it. Crafter's Journal's other verdicts (auction house, vendor, disenchant) cover your bags only.
+
 - **DeleteCheapestItem's auction prices** (Vendor and bank). DeleteCheapestItem 1.12.0 lets you choose where it
   gets auction prices. This row sets that choice:
   - **Auctionator**, the recommended choice and set once for every character: Auctionator's prices, the same ones
@@ -57,6 +74,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
     don't have it
 
   Crafter's Journal shows these only in its own window. Nothing is added in a fight.
+
+### Fixed
+
+- **The errors window (Problems > Copy) was see-through.** The /mo window and its rows showed through the text, and
+  the rows' buttons drew over it. It now has a solid background and sits above the /mo window.
 
 ## [2.22.0] - 2026-11-29
 

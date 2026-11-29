@@ -10,6 +10,17 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased (after 2.22.0):
 
+- [ ] **A route you haven't started**: with Leatherworking's route open in Crafter's Journal (no Start pressed), hover
+      Heavy Leather. The tooltip says "Your Leatherworking route (not started) needs N (you carry M, B in the bank)",
+      and it has the tick in the bags and in Baganator's bank view.
+- [ ] **Sell what Crafter's Journal says to vendor**: set Vendor and bank > Also sell ... to Goods, then visit a
+      vendor.
+  - GearMatic sells, with your junk, what Crafter's Journal's Inventory sends to a vendor whole.
+  - Route materials, auction house items and never-sell items stay.
+  - `/mo cjvendor` lists each item and why it is or isn't sold.
+  - After the visit, GearMatic's "always sell" list has none of them left.
+- [ ] **Problems > Copy**: the errors window is solid, above /mo, and its text is readable.
+
 - [ ] **To Auctionator** (with something on Crafter's Journal's shopping list): open the auction house. A "To
       Auctionator" button sits left of Crafter's Journal's "Shopping list" button and doesn't overlap Auctionator's
       or Crafter's Journal's buttons.

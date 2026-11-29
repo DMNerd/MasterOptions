@@ -365,6 +365,9 @@ CraftersJournal|function|function ES:RouteLock(profKey)|CraftersJournal_Keep.lua
 CraftersJournal|function|function ES:LockedPlan(profKey)|CraftersJournal_Keep.lua
 CraftersJournal|function|function Planner.RouteNeed(profKey, plan, level, opts)|CraftersJournal_Keep.lua ({ keep = true }: the whole route)
 CraftersJournal|function|function ES:GetProfessionSkill(skillLine)|CraftersJournal_Keep.lua
+CraftersJournal|function|function ES:CachedPlan(profKey, from, to, cap)|CraftersJournal_Keep.lua (the route you have open, not started)
+CraftersJournal|function|function ES:ProfessionTarget(profKey)|CraftersJournal_Keep.lua
+CraftersJournal|config-key|lastRoute|CraftersJournal_Keep.lua (prof[key].lastRoute: its route view)
 CraftersJournal|literal|ES.PROFESSIONS = {|CraftersJournal_Keep.lua
 CraftersJournal|function|function Shopping.Lists()|CraftersJournal_Keep.lua (shopping lists: items { itemID, need })
 CraftersJournal|literal|ES.db.neverSell[itemID] = true|NeverSell.lua (CraftersJournalDB.neverSell; false = a tool you sell)
@@ -380,5 +383,11 @@ CraftersJournal|function|function Shopping.Status()|CraftersJournal_Auctionator.
 CraftersJournal|literal|s.items[#s.items + 1] = { it = it, bought = have[i], left = missing,|CraftersJournal_Auctionator.lua
 CraftersJournal|literal|ES.ahListButton = listButton|CraftersJournal_Auctionator.lua (the button beside it)
 CraftersJournal|function|function ES:DataItemName(itemID)|CraftersJournal_Auctionator.lua (a name the game hasn't sent)
+CraftersJournal|literal|if n > 0 and not it.bound and not poor and not (entry and entry.minUnit) then e.noAH = true end|CraftersJournal_VendorSell.lua (unpriced: not sold for you)
+CraftersJournal|literal|e.riskyAH, e.ahNet = true, net|CraftersJournal_VendorSell.lua
+CraftersJournal|function|function ES:RecordError(kind, msg, stack)|Problems.lua (its errorLog: { kind, msg, count, last })
+GearMatic|function|function VA.SellJunk()|CraftersJournal_VendorSell.lua (its sell pass)
+GearMatic|function|function VA._Queue() return queue end|CraftersJournal_VendorSell.lua
+GearMatic|literal|GearMaticDB.sellMark = GearMaticDB.sellMark or {}|CraftersJournal_VendorSell.lua (its "always sell" list)
 Auctionator|function|function Auctionator.API.v1.CreateShoppingList(callerID, name, searchStrings)|CraftersJournal_Auctionator.lua
 Auctionator|function|function Auctionator.API.v1.ConvertToSearchString(callerID, term)|CraftersJournal_Auctionator.lua

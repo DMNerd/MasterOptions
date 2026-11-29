@@ -12,12 +12,18 @@ lua.execute(r'''
   function MasterOptions_ReportError() ERRS = ERRS + 1 end
   ROUTES = 0
   CraftersJournal = {
-    PROFESSIONS = { { key = "Tailoring" }, { key = "Cooking" } },
-    Data = { Tailoring = { skillLine = 197 }, Cooking = { skillLine = 185 } },
+    PROFESSIONS = { { key = "Tailoring" }, { key = "Cooking" }, { key = "Leatherworking" } },
+    Data = { Tailoring = { skillLine = 197 }, Cooking = { skillLine = 185 }, Leatherworking = { skillLine = 165 } },
+    -- Leatherworking: not started, its route open in Crafter's Journal (lastRoute) and worked out (CachedPlan);
+    -- Cooking: a route open too, but not a profession you have
+    db = { prof = { Leatherworking = { lastRoute = { reached = 225 } }, Cooking = { lastRoute = {} } } },
+    ProfessionTarget = function(self, key) return 225 end,
+    CachedPlan = function(self, key, from, to, cap) if key == "Leatherworking" and from == 177 and to == 225 then return { prof = key } end end,
     RouteLock = function(self, key) return key == "Tailoring" and { started = 1 } or nil end,
     LockedPlan = function(self, key) return { prof = key } end,
-    GetProfessionSkill = function(self, line) return line == 197 and 50 or nil end,
+    GetProfessionSkill = function(self, line) if line == 197 then return 50, 75 elseif line == 165 then return 177, 225 end end,
     Planner = { RouteNeed = function(key, plan, level, opts)
+      if key == "Leatherworking" then return level == 177 and opts.keep == true and { [4234] = { need = 60 } } or {} end
       ROUTES = ROUTES + 1
       if opts.keep ~= true or level ~= 50 then return {} end
       return { [2589] = { need = 40 }, [2320] = { need = 0 } } end },
@@ -33,6 +39,8 @@ check("...why", E(K + ".Why(2589)"), "your Tailoring route in Crafter's Journal"
 check("a shopping list's material needed, its list named", (E(K + ".IsNeeded(2592)"), E(K + ".Why(2592)")), (True, 'your shopping list "Earn money"'))
 check("none left to make (0): not needed; something else: not needed", (E(K + ".IsNeeded(2320)"), E(K + ".IsNeeded(4306)")), (False, False))
 check("a profession without a started route isn't worked out", E("ROUTES"), 1)
+check("a route not started but open in a profession you have (what you level by): needed, said so",
+      (E(K + ".Need(4234)"), E(K + ".Why(4234)")), (60, "your Leatherworking route in Crafter's Journal (not started)"))
 L(K + '.IsNeeded(2589); NOW = NOW + 10; ' + K + '.IsNeeded(2592)')
 check("asked again soon: the same answer, not worked out again", E("ROUTES"), 1)
 L('NOW = NOW + 31; ' + K + '.IsNeeded(2589)')
