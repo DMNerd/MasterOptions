@@ -49,6 +49,17 @@ local function GearStays(link, bag, slot, itemID)
     return S.GearMaticKeeps(link, bag, slot, itemID)
 end
 
+-- Auctionator's price for an item (copper; nil: none) - what's worth more on the auction house isn't vendored, whatever
+-- Crafter's Journal weighed (its own scan, its market signals)
+local function AuctionatorPrice(itemID)
+    local a = _G.Auctionator
+    local api = type(a) == "table" and type(a.API) == "table" and a.API.v1
+    local get = type(api) == "table" and api.GetAuctionPriceByItemID
+    if type(get) ~= "function" then return nil end
+    local ok, p = pcall(get, "Master Options", itemID)
+    return ok and type(p) == "number" and p > 0 and p or nil
+end
+
 -- one item of the bags (Crafter's Journal's entry e, a slot of it): sold? - and why not
 local function Sells(e, bag, slot, info)
     if not e then return false, "Crafter's Journal doesn't say to sell it" end
@@ -60,6 +71,10 @@ local function Sells(e, bag, slot, info)
     if e.noAH then return false, "no auction house price in Crafter's Journal's scan (not compared)" end
     if e.riskyAH then return false, "the auction house may pay more (Crafter's Journal: risky)" end
     if e.vendorN < (e.count or 0) then return false, "not all of them go to the vendor" end
+    local auc = AuctionatorPrice(e.itemID)
+    if auc and auc > (e.vendorUnit or 0) then
+        return false, ("Auctionator prices it above the vendor (%s each)"):format(S.Money(auc))
+    end
     local gdb = S.GearMaticDB()
     if gdb and type(gdb.sellIgnore) == "table" and gdb.sellIgnore[e.itemID] then return false, "on GearMatic's never-sell list" end
     local keep = _G.MasterOptions_CraftersJournalKeep

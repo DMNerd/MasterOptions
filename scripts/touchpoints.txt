@@ -387,6 +387,8 @@ CraftersJournal|literal|if n > 0 and not it.bound and not poor and not (entry an
 CraftersJournal|literal|e.riskyAH, e.ahNet = true, net|CraftersJournal_VendorSell.lua
 CraftersJournal|function|function ES:RecordError(kind, msg, stack)|Problems.lua (its errorLog: { kind, msg, count, last })
 GearMatic|function|function VA.SellJunk()|CraftersJournal_VendorSell.lua (its sell pass)
+Baganator|literal|<Button parentKey="DepositReagentsButton"|CraftersJournal_BankMats.lua (Take mats beside it)
+Auctionator|function|function Auctionator.API.v1.GetAuctionPriceByItemID(callerID, itemID)|CraftersJournal_VendorSell.lua (above the vendor: not sold)
 GearMatic|function|function VA._Queue() return queue end|CraftersJournal_VendorSell.lua
 GearMatic|literal|GearMaticDB.sellMark = GearMaticDB.sellMark or {}|CraftersJournal_VendorSell.lua (its "always sell" list)
 Auctionator|function|function Auctionator.API.v1.CreateShoppingList(callerID, name, searchStrings)|CraftersJournal_Auctionator.lua

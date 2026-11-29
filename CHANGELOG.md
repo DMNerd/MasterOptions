@@ -13,7 +13,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   "Also sell what Crafter's Journal says to vendor", Off by default). At a vendor, GearMatic's junk selling also sells
   what Crafter's Journal's Inventory tab sends to a vendor:
   - Only items it sends there whole. Never anything it keeps some of for a route, puts on the auction house, or has
-    no auction house price for.
+    no auction house price for, nor anything Auctionator prices above what the vendor pays.
   - Never the never-sell list, GearMatic's never-sell list, or what your Crafter's Journal plans need.
   - Goods means no gear. Goods and gear adds gear, but never upgrades, set pieces or loadout pieces.
   - `/mo cjvendor` explains each item.
@@ -47,14 +47,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   the list is read from it, the same as from Auctionator's scans. With the tab closed this happens in the background,
   and the heads-up comes in chat. Right after another read it isn't read again, because Crafter's Journal reading
   Auctionator's scan has the same auctions.
-- **Store mats and Take mats at the bank, back for Crafter's Journal** (new module CraftersJournal_BankMats). Two
-  buttons appear under the bank window (the game's or Baganator's) while the bank is open. They move what the
-  routes you started and your shopping lists in Crafter's Journal still need:
-  - Store mats puts those materials into the bank. Anything beyond what the plans need stays in your bags, to be
-    sold.
-  - Take mats brings back what the plans need and you don't carry.
-  - A stack is split when only part of it goes.
-  - The buttons sit above the action bars, so a bank window near the bottom of the screen no longer hides them.
+- **Take mats at the bank, back for Crafter's Journal** (new module CraftersJournal_BankMats). While the bank is
+  open, a Take mats button takes out what your Crafter's Journal plans still need and you don't carry: the routes
+  you started or have open, and your shopping lists. A stack is split when only part of it goes.
+  - With Baganator, the button sits in the bank window's bottom bar, right of Deposit Reagents. With the game's
+    bank window, it sits under the window, above the action bars.
+  - The old Store mats button isn't back: Deposit Reagents already puts materials away.
 - **Crafter's Journal's advice in Baganator's bags** (new module CraftersJournal_Baganator, and the Bags row
   "Crafter's Journal advice in bags"). An icon in the top-right corner of a bag slot says what Crafter's Journal's
   Inventory tab says to do with that item:

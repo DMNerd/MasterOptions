@@ -1,16 +1,13 @@
 -- Master Options module: runs when Crafter's Journal is loaded.
 MasterOptions_Module("CraftersJournal_BankMats", { "CraftersJournal" }, function(ADDON)
 
--- Crafter's Journal's materials into and out of the bank: two buttons under the bank window (the game's or
--- Baganator's) while the bank is open. Crafter's Journal itself does nothing at the bank (it reads your bags only).
+-- Crafter's Journal's materials out of the bank: a Take mats button in the bank window while the bank is open -
+-- beside Baganator's Deposit Reagents (in its bottom bar), else under the window (the game's). Crafter's Journal itself
+-- does nothing at the bank (it reads your bags only). Putting materials away is Deposit Reagents' job.
 --
--- How many of each item: what the routes you started and your shopping lists there still need, from your skill
--- (CraftersJournal_Keep's reading of them: the whole route, not just the step you're on).
---   Store mats   what they need, of what you carry: into the bank, up to what they need less what's in the bank
---                already (more than that stays in your bags - Crafter's Journal's Inventory offers it for selling)
---   Take mats    what they need and you don't carry, out of the bank
--- Never stored: what the open bank tab can't take (bound items in the account bank). A stack at a time (split when
--- only part of it goes), stopping when the bank or your bags are full, the bank closes or a fight starts.
+-- How many of each item: what your Crafter's Journal plans still need (CraftersJournal_Keep's reading: the routes you
+-- started or have open, the shopping lists, the whole route from your skill) less what you carry. A stack at a time
+-- (split when only part of it goes), stopping when your bags are full, the bank closes or a fight starts.
 
 local numSlots = C_Container.GetContainerNumSlots
 local slotInfo = C_Container.GetContainerItemInfo
@@ -34,6 +31,15 @@ local function BankWindow()
             local f = _G["Baganator_" .. view .. "ViewBankViewFrame" .. skin]
             if type(f) == "table" and f.IsVisible and f:IsVisible() then return f end
         end
+    end
+end
+
+-- Baganator's Deposit Reagents button, shown in the bank window's bottom bar (on the view open in it)
+local function DepositButton(win)
+    if not (win and win.GetChildren) then return nil end
+    for _, child in ipairs({ win:GetChildren() }) do
+        local b = type(child) == "table" and child.DepositReagentsButton
+        if type(b) == "table" and b.IsVisible and b:IsVisible() then return b end
     end
 end
 
@@ -62,13 +68,6 @@ local function BankBags(bankType)
     return bags
 end
 
-local function Allowed(bankType, bag, slot)
-    local allowed = C_Bank and C_Bank.IsItemAllowedInBankType
-    if not (allowed and bankType ~= nil and ItemLocation and ItemLocation.CreateFromBagAndSlot) then return true end
-    local ok, yes = pcall(allowed, bankType, ItemLocation:CreateFromBagAndSlot(bag, slot))
-    return not ok or yes ~= false
-end
-
 local function BagIDs()
     local out = {}
     for bag = 0, (NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4) do out[#out + 1] = bag end
@@ -78,32 +77,25 @@ end
 ---------------------------------------------------------------------------
 -- How many of each item
 ---------------------------------------------------------------------------
-local function Count(itemID, withBank)
+local function BagCount(itemID)
     local count = (C_Item and C_Item.GetItemCount) or GetItemCount
-    return count and count(itemID, withBank) or 0
+    return count and count(itemID, false) or 0
 end
-local function BagCount(itemID) return Count(itemID, false) end
-local function BankCount(itemID) return math.max(0, Count(itemID, true) - Count(itemID, false)) end
 
 local function Keep() return _G.MasterOptions_CraftersJournalKeep end
-local function Need(itemID)
-    local k = Keep()
-    return k and k.Need(itemID) or 0
-end
 
--- into the bank, of `inBags`: up to what's needed, less what's there already
-local function HowManyIn(need, inBags, inBank) return math.max(0, math.min(inBags, need - inBank)) end
 -- out of the bank, of `inBank`: what's needed and not carried
 local function HowManyOut(need, inBank, inBags) return math.max(0, math.min(inBank, need - inBags)) end
 
--- the items in `bags`: { { itemID, count, slots = { { bag, slot } } } } - `leave(id, bag, slot)` true: not that one
-local function Gather(bags, leave)
+-- the bank's items with how many to take: { { itemID, count, want, slots = { { bag, slot } } } }
+local function TakeList(bankType)
+    local k = Keep()
     local byID, order = {}, {}
-    for _, bag in ipairs(bags) do
+    for _, bag in ipairs(BankBags(bankType)) do
         for slot = 1, (numSlots(bag) or 0) do
             local info = slotInfo(bag, slot)
             local id = info and info.itemID
-            if id and not (leave and leave(id, bag, slot)) then
+            if id then
                 local e = byID[id]
                 if not e then e = { itemID = id, count = 0, slots = {} }; byID[id] = e; order[#order + 1] = e end
                 e.count = e.count + (info.stackCount or 1)
@@ -111,27 +103,13 @@ local function Gather(bags, leave)
             end
         end
     end
-    return order
-end
-
-local function Wanted(items, howMany)
     local out = {}
-    for _, e in ipairs(items) do
-        local need = Need(e.itemID)
-        e.want = need > 0 and howMany(need, e.count, e.itemID) or 0
+    for _, e in ipairs(order) do
+        local need = k.Need(e.itemID)
+        e.want = need > 0 and HowManyOut(need, e.count, BagCount(e.itemID)) or 0
         if e.want > 0 then out[#out + 1] = e end
     end
     return out
-end
-
-local function StoreList(bankType)
-    return Wanted(Gather(BagIDs(), function(_, bag, slot) return not Allowed(bankType, bag, slot) end),
-        function(need, count, id) return HowManyIn(need, count, BankCount(id)) end)
-end
-
-local function TakeList(bankType)
-    return Wanted(Gather(BankBags(bankType)),
-        function(need, count, id) return HowManyOut(need, count, BagCount(id)) end)
 end
 
 -- where `n` of an item can go in `bags`: a free slot (in a bag that takes anything), or a stack of it with room
@@ -161,19 +139,18 @@ end
 local bankOpen, run = false, 0
 local function Say(text) print("|cff4da6ffMaster Options|r: " .. text) end
 
-local function Move(list, toBank, bankType)
+local function Move(list)
     run = run + 1 -- (one move at a time: a running one stops)
     local me, moved, full = run, 0, false
-    local into = toBank and BankBags(bankType) or BagIDs()
+    local into = BagIDs()
     local function Done()
-        local where = toBank and "into your bank" or "out of your bank"
         if moved > 0 then
-            Say(("moved %d item%s your Crafter's Journal plans need %s%s."):format(moved, moved == 1 and "" or "s", where,
-                full and (toBank and " - your bank is full" or " - your bags are full") or ""))
+            Say(("took %d item%s your Crafter's Journal plans need out of your bank%s."):format(moved, moved == 1 and "" or "s",
+                full and " - your bags are full" or ""))
         elseif full then
-            Say(toBank and "your bank is full - nothing moved." or "your bags are full - nothing moved.")
+            Say("your bags are full - nothing taken.")
         else
-            Say(("nothing your Crafter's Journal plans need to move %s."):format(where))
+            Say("nothing your Crafter's Journal plans need is in your bank (or you carry it already).")
         end
     end
     local function Step()
@@ -188,8 +165,7 @@ local function Move(list, toBank, bankType)
         local bag, slot = Spot(into, e.itemID, n)
         if not bag then full = true; return Done() end
         if n == (info.stackCount or 1) then
-            -- (the whole stack: the game puts it away, stacking it with what's there)
-            if toBank then useItem(from.bag, from.slot, nil, bankType, false) else useItem(from.bag, from.slot) end
+            useItem(from.bag, from.slot) -- (the whole stack: the game puts it in your bags)
             table.remove(e.slots, 1)
         else
             split(from.bag, from.slot, n) -- (part of it: split off, put down)
@@ -202,53 +178,41 @@ local function Move(list, toBank, bankType)
     Step()
 end
 
--- a button's action: not in a fight, not with something on the cursor (it would be put down somewhere)
-local function Ready()
-    if not bankOpen then return false end
-    if InCombatLockdown and InCombatLockdown() then Say("not in a fight.") return false end
-    if CursorHasItem and CursorHasItem() then Say("put down what you're holding first.") return false end
-    if not Keep() then Say("turn on the module CraftersJournal_Keep (/mo > Modules) - it reads what your plans need.") return false end
-    return true
-end
-
-local function Store()
-    if not Ready() then return end
-    local k = Keep(); if k.Refresh then k.Refresh() end
-    local bankType = BankType()
-    Move(StoreList(bankType), true, bankType)
-end
-
+-- not in a fight, not with something on the cursor (it would be put down somewhere)
 local function Take()
-    if not Ready() then return end
-    local k = Keep(); if k.Refresh then k.Refresh() end
-    local bankType = BankType()
-    Move(TakeList(bankType), false, bankType)
+    if not bankOpen then return end
+    if InCombatLockdown and InCombatLockdown() then Say("not in a fight.") return end
+    if CursorHasItem and CursorHasItem() then Say("put down what you're holding first.") return end
+    local k = Keep()
+    if not k then Say("turn on the module CraftersJournal_Keep (/mo > Modules) - it reads what your plans need.") return end
+    if k.Refresh then k.Refresh() end
+    Move(TakeList(BankType()))
 end
 
 ---------------------------------------------------------------------------
--- The buttons: under the bank window, while the bank is open
+-- The button: beside Deposit Reagents (Baganator), else under the bank window
 ---------------------------------------------------------------------------
--- (Baganator's bank window doesn't set a strata: MEDIUM, as the action bars - under a window near the screen's
--- bottom the buttons were behind the action bar, so they go at least to HIGH)
+-- (under a window - the game's - it goes at least to HIGH: a bank window near the screen's bottom had it behind the
+-- action bar)
 local STRATA = { BACKGROUND = 1, LOW = 2, MEDIUM = 3, HIGH = 4, DIALOG = 5, FULLSCREEN = 6, FULLSCREEN_DIALOG = 7, TOOLTIP = 8 }
 local function Strata(win)
     local s = win.GetFrameStrata and win:GetFrameStrata()
     return (STRATA[s] or 0) >= STRATA.HIGH and s or "HIGH"
 end
 
-local buttons
-local function Button(name, label, action, lines)
-    local b = CreateFrame("Button", name, UIParent, "UIPanelButtonTemplate")
+local button
+local function MakeButton()
+    local b = CreateFrame("Button", "MasterOptionsTakeMats", UIParent, "UIPanelButtonTemplate")
     b:SetSize(100, 22)
-    b:SetText(label)
+    b:SetText("Take mats")
     b:SetScript("OnClick", function()
         GameTooltip:Hide()
-        Check(label, pcall(action))
+        Check("Take mats", pcall(Take))
     end)
     b:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:AddLine(label, 1, 0.82, 0)
-        for _, l in ipairs(lines) do GameTooltip:AddLine(l, 1, 1, 1, true) end
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("Take mats", 1, 0.82, 0)
+        GameTooltip:AddLine("What your Crafter's Journal plans still need - the routes you started or have open, and your shopping lists - out of the bank: only as many as you don't carry already.", 1, 1, 1, true)
         GameTooltip:AddLine("Master Options - Crafter's Journal's plans", 0.5, 0.5, 0.5)
         GameTooltip:Show()
     end)
@@ -256,33 +220,34 @@ local function Button(name, label, action, lines)
     return b
 end
 
-local function ShowButtons(tries)
+local function ShowButton(tries)
     local win = BankWindow()
     if not win then
         -- (the bank window not up yet: a bag addon slower to show it) - try again, a few times
         tries = tries or 0
         if bankOpen and tries < 4 then
-            C_Timer.After(0.5, function() Check("the bank buttons", pcall(ShowButtons, tries + 1)) end)
+            C_Timer.After(0.5, function() Check("the Take mats button", pcall(ShowButton, tries + 1)) end)
         end
         return
     end
-    if not buttons then
-        local take = Button("MasterOptionsTakeMats", "Take mats", Take, {
-            "What the routes you started and your shopping lists in Crafter's Journal still need, out of the bank - only as many as you don't carry already." })
-        local store = Button("MasterOptionsStoreMats", "Store mats", Store, {
-            "What the routes you started and your shopping lists in Crafter's Journal still need, into the bank - more than they need stays in your bags, to be sold." })
-        buttons = { take = take, store = store } -- (only once they're whole)
+    button = button or MakeButton()
+    button:ClearAllPoints()
+    local dep = DepositButton(win)
+    if dep then
+        -- (in the bank window's bottom bar, right of Deposit Reagents, over the window)
+        button:SetParent(dep:GetParent() or win)
+        button:SetPoint("LEFT", dep, "RIGHT", 4, 0)
+        button:SetFrameStrata(dep.GetFrameStrata and dep:GetFrameStrata() or Strata(win))
+        if dep.GetFrameLevel and button.SetFrameLevel then button:SetFrameLevel((dep:GetFrameLevel() or 0) + 1) end
+    else
+        button:SetParent(UIParent)
+        button:SetPoint("TOPRIGHT", win, "BOTTOMRIGHT", 0, -2)
+        button:SetFrameStrata(Strata(win))
     end
-    local strata = Strata(win)
-    buttons.take:ClearAllPoints()
-    buttons.take:SetPoint("TOPRIGHT", win, "BOTTOMRIGHT", 0, -2)
-    buttons.store:ClearAllPoints()
-    buttons.store:SetPoint("TOPRIGHT", buttons.take, "TOPLEFT", -4, 0)
-    for _, b in pairs(buttons) do b:SetFrameStrata(strata); b:Show() end
+    button:Show()
 end
-local function HideButtons() if buttons then for _, b in pairs(buttons) do b:Hide() end end end
 
-MasterOptions_CraftersJournalBank = { Take = Take, Store = Store, HowManyIn = HowManyIn, HowManyOut = HowManyOut } -- (for the tests)
+MasterOptions_CraftersJournalBank = { Take = Take, HowManyOut = HowManyOut } -- (for the tests)
 
 local f = CreateFrame("Frame")
 f:RegisterEvent("BANKFRAME_OPENED")
@@ -291,11 +256,11 @@ f:SetScript("OnEvent", function(_, event)
     if event == "BANKFRAME_OPENED" then
         bankOpen = true
         -- (after the bank window - Baganator's too - is up)
-        C_Timer.After(0.8, function() Check("the bank buttons", pcall(ShowButtons)) end)
+        C_Timer.After(0.8, function() Check("the Take mats button", pcall(ShowButton)) end)
     else
         bankOpen = false
         run = run + 1
-        HideButtons()
+        if button then button:Hide() end
     end
 end)
 end)

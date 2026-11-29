@@ -36,11 +36,11 @@ Unreleased (after 2.22.0):
       DeleteCheapestItem's own options say Auction price source: Auctionator. Its button's tooltip shows "Use
       auction prices from Auctionator". Switch to Automatic and `/reload`: its dropdown shows Automatic.
 
-- [ ] **Store mats / Take mats at the bank** (with a started route in Crafter's Journal): open the bank. Both
-      buttons are under the bank window's bottom right, in front of the action bar.
-  - Store mats: the route's materials go into the bank, and chat says how many.
-  - Take mats: they come back, no more than the route needs.
-  - Close the bank: the buttons go.
+- [ ] **Take mats at the bank** (with a route open in Crafter's Journal): open the bank. In Baganator's bank window,
+      Take mats sits in the bottom bar right of Deposit Reagents, the same height, nothing overlapping.
+  - Click it: the route's materials you don't carry come out, and chat says how many.
+  - On another character's bank view, or the account bank tab, the button isn't in the way.
+  - Close the bank: the button goes.
 - [ ] **Crafter's Journal icons in bags**: turn on /mo > Bags > Crafter's Journal advice in bags, then `/reload`.
   - A route material shows a green tick.
   - Items that Crafter's Journal's Inventory tab sells on the auction house show the auctioneer, vendor items the

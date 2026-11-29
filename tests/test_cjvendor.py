@@ -24,6 +24,7 @@ cjv.execute(r'''
     { itemID = 2488, hyperlink = "item:2488", quality = 2, stackCount = 1 },   -- a sword (gear)
     { itemID = 2961, hyperlink = "item:2961", quality = 2, stackCount = 1 },   -- boots (gear, kept: an upgrade)
     { itemID = 2996, hyperlink = "item:2996", quality = 1, stackCount = 2 },   -- bolt: a shopping list needs it
+    { itemID = 4234, hyperlink = "item:4234", quality = 1, stackCount = 3 },   -- leather: Auctionator pays more
   }
   GEAR = { [2488] = true, [2961] = true }
   C_Container = {
@@ -33,7 +34,7 @@ cjv.execute(r'''
   MasterOptions_GearKeeps = function(l) if l == "item:2961" then return true, "Pawn: an upgrade" end return false end
   E = function(id, t) t.itemID = id; return t end
   ENTRIES = {
-    E(2589, { count = 8, keep = 0, vendorN = 8, ahN = 0 }),
+    E(2589, { count = 8, keep = 0, vendorN = 8, ahN = 0, vendorUnit = 10 }),
     E(2321, { count = 8, keep = 3, vendorN = 5, ahN = 0 }),
     E(2592, { count = 4, keep = 0, vendorN = 0, ahN = 4 }),
     E(4306, { count = 2, keep = 0, vendorN = 2, ahN = 0, noAH = true }),
@@ -42,6 +43,7 @@ cjv.execute(r'''
     E(2488, { count = 1, keep = 0, vendorN = 1, ahN = 0 }),
     E(2961, { count = 1, keep = 0, vendorN = 1, ahN = 0 }),
     E(2996, { count = 2, keep = 0, vendorN = 2, ahN = 0 }),
+    E(4234, { count = 3, keep = 0, vendorN = 3, ahN = 0, vendorUnit = 15 }),
   }
   CraftersJournal = { db = {}, Inventory = { List = function() return ENTRIES end } }
   MasterOptions_CraftersJournalKeep = { IsNeeded = function(id) return id == 2996 end }
@@ -51,6 +53,7 @@ cjv.execute(r'''
   GearMatic = { db = { profile = { autoSellJunk = true } },
     VendorAutomation = { SellJunk = function() PASSES = PASSES + 1 end, _Queue = function() return QUEUE end } }
   MasterOptionsDB = {}
+  Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function(_, id) return ({ [4234] = 60, [2589] = 5 })[id] end } } }
   function Marked() local t = {} for id in pairs(GearMaticDB.sellMark) do t[#t + 1] = id end table.sort(t) return table.concat(t, ",") end
   function Queued() local t = {} for _, q in ipairs(QUEUE) do t[#t + 1] = q.itemID .. "@" .. q.slot end return table.concat(t, ",") end
 ''')
@@ -60,7 +63,7 @@ E, L = cjv.eval, cjv.execute
 L('Fire("MERCHANT_SHOW")')
 check("Off by default: nothing marked, no sell pass", (E("Marked()"), E("PASSES")), ("9999", 0))
 L('MasterOptionsDB.cjVendorSell = "goods"; Fire("MERCHANT_SHOW")')
-check("Goods: only what goes to the vendor whole - linen (both stacks); not kept-some, auction, unpriced, grey, never-sell, gear, needed",
+check("Goods: only what goes to the vendor whole - linen (both stacks; Auctionator pays less); not kept-some, auction, unpriced, grey, never-sell, gear, needed, nor what Auctionator prices above the vendor",
       E("Marked()"), "2589,9999")
 check("...GearMatic's sell pass run, the stacks in its queue", (E("PASSES"), E("Queued()")), (1, "2589@1,2589@2"))
 L('Fire("MERCHANT_CLOSED")')
@@ -73,8 +76,8 @@ L('GearMatic.db.profile.autoSellJunk = true; Fire("MERCHANT_CLOSED"); OUT = {}; 
 explain = "\n".join(E("table.concat(OUT, '\\n')").split("\n"))
 check("/mo cjvendor: each item, sold or why not",
       ("item:2589 x8 - |cff40ff40sold" in explain, "keeps some for a route" in explain, "no auction house price" in explain,
-       "GearMatic's never-sell" in explain, "kept gear - Pawn: an upgrade" in explain, "plans need it" in explain),
-      (True, True, True, True, True, True))
+       "GearMatic's never-sell" in explain, "kept gear - Pawn: an upgrade" in explain, "plans need it" in explain, "Auctionator prices it above the vendor" in explain),
+      (True, True, True, True, True, True, True))
 L('GearMaticDB.moSell = { [2589] = true }; GearMaticDB.sellMark[2589] = true; Fire("PLAYER_LOGIN")')
 check("a visit cut short (a disconnect): its marks off at the next login", E("Marked()"), "9999")
 check("no errors", E("ERRS"), 0)

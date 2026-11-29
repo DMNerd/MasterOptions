@@ -9,7 +9,9 @@ FR, TM, PRINTS, ERRS = {}, {}, {}, 0
 function MasterOptions_ReportError(_, _, e) ERRS = ERRS + 1; io.write("ERR ", tostring(e), "\n") end
 function CreateFrame(kind, name) local f = { ev = {}, scripts = {} }; if name then _G[name] = f end
   function f:RegisterEvent(e) self.ev[e] = true end function f:SetScript(k, fn) self[k] = fn; self.scripts[k] = fn end
-  for _, m in ipairs({ "SetSize", "SetText", "ClearAllPoints", "SetPoint" }) do f[m] = function() end end
+  for _, m in ipairs({ "SetSize", "SetText" }) do f[m] = function() end end
+  function f:ClearAllPoints() self.point = nil end function f:SetPoint(...) self.point = { ... } end
+  function f:SetParent(p) self.parent = p end function f:SetFrameLevel(l) self.level = l end
   function f:SetFrameStrata(s) self.strata = s end
   function f:Show() self.shown = true end function f:Hide() self.shown = false end
   FR[#FR+1] = f return f end
@@ -59,15 +61,21 @@ function Click(name) PRINTS = {}; _G[name].scripts.OnClick(); Run() end
 lua.eval("function(s) local f, e = load(s, '=cjbank'); if not f then error(e) end; return f end")(module_source(_sys.argv[1]))("MasterOptions_CraftersJournal_BankMats")
 L, E = lua.execute, lua.eval
 
-# linen 2589 x20 (needs 30), thread 2321 x20 (needs 12, 4 in the bank), bolt 2996 x5 (needs 5), wool 2592 x8 (not needed)
-L('World({ { 2589, 20 }, { 2321, 20 }, { 2996, 5 }, { 2592, 8 } }, { { 2321, 4 } }); Fire("BANKFRAME_OPENED"); Run()')
-check("the two buttons show at the bank", E("MasterOptionsStoreMats.shown and MasterOptionsTakeMats.shown"), True)
-check("...above the action bars (a MEDIUM bank window: HIGH)", E("MasterOptionsTakeMats.strata"), "HIGH")
-L('Click("MasterOptionsStoreMats")')
-check("Store mats: what the plans need - all linen and bolts, of thread only the 8 not in the bank yet (a stack split)",
-      E('Has(-1)'), "2321x12,2589x20,2996x5")
-check("...the rest stays in your bags (thread beyond the need, wool nobody needs)", E('Has(0)'), "2321x12,2592x8")
-check("...the plans read afresh first; chat says how many", (E("REFRESHED"), "moved 33 items" in (E("PRINTS[1]") or "")), (1, True))
+# linen 2589 needed 30, thread 2321 needed 12
+L('World({}, {}); Fire("BANKFRAME_OPENED"); Run()')
+check("Take mats at the bank (no Store mats: Deposit Reagents puts materials away)", (E("MasterOptionsTakeMats.shown"), E("MasterOptionsStoreMats")), (True, None))
+check("...under the game's bank window, above the action bars", (E("MasterOptionsTakeMats.point[2] == BankFrame"), E("MasterOptionsTakeMats.strata")), (True, "HIGH"))
+L(r'''Fire("BANKFRAME_CLOSED")
+  -- Baganator's bank window, its Deposit Reagents in the bottom bar
+  BankFrame.IsVisible = function() return false end
+  DEP = { IsVisible = function() return true end, GetParent = function() return VIEW end, GetFrameStrata = function() return "MEDIUM" end, GetFrameLevel = function() return 7 end }
+  VIEW = { DepositReagentsButton = DEP }
+  BAGWIN = { IsVisible = function() return true end, GetChildren = function() return VIEW end }
+  Baganator = { API = { Skins = { GetCurrentSkin = function() return "blizzard" end } } }
+  Baganator_SingleViewBankViewFrameblizzard = BAGWIN
+  Fire("BANKFRAME_OPENED"); Run()''')
+check("Baganator's bank: right of Deposit Reagents, in its bar", (E("MasterOptionsTakeMats.point[1]"), E("MasterOptionsTakeMats.point[2] == DEP"), E("MasterOptionsTakeMats.parent == VIEW"), E("MasterOptionsTakeMats.level")), ("LEFT", True, True, 8))
+L('Fire("BANKFRAME_CLOSED"); Baganator = nil; BankFrame.IsVisible = function() return true end; Fire("BANKFRAME_OPENED"); Run()')
 L('World({ { 2589, 5 } }, { { 2589, 20 }, { 2321, 20 }, { 2592, 8 } }); Click("MasterOptionsTakeMats")')
 check("Take mats: what they need and you don't carry - 20 linen (25 still short), 12 thread; not the wool",
       (E('Has(0)'), E('Has(-1)')), ("2321x12,2589x25", "2321x8,2592x8"))
@@ -82,8 +90,8 @@ check("something on the cursor: nothing moves", E('Has(-1)'), "2589x20")
 L('local k = MasterOptions_CraftersJournalKeep; MasterOptions_CraftersJournalKeep = nil; World({}, { { 2589, 20 } }); Click("MasterOptionsTakeMats"); MasterOptions_CraftersJournalKeep = k')
 check("CraftersJournal_Keep off: nothing moves, says which module to turn on", (E('Has(-1)'), "CraftersJournal_Keep" in (E("PRINTS[1]") or "")), ("2589x20", True))
 L('Fire("BANKFRAME_CLOSED"); BankFrame.IsVisible = function() return LATE end; Fire("BANKFRAME_OPENED"); Run(1); LATE = true; Run()')
-check("a bank window that shows late: the buttons still come", E("MasterOptionsTakeMats.shown"), True)
+check("a bank window that shows late: the button still comes", E("MasterOptionsTakeMats.shown"), True)
 L('Fire("BANKFRAME_CLOSED")')
-check("bank closed: the buttons go", E("MasterOptionsTakeMats.shown or MasterOptionsStoreMats.shown"), False)
+check("bank closed: the button goes", E("MasterOptionsTakeMats.shown"), False)
 check("no errors", E("ERRS"), 0)
 check.done()
