@@ -3,8 +3,9 @@ MasterOptions_Module("CraftersJournal_Tooltip", { "CraftersJournal" }, function(
 
 -- Crafter's Journal's word on an item, in its tooltip (bags, the auction house, links): it shows these only in its
 -- own window. Under a "Crafter's Journal" heading, only the lines that have something to say:
---   * "Your Tailoring route needs 12 (you carry 5)" - what the routes you started and your shopping lists need
---     (CraftersJournal_Keep's reading of them)
+--   * "Your Tailoring route needs 12 (you carry 5, 20 in the bank)" - what the routes you started and your shopping
+--     lists need (CraftersJournal_Keep's reading of them), and what you have of it: in your bags, and in your bank
+--     and the account bank as Syndicator (Baganator's) last saw them - known away from the bank too
 --   * for what you carry, what its Inventory tab says to do with it: sell on the auction house (how many, net each),
 --     sell to a vendor, disenchant (worth more than selling), kept, or never sold
 --   * "Disenchants into about 1g 20s" - its disenchant value at its last scan's prices, and the Enchanting skill
@@ -29,6 +30,35 @@ local function Carried(itemID)
     return count and count(itemID, false) or 0
 end
 
+-- how many are in this character's bank (and the account bank): Syndicator's record (Baganator's own data, kept
+-- between sessions, so it's known away from the bank too); without it, the game's count with the bank
+local function InBank(itemID)
+    local api = _G.Syndicator and _G.Syndicator.API
+    if type(api) == "table" and type(api.GetInventoryInfoByItemID) == "function" and type(api.GetCurrentCharacter) == "function" then
+        local ok, info = pcall(api.GetInventoryInfoByItemID, itemID, true, false)
+        local okC, me = pcall(api.GetCurrentCharacter)
+        if ok and okC and type(info) == "table" and me then
+            local n = 0
+            for _, c in ipairs(type(info.characters) == "table" and info.characters or {}) do
+                local full = tostring(c.character) .. ((c.realmNormalized or "") ~= "" and ("-" .. c.realmNormalized) or "")
+                if full == me then n = n + (tonumber(c.bank) or 0) end
+            end
+            return n + (type(info.warband) == "table" and tonumber(info.warband[1]) or 0)
+        end
+    end
+    local count = (C_Item and C_Item.GetItemCount) or GetItemCount
+    if not count then return 0 end
+    local ok, all = pcall(count, itemID, true, false, true, true)
+    return ok and math.max(0, (all or 0) - Carried(itemID)) or 0
+end
+
+-- "(you carry 5)", "(you carry 5, 20 in the bank)"
+local function Have(itemID)
+    local bank = InBank(itemID)
+    if bank > 0 then return ("(you carry %d, %d in the bank)"):format(Carried(itemID), bank) end
+    return ("(you carry %d)"):format(Carried(itemID))
+end
+
 -- the lines for an item (for the tests too)
 local function Lines(itemID)
     local cj = S.CraftersJournal()
@@ -40,7 +70,7 @@ local function Lines(itemID)
     if need > 0 then
         local why = keep.Why(itemID) or "your plans"
         why = why:gsub("^your (%a+) route in Crafter's Journal", "your %1 route")
-        out[#out + 1] = { ("%s%s needs %d (you carry %d)"):format(why:sub(1, 1):upper(), why:sub(2), need, Carried(itemID)), 1, 1, 1 }
+        out[#out + 1] = { ("%s%s needs %d %s"):format(why:sub(1, 1):upper(), why:sub(2), need, Have(itemID)), 1, 1, 1 }
     end
     -- what to do with what you carry
     local bags = S.CraftersJournalBags()

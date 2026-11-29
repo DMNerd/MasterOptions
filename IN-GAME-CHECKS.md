@@ -23,7 +23,8 @@ Unreleased (after 2.22.0):
   - After a Crafter's Journal scan the icons follow the new prices.
   - GearMatic's $ / price tag / disenchant badges are gone.
 - [ ] **Crafter's Journal in tooltips**: hover a route material in your bags. Under "Crafter's Journal" the tooltip
-      says "Your Tailoring route needs N (you carry M)".
+      says "Your Tailoring route needs N (you carry M, B in the bank)". The bank count is right away from the bank
+      too (after you opened it once, any session).
   - A piece of green gear says what it disenchants into.
   - An item to sell says where to sell it, how many, and for how much.
   - In a fight the tooltip has no Crafter's Journal part.

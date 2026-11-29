@@ -86,6 +86,16 @@ check("...shown: off", (E("GMPROFILE.bestGoldShowVendor"), E("GMPROFILE.bestGold
 # tooltips
 check("a route material: what it needs, how many you carry; kept",
       E("Hover(2589)"), "|cffd9a066Crafter's Journal|r | Your Tailoring route needs 40 (you carry 20) | Kept for your routes")
+L(r'''Syndicator = { API = {
+  GetCurrentCharacter = function() return "Anathar" end,
+  GetInventoryInfoByItemID = function(id) return { warband = { 3 }, characters = {
+    { character = "Anathar", realmNormalized = "", bags = 20, bank = 15 },
+    { character = "Alt", realmNormalized = "", bank = 99 } } } end } }''')
+check("...with the bank: this character's bank and the account bank as Syndicator saw them (not an alt's)",
+      "Your Tailoring route needs 40 (you carry 20, 18 in the bank)" in E("Hover(2589)"), True)
+L('Syndicator = nil; C_Item.GetItemCount = function(id, withBank) return id == 2589 and (withBank and 26 or 20) or 0 end')
+check("...without Syndicator: the game's count with the bank", "(you carry 20, 6 in the bank)" in E("Hover(2589)"), True)
+L('C_Item.GetItemCount = function(id) return id == 2589 and 20 or 0 end')
 check("keep some: how many go", "Keep 12 for your routes - the other 18 can go" in E("Hover(2321)"), True)
 check("auction house: how many, net each", "Sell on the auction house: 8 at 450c each after the cut" in E("Hover(2592)"), True)
 check("vendor: how many for how much", "Sell to a vendor: 4 for 600c" in E("Hover(4306)"), True)

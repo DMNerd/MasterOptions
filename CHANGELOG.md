@@ -28,7 +28,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   It turns GearMatic's best-gold badges off, so each slot shows one verdict.
 - **Crafter's Journal's advice in item tooltips** (new module CraftersJournal_Tooltip). Under a "Crafter's Journal"
   heading, an item's tooltip says:
-  - how many your routes and shopping lists need, and how many you carry
+  - how many your routes and shopping lists need, how many you carry, and how many are in your bank and the account
+    bank. The bank count is Syndicator's (Baganator's) saved record, so it's known away from the bank too.
   - for what you carry, what to do with it: sell on the auction house (how many, and how much each after the cut),
     sell to a vendor, disenchant, or keep
   - what it disenchants into at Crafter's Journal's last scan's prices, and the Enchanting skill it needs when you

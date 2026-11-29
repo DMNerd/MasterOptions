@@ -60,6 +60,10 @@ Baganator|function|function Baganator.API.RegisterItemSetSource(|GearMatic_Bagan
 Baganator|function|function Baganator.API.RequestItemButtonsRefresh|MasterOptions.lua, modules
 Syndicator|global|SYNDICATOR_CONFIG|MasterOptions.lua
 Syndicator|config-key|show_inventory_tooltips|MasterOptions.lua (Counts on your characters)
+Syndicator|function|function Syndicator.API.GetInventoryInfoByItemID(itemID, sameConnectedRealm, sameFaction)|CraftersJournal_Tooltip.lua (how many in the bank)
+Syndicator|function|function Syndicator.API.GetCurrentCharacter()|CraftersJournal_Tooltip.lua
+Syndicator|literal|bank = byKey.bank or 0,|CraftersJournal_Tooltip.lua (a character's bank count)
+Syndicator|literal|warband = { 0 },|CraftersJournal_Tooltip.lua (the account bank)
 
 # --- GearMatic (6.11.0)
 GearMatic|global|GearMaticDB|MasterOptions.lua, modules
