@@ -10,6 +10,12 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased (after 2.22.0):
 
+- [ ] **Repair waits for upgrades**: with damaged gear and an upgrade for that slot in your bags (an arrow on it), visit
+      a vendor that repairs.
+  - No repair happens, and chat says "repair held back: [item] ... equip it".
+  - Equip it: GearMatic repairs within a second, and chat says what it paid.
+  - Turn the row off and visit again: GearMatic repairs at once.
+
 - [ ] **A route you haven't started**: with Leatherworking's route open in Crafter's Journal (no Start pressed), hover
       Heavy Leather. The tooltip says "Your Leatherworking route (not started) needs N (you carry M, B in the bank)",
       and it has the tick in the bags and in Baganator's bank view.

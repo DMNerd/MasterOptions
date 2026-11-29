@@ -48,6 +48,7 @@ Modules\CraftersJournal_VendorSell.lua
 Modules\NeverSell.lua
 Modules\GearMatic_SpecKeep.lua
 Modules\GearMatic_SellGuard.lua
+Modules\GearMatic_RepairGuard.lua
 Modules\DungeonJournal_OpenMap.lua
 Modules\DungeonJournal_ShowOnMap.lua
 Modules\DungeonJournal_Upgrades.lua

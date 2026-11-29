@@ -9,6 +9,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- **Repair waits for upgrades in your bags** (new module GearMatic_RepairGuard; Vendor and bank, on by default).
+  GearMatic's automatic repair is held back while you carry an upgrade, by Pawn or GearMatic, for a damaged piece
+  you wear. Repairing a piece you're about to replace wastes money.
+  - Chat names the upgrade. Equip it at the vendor and GearMatic repairs the rest.
+  - An upgrade for an undamaged slot, or for a ring or trinket (they don't wear down), holds nothing back.
+
 - **Sell what Crafter's Journal says to vendor, opt-in** (new module CraftersJournal_VendorSell; Vendor and bank >
   "Also sell what Crafter's Journal says to vendor", Off by default). At a vendor, GearMatic's junk selling also sells
   what Crafter's Journal's Inventory tab sends to a vendor:

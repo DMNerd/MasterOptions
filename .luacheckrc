@@ -16,7 +16,7 @@ files["addons/MasterOptions/Modules/DialogKey_Pawn.lua"] = { ignore = { "122/Que
 globals = {
     "MasterOptionsDB", "MasterOptions_DialogKeyPawnDB", "MasterOptions_DJOpenMapDB", "MasterOptions_GearMaticForeverDB",
     "MasterOptions_CraftersJournalKeep", "MasterOptions_CheapDisenchantsDB", "MasterOptions_CheapDisenchants", "MasterOptions_AuctionHouseTabOverflow",
-    "MasterOptions_CraftersJournalBank", "MasterOptions_CraftersJournalBaganator", "MasterOptions_CraftersJournalTooltip", "MasterOptions_CraftersJournalAuctionator", "MasterOptions_CraftersJournalVendorSell",
+    "MasterOptions_CraftersJournalBank", "MasterOptions_CraftersJournalBaganator", "MasterOptions_CraftersJournalTooltip", "MasterOptions_CraftersJournalAuctionator", "MasterOptions_CraftersJournalVendorSell", "MasterOptions_RepairGuard",
     "MasterOptions_MinimapBorderDB",
     "MasterOptions_Module", "MasterOptions_Modules", "MasterOptions_ErrorLog", "MasterOptions_ReportError",
     "MasterOptions_MinimapBorder",
@@ -36,7 +36,7 @@ read_globals = {
     "C_AddOns", "C_Bank", "C_Container", "C_Item", "C_Map", "C_Minimap", "C_Spell", "C_Texture", "C_Timer", "Enum",
     -- API functions
     "CreateFrame", "DisableAddOn", "EnableAddOn", "GetAddOnDependencies", "GetAddOnEnableState", "GetAddOnInfo",
-    "GetAddOnMetadata", "GetBuildInfo", "GetCVar", "GetCoinTextureString", "GetItemInfo", "GetItemInfoInstant", "GetNumAddOns",
+    "GetAddOnMetadata", "GetBuildInfo", "GetCVar", "GetCoinTextureString", "GetInventoryItemDurability", "GetItemInfo", "GetItemInfoInstant", "GetNumAddOns",
     "GetNumQuestChoices", "GetNumSkillLines", "GetProfessionInfo", "GetProfessions", "GetQuestItemInfo",
     "GetQuestItemLink", "GetRealmName", "GetSkillLineInfo", "GetSpellInfo", "GetTime", "IsShiftKeyDown", "strsplit", "ChatEdit_GetActiveWindow", "ChatFrameMixin","IsAltKeyDown", "IsControlKeyDown", "EnumerateFrames","GetTrackingTexture",
     "HideUIPanel", "InCombatLockdown", "IsAddOnLoadOnDemand", "IsAddOnLoaded", "IsEquippableItem", "IsInInstance",

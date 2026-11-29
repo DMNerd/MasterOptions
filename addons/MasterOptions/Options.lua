@@ -104,6 +104,14 @@ local OPTIONS = {
         tip = "GearMatic repairs your gear at every vendor that can, with your own gold.",
     }, "autoRepair"),
     {
+        -- (MasterOptionsDB.repairWaitsForUpgrade; Modules\GearMatic_RepairGuard.lua)
+        kind = "toggle", label = "Repair waits for upgrades in your bags", rec = true, since = 46,
+        needs = "MasterOptions_GearMatic_RepairGuard",
+        tip = "GearMatic's automatic repair is held back while you carry an upgrade (Pawn's or GearMatic's) for a damaged piece you wear - repairing the piece you're about to replace is money thrown away. Chat names the upgrade; equip it at the vendor and GearMatic repairs the rest. An upgrade for an undamaged slot holds nothing back.",
+        get = function() return not (MasterOptionsDB and MasterOptionsDB.repairWaitsForUpgrade == false) end,
+        set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.repairWaitsForUpgrade = (not v) and false or nil end,
+    },
+    {
         -- (DeleteCheapestItem 1.12.0's "Auction price source": its AceDB profile's AuctionPriceSource, "auto" or a
         -- provider's key; it resolves the source once and keeps the prices, so a change takes a reload)
         kind = "choice", label = "DeleteCheapestItem's auction prices", rec = "Auctionator", since = 46, reload = true,
@@ -767,6 +775,8 @@ local MODULES = {
       tip = "One never-sell list, kept the same in GearMatic (never auto-sold), Crafter's Journal (never offered for selling) and DeleteCheapestItem (never offered for deletion): add or remove an item in any of them, or with /mo never <item>, and it changes in all. /mo never lists it." },
     { "CraftersJournal_Keep", "Materials your Crafter's Journal plans need are kept", { "CraftersJournal" }, since = 45,
       tip = "What the routes you started in Crafter's Journal and your shopping lists there still need isn't sold by GearMatic (with GearMatic_SellGuard), isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and gets a cog in Dungeon Journal's loot. Crafter's Journal's own Inventory already keeps them from its sell list." },
+    { "GearMatic_RepairGuard", "GearMatic's repair waits for upgrades in your bags", { "GearMatic" }, since = 46,
+      tip = "GearMatic's automatic repair is held back while an upgrade in your bags would replace a damaged piece you wear (Pawn's or GearMatic's verdict); equip it at the vendor and GearMatic repairs the rest. Switch: Vendor and bank > Repair waits for upgrades in your bags." },
     { "GearMatic_SellGuard", "GearMatic's selling keeps what's protected", { "GearMatic" }, since = 25,
       tip = "GearMatic's gear and low-value selling keeps what Master Options protects: the never-sell list, materials your Crafter's Journal routes and shopping lists need, and gear Pawn calls an upgrade or your best for a spec, or GearMatic rates your best or 2nd best for any spec (with GearMatic_SpecKeep) - through GearMatic's own sell guard." },
     { "DeleteCheapestItem_Protect", "Keep gear and materials from being deleted", { "DeleteCheapestItem" }, since = 10,
