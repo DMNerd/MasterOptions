@@ -1,8 +1,8 @@
 -- Master Options module: runs when Crafter's Journal and Auctionator are loaded.
 MasterOptions_Module("CraftersJournal_Auctionator", { "CraftersJournal", "Auctionator" }, function(ADDON)
 
--- Crafter's Journal's shopping list as an Auctionator shopping list: a "To Auctionator" button over the auction
--- house (left of Crafter's Journal's own "Shopping list" button), and /mo cjlist. What's still to buy on the auction
+-- Crafter's Journal's shopping list as an Auctionator shopping list: a "To Auctionator" button on Auctionator's page
+-- (with Crafter's Journal's own Scan and Shopping list buttons, moved there from over the window), and /mo cjlist. What's still to buy on the auction
 -- house of every list Crafter's Journal shows (its started routes' and the ones you saved), how many each, and its
 -- max price where it has one (its bulk deals), go into Auctionator's list "Crafter's Journal" - replaced each time -
 -- so its Shopping tab searches them all at once and you buy there. What's bought at a vendor isn't in it.
@@ -82,9 +82,38 @@ local function ToAuctionator()
 end
 
 ---------------------------------------------------------------------------
--- The button, over the auction house: left of Crafter's Journal's "Shopping list" button
+-- The buttons on Auctionator's page (its Auctionator tab, AuctionatorConfigFrame - where its Full Scan and Open
+-- Addon Options are, top right): Crafter's Journal's Scan and Shopping list buttons, which it puts over the auction
+-- house window, and To Auctionator - a row from the page's top left, at the height of Auctionator's. Crafter's
+-- Journal places its buttons again each time the auction house opens (ES:PlaceScanButtons): moved after it. Without
+-- Auctionator's page (another Auctionator), all stay over the auction house window.
 ---------------------------------------------------------------------------
 local button
+local function Page()
+    local p = _G.AuctionatorConfigFrame
+    return type(p) == "table" and type(p.ScanButton) == "table" and p or nil
+end
+
+local function OnAuctionatorPage()
+    local page = Page()
+    if not (page and button) then return false end
+    local cj = S.CraftersJournal()
+    local scan = _G.CraftersJournalAHButton
+    local list = cj and type(cj.ahListButton) == "table" and cj.ahListButton or nil
+    local prev
+    for _, b in ipairs({ scan, list, button }) do
+        if type(b) == "table" and b.SetParent then
+            b:SetParent(page)
+            b:ClearAllPoints()
+            if prev then b:SetPoint("LEFT", prev, "RIGHT", 4, 0)
+            else b:SetPoint("BOTTOMLEFT", page, "TOPLEFT", 3, 7) end
+            prev = b
+        end
+    end
+    if scan and scan.SetWidth then scan:SetWidth(200) end -- (280 over the window: a row of three fits the page)
+    return true
+end
+
 local function Place()
     local ah = _G.AuctionHouseFrame
     if not ah then return end
@@ -102,15 +131,17 @@ local function Place()
         end)
         button:SetScript("OnLeave", function() GameTooltip:Hide() end)
     end
+    button:Show()
+    if OnAuctionatorPage() then return end
     local cj = S.CraftersJournal()
     local beside = (cj and type(cj.ahListButton) == "table" and cj.ahListButton) or _G.CraftersJournalAHButton
+    button:SetParent(ah)
     button:ClearAllPoints()
     if beside and beside.IsShown and beside:IsShown() then
         button:SetPoint("RIGHT", beside, "LEFT", -4, 0)
     else
         button:SetPoint("BOTTOMRIGHT", ah, "TOPRIGHT", 0, 2)
     end
-    button:Show()
 end
 
 local f = CreateFrame("Frame")
@@ -119,6 +150,15 @@ f:SetScript("OnEvent", function()
     -- (after Crafter's Journal has put its buttons up)
     C_Timer.After(0.3, function() Check("the To Auctionator button", pcall(Place)) end)
 end)
+-- Crafter's Journal placing its buttons again (each auction house visit, its scan option): back on Auctionator's page
+do
+    local cj = S.CraftersJournal()
+    if cj and type(cj.PlaceScanButtons) == "function" and hooksecurefunc then
+        hooksecurefunc(cj, "PlaceScanButtons", function()
+            if button then Check("the buttons on Auctionator's page", pcall(OnAuctionatorPage)) end
+        end)
+    end
+end
 
 S.Command("cjlist", function() Check("the shopping list to Auctionator", pcall(ToAuctionator)) end,
     "/mo cjlist - Crafter's Journal's shopping list (what's left to buy on the auction house) as Auctionator's shopping list")

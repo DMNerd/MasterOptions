@@ -27,13 +27,15 @@ Unreleased (after 2.22.0):
   - After the visit, GearMatic's "always sell" list has none of them left.
 - [ ] **Problems > Copy**: the errors window is solid, above /mo, and its text is readable.
 
-- [ ] **To Auctionator** (with something on Crafter's Journal's shopping list): open the auction house. A "To
-      Auctionator" button sits left of Crafter's Journal's "Shopping list" button and doesn't overlap Auctionator's
-      or Crafter's Journal's buttons.
-  - Click it: chat says how many items went over.
-  - Auctionator's Shopping tab has the list "Crafter's Journal", with the right amounts, and searches it.
-  - Vendor materials aren't on it.
-  - `/mo cjlist` does the same.
+- [ ] **Buttons on Auctionator's page** (with something on Crafter's Journal's shopping list): open the auction house
+      and its Auctionator tab.
+  - Top left, at the height of Full Scan: Crafter's Journal's Scan, Shopping list, then To Auctionator. Nothing
+    overlaps Open Addon Options or Full Scan, and nothing sits over the window any more.
+  - On other tabs the three are gone.
+  - Click To Auctionator: chat says how many items went over, and the Shopping tab has the list "Crafter's Journal"
+    with the right amounts, without vendor materials.
+  - Shopping list still opens Crafter's Journal's panel. Scan still scans.
+  - `/mo cjlist` does the same as To Auctionator.
 - [ ] **Cheap Disenchants from Crafter's Journal's scan**: on another auction house tab, press Crafter's Journal's
       Scan. When it's done, chat gives the Cheap Disenchants heads-up (if something was found), and the tab's footer
       says "Crafter's Journal's scan". With Auctionator's scan just before it, there's no second heads-up.

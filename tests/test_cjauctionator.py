@@ -22,7 +22,8 @@ lua.execute(r'''
       { it = { itemID = 2589, need = 10, source = "ah", max = 30 }, left = 10 }, -- (the same item, another list)
       { it = { itemID = 4306, need = 8, source = "ah" }, left = 8 },
       { it = { itemID = 9999, need = 2, source = "ah" }, left = 2 } } } } }    -- (no name yet)
-  CraftersJournal = { Shopping = { Status = function() return STATUS end } }
+  CraftersJournal = { Shopping = { Status = function() return STATUS end }, PlaceScanButtons = function() end }
+  hooksecurefunc = function(t, k, fn) local o = t[k]; t[k] = function(...) o(...); fn(...) end end
   LISTS = {}
   Auctionator = { API = { v1 = {
     ConvertToSearchString = function(caller, t)
@@ -35,6 +36,7 @@ lua.execute(r'''
     function f:SetScript(k, fn) self.scripts[k] = fn end
     function f:ClearAllPoints() self.point = nil end function f:SetPoint(...) self.point = { ... } end
     function f:Show() self.shown = true end function f:IsShown() return self.shown end
+    function f:SetParent(p) self.parent = p end
     return f end
   AuctionHouseFrame = Frame()
   CraftersJournal.ahListButton = Frame(); CraftersJournal.ahListButton.shown = true
@@ -57,6 +59,26 @@ L('STATUS = { lists = { { items = { { it = { itemID = 2589, source = "ah" }, lef
 check("nothing left to buy: no list made, says so", (E("LISTS[\"Crafter's Journal\"]"), "nothing left to buy" in (E("PRINTS[#PRINTS]") or "")), (None, True))
 L('CraftersJournal.ahListButton.shown = false; Fire("AUCTION_HOUSE_SHOW")')
 check("without Crafter's Journal's button: over the auction house's top right", E("MasterOptionsCJToAuctionator.point[2] == AuctionHouseFrame"), True)
+# Auctionator's page (its Auctionator tab: Full Scan and Open Addon Options top right): Crafter's Journal's Scan and
+# Shopping list buttons and To Auctionator, a row from its top left - again after Crafter's Journal places its own
+L(r'''
+  local function Btn() local b = { shown = true }
+    function b:SetParent(p) self.parent = p end function b:ClearAllPoints() self.point = nil end
+    function b:SetPoint(...) self.point = { ... } end function b:SetWidth(w) self.width = w end
+    function b:IsShown() return self.shown end return b end
+  CraftersJournalAHButton = Btn(); CraftersJournal.ahListButton = Btn()
+  AuctionatorConfigFrame = { ScanButton = {}, OptionsButton = {} }
+  Fire("AUCTION_HOUSE_SHOW")
+''')
+check("on Auctionator's page: Crafter's Journal's Scan from its top left, Shopping list, then To Auctionator",
+      (E("CraftersJournalAHButton.parent == AuctionatorConfigFrame and CraftersJournalAHButton.point[1] == 'BOTTOMLEFT' and CraftersJournalAHButton.point[2] == AuctionatorConfigFrame"),
+       E("CraftersJournal.ahListButton.point[2] == CraftersJournalAHButton and CraftersJournal.ahListButton.parent == AuctionatorConfigFrame"),
+       E("MasterOptionsCJToAuctionator.point[2] == CraftersJournal.ahListButton")), (True, True, True))
+L(r'''
+  CraftersJournalAHButton:SetParent(AuctionHouseFrame); CraftersJournalAHButton:SetPoint("BOTTOMRIGHT", AuctionHouseFrame, "TOPRIGHT", 0, 2)
+  CraftersJournal:PlaceScanButtons()
+''')
+check("...Crafter's Journal placing its buttons again: back on Auctionator's page", E("CraftersJournalAHButton.parent == AuctionatorConfigFrame"), True)
 L('CraftersJournal.Shopping.Status = function() error("boom") end; MasterOptions_CraftersJournalAuctionator.ToAuctionator()')
 check("Crafter's Journal failing: says it couldn't be read, no error", ("couldn't be read" in (E("PRINTS[#PRINTS]") or ""), E("ERRS")), (True, 0))
 check.done()

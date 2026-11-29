@@ -382,6 +382,10 @@ CraftersJournal|function|function ES:OnScanComplete(scan, followed)|CraftersJour
 CraftersJournal|function|function Shopping.Status()|CraftersJournal_Auctionator.lua (what's left: lists[].items[] { it = { itemID, source, max }, left })
 CraftersJournal|literal|s.items[#s.items + 1] = { it = it, bought = have[i], left = missing,|CraftersJournal_Auctionator.lua
 CraftersJournal|literal|ES.ahListButton = listButton|CraftersJournal_Auctionator.lua (the button beside it)
+CraftersJournal|function|function ES:PlaceScanButtons()|CraftersJournal_Auctionator.lua (it places its buttons again: moved after)
+CraftersJournal|literal|ahButton = CreateFrame("Button", "CraftersJournalAHButton", ahFrame, "UIPanelButtonTemplate")|CraftersJournal_Auctionator.lua (its Scan button, moved)
+Auctionator|literal|tabFrameName = "AuctionatorConfigFrame",|CraftersJournal_Auctionator.lua (its page: the buttons on it)
+Auctionator|literal|mixin="AuctionatorScanButtonMixin" parentKey="ScanButton"|CraftersJournal_Auctionator.lua (the row's height)
 CraftersJournal|function|function ES:DataItemName(itemID)|CraftersJournal_Auctionator.lua (a name the game hasn't sent)
 CraftersJournal|literal|if n > 0 and not it.bound and not poor and not (entry and entry.minUnit) then e.noAH = true end|CraftersJournal_VendorSell.lua (unpriced: not sold for you)
 CraftersJournal|literal|e.riskyAH, e.ahNet = true, net|CraftersJournal_VendorSell.lua

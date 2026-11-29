@@ -41,8 +41,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   It's the same setting as DeleteCheapestItem's own "Auction price source" and takes effect after a `/reload`.
 
 - **Crafter's Journal's shopping list into Auctionator** (new module CraftersJournal_Auctionator). A "To
-  Auctionator" button over the auction house, next to Crafter's Journal's own "Shopping list" button, and
-  `/mo cjlist` make an Auctionator shopping list called "Crafter's Journal". It lists:
+  Auctionator" button and `/mo cjlist` make an Auctionator shopping list called "Crafter's Journal". The button is
+  on Auctionator's page (its Auctionator tab). Crafter's Journal's own Scan and Shopping list buttons move there too,
+  from above the auction house window, so they no longer sit over the window. The list has:
   - what's still to buy on the auction house, from your started routes and the lists you saved
   - how many of each
   - the max price where Crafter's Journal has one
