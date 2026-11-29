@@ -7,6 +7,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [2.23.0] - 2026-11-29
+
 ### Added
 
 - **Repair waits for upgrades in your bags** (new module GearMatic_RepairGuard; Vendor and bank, on by default).
@@ -832,7 +834,8 @@ Not released on its own: part of 2.6.0.
   them work together (until now separate `MasterOptions_<Addon>_<Addon>` addons). Each module runs only when the
   addons it works with are loaded.
 
-[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.22.0...HEAD
+[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.23.0...HEAD
+[2.23.0]: https://github.com/DMNerd/MasterOptions/compare/v2.22.0...v2.23.0
 [2.22.0]: https://github.com/DMNerd/MasterOptions/compare/v2.21.0...v2.22.0
 [2.21.0]: https://github.com/DMNerd/MasterOptions/compare/v2.20.0...v2.21.0
 [2.20.0]: https://github.com/DMNerd/MasterOptions/compare/v2.19.0...v2.20.0

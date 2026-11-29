@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased (after 2.22.0):
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.23.0:
 
 - [ ] **Repair waits for upgrades**: with damaged gear and an upgrade for that slot in your bags (an arrow on it), visit
       a vendor that repairs.
@@ -63,8 +67,6 @@ Unreleased (after 2.22.0):
   - An item to sell says where to sell it, how many, and for how much.
   - In a fight the tooltip has no Crafter's Journal part.
   - The tooltips don't hitch while you mouse over a full bag.
-
-Released, not confirmed yet:
 
 2.22.0:
 

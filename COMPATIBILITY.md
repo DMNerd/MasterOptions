@@ -7,6 +7,40 @@ addons Master Options works with, which changed since the check before, and what
 
 | Addon | Version | Since the last check | Names |
 |---|---|---|---|
+| Auctionator | 357 | same | ok |
+| Baganator | 870 | same | ok |
+| BetterBlizzFrames | v2.2.4b | same | ok |
+| BetterBlizzPlates | v2.2.6c | same | ok |
+| CraftersJournal | 0.73.0 | same | ok |
+| DeleteCheapestItem | v1.13.0 | **updated** (was v1.12.0) | ok |
+| Details | #Details.20261124.15450.172 | same | ok |
+| DialogKey_Numy | v1.2.62 | same | ok |
+| ForeverDungeonJournal | 2.1.8 | same | ok |
+| GearMatic | 6.11.0 | same | ok |
+| Chattynator | 242 | **updated** (was 241) | ok |
+| CheapUpgrades | 0.18.14 | same | ok |
+| OpenMap | v0.8.14 | same | ok |
+| OpenMap_MiniMap | 1.4.1 | same | ok |
+| OpenMap_Tweaks | 1.5.5 | same | ok |
+| Questie | 12.16.0 | same | ok |
+| QuestieDB | 1.1.7 | same | ok |
+| ShortestPathForever | 1.50.4 | same | ok |
+| Sparkles_Forever | 0.6.0-beta | same | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 293 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, Pawn, Pawn_Forever.
+
+**Notes:**
+- DeleteCheapestItem v1.13.0 adds a Soul Shard limit (keep at most N outside soul bags, with optional automatic deletion), and no longer lists items in soul bags. Its Auction price source (added in 1.12.0) is unchanged: the same `AuctionPriceSource` profile key, `"auto"` and the provider key `"Auctionator"`. Master Options' "DeleteCheapestItem's auction prices" row writes to it, so nothing to change. A change still takes a `/reload`, because DeleteCheapestItem's table is local to it and Master Options can't call its `SetAuctionPriceSource`. The never-sell and keep protections don't touch the shard limit.
+- Chattynator 242: fading, tab-flash, last-name and URL fixes, custom tab notification colours, and secret outgoing messages kept out of command history. Nothing Master Options uses changed (its config globals, the dark style and the link handler for Questie links are all still there).
+
+## 2026-11-29 - Master Options 2.22.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
 | Auctionator | 357 | **updated** (was 354) | ok |
 | Baganator | 870 | same | ok |
 | BetterBlizzFrames | v2.2.4b | **updated** (was v2.2.4) | ok |
