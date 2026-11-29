@@ -17,7 +17,7 @@ NS_LIST = { [2589] = true, [2770] = true, [4306] = true }
 NS_SET = {}
 MasterOptions_NeverSell = {
   List = function() local o = {} for id in pairs(NS_LIST) do o[#o + 1] = id end table.sort(o) return o end,
-  Sources = function() return { "GearMatic", "Mastercraft" } end,
+  Sources = function() return { "GearMatic", "DeleteCheapestItem" } end,
   Set = function(id, on) NS_SET[#NS_SET + 1] = tostring(id) .. "=" .. tostring(on); NS_LIST[id] = on or nil end,
   Sync = function() end,
 }
@@ -40,7 +40,7 @@ L('ENABLED.LateAddon = true; MasterOptions_Module("Test_Late", { "LateAddon" }, 
 L('Fire("ADDON_LOADED", "MasterOptions")')
 L('LOADED.LateAddon = true') # (it loads after)
 # an error from a patch, so Problems has its error row (Copy / Clear get clicked below)
-L('if MasterOptions_ReportError then MasterOptions_ReportError("MasterOptions_Mastercraft_Keep", "test", "Keep.lua:1: test error") end')
+L('if MasterOptions_ReportError then MasterOptions_ReportError("MasterOptions_NeverSell", "test", "NeverSell.lua:1: test error") end')
 L('Fire("PLAYER_LOGIN")')
 L('RunTimers(); RunTimers()')
 # open the window and click every row
@@ -51,7 +51,7 @@ L(r'''
 ''')
 # the Never sell section: its rows (clicking every button above pressed their Remove), the header, adding from the box
 # Thanks: its own section, last, with every author
-thanks = lua.eval('(function() for _, f in ipairs(FRAMES) do if type(f._text) == "string" and f._text:find("Shadowblade") and f._text:find("plusmouse") and f._text:find("Thank you") then return true end end end)()')
+thanks = lua.eval('(function() for _, f in ipairs(FRAMES) do if type(f._text) == "string" and f._text:find("plusmouse") and f._text:find("Thank you") then return true end end end)()')
 side = lua.eval('(function() for _, f in ipairs(FRAMES) do if f._text == "Thanks" then return true end end end)()')
 print("thanks section:", thanks, "side button:", side)
 if not (thanks and side):
@@ -108,17 +108,7 @@ print("SPF no-pointer problem: arrow off", spf_none, "/ with the pin", spf_pin, 
 if not spf_none or spf_pin or spf_tomtom:
     lua.execute('ERRORS[#ERRORS+1] = "ShortestPathForever no-pointer problem row wrong"')
 lua.execute('LOADED.TomTom = nil; LOADED.ShortestPathForever = nil; ShortestPathForeverDB = SPF_WAS')
-# Sparkles_Forever with Mastercraft: the bobber mark that can't show, and tracking switching under "While tracking" pins
-lua.execute('LOADED.Sparkles_Forever = true; SparklesDB = { sparkleBobber = true, minimapResources = true, minimapAutoAlternate = false }; MastercraftDB.settings.fishMarker = true; MastercraftDB.settings.nodesWhen = nil')
-sp_ok = not lua.eval('ShowsProblem("bobber isn\'t marked") or ShowsProblem("Switch Herbs and Ore")')
-lua.execute('SparklesDB.sparkleBobber = false; SparklesDB.minimapAutoAlternate = true')
-sp_bob = lua.eval('ShowsProblem("bobber isn\'t marked")')
-sp_alt = lua.eval('ShowsProblem("Switch Herbs and Ore")')
-lua.execute('MastercraftDB.settings.nodesWhen = "always"')
-sp_alt_always = lua.eval('ShowsProblem("Switch Herbs and Ore")')
-print("Sparkles problems: none when fine", sp_ok, "/ bobber", sp_bob, "/ switching", sp_alt, "/ switching with Always", sp_alt_always)
-if not (sp_ok and sp_bob and sp_alt and not sp_alt_always):
-    lua.execute('ERRORS[#ERRORS+1] = "Sparkles problem rows wrong"')
+lua.execute('LOADED.Sparkles_Forever = true; SparklesDB = {}')
 # Sparkles' corpse enemy plates while BetterBlizzPlates keeps enemy plates off in a toggle set (and picks changes up)
 lua.execute('LOADED.BetterBlizzPlates = true; BBP_WAS = BetterBlizzPlatesDB; SparklesDB.corpseEnemyPlates = true; '
             'BetterBlizzPlatesDB = { nameplateToggles_pve = { nameplateShowEnemies = true }, nameplateToggles_pvp = { nameplateShowEnemies = true } }')
@@ -131,7 +121,7 @@ lua.execute('BetterBlizzPlatesDB = BBP_WAS')
 print("Sparkles corpse plates vs BetterBlizzPlates: enemy plates on everywhere", cp_on_everywhere, "/ off in a set", cp_off_somewhere, "/ BBP not picking changes up", cp_no_pickup)
 if not (not cp_on_everywhere and cp_off_somewhere and not cp_no_pickup):
     lua.execute('ERRORS[#ERRORS+1] = "Sparkles corpse plates problem wrong"')
-lua.execute('SparklesDB = nil; MastercraftDB.settings.nodesWhen = nil')
+lua.execute('SparklesDB = nil')
 # GearMatic's gold coin vendor badge next to Baganator's junk coin: a problem, fixed by "Use Gold $"
 lua.execute('GearMatic.db.profile.vendorMarkerStyle = "dollar"; GearMatic.db.profile.bestGoldShowVendor = nil')
 coin_ok = not lua.eval('ShowsProblem("same icon as Baganator")')

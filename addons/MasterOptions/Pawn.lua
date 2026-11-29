@@ -222,7 +222,7 @@ end
 -- other specs' scales of the same sets count too, so off-spec gear stays kept: for the check only, their
 -- Visible flags are set (Pawn's best-item scan reads that flag itself) and put back right after. Nothing is
 -- shown differently; Pawn drops best-item data of hidden scales at logout anyway.
--- Used by Mastercraft_VendorSell, DeleteCheapestItem_Protect and GearMatic_SellGuard.
+-- Used by DeleteCheapestItem_Protect and GearMatic_SellGuard.
 -- (MasterOptions_PawnKeepsMany: the same for many links at once, the scales widened once for all of them)
 local function PawnReady()
     return type(_G.PawnGetItemData) == "function" and type(_G.PawnIsItemAnUpgrade) == "function"
@@ -282,7 +282,7 @@ end
 
 -- Should an item be kept, by Pawn or by GearMatic? Pawn's check above (when Pawn is installed), or GearMatic's
 -- best / 2nd best for any of your specs (Modules\GearMatic_SpecKeep.lua, when GearMatic is loaded) - either
--- one keeps it. Used by Mastercraft_VendorSell, DeleteCheapestItem_Protect and GearMatic_SellGuard.
+-- one keeps it. Used by DeleteCheapestItem_Protect and GearMatic_SellGuard.
 local function SpecKeep()
     local m = _G.MasterOptions_GearMaticSpecKeeps
     return type(m) == "table" and type(m.KeepsMany) == "function" and m or nil

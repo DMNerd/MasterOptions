@@ -7,6 +7,48 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [2.22.0] - 2026-11-29
+
+### Added
+
+- **Crafter's Journal support** (it takes over part of what Mastercraft did):
+  - **Cheap Disenchants is back** (new module CraftersJournal_CheapDisenchants), valued by Crafter's Journal now.
+    Same tab, lists and scans as before. The value is Crafter's Journal's disenchant value: Classic's disenchant
+    table, the materials at its last auction house scan's prices after the cut, Auctionator's price for a material
+    it hasn't priced. "Needs an enchanter" uses your Enchanting skill as Crafter's Journal reads it. Valuing is a
+    plain calculation now, with no hidden tooltip reads, so a big scan is valued much faster.
+  - **Materials your Crafter's Journal plans need are kept** (new module CraftersJournal_Keep). That's what the
+    routes you started and your shopping lists there still need. GearMatic doesn't sell them (with
+    GearMatic_SellGuard), DeleteCheapestItem doesn't offer them for deletion (with DeleteCheapestItem_Protect), and
+    Dungeon Journal's loot gets the cog again.
+  - **The never-sell list includes Crafter's Journal's marks** (its right-click "never sell"). An item marked in any
+    of GearMatic, Crafter's Journal or DeleteCheapestItem is marked in all of them.
+
+### Removed
+
+- **Everything for Mastercraft.** Mastercraft has been discontinued, so Master Options no longer works with it. Its
+  modules are gone:
+  - selling and keeping: what Mastercraft says to VENDOR is sold, materials your guides need are never sold, its
+    advice remembered
+  - bags and bank: Store mats / Take mats, the advice icons and junk coin in Baganator's bags
+  - auction house: the Cheap Disenchants tab, the scan button on Auctionator's page, the lines on CheapUpgrades'
+    upgrades
+  - maps: the recipe map markers, farming tours, the node rule for OpenMap_Tweaks' pins
+  - the fishing view and the /played filter
+- **Mastercraft's rows** are gone from /mo: Also sell what Mastercraft says to VENDOR, At the bank: store guide
+  materials, guild bank repair, Which nodes show, When nodes show, Mastercraft advice in bags, Fishing bobber mark,
+  and Mastercraft as a choice in the others. Sell junk, Repair, World map pins, Counts on your characters and
+  Gathering pin size remain, for the addons that do them. `/mo vendor` and `/mo farm` are gone with their modules.
+- **Mastercraft's guide materials:** Dungeon Journal's cog, DeleteCheapestItem's protection and GearMatic's sell
+  guard no longer read them. They use Crafter's Journal's plans instead (see Added).
+- **HereBeDragons** is no longer shipped. The recipe map was the only part that used it.
+
+### Changed
+
+- **Old Mastercraft leftovers:** /mo > Problems names any of the old Mastercraft patch addons still installed. It
+  also offers to remove the entries Master Options' Mastercraft modules left in GearMatic's never-sell and "always
+  sell" lists.
+
 ## [2.21.0] - 2026-11-28
 
 ### Added
@@ -707,7 +749,8 @@ Not released on its own: part of 2.6.0.
   them work together (until now separate `MasterOptions_<Addon>_<Addon>` addons). Each module runs only when the
   addons it works with are loaded.
 
-[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.21.0...HEAD
+[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.22.0...HEAD
+[2.22.0]: https://github.com/DMNerd/MasterOptions/compare/v2.21.0...v2.22.0
 [2.21.0]: https://github.com/DMNerd/MasterOptions/compare/v2.20.0...v2.21.0
 [2.20.0]: https://github.com/DMNerd/MasterOptions/compare/v2.19.0...v2.20.0
 [2.19.0]: https://github.com/DMNerd/MasterOptions/compare/v2.18.0...v2.19.0

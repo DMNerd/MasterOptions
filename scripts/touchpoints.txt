@@ -1,52 +1,13 @@
 # Names Master Options relies on in other addons, checked by scripts\check-addons.ps1 against the installed copies.
 # Addon folder | kind | literal text that would disappear if the addon renamed or removed it | our file using it
-# Verified against the installed versions on 2026-11-27 (GearMatic 6.11.0, CheapUpgrades 0.18.13, Baganator 870, ShortestPathForever 1.49.3, Mastercraft 2.1.3, OpenMap_Tweaks 1.5.5,
+# Verified against the installed versions on 2026-11-27 (GearMatic 6.11.0, CheapUpgrades 0.18.13, Baganator 870, ShortestPathForever 1.49.3, OpenMap_Tweaks 1.5.5,
 # Questie 12.15.0, BetterBlizzFrames 2.2.4, ForeverDungeonJournal 2.1.7 and the rest as audited); 2026-11-28: OpenMap_MiniMap 1.4.1,
 # DeleteCheapestItem 1.11.0, ShortestPathForever 1.50.0.
 
-# --- Mastercraft (2.1.3)
-Mastercraft|global|MastercraftDB|MasterOptions.lua, Modules
-Mastercraft|config-key|autoJunk|MasterOptions.lua, Mastercraft_VendorSell.lua
-Mastercraft|config-key|autoRepair|MasterOptions.lua
-Mastercraft|config-key|repairGuild|MasterOptions.lua
-Mastercraft|config-key|nodesWorldMap|MasterOptions.lua
-Mastercraft|config-key|nodesMinimap|MasterOptions.lua
-Mastercraft|config-key|nodesFilter|MasterOptions.lua, OpenMapTweaks_Mastercraft.lua
-Mastercraft|config-key|nodesWhen|MasterOptions.lua, OpenMapTweaks_Mastercraft.lua
-Mastercraft|config-key|hideAuctionatorTips|MasterOptions.lua
-Mastercraft|config-key|tipPrice|MasterOptions.lua
-Mastercraft|config-key|tipVendor|MasterOptions.lua
-Mastercraft|config-key|tipOwnersList|MasterOptions.lua
-Mastercraft|config-key|tipGuide|Mastercraft_Keep.lua
-Mastercraft|config-key|fishMarker|MasterOptions.lua (Fishing bobber mark)
-Mastercraft|config-key|fishHideChat|Mastercraft_FishingView.lua
-Mastercraft|config-key|lootNever|NeverSell.lua
-Mastercraft|config-key|depositNever|Mastercraft_BankMats.lua
-Mastercraft|config-key|theme|MasterOptions.lua (UI style)
-Mastercraft|config-key|s.modules|MasterOptions.lua, Mastercraft_Keep/Auctionator.lua (Settings > Modules)
-Mastercraft|config-value|key = "tip"|MasterOptions.lua, Mastercraft_Keep.lua
-Mastercraft|config-value|key = "ah"|Mastercraft_Auctionator.lua
-Mastercraft|config-key|ns.db.goals|Mastercraft_Keep.lua (item tracker)
-Mastercraft|config-key|ns.db.farm|OpenMapTweaks_Mastercraft.lua (farm session)
-Mastercraft|config-key|settings.nodes|OpenMapTweaks_Mastercraft.lua (per-profession map switch)
-Mastercraft|config-value|"farming"|MasterOptions.lua, OpenMapTweaks_Mastercraft.lua
-Mastercraft|method|isMastercraft|Mastercraft_Auctionator.lua
-Mastercraft|method|minWidth|Mastercraft_Auctionator.lua
-Mastercraft|method|mcTip|Mastercraft_Auctionator.lua
-Mastercraft|text|cff4da6ffMastercraft|Keep, VendorSell, BankMats (the tooltip header's colour code + name)
-Mastercraft|text|guide still needs|Mastercraft_BankMats.lua
-Mastercraft|text|guide uses all|Mastercraft_BankMats.lua
-Mastercraft|text|You're tracking it:|Mastercraft_BankMats.lua
-Mastercraft|text|guide needs|Mastercraft_Keep.lua
-Mastercraft|text|Keep %d for your|Mastercraft_VendorSell.lua
-Mastercraft|event|TIME_PLAYED_MSG|Mastercraft_Chattynator.lua
 
 # --- OpenMap_Tweaks (1.5.5)
 OpenMap_Tweaks|global|OpenMapTweaksDB|MasterOptions.lua
-OpenMap_Tweaks|global|OpenMapTweaksNodePinMixin|OpenMapTweaks_Mastercraft.lua
-OpenMap_Tweaks|method|OnAcquired|OpenMapTweaks_Mastercraft.lua
 OpenMap_Tweaks|config-key|gatherMinimap|MasterOptions.lua
-OpenMap_Tweaks|config-value|"omt_gather"|OpenMapTweaks_Mastercraft.lua (stitched-map pin set)
 OpenMap_Tweaks|function|OPENMAPTWEAKS|MasterOptions.lua (/omt gather)
 
 # --- CheapUpgrades (0.18.13)
@@ -64,9 +25,9 @@ CheapUpgrades|function|SafeCall|MasterOptions.lua
 Pawn|global|PawnCommon|MasterOptions.lua
 Pawn|global|PawnPlayerFullName|MasterOptions.lua
 Pawn|function|function PawnSetScaleVisible(|MasterOptions.lua
-Pawn|function|function PawnGetItemData(|DialogKey_Pawn.lua, DeleteCheapestItem_Protect.lua, Mastercraft_VendorSell.lua
-Pawn|function|function PawnIsItemAnUpgrade(|DialogKey_Pawn.lua, DeleteCheapestItem_Protect.lua, Mastercraft_VendorSell.lua
-Pawn|text|BestItemFor, SecondBestItemFor|DeleteCheapestItem_Protect.lua, Mastercraft_VendorSell.lua (3rd/4th returns)
+Pawn|function|function PawnGetItemData(|DialogKey_Pawn.lua, DeleteCheapestItem_Protect.lua
+Pawn|function|function PawnIsItemAnUpgrade(|DialogKey_Pawn.lua, DeleteCheapestItem_Protect.lua
+Pawn|text|BestItemFor, SecondBestItemFor|DeleteCheapestItem_Protect.lua (3rd/4th returns)
 Pawn|config-key|PercentUpgrade|DialogKey_Pawn.lua
 Pawn|config-key|PerCharacterOptions|MasterOptions.lua
 Pawn|config-key|ShowUpgradesOnTooltips|MasterOptions.lua
@@ -91,24 +52,16 @@ Baganator|config-key|upgrade_plugin_ignored|MasterOptions.lua (SetBagPlugin)
 Baganator|config-value|"poor_quality"|MasterOptions.lua
 Baganator|config-value|"simple_item_levels"|MasterOptions.lua
 Baganator|config-value|"selljunk"|MasterOptions.lua
-Baganator|function|function Baganator.API.RegisterJunkPlugin(|GearMatic_Baganator.lua, Mastercraft_VendorSell.lua
+Baganator|function|function Baganator.API.RegisterJunkPlugin(|GearMatic_Baganator.lua
 Baganator|function|function Baganator.API.RegisterCornerWidget(|CheapUpgrades_Baganator.lua
 Baganator|function|function Baganator.API.RegisterItemSetSource(|GearMatic_Baganator.lua
 Baganator|function|function Baganator.API.RequestItemButtonsRefresh|MasterOptions.lua, modules
-Baganator|function|function Baganator.API.Skins.GetCurrentSkin()|Mastercraft_BankMats.lua, Mastercraft_FishingView.lua
-Baganator|frame|"Baganator_SingleViewBackpackViewFrame"|Mastercraft_FishingView.lua
-Baganator|frame|"Baganator_CategoryViewBackpackViewFrame"|Mastercraft_FishingView.lua
-Baganator|frame|"Baganator_SingleViewBankViewFrame"|Mastercraft_BankMats.lua
-Baganator|frame|"Baganator_CategoryViewBankViewFrame"|Mastercraft_BankMats.lua
-Baganator|frame|"Baganator_CharacterSelectFrame"|Mastercraft_FishingView.lua
-Baganator|frame|"Baganator_CurrencyPanelFrame"|Mastercraft_FishingView.lua
-Baganator|method|GetBankType()|Mastercraft_BankMats.lua
 Syndicator|global|SYNDICATOR_CONFIG|MasterOptions.lua
 Syndicator|config-key|show_inventory_tooltips|MasterOptions.lua (Counts on your characters)
 
 # --- GearMatic (6.11.0)
 GearMatic|global|GearMaticDB|MasterOptions.lua, modules
-GearMatic|config-key|autoSellJunk|MasterOptions.lua, Mastercraft_VendorSell.lua
+GearMatic|config-key|autoSellJunk|MasterOptions.lua
 GearMatic|config-key|autoRepair|MasterOptions.lua
 GearMatic|config-key|autoSellGear|GearMatic_Baganator.lua
 GearMatic|config-key|usePawnWeights|MasterOptions.lua
@@ -120,19 +73,16 @@ GearMatic|function|function C.CurrentCharKey|GearMatic_Forever.lua
 GearMatic|function|function C.RealmCharKey|GearMatic_Forever.lua
 GearMatic|function|function C.PlayerRealm|GearMatic_Forever.lua
 GearMatic|config-key|GearMaticDB.chars|GearMatic_Forever.lua
-GearMatic|config-key|sellIgnore|NeverSell.lua, Mastercraft_Keep.lua
-GearMatic|config-key|sellMark|Mastercraft_VendorSell.lua
-GearMatic|function|RefreshSellIgnoreSurfaces|Mastercraft_Keep.lua, NeverSell.lua
-GearMatic|function|function VA.SellJunk|Mastercraft_VendorSell.lua
-GearMatic|function|function VA._Queue|Mastercraft_VendorSell.lua
+GearMatic|config-key|sellIgnore|NeverSell.lua
+GearMatic|function|RefreshSellIgnoreSurfaces|NeverSell.lua
 GearMatic|function|function VA.IsSellIgnored|GearMatic_Baganator.lua
 GearMatic|function|function VA.IsJunk|GearMatic_Baganator.lua
 GearMatic|function|function VA.IsSellMarked|GearMatic_Baganator.lua
-GearMatic|function|function VA.InEquipmentSet|DeleteCheapestItem_Protect.lua, Mastercraft_VendorSell.lua
+GearMatic|function|function VA.InEquipmentSet|DeleteCheapestItem_Protect.lua
 GearMatic|function|VA.MarkSellCheck =|GearMatic_Baganator.lua
 GearMatic|function|VA.GearSellCheck =|GearMatic_Baganator.lua
 GearMatic|function|VA.ValueSellCheck =|GearMatic_Baganator.lua
-GearMatic|function|MarkerVerdict|DialogKey_Pawn.lua, DeleteCheapestItem_Protect.lua, Mastercraft_VendorSell.lua
+GearMatic|function|MarkerVerdict|DialogKey_Pawn.lua, DeleteCheapestItem_Protect.lua
 GearMatic|function|function Pawn.ImportAllScales|MasterOptions.lua
 GearMatic|function|function SI.IsBuiltinChosen|MasterOptions.lua
 GearMatic|function|function SI.UsePawnScale|MasterOptions.lua
@@ -157,10 +107,8 @@ OpenMap|function|function mod.RefreshPins|DungeonJournal_OpenMap.lua
 OpenMap|function|function mod.WaypointPoint|DungeonJournal_OpenMap.lua
 OpenMap|function|function mod.ClearPin|DungeonJournal_OpenMap.lua
 OpenMap|function|function mod.HoldDungeonHere|DungeonJournal_OpenMap.lua
-OpenMap|global|ns.MapStitch = S|DungeonJournal_OpenMap.lua, OpenMapTweaks_Mastercraft.lua
+OpenMap|global|ns.MapStitch = S|DungeonJournal_OpenMap.lua
 OpenMap|function|function S.BuildDungeonPins(|DungeonJournal_OpenMap.lua
-OpenMap|function|function S.AddPin(|OpenMapTweaks_Mastercraft.lua (stitched-map filter)
-OpenMap|function|function S.GetPinSet(|OpenMapTweaks_Mastercraft.lua
 OpenMap|text|pin.instances|DungeonJournal_OpenMap.lua
 OpenMap|text|UI-HUD-ActionBar-IconFrame|OpenMapMiniMap_Border.lua
 OpenMap_MiniMap|global|OpenMapMiniMapDB|OpenMapMiniMap_Border.lua, MasterOptions.lua
@@ -199,14 +147,9 @@ Questie|config-key|nameplateTargetFrameEnabled|MasterOptions.lua
 DialogKey_Numy|config-key|itemChoice|DialogKey_Pawn.lua
 DialogKey_Numy|event|QUEST_COMPLETE|DialogKey_Pawn.lua
 DialogKey_Numy|function|QuestInfoItem_OnClick|DialogKey_Pawn.lua
-Chattynator|function|function Chattynator.API.FilterTimePlayed|Mastercraft_Chattynator.lua
-Chattynator|frame|ChattynatorHyperlinkHandler|Mastercraft_FishingView.lua
-Chattynator|method|ScrollingMessages|Mastercraft_FishingView.lua
 Chattynator|global|CHATTYNATOR_CONFIG|MasterOptions.lua
 Chattynator|global|CHATTYNATOR_CURRENT_PROFILE|MasterOptions.lua
 Chattynator|config-value|"dark"|MasterOptions.lua (UI style)
-Auctionator|frame|"AuctionatorConfigFrame"|Mastercraft_Auctionator.lua
-Auctionator|frame|OptionsButton|Mastercraft_Auctionator.lua
 Auctionator|function|function Auctionator.Config.Get(|MasterOptions.lua
 Auctionator|function|function Auctionator.Config.Set(|MasterOptions.lua
 Auctionator|config-key|"auction_tooltips"|MasterOptions.lua
@@ -231,7 +174,6 @@ DeleteCheapestItem|config-key|"HideBronzeTheme"|MasterOptions.lua
 DeleteCheapestItem|global|DCI_CharDB|DeleteCheapestItem_Protect.lua, NeverSell.lua
 DeleteCheapestItem|config-key|IgnoredItems|DeleteCheapestItem_Protect.lua, NeverSell.lua
 DeleteCheapestItem|config-key|schemaVersion|NeverSell.lua (migration guard)
-DeleteCheapestItem|frame|"DCIFrame"|Mastercraft_FishingView.lua
 Sparkles_Forever|global|SparklesDB|MasterOptions.lua
 Sparkles_Forever|config-key|sparkleBobber|MasterOptions.lua (Fishing bobber mark)
 Sparkles_Forever|config-key|minimapResources|MasterOptions.lua (Problems)
@@ -296,7 +238,6 @@ GearMatic|config-key|sendToBattleGrounds|MasterOptions.lua (Annoying mode)
 GearMatic|literal|SendChatMessage(text, "GUILD")|MasterOptions.lua (Annoying mode: its guild posts)
 Questie|config-key|questAnnounceChannel|MasterOptions.lua (Annoying mode)
 Questie|literal|questAnnounceChannel = "disabled"|MasterOptions.lua (Annoying mode: the "off" value)
-Mastercraft|config-key|whoReply|MasterOptions.lua (Annoying mode)
 # --- added in 2.7.0 (DungeonJournal_Upgrades: loot marks; Where an item drops row)
 ForeverDungeonJournal|function|function FDJ.UpdateFavouriteIndicator(row, itemID)|DungeonJournal_Upgrades.lua (every item row)
 ForeverDungeonJournal|global|_G.ForeverDungeonJournal_NS = FDJ|DungeonJournal_Upgrades.lua
@@ -312,43 +253,14 @@ GearMatic|config-key|chatNotificationsEnabled|AddonSettings.lua (Chat lines only
 GearMatic|config-key|autoEquipLoginHint|AddonSettings.lua (Chat lines only you see)
 GearMatic|config-key|dropReminder|AddonSettings.lua (Chat lines only you see)
 CheapUpgrades|config-key|bagAlerts|AddonSettings.lua (Chat lines only you see)
-Mastercraft|config-key|junkSummary|AddonSettings.lua (Chat lines only you see)
-Mastercraft|config-key|repairSummary|AddonSettings.lua (Chat lines only you see)
 Questie|config-key|questAnnounceItems|AddonSettings.lua (Chat lines only you see)
 Questie|config-key|questAnnounceLocally|AddonSettings.lua (Chat lines only you see)
 ForeverDungeonJournal|config-key|hideChatLines|AddonSettings.lua (Chat lines only you see)
 Auctionator|config-key|auction_chat_log|AddonSettings.lua (Chat lines only you see)
-# --- added in 2.8.0 (Mastercraft_FarmTour; Mastercraft in "Where an item drops")
-Mastercraft|literal|table.insert(list, { x = node.x, y = node.y, n = node.name, p = node.prof, i = node.item|Mastercraft_FarmTour.lua (MastercraftDB.nodes[zone map])
-Mastercraft|literal|session = { start = time(), gained = {} }|Mastercraft_FarmTour.lua (its farm session)
-Mastercraft|literal|ns.charKey = UnitGUID("player")|Mastercraft_FarmTour.lua (MastercraftDB.farm[GUID])
-Mastercraft|config-key|nodesFilter|Mastercraft_FarmTour.lua, Shared.lua (GatherWanted)
-Mastercraft|config-key|nodesGM|Mastercraft_FarmTour.lua (imported GatherMate2 nodes)
-Mastercraft|config-key|tipSources|Options.lua (Where an item drops)
-ShortestPathForever|function|function API.NavigateRoute(owner, stops, options)|Mastercraft_FarmTour.lua
-ShortestPathForever|function|function API.Cancel(owner)|Mastercraft_FarmTour.lua
-ShortestPathForever|global|ShortestPathForever.API = API|Mastercraft_FarmTour.lua
-ShortestPathForever|literal|local MAX_STOPS = 64|Mastercraft_FarmTour.lua (its MAX_STOPS)
-ShortestPathForever|literal|policy == "walking"|Mastercraft_FarmTour.lua
 # --- added in 2.8.0 (Problems: companion addons made for one version)
 BetterBetterBlizzPlates|literal|X-BetterBlizzPlates-Version|Problems.lua (its BetterBlizzPlates version)
 Questie|literal|X-QuestieDB-Contract|Problems.lua (the QuestieDB contract it needs)
 QuestieDB|function|RequireContract|Problems.lua (LibQuestieDB.RequireContract, as Questie checks)
-# --- added in 2.8.0 (Mastercraft_RecipeMap: pattern vendors and trainers on the map)
-Mastercraft|literal|learned = info.learned|Mastercraft_RecipeMap.lua (MastercraftDB.recipes[GUID][profession].list)
-Mastercraft|literal|{ name = p.name, skill = p.skill|Mastercraft_RecipeMap.lua (chars[GUID].professions: name, skill, max)
-QuestieDB|function|function entity.IdsByName(name)|Mastercraft_RecipeMap.lua (patterns by name)
-QuestieDB|function|function entity.BuildNameIndexAsync(iterationsPerCycle)|Mastercraft_RecipeMap.lua
-QuestieDB|literal|['vendors'] = 14|Mastercraft_RecipeMap.lua (the item field it reads)
-QuestieDB|literal|['friendlyToFaction'] = 13|Mastercraft_RecipeMap.lua (the NPC field it reads)
-Questie|literal|Townsfolk.professionTrainers = {}|Mastercraft_RecipeMap.lua
-Questie|function|function ZoneDB:GetUiMapIdByAreaId(areaId)|Mastercraft_RecipeMap.lua
-Questie|function|function pins:AddWorldMapIconMap(ref, icon, uiMapID, x, y, showFlag, frameLevel)|Mastercraft_RecipeMap.lua (HereBeDragons-Pins, Questie's copy)
-Questie|function|function pins:AddMinimapIconMap(ref, icon, uiMapID, x, y, showInParentZone, floatOnEdge)|Mastercraft_RecipeMap.lua
-GearMatic|function|function DR.ForItem(itemID)|Mastercraft_RecipeMap.lua (GearMatic.DropRates: where a pattern drops, how often)
-GearMatic|literal|ns.DropRates = DR|Mastercraft_RecipeMap.lua
-QuestieDB|literal|['npcDrops'] =|Mastercraft_RecipeMap.lua (drops without a GearMatic rate)
-QuestieDB|literal|['objectDrops'] =|Mastercraft_RecipeMap.lua
 
 # --- added in 2.9.0 (DungeonJournal_SpokenBosses: Spoken_Bosses' stories on Dungeon Journal's world-map view; Spoken 3.13.1, ForeverDungeonJournal 2.1.7)
 ForeverDungeonJournal|function|function FDJ.RefreshWorldMapOverlay()|DungeonJournal_SpokenBosses.lua
@@ -372,14 +284,9 @@ OpenMap|function|function mod.ClearPin()|ShortestPathForever_OpenMapPins.lua
 OpenMap|function|function mod.WaypointPoint()|ShortestPathForever_OpenMapPins.lua
 OpenMap|function|function mod.PinAt(mapID, x, y)|ShortestPathForever_OpenMapPins.lua
 # --- 2.9.0 compatibility review fixes
-Questie|literal|local pins = QuestieLoader:CreateModule("HBDPins")|Mastercraft_RecipeMap.lua (Questie's own copy of HereBeDragons-Pins)
-Questie|function|function pins:AddWorldMapIconMap(ref, icon, uiMapID, x, y, showFlag, frameLevel)|Mastercraft_RecipeMap.lua
-Questie|function|function pins:AddMinimapIconMap(ref, icon, uiMapID, x, y, showInParentZone, floatOnEdge)|Mastercraft_RecipeMap.lua
 OpenMap|function|function mod.TrackPoint(mapID, x, y, title)|Shared.lua (the spot OpenMap follows)
-ShortestPathForever|function|function API.CurrentStop(owner)|Shared.lua, Mastercraft_FarmTour.lua
-ShortestPathForever|function|function API.Active()|Mastercraft_FarmTour.lua
+ShortestPathForever|function|function API.CurrentStop(owner)|Shared.lua
 OpenMap_MiniMap|literal|pcall(f.SetIgnoreParentAlpha, f, false)|ShortestPathForever_OpenMapMiniMap.lua (the route frame hidden while dragged: the goal follows)
-OpenMap|function|IsStitched|OpenMapTweaks_Mastercraft.lua (OpenMapAPI.IsStitched)
 BetterBlizzFrames|config-key|hideMinimapAuto|Options.lua (Minimap row)
 # --- 2.9.0 rows: who does it (maps, routes, minimap)
 OpenMap|config-key|flight = true|AddonSettings.lua (Flight masters: worldmap.flight)
@@ -409,36 +316,17 @@ ShortestPathForever|config-value|"OpenMap:Pin"|ShortestPathForever_OpenMapPins.l
 
 ShortestPathForever|config-key|"ShortestPathForever_arrowMove"|Options.lua, Startup.lua (Move Shortest Path's arrow, /mo arrow)
 GearMatic|function|function BestItems.GetRank|GearMatic_SpecKeep.lua
-Baganator|function|function Baganator.API.RegisterCornerWidget|NeverSell.lua, Mastercraft_VendorSell.lua (lock, advice icons)
+Baganator|function|function Baganator.API.RegisterCornerWidget|NeverSell.lua (lock)
 Baganator|config-key|icon_grey_junk|Options.lua (Grey out junk in bags)
-GearMatic|config-key|bestGoldShowAuction|Options.lua (Mastercraft advice in bags)
-GearMatic|config-key|bestGoldShowDisenchant|Options.lua (Mastercraft advice in bags)
 Spoken_Places|function|function SpokenPlaces:SelectMap|DungeonJournal_SpokenBosses.lua (story back after a pick)
 Spoken_Places|function|function SpokenPlaces:SelectSubzone|DungeonJournal_SpokenBosses.lua (story back after a pick)
-ShortestPathForever|config-key|tourLine|Mastercraft_FarmTour.lua (1.49+: the calmer tour line)
 ShortestPathForever|config-key|"ShortestPathForever_" ..|AddonSettings.lua, Options.lua (its settings registered as ShortestPathForever_<key>: tomtom, arrowMove)
 Sparkles_Forever|config-key|corpseEnemyPlates|Problems.lua (corpse enemy plates vs BetterBlizzPlates' nameplate toggles)
 BetterBlizzPlates|config-key|avoidCVarPickup|Problems.lua (corpse enemy plates: BBP not picking up nameplate CVar changes)
 BetterBlizzPlates|config-key|nameplateToggles_|Problems.lua (its nameplate toggle sets: enemy plates off somewhere)
 Questie|function|GetQuestLinkStringById|Questie_Chattynator.lua (a quest link rebuilt on shift-click)
 Chattynator|function|GetHyperlinkHandler|Questie_Chattynator.lua (its chat's link clicks)
-# --- Take mats (Mastercraft_BankMats): Mastercraft's advice lines whose numbers are read
-Mastercraft|literal|reason = ("Keep %d for your %s guide - you have %d, the other %d can go."):format(u.need, u.guide, u.have, u.have - u.need)|Mastercraft_BankMats.lua (Take mats: how many a guide needs, how many can go)
-Mastercraft|literal|("Your %s guide still needs %d."):format(n.guide, n.missing)|Mastercraft_BankMats.lua (Take mats: all of it)
-Mastercraft|literal|("Your %s guide uses all %d you have."):format(use.guide, use.have)|Mastercraft_BankMats.lua (Take mats: all of it)
-Mastercraft|literal|e.best, e.keep = "keep", ("You're tracking it: %d / %d."):format(have, goal.want)|Mastercraft_BankMats.lua (Take mats: up to what you track)
-# --- Cheap Disenchants (Mastercraft_CheapDisenchants): Mastercraft's tooltip Disenchant row
-Mastercraft|literal|Value("Disenchant" .. (e.disenchantPartial and " (some prices missing)" or ""),|Mastercraft_CheapDisenchants.lua (the value read)
-Mastercraft|literal|e.disenchant and ("~" .. ns.Money(e.disenchant)) or "|Mastercraft_CheapDisenchants.lua (its money string)
-Mastercraft|literal|if GetMoneyString then return GetMoneyString(copper, true) end|Mastercraft_CheapDisenchants.lua (coin icons, thousands with commas)
-Mastercraft|literal|Needs an enchanter - a friend or guild mate.|Mastercraft_CheapDisenchants.lua (your Enchanting can't do it)
-# --- CheapUpgrades / Mastercraft
-Mastercraft|literal|ns.TipDouble(tooltip, label, value, MUTED[1], MUTED[2], MUTED[3], c, c, isBest and 0.6 or c)|Shared.lua ReadMastercraftValues (its pick: the brighter, yellow row)
-Mastercraft|literal|if On("tipVendor") then Value("Vendor", ns.Money(e.vendor), e.best == "vendor") end|Shared.lua ReadMastercraftValues
-Mastercraft|literal|if On("tipPrice") then Value("Auction", auction, e.best == "auction") end|Shared.lua ReadMastercraftValues
-Mastercraft|literal|r.output = schematic.outputItemID|CheapUpgrades_Mastercraft.lua (what a recipe makes)
-Mastercraft|literal|inv.bags, inv.bagLinks = Count(BagIDs())|CheapUpgrades_Mastercraft.lua (who has it: MastercraftDB.inv)
-Auctionator|literal|GetAuctionPriceByItemID|CheapUpgrades_Mastercraft.lua (materials' prices: Auctionator.API.v1)
+# --- CheapUpgrades badge (Shared.lua)
 CheapUpgrades|function|function CU:WatchedInfo(link)|Shared.lua CheapUpgradesBadge (is it an upgrade)
 
 # --- added in 2.19.0 (OpenMap_QuestieTownsfolk: Questie's kinds out of OpenMap's Townsfolk menu)
@@ -455,11 +343,20 @@ ShortestPathForever|config-key|destinationPin = false|AddonSettings.lua (Navigat
 ShortestPathForever|literal|"destinationPin",|AddonSettings.lua (its Settings entry ShortestPathForever_destinationPin)
 ShortestPathForever|literal|"ShortestPathForever_" .. key,|AddonSettings.lua SetSPF (its settings registered by key)
 
-# --- 2.20.1 (Cheap Disenchants: Auctionator's scans reused, as CheapUpgrades' Scanner)
-Auctionator|literal|ScanComplete = "full_incremental_scan_complete",|Mastercraft_CheapDisenchants.lua (its quick scan's rows)
-Auctionator|literal|ScanComplete = "replicate_scan_complete",|Mastercraft_CheapDisenchants.lua (its full scan's rows)
-Auctionator|literal|Auctionator.EventBus:Fire(self, Auctionator.IncrementalScan.Events.ScanComplete, rawScan)|Mastercraft_CheapDisenchants.lua (browse rows handed over)
-Auctionator|literal|Auctionator.EventBus:Fire(self, Auctionator.FullScan.Events.ScanComplete, fixedScanData)|Mastercraft_CheapDisenchants.lua (replicateInfo rows handed over)
-Auctionator|literal|Auctionator.State.IncrementalScanFrameRef = frame|Mastercraft_CheapDisenchants.lua (Scan AH: its quick scan)
-Auctionator|method|function AuctionatorIncrementalScanFrameMixin:InitiateScan()|Mastercraft_CheapDisenchants.lua
-Auctionator|literal|self.inProgress = true|Mastercraft_CheapDisenchants.lua (its full scan running: its rows come when done)
+
+# --- Crafter's Journal (0.73.0; no API for other addons - its addon table is read)
+CraftersJournal|global|_G.CraftersJournal = ES|CraftersJournal_CheapDisenchants.lua, CraftersJournal_Keep.lua
+CraftersJournal|function|function Disenchant:Value(itemID, scan)|CraftersJournal_CheapDisenchants.lua
+CraftersJournal|function|function Disenchant:CanDisenchant(skill)|CraftersJournal_CheapDisenchants.lua (needs an enchanter)
+CraftersJournal|literal|local entry = scan and scan.items[itemID]|CraftersJournal_CheapDisenchants.lua (the prices it's handed)
+CraftersJournal|literal|if entry and entry.minUnit then|CraftersJournal_CheapDisenchants.lua
+CraftersJournal|function|function ES:RealmKey()|CraftersJournal_CheapDisenchants.lua (its scan for this realm: db.scans[key])
+CraftersJournal|literal|ES.db.scans and ES.db.scans[ES:RealmKey()]|CraftersJournal_CheapDisenchants.lua
+CraftersJournal|function|function ES:RouteLock(profKey)|CraftersJournal_Keep.lua (a started route)
+CraftersJournal|function|function ES:LockedPlan(profKey)|CraftersJournal_Keep.lua
+CraftersJournal|function|function Planner.RouteNeed(profKey, plan, level, opts)|CraftersJournal_Keep.lua ({ keep = true }: the whole route)
+CraftersJournal|function|function ES:GetProfessionSkill(skillLine)|CraftersJournal_Keep.lua
+CraftersJournal|literal|ES.PROFESSIONS = {|CraftersJournal_Keep.lua
+CraftersJournal|function|function Shopping.Lists()|CraftersJournal_Keep.lua (shopping lists: items { itemID, need })
+CraftersJournal|literal|ES.db.neverSell[itemID] = true|NeverSell.lua (CraftersJournalDB.neverSell; false = a tool you sell)
+CraftersJournal|function|function ES:RenderInventory|NeverSell.lua (its Inventory redrawn after a change)

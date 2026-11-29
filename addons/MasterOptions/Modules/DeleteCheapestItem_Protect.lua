@@ -1,7 +1,7 @@
 -- Master Options module (was the addon MasterOptions_DeleteCheapestItem_Protect): runs when DeleteCheapestItem is loaded.
 MasterOptions_Module("DeleteCheapestItem_Protect", { "DeleteCheapestItem" }, function(ADDON)
 
--- DeleteCheapestItem <-> Pawn / GearMatic / Mastercraft protection patch.
+-- DeleteCheapestItem <-> Pawn / GearMatic / Crafter's Journal protection patch.
 --
 -- DeleteCheapestItem offers the cheapest item in your bags for deletion, guarded only by its own ignore
 -- list (and "hide soulbound"). It knows nothing of upgrades or sets, and a fishing pole or skinning knife is
@@ -13,7 +13,7 @@ MasterOptions_Module("DeleteCheapestItem_Protect", { "DeleteCheapestItem" }, fun
 --   * GearMatic best-in-slot items
 --   * pieces of an equipment set or a GearMatic loadout
 --   * profession tools (mining pick, skinning knife, fishing poles, enchanting rods ...)
---   * materials Mastercraft says you need (with MasterOptions_Mastercraft_Keep)
+--   * materials your Crafter's Journal routes and shopping lists need (with CraftersJournal_Keep)
 -- What it added is listed in DCI_CharDB.moProtected and taken off again when no longer needed; entries you
 -- added yourself are never touched.
 
@@ -51,7 +51,7 @@ local function Protected()
     local want = {}
     local now = GetTime and GetTime() or 0
     if now == 0 or now - gearAt > 30 then gearVerdict, gearAt = {}, now end
-    local keep = _G.MasterOptions_MastercraftKeep
+    local keep = _G.MasterOptions_CraftersJournalKeep
     local loadouts = LoadoutIDs()
     local numSlots = C_Container.GetContainerNumSlots
     -- 1. what's protected by itself; gear goes on a list for Pawn and GearMatic
@@ -128,7 +128,7 @@ for _, e in ipairs({ "PLAYER_TALENT_UPDATE", "ACTIVE_TALENT_GROUP_CHANGED", "CHA
 end
 f:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGIN" then
-        Queue(4) -- after Pawn, GearMatic and Mastercraft have set up
+        Queue(4) -- after Pawn and GearMatic have set up
     elseif event == "BAG_UPDATE_DELAYED" then
         Sync() -- at once: new loot is protected before DeleteCheapestItem looks at the bags
     else

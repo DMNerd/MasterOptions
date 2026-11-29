@@ -4,7 +4,7 @@ MasterOptions_Module("ShortestPathForever_OpenMapPins", { "ShortestPathForever",
 -- One trip, one pin: the same way to place and clear a destination, however a trip started.
 --
 -- A trip is ShortestPathForever's journey (Shift-click on the map, OpenMap's Ctrl-click pin it follows, Dungeon
--- Journal's Show on Map, a waypoint from Questie / Mastercraft / WhatsTraining ...):
+-- Journal's Show on Map, a waypoint from Questie / WhatsTraining ...):
 --   * it has an OpenMap pin at its destination: OpenMap's own pin there if there is one (Ctrl-click, Dungeon
 --     Journal), else one placed for it - gold, its note the journey's title. Every destination shows the same
 --     way on the world map and the minimap, in OpenMap's pin list, cleared the same way.

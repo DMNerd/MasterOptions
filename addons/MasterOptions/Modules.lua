@@ -5,7 +5,7 @@
 -- A module file is MasterOptions_Module(name, { needed addons }, function(ADDON) ... end). The body runs at
 -- Master Options' own ADDON_LOADED: after every addon it works with (they're Master Options' OptionalDeps,
 -- so they load first) and after the saved variables are in, but before PLAYER_LOGIN - as the patches ran.
--- ADDON is the old patch's name ("MasterOptions_Mastercraft_Keep"), so error reports still say which one.
+-- ADDON is the old patch's name ("MasterOptions_NeverSell"), so error reports still say which one.
 --
 -- An old patch folder still installed and enabled does the same job: its module stands aside (else every hook
 -- ran twice), and /mo > Problems offers to disable the folder.
@@ -67,7 +67,7 @@ local function Run()
     end
 end
 
--- name: "Mastercraft_Keep" or "MasterOptions_Mastercraft_Keep"
+-- name: "NeverSell" or "MasterOptions_NeverSell"
 local function Short(name) return (tostring(name):gsub("^MasterOptions_", "")) end
 function M.Has(name) return byName[Short(name)] ~= nil end
 function M.IsActive(name) return M.state[Short(name)] == "on" end

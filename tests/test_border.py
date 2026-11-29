@@ -99,11 +99,7 @@ import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abs
 from shared_lua import load_shared; load_shared(lua, sys.argv[1])
 lua.eval("function(s) local f, e = load(s, '=border'); if not f then error(e) end; return f end")(open(sys.argv[1], encoding="utf-8").read())("MasterOptions_OpenMapMiniMap_Border")
 L, E = lua.execute, lua.eval
-fails = []
-def check(name, got, want):
-    ok = got == want
-    print(("ok   " if ok else "FAIL ") + name + ("" if ok else "  got %r want %r" % (got, want)))
-    if not ok: fails.append(name)
+from shared_lua import Checks; check = Checks()
 
 L('Fire("ADDON_LOADED", "MasterOptions_OpenMapMiniMap_Border"); Fire("PLAYER_ENTERING_WORLD"); Run()')
 check("border frame built on OpenMap's map frame", E("(function() for _, c in ipairs(Body.children) do if c == MasterOptionsMinimapBorder then return true end end return false end)()"), True)
@@ -198,6 +194,4 @@ check("...a tab chosen again: the inside numbers gone, the tab back", E("MasterO
 L('MasterOptions_MinimapBorderDB.on = true; OpenMapMiniMapDB.profile.shape = "round"; MasterOptions_MinimapBorder.Apply(); Run()')
 check("round minimap: left alone", E("MasterOptionsMinimapBorder.shown == false and Edge.texture.alpha == 1"), True)
 
-if fails:
-    print("ERRORS: %d" % len(fails)); sys.exit(1)
-print("ERRORS: 0")
+check.done()

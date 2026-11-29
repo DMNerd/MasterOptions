@@ -489,7 +489,7 @@ FillNeverSell = function()
     nsBox:Show(); nsAdd:Show(); nsHint:Show()
     local list, where = ns.List(), ns.Sources()
     nsHeader:SetText(("|cffffd200%d item%s|r  |cff9d9d9dnever sold, never suggested for selling or deletion - the same list in %s. Add or remove one there, or here.|r")
-        :format(#list, #list == 1 and "" or "s", #where > 0 and table.concat(where, ", ") or "no installed addon (GearMatic, Mastercraft, DeleteCheapestItem)"))
+        :format(#list, #list == 1 and "" or "s", #where > 0 and table.concat(where, ", ") or "no installed addon (GearMatic, Crafter's Journal, DeleteCheapestItem)"))
     local y = -6 - (nsHeader:GetStringHeight() or 14) - 8
     nsBox:ClearAllPoints()
     nsBox:SetPoint("TOPLEFT", 14, y)
@@ -577,11 +577,11 @@ end
 ---------------------------------------------------------------------------
 local CREDITS = {
     { "GearMatic", "the GearMatic team" },
-    { "Mastercraft", "Shadowblade" },
     { "Questie, QuestieDB", "Aero, Logon, Muehe, TheCrux (BreakBB), Drejjmit, Dyaxler, Cheeq, TechnoHunter, Yttrium and everyone else" },
     { "Baganator, Syndicator, Chattynator", "plusmouse" },
     { "Auctionator", "plusmouse, Borjamacare" },
     { "CheapUpgrades", "KanIkkeKodeUI" },
+    { "Crafter's Journal", "Bruno" },
     { "Pawn", "Vger" },
     { "Pawn Forever", "turlockmike" },
     { "OpenMap, OpenMap MiniMap", "the OpenMap contributors" },
@@ -609,7 +609,7 @@ do
         "|cffffd200Thank you|r - Master Options only makes these addons work together: everything it connects is their authors' work.", " " }
     for _, c in ipairs(CREDITS) do lines[#lines + 1] = ("|cffffd200%s|r  %s"):format(c[1], c[2]) end
     lines[#lines + 1] = " "
-    lines[#lines + 1] = "And to the libraries Master Options uses - LibStub, CallbackHandler (the Ace3 team), LibDataBroker (tekkub), LibDBIcon (funkehdude), LibAHTab (plusmouse), LibDeflate (Haoqian He), AceSerializer (the Ace3 team), HereBeDragons (Nevcairiel) - and to the WoWSims Forever and Wowhead Forever data GearMatic, CheapUpgrades and Mastercraft are built on."
+    lines[#lines + 1] = "And to the libraries Master Options uses - LibStub, CallbackHandler (the Ace3 team), LibDataBroker (tekkub), LibDBIcon (funkehdude), LibAHTab (plusmouse), LibDeflate (Haoqian He) and AceSerializer (the Ace3 team) - and to the WoWSims Forever and Wowhead Forever data GearMatic and CheapUpgrades are built on."
     thanksText:SetText(table.concat(lines, "\n"))
 end
 local thanksHeight = math.ceil((thanksText:GetStringHeight() or 300) + 16)

@@ -23,5 +23,5 @@ SOFTWARE.
 ---
 
 Included third-party libraries (addons/MasterOptions/Libs): LibStub, CallbackHandler-1.0, LibDataBroker-1.1,
-LibDBIcon-1.0, LibAHTab, LibDeflate, AceSerializer-3.0 and HereBeDragons. They are not covered by the license above:
+LibDBIcon-1.0, LibAHTab, LibDeflate and AceSerializer-3.0. They are not covered by the license above:
 each keeps its own, listed with its author and source in addons/MasterOptions/Libs/LICENSES.txt.

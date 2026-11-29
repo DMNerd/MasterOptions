@@ -3,7 +3,7 @@
 
 local _, MO = ...
 -- from the files before this one
-local AUC, CU, GM, GMRefreshBagIcons, Loaded, MC, OMT = MO.AUC, MO.CU, MO.GM, MO.GMRefreshBagIcons, MO.Loaded, MO.MC, MO.OMT
+local AUC, CU, GM, GMRefreshBagIcons, Loaded, OMT = MO.AUC, MO.CU, MO.GM, MO.GMRefreshBagIcons, MO.Loaded, MO.OMT
 
 ---------------------------------------------------------------------------
 -- Chat switches: groups of settings with which addons write in chat, turned off and back on together.
@@ -53,15 +53,12 @@ for _, k in ipairs({ { "emote", "an emote with each upgrade you equip" },
 end
 ANNOYING[#ANNOYING + 1] = Field("questie:announce", "Questie", "quest progress in /party or /raid", QuestieProfile,
     "questAnnounceChannel", function(v) return v ~= nil and v ~= "disabled" end, "disabled", LEAVE) -- (Questie's default: "disabled")
-ANNOYING[#ANNOYING + 1] = Field("mc:whoReply", "Mastercraft", "whispers answering !who in guild and group chat", MC, "whoReply")
 
 local CHAT_LINES = {
     Field("gm:chatNotificationsEnabled", "GearMatic", "a line for each new item you equip", GM, "chatNotificationsEnabled"),
     Field("gm:autoEquipLoginHint", "GearMatic", "the auto-equip reminder at login", GM, "autoEquipLoginHint"),
     Field("gm:dropReminder", "GearMatic", "the reminder to share recorded drops", GM, "dropReminder"),
     Field("cu:bagAlerts", "CheapUpgrades", "a line when new gear in your bags is an upgrade", CU, "bagAlerts"),
-    Field("mc:junkSummary", "Mastercraft", "what selling junk brought in", MC, "junkSummary"),
-    Field("mc:repairSummary", "Mastercraft", "what the repair cost", MC, "repairSummary"),
     Field("questie:items", "Questie", "items you pick up that start a quest", QuestieProfile, "questAnnounceItems"),
     Field("questie:local", "Questie", "your quest updates", QuestieProfile, "questAnnounceLocally",
         function(v) return v == true end, false, LEAVE), -- (off by default in Questie)
@@ -207,6 +204,8 @@ end
 -- "Greys only" came back as GearMatic's coins after a reload. Every plugin we know of goes on the list, the
 -- chosen one off it.
 local KNOWN_PLUGINS = {
+    -- ("mastercraft": Master Options' own plugin until 2.22.0 - kept ignored, so a profile still naming it isn't
+    -- switched back to it)
     junk = { "gearmatic", "mastercraft", "selljunk", "scrap", "vendor", "dejunk", "peddler", "enhanceqol_vendor" },
     upgrade = { "pawn", "gearmatic_upgrade", "simple_item_levels" },
 }
@@ -229,8 +228,7 @@ local function ApplyUpgradeArrow(p, v)
 end
 local function ApplyJunk(p, v)
     if v == "GearMatic" and Loaded("MasterOptions_GearMatic_Baganator") then SetBagPlugin(p, "junk", "gearmatic")
-    elseif v == "Mastercraft" and Loaded("MasterOptions_Baganator_Mastercraft") then SetBagPlugin(p, "junk", "mastercraft")
-    else SetBagPlugin(p, "junk", "poor_quality") end -- (Mastercraft without our plugin: greys, Baganator's own rule)
+    else SetBagPlugin(p, "junk", "poor_quality") end
 end
 local function ArrowState(p)
     local pw, gm = CornerHas(p, "pawn"), CornerHas(p, "gearmatic_upgrade_corner")
@@ -238,7 +236,7 @@ local function ArrowState(p)
     return pw and "Pawn" or gm and "GearMatic" or "Off"
 end
 local function JunkState(p)
-    return (p.junk_plugin == "gearmatic" and "GearMatic") or (p.junk_plugin == "mastercraft" and "Mastercraft") or "Greys only"
+    return (p.junk_plugin == "gearmatic" and "GearMatic") or "Greys only"
 end
 
 ---------------------------------------------------------------------------
@@ -458,7 +456,7 @@ local function ArrowTextGet()
     return "Distance"
 end
 local function ArrowTextSet(v) local d = SPF(); if d then d.arrowLabel = LABELS[v] or "distance" end end
--- Questie's, Mastercraft's and WhatsTraining's waypoints go to TomTom; without TomTom, ShortestPathForever stands
+-- Questie's and WhatsTraining's waypoints go to TomTom; without TomTom, ShortestPathForever stands
 -- in for it (its "Let guides set TomTom waypoints": tomtom) and they become journeys. Off: the game's waypoint.
 local function TargetsGet() return (SPF() or {}).tomtom == false and "Game's waypoint" or "Shortest Path journey" end
 -- (through its own setting, ShortestPathForever_tomtom, where it's registered: its stand-in starts or stands down at
@@ -510,9 +508,6 @@ local STYLES = {
           return s
       end,
       set = function(v) for _, inst in ipairs(DetailsInstances()) do pcall(inst.ChangeSkin, inst, v) end end },
-    { name = "Mastercraft", wow = "wow", dark = "midnight", reload = true,
-      get = function() local m = MC(); return m and (m.theme or "wow") end,
-      set = function(v) local m = MC(); if m then m.theme = v end end },
     { name = "BetterBlizzFrames", label = "BetterBlizzFrames dark mode", wow = false, dark = true, reload = true,
       get = function()
           local db = _G.BetterBlizzFramesDB
@@ -554,7 +549,7 @@ UIStyleSet = function(v)
     end
 end
 UIStyleTip = function()
-    local lines = { "Switches every addon that has its own skin to the Blizzard-like look (WoW) or its dark one. Baganator, Chattynator, Mastercraft, BetterBlizzFrames and OpenMap's minimap (square either way - WoW: the gold frame; Dark: the thin dark border) change after a reload; Details at once. Addons without a skin setting (Auctionator, Questie, OpenMap, Pawn, GearMatic, CheapUpgrades) already use Blizzard frames.", " " }
+    local lines = { "Switches every addon that has its own skin to the Blizzard-like look (WoW) or its dark one. Baganator, Chattynator, BetterBlizzFrames and OpenMap's minimap (square either way - WoW: the gold frame; Dark: the thin dark border) change after a reload; Details at once. Addons without a skin setting (Auctionator, Questie, OpenMap, Pawn, GearMatic, CheapUpgrades) already use Blizzard frames.", " " }
     for _, s in ipairs(STYLES) do
         if StyleAvailable(s) then
             local cur = s.get()
@@ -573,26 +568,12 @@ end
 
 -- GearMatic treats nil as "on" (it only checks == false)
 local function gmOn(key) local s = GM(); return s ~= nil and s[key] ~= false end
-local function mcOn(key) local s = MC(); return s ~= nil and s[key] == true end
-local function mcNotOff(key) local s = MC(); return s ~= nil and s[key] ~= false end
--- Mastercraft's Settings > Modules (2.1.2): settings.modules[key] = false turns a whole part off ("tip": every
--- tooltip line, "loot": the KEEP / VENDOR advice, "ah": the Scan prices button)
-local function mcModule(key) return MC() ~= nil and MasterOptions_Shared.MastercraftModuleOn(key) end
-local function mcModuleOn(key) local s = MC(); if s and type(s.modules) == "table" then s.modules[key] = nil end end
--- a Mastercraft tooltip line: its own switch and Tooltip extras both on
-local function mcTip(key) return mcNotOff(key) and mcModule("tip") end
-local function mcSetTip(key, on)
-    local m = MC(); if not m then return end
-    m[key] = on
-    if on then mcModuleOn("tip") end
-end
 
 ---------------------------------------------------------------------------
 -- Bag icons that follow your other choices (MasterOptionsDB.iconsMatch = { arrow = true, junk = true }):
 --   upgrade arrow = whose upgrade judgement is in use (Stat weights: GearMatic on Pawn -> Pawn's arrow,
 --                   GearMatic's own weights -> GearMatic's chevron)
---   junk coin     = what your junk seller will sell (Vendor: GearMatic's rules, or Mastercraft's greys and
---                   the VENDOR advice it sells with the VendorSell patch)
+--   junk coin     = what your junk seller will sell (Vendor: GearMatic's rules)
 ---------------------------------------------------------------------------
 local MATCH_ARROW, MATCH_JUNK = "Match stat weights", "Match junk seller"
 
@@ -604,7 +585,6 @@ local function MatchedArrow()
 end
 local function MatchedJunk()
     if gmOn("autoSellJunk") and GM() then return "GearMatic" end
-    if mcOn("autoJunk") then return "Mastercraft" end
     return "Greys only"
 end
 local function IconsMatch() return MasterOptionsDB and MasterOptionsDB.iconsMatch or {} end
@@ -686,9 +666,5 @@ MO.UIStyleGet = UIStyleGet
 MO.UIStyleSet = UIStyleSet
 MO.UIStyleTip = UIStyleTip
 MO.gmOn = gmOn
-MO.mcNotOff = mcNotOff
-MO.mcOn = mcOn
-MO.mcSetTip = mcSetTip
-MO.mcTip = mcTip
 MO.ChatLinesOn = ChatLinesOn
 MO.SetChatLines = SetChatLines

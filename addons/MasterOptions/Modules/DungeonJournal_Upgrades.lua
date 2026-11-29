@@ -11,8 +11,8 @@ MasterOptions_Module("DungeonJournal_Upgrades", { "ForeverDungeonJournal" }, fun
 --   "+23%", left of the star      how big: Pawn's percent, or CheapUpgrades' badge (which follows GearMatic's
 --                                 weights with CheapUpgrades_GearMatic)
 --   skull, top right of the icon  GearMatic: best in slot for you
---   cog, bottom left of the icon  Mastercraft: your crafting guides need it, you track it, or its advice is KEEP
---                                 (Mastercraft_Keep's MasterOptions_MastercraftKeep.IsNeeded)
+--   cog, bottom left of the icon  Crafter's Journal: a route you started or a shopping list needs it
+--                                 (CraftersJournal_Keep's MasterOptions_CraftersJournalKeep.IsNeeded)
 -- Every row Dungeon Journal draws for an item goes through its FDJ.UpdateFavouriteIndicator(row, itemID) (the
 -- favourite star at the row's right): hooked there. An item the game hasn't sent yet is marked when it arrives;
 -- your gear or talents changing marks the rows again. Dungeon Journal itself is only read.
@@ -33,7 +33,7 @@ local rows = setmetatable({}, { __mode = "k" }) -- rows marked (weak: they go wi
 local function Marks(itemID)
     local _, link = GetInfo(itemID)
     if not link then return nil end
-    local keep = _G.MasterOptions_MastercraftKeep
+    local keep = _G.MasterOptions_CraftersJournalKeep
     local out = { skull = false, needed = type(keep) == "table" and type(keep.IsNeeded) == "function"
         and keep.IsNeeded(itemID) == true or false }
     local gm = _G.GearMatic

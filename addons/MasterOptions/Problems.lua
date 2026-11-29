@@ -3,7 +3,7 @@
 
 local _, MO = ...
 -- from the files before this one
-local BAG, GM, GMRefreshBagIcons, Loaded, MC, SPK, SetBagPlugin = MO.BAG, MO.GM, MO.GMRefreshBagIcons, MO.Loaded, MO.MC, MO.SPK, MO.SetBagPlugin
+local BAG, GM, GMRefreshBagIcons, Loaded, SPK, SetBagPlugin = MO.BAG, MO.GM, MO.GMRefreshBagIcons, MO.Loaded, MO.SPK, MO.SetBagPlugin
 
 ---------------------------------------------------------------------------
 -- Health check: addons that can't load, leftover copies of our patches, and settings that point at
@@ -31,11 +31,16 @@ local function SetAddonEnabled(name, on)
 end
 
 -- our patches before they got the MasterOptions_ prefix: an old copy left installed loads twice
-local RENAMED = { "Mastercraft_Baganator", "CheapUpgrades_Baganator", "OpenMapTweaks_Mastercraft", "GearMatic_Baganator" }
+local RENAMED = { "CheapUpgrades_Baganator", "GearMatic_Baganator" }
+-- our patches for Mastercraft (discontinued; retired in 2.22.0), as separate addons from before they became modules
+local RETIRED = { "Mastercraft_Baganator", "OpenMapTweaks_Mastercraft", "MasterOptions_OpenMapTweaks_Mastercraft",
+    "MasterOptions_Mastercraft_Baganator", "MasterOptions_Mastercraft_Keep", "MasterOptions_Mastercraft_VendorSell",
+    "MasterOptions_Mastercraft_BankMats", "MasterOptions_Mastercraft_FishingView", "MasterOptions_Mastercraft_Chattynator",
+    "MasterOptions_Mastercraft_Auctionator" }
 
 -- Baganator plugin ids -> the addon(s) that register them
 local BAG_JUNK_OWNER = {
-    gearmatic = "MasterOptions_GearMatic_Baganator", mastercraft = "MasterOptions_Baganator_Mastercraft", enhanceqol_vendor = { "EnhanceQoL", "EnhanceQoLVendor" },
+    gearmatic = "MasterOptions_GearMatic_Baganator", enhanceqol_vendor = { "EnhanceQoL", "EnhanceQoLVendor" },
     selljunk = "SellJunk", scrap = "Scrap", vendor = "Vendor", dejunk = "Dejunk", peddler = "Peddler",
 }
 local BAG_UPGRADE_OWNER = { pawn = "Pawn", gearmatic_upgrade = "GearMatic", simple_item_levels = "SimpleItemLevel" }
@@ -134,6 +139,12 @@ CHECKS[#CHECKS + 1] = { "old copies", function(add)
                 AddonEnabled(old) and "Disable" or nil, function() SetAddonEnabled(old, false) end)
         end
     end
+    for _, old in ipairs(RETIRED) do
+        if Exists(old) then
+            add("retired:" .. old, ("%s is no longer supported (Mastercraft is discontinued). Delete its folder from Interface\\AddOns."):format(old),
+                AddonEnabled(old) and "Disable" or nil, function() SetAddonEnabled(old, false) end)
+        end
+    end
 end }
 
 -- 2b. our patch addons from before they became modules of Master Options: while one is installed and
@@ -163,16 +174,14 @@ CHECKS[#CHECKS + 1] = { "leftover entries", function(add)
         end)
     end
     local gdb = _G.GearMaticDB
-    if Loaded("GearMatic") and not Loaded("MasterOptions_Mastercraft_Keep")
-        and type(gdb) == "table" and type(gdb.moKeep) == "table" and next(gdb.moKeep) then
-        add("leftover:gmkeep", "GearMatic's never-sell list still has materials the Mastercraft Keep patch added (it's off now).", "Remove", function()
+    if Loaded("GearMatic") and type(gdb) == "table" and type(gdb.moKeep) == "table" and next(gdb.moKeep) then
+        add("leftover:gmkeep", "GearMatic's never-sell list still has materials Master Options' Mastercraft Keep module added (retired now).", "Remove", function()
             for id in pairs(gdb.moKeep) do if gdb.sellIgnore then gdb.sellIgnore[id] = nil end end
             gdb.moKeep = nil
         end)
     end
-    if Loaded("GearMatic") and not Loaded("MasterOptions_Mastercraft_VendorSell")
-        and type(gdb) == "table" and type(gdb.moSell) == "table" and next(gdb.moSell) then
-        add("leftover:gmsell", "GearMatic's \"always sell\" list still has items the Mastercraft VENDOR patch added for a vendor visit (it's off now).", "Remove", function()
+    if Loaded("GearMatic") and type(gdb) == "table" and type(gdb.moSell) == "table" and next(gdb.moSell) then
+        add("leftover:gmsell", "GearMatic's \"always sell\" list still has items Master Options' Mastercraft VENDOR module added for a vendor visit (retired now).", "Remove", function()
             for id in pairs(gdb.moSell) do if gdb.sellMark then gdb.sellMark[id] = nil end end
             gdb.moSell = nil
         end)
@@ -221,10 +230,7 @@ end }
 CHECKS[#CHECKS + 1] = { "replaced addons", function(add)
     local mods = _G.MasterOptions_Modules
     for old, new in pairs({ OpenMap_NoDungeonMap = "MasterOptions_DungeonJournal_OpenMap",
-                            OpenMapTweaks_Mastercraft = "MasterOptions_OpenMapTweaks_Mastercraft",
-                            CheapUpgrades_Baganator = "MasterOptions_CheapUpgrades_Baganator",
-                            Mastercraft_Baganator = "MasterOptions_Mastercraft_FishingView",
-                            MasterOptions_Mastercraft_Baganator = "MasterOptions_Mastercraft_FishingView" }) do
+                            CheapUpgrades_Baganator = "MasterOptions_CheapUpgrades_Baganator" }) do
         if Exists(old) and (Exists(new) or (mods and mods.Has(new))) then
             add("replaced:" .. old, ("%s is no longer needed: %s does the same. Disable it, then delete its folder."):format(old, new),
                 AddonEnabled(old) and "Disable" or nil,
@@ -284,24 +290,9 @@ CHECKS[#CHECKS + 1] = { "companion versions", function(add)
     end
 end }
 
--- Sparkles_Forever with Mastercraft
+-- Sparkles_Forever
 CHECKS[#CHECKS + 1] = { "Sparkles", function(add)
-    local spk, mcs = SPK(), MC()
-    if spk and mcs then
-        -- Mastercraft's bobber mark on, Sparkles' bobber effect off: Sparkles then turns the bobber's nameplate off,
-        -- and Mastercraft's mark sits on it - so neither shows
-        if spk.sparkleBobber == false and mcs.fishMarker ~= false then
-            add("sparkles:bobber", "Mastercraft's fishing bobber mark is on but Sparkles' bobber effect is off - Sparkles then turns off the bobber's nameplate that Mastercraft's mark sits on, so your bobber isn't marked at all.",
-                "Use Sparkles'", function() spk.sparkleBobber = true; mcs.fishMarker = false end)
-        end
-        -- "Switch Herbs and Ore for me" swaps your tracking every few seconds: with nodes shown "While tracking",
-        -- Mastercraft's (and OpenMap_Tweaks', through the module) node pins blink in and out with it
-        if spk.masterEnabled ~= false and spk.minimapAutoAlternate == true and spk.minimapResources == true
-            and (mcs.nodesWhen or "tracking") == "tracking" then
-            add("sparkles:alternate", "Sparkles' \"Switch Herbs and Ore for me\" swaps your tracking every few seconds, so gathering node pins shown \"While tracking\" blink in and out. Turn the switching off, or set When nodes show to Always.",
-                "Turn off", function() spk.minimapAutoAlternate = false end)
-        end
-    end
+    local spk = SPK()
     -- Sparkles' "Enemy plates at corpses" (corpseEnemyPlates) lends enemy nameplates for 2 s at a corpse while they're
     -- off - and BetterBlizzPlates writes every change to them into its nameplate toggles as your choice
     -- (BBP.SaveNameplateToggleCVar): a logout or reload in a fight in those 2 s, or BBP changing toggle sets meanwhile,

@@ -118,22 +118,6 @@ if not all(follow.values()):
     lua.execute('ERRORS[#ERRORS+1] = "Spec follow wrong"')
 lua.execute('CheapUpgrades = {}; GearMatic.ScaleImport.GetActiveSpecIndex = nil')
 
-# the Fishing bobber mark row (Sparkles_Forever + Mastercraft), through the Options page's own control
-lua.execute('SparklesDB = { sparkleBobber = true }; MastercraftDB.settings.fishMarker = true')
-lua.execute(r'''
-  for _, s in ipairs(SETTINGS) do if s.name == "Fishing bobber mark" then BOBBER = s end end
-''')
-if lua.eval("BOBBER") is None:
-    print("bobber row: not on the Options page")
-    lua.execute('ERRORS[#ERRORS+1] = "Fishing bobber mark row missing"')
-else:
-    got = [lua.eval("BOBBER.get()")]
-    for v in ("Sparkles", "Off", "Both"):
-        lua.execute('BOBBER.set("%s")' % v)
-        got.append((v, lua.eval("BOBBER.get()"), lua.eval("SparklesDB.sparkleBobber"), lua.eval("MastercraftDB.settings.fishMarker")))
-    print("bobber row:", got)
-    if got != ["Both", ("Sparkles", "Sparkles", True, False), ("Off", "Off", False, False), ("Both", "Both", True, True)]:
-        lua.execute('ERRORS[#ERRORS+1] = "Fishing bobber mark row wrong"')
 # bag icon rows (2.6.0): GearMatic's skull in Baganator, its vendor badge, its bag icon size
 lua.execute(r'''
   for _, s in ipairs(SETTINGS) do
@@ -248,16 +232,15 @@ lua.execute(r"""
   Questie = { db = { profile = { questAnnounceChannel = "party" } } }
   local gp = GearMatic.db.profile
   gp.social = { sendToGuild = true, sendToParty = false } -- (emote & co. nil: GearMatic's default, on)
-  MastercraftDB.settings.whoReply = nil
   A_ON = ANNOY and ANNOY.get()
   ANNOY.set(false)
   A_OFF = ANNOY.get()
   OFF_GM = tostring(gp.social.emote) .. tostring(gp.social.sendToGuild) .. tostring(gp.social.sendToParty) .. tostring(gp.social.vendorEmote)
-  OFF_Q, OFF_MC = Questie.db.profile.questAnnounceChannel, MastercraftDB.settings.whoReply
+  OFF_Q = Questie.db.profile.questAnnounceChannel
   ANNOY.set(true)
   BACK = ANNOY.get()
   BACK_GM = tostring(gp.social.emote) .. tostring(gp.social.sendToGuild) .. tostring(gp.social.sendToParty)
-  BACK_Q, BACK_MC = Questie.db.profile.questAnnounceChannel, MastercraftDB.settings.whoReply
+  BACK_Q = Questie.db.profile.questAnnounceChannel
   -- nothing remembered (another way of turning off): on = each addon's default, on
   gp.social.sendToRaid = false; ANNOY.set(false); MasterOptionsDB.annoyingSaved = nil; ANNOY.set(true)
   FRESH = tostring(gp.social.sendToRaid) .. tostring(gp.social.emote)
@@ -267,9 +250,9 @@ annoy = {
     "row on the Options page, on while any posts": lua.eval("A_ON") is True,
     "recommended off: applied at login": lua.eval("LOGIN_SAVED") is True,
     "off: GearMatic's emotes and posts off (an already-off one too)": lua.eval("A_OFF") is False and lua.eval("OFF_GM") == "falsefalsefalsefalse",
-    "off: Questie's announcements disabled, Mastercraft's !who whispers off": lua.eval("OFF_Q") == "disabled" and lua.eval("OFF_MC") is False,
+    "off: Questie's announcements disabled": lua.eval("OFF_Q") == "disabled",
     "on: each back as it was (default nil, guild on, party still off)": lua.eval("BACK") is True and lua.eval("BACK_GM") == "niltruefalse",
-    "on: Questie back to /party, Mastercraft to its default": lua.eval("BACK_Q") == "party" and lua.eval("BACK_MC") is None,
+    "on: Questie back to /party": lua.eval("BACK_Q") == "party",
     "on with nothing remembered: the addons' defaults (on)": lua.eval("FRESH") == "truetrue",
 }
 print("annoying mode:", annoy)
@@ -283,12 +266,12 @@ lua.execute(r"""
   Auctionator = { Config = { Get = function(k) return AUC_CFG[k] end, Set = function(k, v) AUC_CFG[k] = v end } }
   Questie = { db = { profile = { questAnnounceLocally = true } } }
   ForeverDungeonJournalDB = {}
-  local gp, cu, mc = GearMatic.db.profile, CheapUpgradesDB, MastercraftDB.settings
+  local gp, cu = GearMatic.db.profile, CheapUpgradesDB
   gp.chatNotificationsEnabled, gp.autoEquipLoginHint, gp.dropReminder = nil, true, false
-  cu.bagAlerts = nil; mc.junkSummary, mc.repairSummary = true, nil
+  cu.bagAlerts = nil
   MasterOptionsDB.chatLinesSaved = nil
   function LinesState() return table.concat({ tostring(gp.chatNotificationsEnabled), tostring(gp.autoEquipLoginHint),
-    tostring(gp.dropReminder), tostring(cu.bagAlerts), tostring(mc.junkSummary), tostring(mc.repairSummary),
+    tostring(gp.dropReminder), tostring(cu.bagAlerts),
     tostring(Questie.db.profile.questAnnounceItems), tostring(Questie.db.profile.questAnnounceLocally),
     tostring(ForeverDungeonJournalDB.hideChatLines), tostring(AUC_CFG.auction_chat_log) }, " ") end
   L_ON = LINES and LINES.get()
@@ -298,34 +281,31 @@ lua.execute(r"""
 """)
 lines = {
     "row there, on while any writes": lua.eval("L_ON") is True,
-    "off: every one off (Dungeon Journal's hide on)": lua.eval("L_OFF") is False and lua.eval("OFF_STATE") == "false false false false false false false false true false",
-    "on: each back as it was (dropReminder stays off)": lua.eval("L_BACK") is True and lua.eval("BACK_STATE") == "nil true false nil true nil nil true nil true",
+    "off: every one off (Dungeon Journal's hide on)": lua.eval("L_OFF") is False and lua.eval("OFF_STATE") == "false false false false false false true false",
+    "on: each back as it was (dropReminder stays off)": lua.eval("L_BACK") is True and lua.eval("BACK_STATE") == "nil true false nil nil true nil true",
 }
 print("chat lines:", lines)
 if not all(lines.values()):
     print("  off:", lua.eval("OFF_STATE")); print("  back:", lua.eval("BACK_STATE"))
     lua.execute('ERRORS[#ERRORS+1] = "Chat lines only you see wrong"')
-# Where an item drops (tooltip): GearMatic's drop chance, Dungeon Journal's source, Mastercraft's material sources
+# Where an item drops (tooltip): GearMatic's drop chance, Dungeon Journal's source
 lua.execute(r"""
   for _, s in ipairs(SETTINGS) do if s.name:find("Where an item drops", 1, true) == 1 then DROPS = s end end
   LOADED.ForeverDungeonJournal = true
   ForeverDungeonJournalDB = {}
-  local gp, mc = GearMatic.db.profile, MastercraftDB.settings
-  gp.dropRateTooltip, mc.tipSources = nil, nil
+  local gp = GearMatic.db.profile
+  gp.dropRateTooltip = nil
   DR = { DROPS and DROPS.get() }
-  for _, v in ipairs({ "GearMatic", "Dungeon Journal", "Mastercraft", "Off", "All" }) do
+  for _, v in ipairs({ "GearMatic", "Dungeon Journal", "Off", "All" }) do
     DROPS.set(v)
     DR[#DR + 1] = v .. ":" .. tostring(gp.dropRateTooltip) .. "/" .. tostring(ForeverDungeonJournalDB.itemSourceStrip)
-      .. "/" .. tostring(mc.tipSources) .. "=" .. DROPS.get()
+      .. "=" .. DROPS.get()
   end
-  mc.tipSources = false
-  DR[#DR + 1] = "two on=" .. DROPS.get()
 """)
 drops = list(lua.eval("DR").values())
 print("drops row:", drops)
-if drops != ["All", "GearMatic:true/false/false=GearMatic", "Dungeon Journal:false/nil/false=Dungeon Journal",
-             "Mastercraft:false/false/true=Mastercraft", "Off:false/false/false=Off", "All:true/nil/true=All",
-             "two on=GearMatic + Dungeon Journal"]:
+if drops != ["All", "GearMatic:true/false=GearMatic", "Dungeon Journal:false/nil=Dungeon Journal",
+             "Off:false/false=Off", "All:true/nil=All"]:
     lua.execute('ERRORS[#ERRORS+1] = "Where an item drops row wrong"')
 print("synced:", lua.eval("MasterOptionsDB.syncChars"), "shared:", lua.eval("(function() local o = {} for k, v in pairs(MasterOptionsDB.shared or {}) do o[#o+1] = k .. '=' .. tostring(v) end table.sort(o) return table.concat(o, '; ') end)()"))
 errs = lua.eval("ERRORS")

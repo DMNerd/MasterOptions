@@ -1,5 +1,5 @@
--- Master Options module: runs when Mastercraft is loaded.
-MasterOptions_Module("Mastercraft_CheapDisenchants", { "Mastercraft" }, function(ADDON)
+-- Master Options module: runs when Crafter's Journal is loaded.
+MasterOptions_Module("CraftersJournal_CheapDisenchants", { "CraftersJournal" }, function(ADDON)
 
 -- Cheap Disenchants: green (and if you like blue) gear on the auction house that disenchants into more than it costs.
 --
@@ -7,13 +7,15 @@ MasterOptions_Module("Mastercraft_CheapDisenchants", { "Mastercraft" }, function
 -- auction house's own look. Scan reads the whole auction house at once (the
 -- game's replicate list: the server allows it about every 15 minutes - and when another addon, e.g. CheapUpgrades,
 -- has just read it, that list is used without asking again). For each item, its cheapest buyout; for each of those,
--- what Mastercraft says disenchanting it is worth - its tooltip's "Disenchant ~1g 20s" row (the materials it gives,
--- at their auction prices, after the cut), read through a hidden GameTooltip. Two lists: Profitable - what
+-- what Crafter's Journal says disenchanting it is worth on average (CraftersJournal.Disenchant:Value - Classic's
+-- disenchant table, the materials at the prices of its last auction house scan after the cut; a material its scan
+-- hasn't priced at Auctionator's price, else the vendor's - marked *). Two lists: Profitable - what
 -- disenchants into more than its buyout, the biggest profit first; Cheapest - everything that can be disenchanted,
 -- the cheapest first (materials or skill-ups for little, a small loss included). A row's click searches for it in the auction house's own Browse, where
--- you buy it with the game's Buy Now (nothing is bought here). "Needs an enchanter": Mastercraft says your own
--- Enchanting can't disenchant it.
--- Nothing of Mastercraft is changed; its tooltip's Disenchant row (Settings > Tooltip) must be on.
+-- you buy it with the game's Buy Now (nothing is bought here). "Needs an enchanter": your own Enchanting can't
+-- disenchant it (Crafter's Journal's CanDisenchant).
+-- Crafter's Journal has no API for other addons: its addon table (the global CraftersJournal) is read, every call
+-- guarded; nothing of it is changed.
 
 local _, Check = MasterOptions_Shared.ErrorReporters(ADDON)
 local DB -- MasterOptions_CheapDisenchantsDB: { blues = bool, lastScan = time() }
@@ -25,23 +27,51 @@ local GREEN, BLUE = 2, 3
 
 local function Say(text) print("|cff4da6ffMaster Options|r: " .. text) end
 
-local ParseMoney = MasterOptions_Shared.ParseMoney
-
--- Mastercraft's disenchant value from its tooltip rows (Shared.ReadMastercraftValues): value, partial, needs an enchanter
-local function ReadDisenchant(tip)
-    local v = MasterOptions_Shared.ReadMastercraftValues(tip)
-    return v.disenchant, v.partial, v.enchanter
+-- Crafter's Journal's addon table, when its disenchant valuing is there
+local function CJ()
+    local c = _G.CraftersJournal
+    return type(c) == "table" and type(c.Disenchant) == "table" and type(c.Disenchant.Value) == "function" and c or nil
 end
 
--- (quiet: an auction house item isn't yours - nothing is learned from it; values kept a while by link)
+-- the prices it values materials at: its last scan of this realm's auction house, a material it hasn't priced at
+-- Auctionator's (as its own scan would see it), else nothing (it then takes the vendor's and says partial)
+local function Prices(cj)
+    local key = type(cj.RealmKey) == "function" and cj:RealmKey()
+    local scans = type(cj.db) == "table" and type(cj.db.scans) == "table" and cj.db.scans
+    local own = key and scans and type(scans[key]) == "table" and type(scans[key].items) == "table" and scans[key].items or {}
+    local auc = _G.Auctionator
+    local api = type(auc) == "table" and type(auc.API) == "table" and auc.API.v1
+    local price = type(api) == "table" and api.GetAuctionPriceByItemID
+    local items = setmetatable({}, { __index = function(_, id)
+        if own[id] then return own[id] end
+        if not price then return nil end
+        local ok, p = pcall(price, ADDON, id)
+        if ok and type(p) == "number" and p > 0 then return { minUnit = p } end
+    end })
+    return { items = items }
+end
+
+-- an item's disenchant value (copper), partial (a material without an auction price), needs an enchanter -
+-- nil when it can't be disenchanted. Kept a while by item
 local valueCache = {}
-local function Disenchant(link)
-    if not link then return nil end
-    local hit = valueCache[link]
+local function Disenchant(itemID)
+    if not itemID then return nil end
+    local hit = valueCache[itemID]
     if hit and time() - hit[1] < VALUE_KEEP then return hit[2], hit[3], hit[4] end
-    local value, partial, enchanter = MasterOptions_Shared.QuietTooltip(ReadDisenchant, "SetHyperlink", link)
-    valueCache[link] = { time(), value, partial, enchanter }
-    return value, partial, enchanter
+    local cj = CJ(); if not cj then return nil end
+    local ok, v = pcall(cj.Disenchant.Value, cj.Disenchant, itemID, Prices(cj))
+    if not ok then return nil end
+    if type(v) ~= "table" or type(v.value) ~= "number" then -- (can't be disenchanted: kept too, not asked again)
+        valueCache[itemID] = { time() }
+        return nil
+    end
+    local enchanter = false
+    if v.skill and type(cj.Disenchant.CanDisenchant) == "function" then
+        local okC, can = pcall(cj.Disenchant.CanDisenchant, cj.Disenchant, v.skill)
+        enchanter = okC and can == false
+    end
+    valueCache[itemID] = { time(), v.value, v.partial == true, enchanter }
+    return v.value, v.partial == true, enchanter
 end
 
 -- milliseconds since a mark (debugprofilestop), for the per-frame budget; without it, a fixed count
@@ -112,10 +142,6 @@ end
 local function Work(gen, list, fn, status, done, i)
     i = i or 1
     if gen ~= generation then return end
-    if MasterOptions_Shared.ItemTooltipShown() then -- (your mouse on an item: its tooltip stays; a moment later)
-        C_Timer.After(0.3, function() Check("valuing disenchants", pcall(Work, gen, list, fn, status, done, i)) end)
-        return
-    end
     local start, last = clock and clock() or 0, i - 1
     for k = i, math.min(#list, i + (clock and #list or 30) - 1) do
         fn(list[k])
@@ -130,73 +156,19 @@ local function Work(gen, list, fn, status, done, i)
     done()
 end
 
--- What an item disenchants into is the same for every item of one quality and item level, weapon or armour
--- (Mastercraft's DisenchantResults(quality, itemLevel, isWeapon), its materials at their prices). Each such group's
--- value is read once, from one of its items' tooltip (each full tooltip runs every addon's tooltip hooks: a few
--- milliseconds each, and a scan had thousands - the game lagged for a minute). Then only what costs less than its
--- group's value is read on its own, to be sure: an item that can't be disenchanted, one Mastercraft says to keep,
--- "needs an enchanter". The same list as reading every item, in a fraction of the reads.
-local NOT_DE = { INVTYPE_BODY = true, INVTYPE_TABARD = true, [""] = true } -- (shirts, tabards: Mastercraft's)
-local groupCache = {} -- [key] = { time, value, partial }
-local function ItemLevel(link)
-    local lvl = C_Item and C_Item.GetDetailedItemLevelInfo and C_Item.GetDetailedItemLevelInfo(link)
-    local info = not lvl and ((C_Item and C_Item.GetItemInfo) or _G.GetItemInfo)
-    if info then lvl = select(4, info(link)) end
-    return lvl
-end
--- the group's key, or false: never disenchanted (a shirt, a tabard), or nil: its item level isn't known yet (read alone)
-local function GroupKey(e)
-    local instant = (C_Item and C_Item.GetItemInfoInstant) or _G.GetItemInfoInstant
-    if not instant then return nil end
-    local _, _, _, equipLoc, _, classID = instant(e.link)
-    if NOT_DE[equipLoc or ""] or (classID ~= 2 and classID ~= 4) then return false end
-    local lvl = ItemLevel(e.link)
-    if not lvl then return nil end
-    return e.quality .. ":" .. lvl .. ":" .. (classID == 2 and "w" or "a")
-end
+-- shirts and tabards are never disenchanted
+local NOT_DE = { INVTYPE_BODY = true, INVTYPE_TABARD = true, [""] = true }
 
+-- each item's value (over the max price: not valued, so a scan reads less)
 local function Value(list, gen)
-    -- 1. into groups
-    local groups, order = {}, {}
-    for _, e in ipairs(list) do
-        local key = UnderCap(e) and GroupKey(e) -- (over the max price: not valued)
-        if not key and key ~= nil then e.value = nil end
-        if key ~= false then
-            key = key or e.link -- (item level not known: a group of its own)
-            local g = groups[key]
-            if not g then g = { key = key }; groups[key] = g; order[#order + 1] = g end
-            g[#g + 1] = e
-        end
-    end
-    -- 2. each group's value: kept a while, else one of its items read (the next one if it gives none - an item that
-    -- can't be disenchanted, or one to keep)
-    local function GroupValue(g)
-        local hit = groupCache[g.key]
-        if hit and time() - hit[1] < VALUE_KEEP then g.value, g.partial, g.enchanter = hit[2], hit[3], hit[4] return end
-        for i = 1, math.min(#g, 3) do
-            local v, partial, enchanter = Disenchant(g[i].link)
-            if v then g.value, g.partial, g.enchanter = v, partial, enchanter break end
-        end
-        groupCache[g.key] = { time(), g.value, g.partial, g.enchanter }
-    end
-    Work(gen, order, GroupValue, function(k, n) return ("Valuing each kind of item (3/4): %d / %d"):format(k, n) end, function()
-        -- 3. what costs less than its group's value: read on its own; the rest keeps its group's value (the Cheapest
-        -- list shows it - none of them disenchants into more than it costs)
-        local maybe = {}
-        for _, g in ipairs(order) do
-            for _, e in ipairs(g) do
-                if g.value and g.value > e.buyout then maybe[#maybe + 1] = e
-                else e.value, e.partial, e.enchanter = g.value, g.partial, g.enchanter end
-            end
-        end
-        Work(gen, maybe, function(e) e.value, e.partial, e.enchanter = Disenchant(e.link) end,
-            function(k, n) return ("Checking the finds (4/4): %d / %d"):format(k, n) end, function()
-                busy = false
-                lastFinish = GetTime and GetTime() or 0
-                Rank()
-                if Refresh then Refresh() end
-                if announceGen == gen then announceGen = nil; Announce() end
-            end)
+    Work(gen, list, function(e)
+        if UnderCap(e) then e.value, e.partial, e.enchanter = Disenchant(e.itemID) else e.value = nil end
+    end, function(k, n) return ("Valuing the items (3/3): %d / %d"):format(k, n) end, function()
+        busy = false
+        lastFinish = GetTime and GetTime() or 0
+        Rank()
+        if Refresh then Refresh() end
+        if announceGen == gen then announceGen = nil; Announce() end
     end)
 end
 
@@ -271,7 +243,7 @@ local function Resolve(gen)
         Value(wanted, gen)
     end
     Work(gen, list, function(e) if not Fill(e) then missing[#missing + 1] = e end end,
-        function(k, n) return ("Looking at the items (2/4): %d / %d"):format(k, n) end, function()
+        function(k, n) return ("Looking at the items (2/3): %d / %d"):format(k, n) end, function()
             local waiting = 0
             local Item = _G.Item
             for _, e in ipairs(missing) do
@@ -286,7 +258,7 @@ local function Resolve(gen)
                 end
             end
             if waiting == 0 then return Finish() end
-            if Refresh then Refresh(("Loading the items the game hasn't sent yet (2/4): %d"):format(waiting)) end
+            if Refresh then Refresh(("Loading the items the game hasn't sent yet (2/3): %d"):format(waiting)) end
             C_Timer.After(LOAD_TIMEOUT, Finish)
         end)
 end
@@ -305,7 +277,7 @@ local function ReadReplicate(name)
     Work(gen, rows, function(k)
         local _, _, count, quality, _, _, _, _, _, buyout, _, _, _, owner, _, _, itemID = AH.GetReplicateItemInfo(k)
         if owner ~= me then Offer(itemID, (buyout or 0) / math.max(1, count or 1), quality) end -- (not your own)
-    end, function(k, total) return ("Reading the auction house (1/4): %d / %d"):format(k, total) end, function() Resolve(gen) end)
+    end, function(k, total) return ("Reading the auction house (1/3): %d / %d"):format(k, total) end, function() Resolve(gen) end)
 end
 
 -- Auctionator's rows: its full scan ({ replicateInfo = GetReplicateItemInfo's, itemLink, timeLeft }) or its quick scan
@@ -330,7 +302,7 @@ local function TakeAuctionator(rows, full)
             local yours = r.containsOwnerItem == true
             if not (yours and (r.totalQuantity or 0) <= 1) then Offer(r.itemKey.itemID, r.minPrice, nil, yours) end
         end
-    end, function(k, n) return ("Reading Auctionator's scan (1/4): %d / %d"):format(k, n) end, function() Resolve(gen) end)
+    end, function(k, n) return ("Reading Auctionator's scan (1/3): %d / %d"):format(k, n) end, function() Resolve(gen) end)
 end
 
 -- Auctionator's scans as they complete (its Scan button, its scan as the auction house opens, ours): read at once -
@@ -683,7 +655,7 @@ local function Build()
         "Blue gear as well as green, from the next scan. Blues disenchant into shards.")
     local _, el = Option(h, 8 + 22 + ((bl.GetStringWidth and bl:GetStringWidth()) or 60) + 16, "Hide \"needs an enchanter\"",
         "hideEnchanter", "Hide \"needs an enchanter\"",
-        "Leave out what your own Enchanting can't disenchant yet (Mastercraft's word). Shown again when you untick it.",
+        "Leave out what your own Enchanting can't disenchant yet (Crafter's Journal's word). Shown again when you untick it.",
         function() Rank(); if Refresh then Refresh() end end)
     local _, cl = Option(h, 8 + 22 + ((bl.GetStringWidth and bl:GetStringWidth()) or 60) + 16 + 22
         + ((el.GetStringWidth and el:GetStringWidth()) or 140) + 16, "Tell me in chat", "!noChat", "Tell me in chat",
@@ -1032,7 +1004,7 @@ Check("listening to Auctionator's scans", pcall(HookAuctionator))
 MasterOptions_Shared.ReplayAddonLoaded(f, ADDON) -- (its ADDON_LOADED setup, now: the saved variables are in)
 
 MasterOptions_CheapDisenchants = { -- (for the tests)
-    ParseMoney = ParseMoney, Disenchant = Disenchant, Scan = Scan, Open = Open, SetMaxPrice = SetMaxPrice,
+    Disenchant = Disenchant, Scan = Scan, Open = Open, SetMaxPrice = SetMaxPrice,
     ScanFull = ScanFull, ScanQuick = ScanQuick, Rerank = function() Rank(); if Refresh then Refresh() end end,
     Results = function() return results end,
 }

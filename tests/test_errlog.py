@@ -27,20 +27,20 @@ def check(name, cond):
     if not cond: fails.append(name)
 
 # before MasterOptionsDB exists: kept, then moved in
-L('MasterOptions_ReportError("MasterOptions_Mastercraft_Keep", "learning", "Keep.lua:10: boom")')
+L('MasterOptions_ReportError("MasterOptions_NeverSell", "learning", "NeverSell.lua:10: boom")')
 check("early report kept until the DB loads", E("MasterOptions_ErrorLog.Count()") == 1)
 L('Fire("ADDON_LOADED", "MasterOptions")')
 check("moved into MasterOptionsDB.errors", E("#MasterOptionsDB.errors") == 1)
 
 # the same error counted, not repeated
-L('MasterOptions_ReportError("MasterOptions_Mastercraft_Keep", "learning", "Keep.lua:10: boom")')
+L('MasterOptions_ReportError("MasterOptions_NeverSell", "learning", "NeverSell.lua:10: boom")')
 check("same error counted", E("#MasterOptionsDB.errors") == 1 and E("MasterOptionsDB.errors[1].count") == 2)
 check("one chat line", E("#PRINTS") == 1)
 
 # uncaught errors: ours recorded, others only passed on
-L('RaiseUncaught("Interface/AddOns/MasterOptions_Mastercraft_VendorSell/MasterOptions_Mastercraft_VendorSell.lua:42: attempt to index nil")')
+L('RaiseUncaught("Interface/AddOns/MasterOptions_GearMatic_SellGuard/MasterOptions_GearMatic_SellGuard.lua:42: attempt to index nil")')
 L('RaiseUncaught("Interface/AddOns/Questie/Questie.lua:5: not ours")')
-check("our uncaught error recorded", E("MasterOptionsDB.errors[1].addon") == "MasterOptions_Mastercraft_VendorSell")
+check("our uncaught error recorded", E("MasterOptionsDB.errors[1].addon") == "MasterOptions_GearMatic_SellGuard")
 check("another addon's error not recorded", E("#MasterOptionsDB.errors") == 2)
 check("every error still reaches the previous handler", E("#PREV") == 2)
 check("still one chat line per session", E("#PRINTS") == 1)

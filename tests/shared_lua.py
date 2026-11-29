@@ -1,6 +1,6 @@
 # Shared.lua (MasterOptions_Shared) is loaded before MasterOptions.lua and the modules in game (.toc): tests that
 # load one of those files on its own load it first, from the addon folder the tested file is in.
-import os
+import os, sys
 
 
 def load_shared(lua, tested_path):
@@ -127,3 +127,20 @@ def fake_tooltip(lua):
 
 def module_source(tested_path):
     return open(tested_path, encoding="utf-8").read()
+
+
+class Checks:
+    """check(name, got, want) prints ok / FAIL (with what it got); done() prints the ERRORS line and exits 1 on any."""
+    def __init__(self):
+        self.fails = []
+
+    def __call__(self, name, got, want):
+        ok = got == want
+        print(("ok   " if ok else "FAIL ") + name + ("" if ok else "  got %r want %r" % (got, want)))
+        if not ok:
+            self.fails.append(name)
+
+    def done(self):
+        print("ERRORS: %d" % len(self.fails))
+        if self.fails:
+            sys.exit(1)

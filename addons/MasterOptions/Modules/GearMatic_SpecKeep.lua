@@ -13,7 +13,7 @@ MasterOptions_Module("GearMatic_SpecKeep", { "GearMatic" }, function(ADDON)
 -- Leftovers from levelling: at max level an item that doesn't need max level never counts (GearMatic's own
 -- band for those lines, BestItems.BadgeLevelBandPasses), or a level 40 mace would be kept forever.
 --
--- Used through Master Options' MasterOptions_GearKeeps (Mastercraft_VendorSell, DeleteCheapestItem_Protect and
+-- Used through Master Options' MasterOptions_GearKeeps (DeleteCheapestItem_Protect and
 -- GearMatic_SellGuard, which GearMatic's own sell pass asks through its sell guard). GearMatic is only read.
 
 local Report = MasterOptions_Shared.ErrorReporters(ADDON) -- (caught errors to /mo > Problems)

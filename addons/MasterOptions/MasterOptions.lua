@@ -21,10 +21,6 @@ local function GM()  -- GearMatic: AceDB profile
     local g = _G.GearMatic
     return Loaded("GearMatic") and type(g) == "table" and g.db and g.db.profile or nil
 end
-local function MC()  -- Mastercraft: MastercraftDB.settings (the same table it reads live)
-    local db = _G.MastercraftDB
-    return Loaded("Mastercraft") and type(db) == "table" and db.settings or nil
-end
 local function OMT() -- OpenMap_Tweaks
     local db = _G.OpenMapTweaksDB
     return Loaded("OpenMap_Tweaks") and type(db) == "table" and db or nil
@@ -73,7 +69,6 @@ MO.CU = CU
 MO.GM = GM
 MO.GMRefreshBagIcons = GMRefreshBagIcons
 MO.Loaded = Loaded
-MO.MC = MC
 MO.OMT = OMT
 MO.PAWN = PAWN
 MO.SPK = SPK

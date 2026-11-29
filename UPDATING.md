@@ -32,8 +32,11 @@ Look for:
 - **A new feature that does what one of our modules does.** Then both run. Either turn one off, or have the
   module step aside when the addon's own feature is on.
 - **Changes to things we draw on or hook:** bag slot icons and junk coins (GearMatic, Baganator), the minimap and
-  its buttons (OpenMap_MiniMap, BetterBlizzFrames), map pins (OpenMap, OpenMap_Tweaks), tooltips (Mastercraft),
-  Pawn scales.
+  its buttons (OpenMap_MiniMap, BetterBlizzFrames), map pins (OpenMap, OpenMap_Tweaks), Pawn
+  scales.
+- **Crafter's Journal, any change at all.** It has no API for other addons: Cheap Disenchants and the kept plan
+  materials call its internal functions (its disenchant value, started routes, shopping lists). Its author renames
+  freely, so read its changes to Disenchant.lua, Planner.lua, Shopping.lua and Keys.lua even when the check passes.
 
 Addons with no heading in `touchpoints.txt` aren't used by Master Options. Skip their changelogs.
 
@@ -53,7 +56,7 @@ Log in, `/reload` once, then:
 1. `/mo`, Problems: no new errors or warnings.
 2. Open your bags (Baganator): upgrade arrows, BiS skulls and junk coins each show once, not twice.
 3. Look at the minimap: the buttons, coordinates and border are where they belong.
-4. Open the world map: gathering pins follow Mastercraft's rules, and clicking a dungeon entrance opens
+4. Open the world map: gathering pins show once, and clicking a dungeon entrance opens
    Dungeon Journal's map.
 5. Visit a vendor: junk sells, and nothing on the never-sell list does.
 

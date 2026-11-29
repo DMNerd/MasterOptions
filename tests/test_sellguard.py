@@ -1,5 +1,5 @@
 # GearMatic_SellGuard: Master Options' guard in GearMatic's VendorAutomation.RegisterSellGuard keeps the
-# never-sell list, Mastercraft_Keep's needed materials and Pawn's upgrades / best items; an error keeps too.
+# never-sell list, what Crafter's Journal's plans need and Pawn's upgrades / best items; an error keeps too.
 import sys
 from lupa import LuaRuntime
 src = open(sys.argv[1], encoding="utf-8").read()
@@ -9,7 +9,7 @@ lua.execute(r'''
   GUARDS = {}
   GearMatic = { VendorAutomation = { RegisterSellGuard = function(name, fn) GUARDS[name] = fn; return true end } }
   MasterOptions_NeverSell = { Has = function(id) return id == 100 end }
-  MasterOptions_MastercraftKeep = { IsNeeded = function(id) return id == 200 end }
+  MasterOptions_CraftersJournalKeep = { IsNeeded = function(id) return id == 200 end }
   -- Pawn: 300 an upgrade, 400 already your best (3rd return), 500 nothing, 666 errors
   function PawnGetItemData(link) return { id = tonumber(link:match("item:(%d+)")) } end
   function PawnIsItemAnUpgrade(item)
@@ -28,7 +28,7 @@ E = lua.eval
 res = {
     "registered with GearMatic as 'MasterOptions'": E("GUARDS.MasterOptions ~= nil"),
     "never-sell list kept": E("GUARDS.MasterOptions(Link(100)) == true"),
-    "Mastercraft_Keep's needed material kept": E("GUARDS.MasterOptions(Link(200)) == true"),
+    "a material Crafter's Journal's plans need kept": E("GUARDS.MasterOptions(Link(200)) == true"),
     "Pawn upgrade kept": E("GUARDS.MasterOptions(Link(300)) == true"),
     "Pawn's best item for a scale kept": E("GUARDS.MasterOptions(Link(400)) == true"),
     "anything else left to GearMatic": E("GUARDS.MasterOptions(Link(500)) == false"),

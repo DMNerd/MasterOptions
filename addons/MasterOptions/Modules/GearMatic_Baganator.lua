@@ -36,10 +36,6 @@ if api.RegisterJunkPlugin then
         if GetQuality(itemID) == 0 or (VA.IsJunk and VA.IsJunk(itemID)) then
             return not (VA.InEquipmentSet and VA.InEquipmentSet(bagID, slotID, itemID))
         end
-        -- what Mastercraft says to VENDOR, when the MasterOptions_Mastercraft_VendorSell patch will sell it
-        -- (Mastercraft_VendorSell: it sells through GearMatic, so GearMatic's coin shows it)
-        local vs = _G.MasterOptions_MastercraftVendorSell
-        if vs and vs.WouldSell(bagID, slotID, itemID) then return true end
         -- items you marked to sell
         if VA.MarkSellCheck and VA.MarkSellCheck(bagID, slotID, itemID) then return true end
         if VA.IsSellMarked and VA.IsSellMarked(itemID) then return false end

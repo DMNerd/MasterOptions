@@ -5,10 +5,9 @@ local _, MO = ...
 local AUC, AnnoyingOn, ApplyBagIconSize, ApplyJunk, ApplyUpgradeArrow, ArrowState, BAG, BagIconSize = MO.AUC, MO.AnnoyingOn, MO.ApplyBagIconSize, MO.ApplyJunk, MO.ApplyUpgradeArrow, MO.ArrowState, MO.BAG, MO.BagIconSize
 local CORNERS, CU, ChatLinesOn, CornerAdd, CornerHas, CornerRemove, FollowSpec, FollowSpecOn = MO.CORNERS, MO.CU, MO.ChatLinesOn, MO.CornerAdd, MO.CornerHas, MO.CornerRemove, MO.FollowSpec, MO.FollowSpecOn
 local GM, GMBuiltinChosen, GMRefreshBagIcons, ICON_SCALE, IconsMatch, Judge, JunkState, Loaded = MO.GM, MO.GMBuiltinChosen, MO.GMRefreshBagIcons, MO.ICON_SCALE, MO.IconsMatch, MO.Judge, MO.JunkState, MO.Loaded
-local MATCH_ARROW, MATCH_JUNK, MC, MatchedArrow, MatchedJunk, OMT, PAWN, PawnElseGearMatic = MO.MATCH_ARROW, MO.MATCH_JUNK, MO.MC, MO.MatchedArrow, MO.MatchedJunk, MO.OMT, MO.PAWN, MO.PawnElseGearMatic
-local PawnShows, QuestieProfile, RefreshGearMatic, SPK, SYN, SetAnnoying, SetChatLines, SetOMT = MO.PawnShows, MO.QuestieProfile, MO.RefreshGearMatic, MO.SPK, MO.SYN, MO.SetAnnoying, MO.SetChatLines, MO.SetOMT
+local MATCH_ARROW, MATCH_JUNK, MatchedArrow, MatchedJunk, OMT, PAWN, PawnElseGearMatic = MO.MATCH_ARROW, MO.MATCH_JUNK, MO.MatchedArrow, MO.MatchedJunk, MO.OMT, MO.PAWN, MO.PawnElseGearMatic
+local PawnShows, QuestieProfile, RefreshGearMatic, SYN, SetAnnoying, SetChatLines, SetOMT = MO.PawnShows, MO.QuestieProfile, MO.RefreshGearMatic, MO.SYN, MO.SetAnnoying, MO.SetChatLines, MO.SetOMT
 local SetPawnScales, SyncPawnHidden, TownGet, TownSet, UIStyleGet, UIStyleSet, UIStyleTip, gmOn = MO.SetPawnScales, MO.SyncPawnHidden, MO.TownGet, MO.TownSet, MO.UIStyleGet, MO.UIStyleSet, MO.UIStyleTip, MO.gmOn
-local mcNotOff, mcOn, mcSetTip, mcTip = MO.mcNotOff, MO.mcOn, MO.mcSetTip, MO.mcTip
 local OMM = MO.OMM
 local GATHER_PX = { Small = { 12, 10 }, Medium = { 14, 12 }, Large = { 16, 14 } } -- (world map, minimap: pixels)
 
@@ -32,9 +31,6 @@ local DROP_SOURCES = {
           local db = DJDB()
           if db then if on then db.itemSourceStrip = nil else db.itemSourceStrip = false end end
       end },
-    { name = "Mastercraft", loaded = function() return MC() ~= nil end,
-      get = function() return mcTip("tipSources") and true or false end,
-      set = function(on) mcSetTip("tipSources", on) end },
 }
 
 local function Multi(label, rec, since, tip, sources, offLabel)
@@ -59,19 +55,11 @@ local function Multi(label, rec, since, tip, sources, offLabel)
     }
 end
 
--- A row picking GearMatic or Mastercraft for a job both can do, each with one on/off setting (gmKey in GearMatic's
--- profile, on unless false; mcKey in Mastercraft's settings, on only when true): both on shows the conflict.
-local function GearMaticOrMastercraftRow(opt, gmKey, mcKey)
-    opt.get = function()
-        local g, m = gmOn(gmKey) and GM(), mcOn(mcKey)
-        if g and m then return "Both (conflict)" end
-        return g and "GearMatic" or m and "Mastercraft" or "Off"
-    end
-    opt.set = function(v)
-        local g, m = GM(), MC()
-        if g then g[gmKey] = (v == "GearMatic") end
-        if m then m[mcKey] = (v == "Mastercraft") end
-    end
+-- A row for a job GearMatic does with one on/off setting (gmKey in its profile, on unless false)
+local function GearMaticRow(opt, gmKey)
+    opt.needs, opt.choices = "GearMatic", { "GearMatic", "Off" }
+    opt.get = function() return gmOn(gmKey) and GM() and "GearMatic" or "Off" end
+    opt.set = function(v) local g = GM(); if g then g[gmKey] = (v == "GearMatic") end end
     return opt
 end
 
@@ -107,75 +95,26 @@ local OPTIONS = {
     },
 
     { header = "Vendor and bank" },
-    GearMaticOrMastercraftRow({
+    GearMaticRow({
         kind = "choice", label = "Sell junk automatically", rec = "GearMatic",
-        tip = "GearMatic and Mastercraft both sell junk at every vendor. When both are on they sell the same items and the game can say \"item busy\".",
-        choices = { "GearMatic", "Mastercraft", "Off" },
-    }, "autoSellJunk", "autoJunk"),
-    {
-        kind = "choice", label = "Also sell what Mastercraft says to VENDOR", rec = "Goods", since = 17,
-        needs = "MasterOptions_Mastercraft_VendorSell", choices = { "Goods", "Goods and gear", "Off" },
-        tip = "At a vendor, items whose Mastercraft advice is VENDOR are sold by the addon picked above (GearMatic: with its \"always sell\" list, for that visit only; Mastercraft: sold by the patch, as Mastercraft sells greys). Goods: materials, potions, food and other non-gear. Goods and gear: also gear, but never Pawn or GearMatic upgrades, set or loadout pieces. Never sold: what Mastercraft says to KEEP (or keep some of for a guide), AUCTION or DISENCHANT, and GearMatic's never-sell list. Nothing is sold when junk selling is Off. Needs the MasterOptions_Mastercraft_VendorSell patch.",
-        get = function()
-            local d = _G.MasterOptions_MastercraftVendorDB
-            local m = type(d) == "table" and d.mode or "goods"
-            return (m == "all" and "Goods and gear") or (m == "off" and "Off") or "Goods"
-        end,
-        set = function(v)
-            MasterOptions_MastercraftVendorDB = MasterOptions_MastercraftVendorDB or {}
-            MasterOptions_MastercraftVendorDB.mode = (v == "Goods and gear" and "all") or (v == "Off" and "off") or "goods"
-        end,
-    },
-    {
-        -- (the Store mats / Take mats buttons are there either way; this is only the storing by itself. Off by default
-        -- from 2.19.0 - the buttons do it when you want)
-        kind = "choice", label = "At the bank: store guide materials by itself", rec = "Off", since = 40,
-        needs = "MasterOptions_Mastercraft_BankMats", choices = { "Off", "Guide mats", "Guide and tracked mats" }, off = "Off",
-        tip = "Under the bank window: Store mats (what your Mastercraft guides need goes into the bank - of a material you have more of, only what they need; Shift-click: what you track too) and Take mats (what they need comes back out, only as many as you don't carry; Shift-click: what Mastercraft says to auction). This setting does Store mats by itself each time you open the bank: Guide mats like a click, Guide and tracked mats like a Shift-click. Off: only when you click.",
-        get = function()
-            local d = _G.MasterOptions_MastercraftBankDB
-            local m = type(d) == "table" and d.mode or "off"
-            return (m == "tracked" and "Guide and tracked mats") or (m == "guide" and "Guide mats") or "Off"
-        end,
-        set = function(v)
-            MasterOptions_MastercraftBankDB = MasterOptions_MastercraftBankDB or {}
-            MasterOptions_MastercraftBankDB.mode = (v == "Guide and tracked mats" and "tracked") or (v == "Guide mats" and "guide") or "off"
-        end,
-    },
-    GearMaticOrMastercraftRow({
-        kind = "choice", label = "Repair automatically", rec = "Mastercraft",
-        tip = "Mastercraft repairs from the guild bank first when your rank allows it. GearMatic uses your own gold.",
-        choices = { "Mastercraft", "GearMatic", "Off" },
-    }, "autoRepair", "autoRepair"),
-    {
-        kind = "toggle", label = "Mastercraft: repair from guild bank first", rec = true,
-        needs = "Mastercraft",
-        get = function() return mcNotOff("repairGuild") end,
-        set = function(v) local m = MC(); if m then m.repairGuild = v end end,
-    },
+        tip = "GearMatic sells junk at every vendor.",
+    }, "autoSellJunk"),
+    GearMaticRow({
+        kind = "choice", label = "Repair automatically", rec = "GearMatic",
+        tip = "GearMatic repairs your gear at every vendor that can, with your own gold.",
+    }, "autoRepair"),
 
     { header = "Gathering nodes (ore and herbs)" },
     {
         kind = "choice", label = "World map pins from", rec = "OpenMap_Tweaks",
-        tip = "Mastercraft and OpenMap_Tweaks both draw spawn points. Pick one to avoid two pins per node.",
-        choices = { "Mastercraft", "OpenMap_Tweaks", "Off" },
-        get = function()
-            local m = MC() and mcNotOff("nodesWorldMap")
-            local o = OMT() and OMT().gather
-            if m and o then return "Both (conflict)" end
-            return m and "Mastercraft" or o and "OpenMap_Tweaks" or "Off"
-        end,
-        set = function(v)
-            local m = MC()
-            if m then m.nodesWorldMap = (v == "Mastercraft") end
-            SetOMT("gather", "gather", v == "OpenMap_Tweaks")
-        end,
+        needs = "OpenMap_Tweaks", choices = { "OpenMap_Tweaks", "Off" },
+        tip = "OpenMap_Tweaks draws herb and ore spawn points on the world map.",
+        get = function() return OMT() and OMT().gather and "OpenMap_Tweaks" or "Off" end,
+        set = function(v) SetOMT("gather", "gather", v == "OpenMap_Tweaks") end,
     },
     -- (OpenMap_MiniMap records the spots you gather from too, and draws them: a third pin on the same herb)
     Multi("Minimap pins from", "OpenMap_Tweaks", 32,
-        "Mastercraft, OpenMap_Tweaks and OpenMap_MiniMap (its gathered spots: where you've looted a herb, ore or chest) can each put a pin on the minimap for the same node. Pick one. OpenMap_Tweaks can only show minimap pins while its world map pins are on.", {
-        { "Mastercraft", function() return MC() and mcNotOff("nodesMinimap") end,
-          function(on) local m = MC(); if m then m.nodesMinimap = on end end },
+        "OpenMap_Tweaks and OpenMap_MiniMap (its gathered spots: where you've looted a herb, ore or chest) can each put a pin on the minimap for the same node. Pick one. OpenMap_Tweaks can only show minimap pins while its world map pins are on.", {
         { "OpenMap_Tweaks", function() return OMT() and OMT().gather and OMT().gatherMinimap end,
           function(on)
               if on then SetOMT("gather", "gather", true) end
@@ -185,59 +124,20 @@ local OPTIONS = {
           function(on) local p = OMM(); if p then p.gatherPins = on end end },
     }, "Off"),
 
-    -- (one size for gathering pins, whichever addon draws them: Mastercraft's are 16 / 14 pixels x its size
-    -- settings, OpenMap_Tweaks' its own pixel sizes - by default 16 and 14 against 12 and 8)
     {
         kind = "choice", label = "Gathering pin size", rec = "Medium",
-        needs_any = { "Mastercraft", "OpenMap_Tweaks" }, choices = { "Small", "Medium", "Large" },
-        tip = "One size for herb and ore pins on the world map and the minimap, whether Mastercraft or OpenMap_Tweaks draws them (by default Mastercraft's were bigger: 16 / 14 pixels against 12 / 8). Small: 12 / 10. Medium: 14 / 12. Large: 16 / 14.",
+        needs = "OpenMap_Tweaks", choices = { "Small", "Medium", "Large" },
+        tip = "One size for OpenMap_Tweaks' herb and ore pins on the world map and the minimap (by default 12 / 8 pixels). Small: 12 / 10. Medium: 14 / 12. Large: 16 / 14.",
         get = function()
-            local m, o = MC(), OMT()
-            local function Name(world)
-                for name, px in pairs(GATHER_PX) do if math.abs(px[1] - world) < 0.6 then return name end end
-                return "Mixed"
-            end
-            local a = m and Name((m.nodesMapSize or 1) * 16)
-            local b = o and Name(o.gatherIconSize or 12)
-            if a and b and a ~= b then return "Mixed" end
-            return a or b or "Medium"
+            local o = OMT(); if not o then return "Medium" end
+            for name, px in pairs(GATHER_PX) do if math.abs(px[1] - (o.gatherIconSize or 12)) < 0.6 then return name end end
+            return "Mixed"
         end,
         set = function(v)
-            local px = GATHER_PX[v]; if not px then return end
-            local m = MC()
-            if m then m.nodesMapSize, m.nodesMiniSize = px[1] / 16, px[2] / 14 end
-            local o = OMT()
+            local px, o = GATHER_PX[v], OMT()
             -- (written straight in: its /omt gather size prints its whole status each time; its minimap pins read
             -- the size as they draw, its world map pins at the map's next redraw)
-            if o then o.gatherIconSize, o.gatherMinimapSize = px[1], px[2] end
-        end,
-    },
-    {
-        kind = "choice", label = "Which nodes show", rec = "Skill-ups only", since = 2,
-        tip = "Mastercraft's node rule. With the MasterOptions_OpenMapTweaks_Mastercraft patch it also filters OpenMap_Tweaks' pins.",
-        needs = "Mastercraft",
-        choices = { "Skill-ups only", "Gatherable", "All" },
-        get = function()
-            local f = (MC() or {}).nodesFilter or "skillups"
-            return f == "all" and "All" or f == "gatherable" and "Gatherable" or "Skill-ups only"
-        end,
-        set = function(v)
-            local m = MC(); if not m then return end
-            m.nodesFilter = v == "All" and "all" or v == "Gatherable" and "gatherable" or "skillups"
-        end,
-    },
-    {
-        kind = "choice", label = "When nodes show", rec = "While tracking", since = 2,
-        tip = "While tracking: with Find Minerals / Find Herbs on (or while farming), not in towns, instances or combat. While farming: only after Mastercraft's Start farming (/mc farm). Never: no nodes at all.",
-        needs = "Mastercraft",
-        choices = { "While tracking", "While farming", "Always", "Never" },
-        get = function()
-            local w = (MC() or {}).nodesWhen or "tracking"
-            return w == "always" and "Always" or w == "never" and "Never" or w == "farming" and "While farming" or "While tracking"
-        end,
-        set = function(v)
-            local m = MC(); if not m then return end
-            m.nodesWhen = v == "Always" and "always" or v == "Never" and "never" or v == "While farming" and "farming" or "tracking"
+            if px and o then o.gatherIconSize, o.gatherMinimapSize = px[1], px[2] end
         end,
     },
 
@@ -322,7 +222,7 @@ local OPTIONS = {
     {
         kind = "choice", label = "Quest and recipe waypoints", rec = "Shortest Path journey", since = 32,
         needs = "ShortestPathForever", choices = { "Shortest Path journey", "Game's waypoint" },
-        tip = "Questie (its tracker's Set TomTom target), Mastercraft (Waypoint) and WhatsTraining send their waypoints to TomTom. Without TomTom installed, ShortestPathForever stands in for it. Shortest Path journey: each becomes a journey with a route (one at a time: a new one replaces the last). Game's waypoint: the game's own map pin and marker, no route. The same as Shortest Path's own \"Let guides set TomTom waypoints\"; takes effect at once.",
+        tip = "Questie (its tracker's Set TomTom target) and WhatsTraining send their waypoints to TomTom. Without TomTom installed, ShortestPathForever stands in for it. Shortest Path journey: each becomes a journey with a route (one at a time: a new one replaces the last). Game's waypoint: the game's own map pin and marker, no route. The same as Shortest Path's own \"Let guides set TomTom waypoints\"; takes effect at once.",
         get = MO.TargetsGet, set = MO.TargetsSet,
     },
 
@@ -369,33 +269,20 @@ local OPTIONS = {
 
     { header = "Tooltips" },
     Multi("Auction price", "Auctionator", 4,
-        "Auctionator, Mastercraft and CheapUpgrades can each add an auction house price line.", {
+        "Auctionator and CheapUpgrades can each add an auction house price line.", {
         { "Auctionator",
           function() return AUC("auction_tooltips") end,
-          function(on)
-              AUC("auction_tooltips", on)
-              -- Mastercraft can hide Auctionator's lines at every login: don't let it undo this choice
-              local m = MC(); if on and m then m.hideAuctionatorTips = false end
-          end },
-        { "Mastercraft",
-          function() return mcTip("tipPrice") end,
-          function(on) mcSetTip("tipPrice", on) end },
+          function(on) AUC("auction_tooltips", on) end },
         { "CheapUpgrades",
           function() local c = CU(); return c and c.tooltip ~= false and c.tooltipPrice ~= false end,
           -- (its master switch "Item tooltips" too: off, the line would never show)
           function(on) local c = CU(); if c then c.tooltipPrice = on; if on then c.tooltip = true end end end },
     }, "Off"),
     Multi("Vendor sell price", "Game's own line", 4,
-        "The game already shows \"Sell Price\" on every item. Auctionator and Mastercraft can add a second vendor line.", {
+        "The game already shows \"Sell Price\" on every item. Auctionator can add a second vendor line.", {
         { "Auctionator",
           function() return AUC("vendor_tooltips") end,
-          function(on)
-              AUC("vendor_tooltips", on)
-              local m = MC(); if on and m then m.hideAuctionatorTips = false end
-          end },
-        { "Mastercraft",
-          function() return mcTip("tipVendor") end,
-          function(on) mcSetTip("tipVendor", on) end },
+          function(on) AUC("vendor_tooltips", on) end },
     }, "Game's own line"),
     Multi("Upgrade % per spec", PawnElseGearMatic, 4,
         "Pawn, GearMatic and CheapUpgrades can each list an upgrade size for every spec. With \"Stat weights\" below set to Pawn they all value items with Pawn's scales; Pawn's own line is the most compact and matches Baganator's bag arrows.", {
@@ -412,15 +299,14 @@ local OPTIONS = {
           function(on) local c = CU(); if c then c.tooltipUpgrades = on; if on then c.tooltip = true end end end },
     }, "Off"),
     {
-        -- Three addons can say where an item comes from, each with its own reach: GearMatic (ItemTooltipHook.lua:
+        -- Two addons can say where an item comes from, each with its own reach: GearMatic (ItemTooltipHook.lua:
         -- profile.dropRateTooltip, WoW Forever: the creature or chest and the chance), Dungeon Journal
-        -- (ItemSource.lua: ForeverDungeonJournalDB.itemSourceStrip, on unless false: the boss, or the quest), and
-        -- Mastercraft (Tooltip.lua: settings.tipSources, materials: vendors, drops, gathering). Not a conflict -
+        -- (ItemSource.lua: ForeverDungeonJournalDB.itemSourceStrip, on unless false: the boss, or the quest). Not a conflict -
         -- "All" is a choice of its own, and two on shows as "A + B".
         kind = "choice", label = "Where an item drops (tooltip)", rec = "GearMatic", since = 29,
-        needs_any = { "GearMatic", "ForeverDungeonJournal", "Mastercraft" },
-        choices = { "GearMatic", "Dungeon Journal", "Mastercraft", "All", "Off" }, off = "Off",
-        tip = "GearMatic, Dungeon Journal and Mastercraft can each add lines to item tooltips saying where an item comes from. GearMatic: the creature or chest and how often it drops (from what GearMatic players looted; a Classic estimate until enough is known). Dungeon Journal: the boss, or the quest it's a reward of. Mastercraft: for materials, the vendors, drops and gathering that give them. All: every line.",
+        needs_any = { "GearMatic", "ForeverDungeonJournal" },
+        choices = { "GearMatic", "Dungeon Journal", "All", "Off" }, off = "Off",
+        tip = "GearMatic and Dungeon Journal can each add lines to item tooltips saying where an item comes from. GearMatic: the creature or chest and how often it drops (from what GearMatic players looted; a Classic estimate until enough is known). Dungeon Journal: the boss, or the quest it's a reward of. All: both lines.",
         get = function()
             local on, n = {}, 0
             for _, src in ipairs(DROP_SOURCES) do
@@ -438,18 +324,10 @@ local OPTIONS = {
     },
     {
         kind = "choice", label = "Counts on your characters", since = 3, rec = "Syndicator",
-        tip = "Syndicator (used by Baganator) and Mastercraft both list how many each of your characters has.",
-        choices = { "Syndicator", "Mastercraft", "Off" },
-        get = function()
-            local sy = SYN() and SYN().show_inventory_tooltips ~= false
-            local m = mcTip("tipOwnersList")
-            if sy and m then return "Both (conflict)" end
-            return sy and "Syndicator" or m and "Mastercraft" or "Off"
-        end,
-        set = function(v)
-            local sy = SYN(); if sy then sy.show_inventory_tooltips = (v == "Syndicator") end
-            mcSetTip("tipOwnersList", v == "Mastercraft")
-        end,
+        needs = "Syndicator", choices = { "Syndicator", "Off" },
+        tip = "Syndicator (used by Baganator) lists how many each of your characters has.",
+        get = function() return SYN() and SYN().show_inventory_tooltips ~= false and "Syndicator" or "Off" end,
+        set = function(v) local sy = SYN(); if sy then sy.show_inventory_tooltips = (v == "Syndicator") end end,
     },
 
     { header = "Stat weights" },
@@ -558,14 +436,14 @@ local OPTIONS = {
     }, "arrow", MATCH_ARROW, "Off", ArrowState, ApplyUpgradeArrow, MatchedArrow),
     MatchedIconRow({
         kind = "choice", label = "Junk coin in bags", rec = MATCH_JUNK, since = 17, reload = true,
-        needs = "Baganator", choices = { MATCH_JUNK, "GearMatic", "Mastercraft", "Greys only" }, off = "Greys only",
-        tip = "Which items Baganator marks with its junk coin (and sorts to the end). Match junk seller: exactly what the addon picked under Vendor > Sell junk automatically will sell - follows when you change that. GearMatic: greys, your GearMatic junk and marked items, outgrown gear and low-value items when turned on in GearMatic (needs MasterOptions_GearMatic_Baganator). Mastercraft: greys (with MasterOptions_Mastercraft_VendorSell also what Mastercraft says to VENDOR). With the VendorSell patch, VENDOR items get the coin under GearMatic too. Greys only: Baganator's own rule.",
+        needs = "Baganator", choices = { MATCH_JUNK, "GearMatic", "Greys only" }, off = "Greys only",
+        tip = "Which items Baganator marks with its junk coin (and sorts to the end). Match junk seller: exactly what the addon picked under Vendor > Sell junk automatically will sell - follows when you change that. GearMatic: greys, your GearMatic junk and marked items, outgrown gear and low-value items when turned on in GearMatic (needs MasterOptions_GearMatic_Baganator). Greys only: Baganator's own rule.",
         scope = "Baganator profile",
     }, "junk", MATCH_JUNK, "Greys only", JunkState, ApplyJunk, MatchedJunk),
     {
         kind = "toggle", label = "Grey out junk in bags", rec = true, since = 34, reload = true,
         needs = "Baganator",
-        tip = "Baganator shows every item with the junk coin in grey - so what will be sold at the next vendor (with the coin above: also what Mastercraft says to VENDOR) stands out at a glance. Baganator's own \"Grey out junk\" setting.",
+        tip = "Baganator shows every item with the junk coin in grey - so what will be sold at the next vendor stands out at a glance. Baganator's own \"Grey out junk\" setting.",
         get = function() local p = BAG(); return p ~= nil and p.icon_grey_junk == true end,
         set = function(v)
             local p = BAG(); if not p then return end
@@ -601,28 +479,6 @@ local OPTIONS = {
         scope = "Baganator profile",
     },
     {
-        -- (Baganator corner widget "masteroptions_mc_advice", Modules\Baganator_Mastercraft.lua; last in the top
-        -- right, so the lock and GearMatic's skull win the corner)
-        -- (since 35: turns GearMatic's vendor badge off - two verdicts on one slot; 36: its auction and disenchant
-        -- badges too)
-        kind = "toggle", label = "Mastercraft advice in bags", rec = true, since = 36, reload = true,
-        needs = { "Baganator", "MasterOptions_Baganator_Mastercraft", "MasterOptions_Mastercraft_Advice" },
-        tip = "Mastercraft's advice as an icon in the top-right corner of Baganator's bag slots: a green tick for KEEP (also \"keep some for a guide\"), the vendor's bag for VENDOR, the auctioneer for AUCTION and the disenchant icon for DISENCHANT. Learned from the item tooltips, and read for new items in the background. No vendor's bag where the junk coin already shows it goes at the next vendor. Turns GearMatic's best-gold badges off - the vendor $, the auction price tag and the disenchant marker say the same (one verdict per slot).",
-        get = function() local p = BAG(); return p ~= nil and CornerHas(p, "masteroptions_mc_advice") end,
-        set = function(v)
-            local p = BAG(); if not p then return end
-            CornerRemove(p, "masteroptions_mc_advice")
-            if v then
-                p[CORNERS[2]] = type(p[CORNERS[2]]) == "table" and p[CORNERS[2]] or {}
-                table.insert(p[CORNERS[2]], "masteroptions_mc_advice")
-                -- (one verdict per slot: GearMatic's three "best gold" badges off - the module's own rule)
-                local bm = _G.MasterOptions_BaganatorMastercraft
-                if bm then bm.OneVerdictPerSlot(true) end
-            end
-        end,
-        scope = "Baganator profile",
-    },
-    {
         kind = "choice", label = "GearMatic vendor badge", needs = "GearMatic",
         choices = { "Gold $", "Gold coin", "Off" }, off = "Off",
         tip = "GearMatic's badge in the bottom-left corner of gear you don't need, when a vendor pays the most for it. Gold coin looks like Baganator's junk coin, which means \"will be sold\" - Gold $ keeps the two apart.",
@@ -636,9 +492,6 @@ local OPTIONS = {
             s.bestGoldShowVendor = v ~= "Off"
             if v ~= "Off" then s.vendorMarkerStyle = (v == "Gold coin") and "coin" or "dollar" end
             GMRefreshBagIcons()
-            -- (one verdict per slot: GearMatic's badge back on takes Mastercraft's advice icons off)
-            local p = v ~= "Off" and BAG()
-            if p then CornerRemove(p, "masteroptions_mc_advice") end
         end,
     },
     {
@@ -655,15 +508,15 @@ local OPTIONS = {
     { header = "Chat" },
     {
         kind = "toggle", label = "Annoying mode", rec = false, since = 28, scope = "character",
-        needs_any = { "GearMatic", "Questie", "Mastercraft" },
-        tip = "Addons posting in chat as you, for other players to see. Off turns all of these off (and remembers how each was, so On puts it back): GearMatic's upgrade posts to /party, /raid, /guild and battlegrounds, its emotes on equipping and after selling or repairing; Questie's quest progress to your group; Mastercraft's whispers answering !who. Lines only you see in your own chat stay as they are.",
+        needs_any = { "GearMatic", "Questie" },
+        tip = "Addons posting in chat as you, for other players to see. Off turns all of these off (and remembers how each was, so On puts it back): GearMatic's upgrade posts to /party, /raid, /guild and battlegrounds, its emotes on equipping and after selling or repairing; Questie's quest progress to your group. Lines only you see in your own chat stay as they are.",
         get = function() return AnnoyingOn() end,
         set = function(v) SetAnnoying(v) end,
     },
     {
         kind = "toggle", label = "Chat lines only you see", since = 29, scope = "character",
-        needs_any = { "GearMatic", "CheapUpgrades", "Mastercraft", "Questie", "Auctionator", "ForeverDungeonJournal" },
-        tip = "Notices addons print in your own chat window - nobody else sees them. Off turns all of these off (and remembers how each was, so On puts it back): GearMatic's line for each item you equip, its auto-equip reminder at login and its reminder to share recorded drops; CheapUpgrades' line when new gear in your bags is an upgrade; Mastercraft's lines after selling junk and repairing; Questie's lines for items that start a quest and for your own quest updates; Auctionator's line for each new auction; Dungeon Journal's notices.",
+        needs_any = { "GearMatic", "CheapUpgrades", "Questie", "Auctionator", "ForeverDungeonJournal" },
+        tip = "Notices addons print in your own chat window - nobody else sees them. Off turns all of these off (and remembers how each was, so On puts it back): GearMatic's line for each item you equip, its auto-equip reminder at login and its reminder to share recorded drops; CheapUpgrades' line when new gear in your bags is an upgrade; Questie's lines for items that start a quest and for your own quest updates; Auctionator's line for each new auction; Dungeon Journal's notices.",
         get = function() return ChatLinesOn() end,
         set = function(v) SetChatLines(v) end,
     },
@@ -703,29 +556,6 @@ local OPTIONS = {
             local pw, g = PAWN(), GM()
             if pw then pw.ShowQuestUpgradeAdvisor = (v == "Pawn" or v == "Both") end
             if g then g.autoDetectQuestReward = (v == "GearMatic" or v == "Both") end
-        end,
-    },
-
-    { header = "Fishing" },
-    {
-        -- Sparkles_Forever: its bobber effect off also turns the bobber's nameplate off (SoftTargetNameplateInteract 0,
-        -- SoftTarget.lua SetNameplateGate) - and Mastercraft's mark sits on that nameplate. So "Mastercraft only"
-        -- isn't offered: with Sparkles installed it wouldn't show (Problems says so if it's set that way).
-        kind = "choice", label = "Fishing bobber mark", rec = "Sparkles", since = 23,
-        needs = { "Mastercraft", "Sparkles_Forever" },
-        choices = { "Sparkles", "Both", "Off" },
-        tip = "Sparkles and Mastercraft both mark your fishing bobber. Sparkles: its effect only. Both: its effect and Mastercraft's mark above it. Mastercraft's mark alone isn't offered while Sparkles is installed: turning Sparkles' bobber effect off also turns off the bobber's nameplate, which Mastercraft's mark sits on.",
-        get = function()
-            local s, m = SPK(), MC()
-            local sp = s and s.sparkleBobber ~= false
-            local mc = m and m.fishMarker ~= false
-            if sp and mc then return "Both" end
-            return sp and "Sparkles" or "Off"
-        end,
-        set = function(v)
-            local s, m = SPK(), MC()
-            if s then s.sparkleBobber = (v ~= "Off") end
-            if m then m.fishMarker = (v == "Both") end
         end,
     },
 
@@ -867,19 +697,11 @@ local MODULES = {
       tip = "One trip, one pin: every ShortestPathForever journey (Shift-click, a pin you follow in OpenMap, Dungeon Journal's Show on Map, a quest or recipe waypoint) has an OpenMap pin at its destination, and ShortestPathForever's own goal marker is hidden meanwhile (at the minimap's rim it stays, pointing the way). Any end - arriving, clearing, stopping, a new journey - clears the pin and OpenMap's following. A pin you wrote a note on stays. Shift-click on an OpenMap pin (yours, Dungeon Journal's, a shared one) journeys there; with a chat box open it still shares the pin." },
     { "ShortestPathForever_OpenMapMiniMap", "Journey goal visible on OpenMap's minimap", { "ShortestPathForever", "OpenMap_MiniMap" }, since = 23,
       tip = "Shortest Path's journey goal on the minimap stays visible over OpenMap's painted minimap (it faded with the game's terrain, and was gone at far zoom). OpenMap_MiniMap 1.4.0 and newer does this itself: then this module stands aside." },
-    { "Mastercraft_FarmTour", "Farming tours", { "Mastercraft", "ShortestPathForever" }, since = 30,
-      tip = "Start farming in Mastercraft and ShortestPathForever walks you through this zone's herbs and veins worth it to you, nearest first (Mastercraft's own nodes and its Which nodes rule), and stops when you do. ShortestPathForever's own farming tour needs GatherMate2. /mo farm starts one without Mastercraft's session (/mo farm herbs, ores, stop)." },
-    { "Mastercraft_RecipeMap", "Recipe map markers", { "Mastercraft", "Questie" }, since = 31,
-      tip = "Map markers (world map and minimap) on the vendors selling patterns for recipes you haven't learned, the creatures and chests they drop from (a specific drop, with GearMatic's chance - world drops aren't marked), and on your profession's trainers when you're near your skill cap and can train the next rank. From Mastercraft's list of your recipes and QuestieDB's vendors and trainers. A pattern's own skill isn't known: its tooltip at the vendor tells." },
-    { "OpenMapTweaks_Mastercraft", "Mastercraft's node rule for OpenMap_Tweaks' pins", { "OpenMap_Tweaks", "Mastercraft" }, since = 2,
-      tip = "Mastercraft's node rule also filters OpenMap_Tweaks' gathering pins." },
     { "OpenMapMiniMap_Border", "Action bar border round the minimap", { "OpenMap_MiniMap" }, since = 19,
       tip = "OpenMap's square minimap framed with the action bar buttons' border (Look > Minimap border)." },
     { header = "Modules: gear (on / off after a reload)" },
     { "DungeonJournal_Upgrades", "Upgrade marks in Dungeon Journal's loot", { "ForeverDungeonJournal" }, since = 29,
-      tip = "Dungeon Journal's loot marked: an upgrade arrow and how big (+23%) by whoever judges upgrades - Pawn with Pawn Forever, else GearMatic with CheapUpgrades' size - GearMatic's skull on what's best in slot for you, and a cog on what your Mastercraft guides need. No more hovering every item." },
-    { "CheapUpgrades_Mastercraft", "Mastercraft's numbers on CheapUpgrades' upgrades", { "CheapUpgrades", "Mastercraft" }, since = 42,
-      tip = "On the tooltip of an item CheapUpgrades calls an upgrade (in its tab, the auction house, a chat link...): what the piece it replaces brings back by Mastercraft (vendor, auction or disenchant - its own pick), which of your characters already has one (bags, bank or mail), and who of them can craft it with its materials' cost at Auctionator's prices." },
+      tip = "Dungeon Journal's loot marked: an upgrade arrow and how big (+23%) by whoever judges upgrades - Pawn with Pawn Forever, else GearMatic with CheapUpgrades' size - GearMatic's skull on what's best in slot for you, and a cog on what your Crafter's Journal routes and shopping lists need. No more hovering every item." },
     { "CheapUpgrades_GearMatic", "CheapUpgrades uses GearMatic's stat weights", { "CheapUpgrades", "GearMatic" }, since = 27,
       tip = "CheapUpgrades values items with GearMatic's stat weights: a \"GearMatic\" weights profile for every spec, kept up to date (level, talents) and used unless you picked a profile of your own in CheapUpgrades. Off: CheapUpgrades' own weights again." },
     { "GearMatic_SpecKeep", "Keep your best gear for every spec", { "GearMatic" }, since = 27,
@@ -890,34 +712,20 @@ local MODULES = {
       tip = "Pre-selects the best quest reward so DialogKey's key takes it (pick whose choice under Quests)." },
     { header = "Modules: selling (on / off after a reload)" },
     { "NeverSell", "One never-sell list for every addon", {}, since = 24,
-      tip = "One never-sell list, kept the same in GearMatic (never auto-sold), Mastercraft (no VENDOR / AUCTION advice) and DeleteCheapestItem (never offered for deletion): add or remove an item in any of them, or with /mo never <item>, and it changes in all. /mo never lists it." },
+      tip = "One never-sell list, kept the same in GearMatic (never auto-sold), Crafter's Journal (never offered for selling) and DeleteCheapestItem (never offered for deletion): add or remove an item in any of them, or with /mo never <item>, and it changes in all. /mo never lists it." },
+    { "CraftersJournal_Keep", "Materials your Crafter's Journal plans need are kept", { "CraftersJournal" }, since = 45,
+      tip = "What the routes you started in Crafter's Journal and your shopping lists there still need isn't sold by GearMatic (with GearMatic_SellGuard), isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and gets a cog in Dungeon Journal's loot. Crafter's Journal's own Inventory already keeps them from its sell list." },
     { "GearMatic_SellGuard", "GearMatic's selling keeps what's protected", { "GearMatic" }, since = 25,
-      tip = "GearMatic's gear and low-value selling keeps what Master Options protects: the never-sell list, materials your Mastercraft guides need, and gear Pawn calls an upgrade or your best for a spec, or GearMatic rates your best or 2nd best for any spec (with GearMatic_SpecKeep) - through GearMatic's own sell guard." },
+      tip = "GearMatic's gear and low-value selling keeps what Master Options protects: the never-sell list, materials your Crafter's Journal routes and shopping lists need, and gear Pawn calls an upgrade or your best for a spec, or GearMatic rates your best or 2nd best for any spec (with GearMatic_SpecKeep) - through GearMatic's own sell guard." },
     { "DeleteCheapestItem_Protect", "Keep gear and materials from being deleted", { "DeleteCheapestItem" }, since = 10,
-      tip = "DeleteCheapestItem never offers upgrades (Pawn, GearMatic), best-in-slot items, set or loadout pieces, profession tools or materials Mastercraft says you need. Kept as entries in its ignore list; only those it added are removed again." },
-    { "Mastercraft_Keep", "Materials your guides need are never sold", { "Mastercraft" }, since = 10,
-      tip = "Materials on your Mastercraft item tracker, or that Mastercraft's tooltip says a guide still needs, go on GearMatic's never-sell list (and are protected from DeleteCheapestItem with the Protect patch)." },
-    { "Mastercraft_CheapDisenchants", "Cheap Disenchants at the auction house", { "Mastercraft" }, since = 41,
-      tip = "A Cheap Disenchants tab in the auction house (next to Auctionator's and CheapUpgrades', in the auction house's own look): Scan AH reads the whole auction house and lists the green gear (blues too if you tick it) that disenchants into more than its buyout - by Mastercraft's Disenchant value (its materials at their auction prices, after the cut) - the biggest profit first (a column header sorts by it). Click a row to open it in Buy and buy it there; Shift-click links it in chat. The server allows one full read every 15 minutes; a read another addon (CheapUpgrades) just made is used too. Needs Mastercraft's tooltip Disenchant row on." },
-    { "Mastercraft_VendorSell", "Sell what Mastercraft says to vendor", { "Mastercraft" }, since = 17,
-      tip = "At a vendor, what Mastercraft's advice says to VENDOR is sold by your junk seller (GearMatic or Mastercraft). Pick what under Vendor and bank." },
-    { "Mastercraft_BankMats", "Guide materials to and from the bank", { "Mastercraft" }, since = 18,
-      tip = "Two buttons under the bank window. Store mats: what your Mastercraft guides need goes into the bank - of a material you have more of, only what they need (the rest stays in your bags to be sold); Shift-click: what you track too. Take mats: what they need comes back out, only as many as you don't carry (a stack split for part of it); Shift-click: what Mastercraft says to auction - for a material a guide needs some of, only the rest. Storing can also happen by itself at the bank (Vendor and bank)." },
+      tip = "DeleteCheapestItem never offers upgrades (Pawn, GearMatic), best-in-slot items, set or loadout pieces, profession tools or materials your Crafter's Journal plans need. Kept as entries in its ignore list; only those it added are removed again." },
+    { "CraftersJournal_CheapDisenchants", "Cheap Disenchants at the auction house", { "CraftersJournal" }, since = 45,
+      tip = "A Cheap Disenchants tab in the auction house (next to Auctionator's and CheapUpgrades', in the auction house's own look): a scan reads the auction house and lists the green gear (blues too if you tick it) that disenchants into more than its buyout - by Crafter's Journal's disenchant value (Classic's disenchant table, the materials at its last scan's prices after the cut; Auctionator's for a material it hasn't priced) - the biggest profit first, or as the Cheapest list everything that can be disenchanted, the cheapest first. Click a row to open it in Buy and buy it there; Shift-click links it in chat. With Auctionator its quick and full scans are used." },
     { "CheapUpgrades_Baganator", "Upgrade badges on bag slots", { "CheapUpgrades", "Baganator" }, since = 1,
       tip = "CheapUpgrades' \"+23%\" badges on Baganator's bag slots." },
     { "GearMatic_Baganator", "GearMatic's junk coins and loadouts in bags", { "GearMatic", "Baganator" }, since = 6,
       tip = "Baganator junk coins from GearMatic's vendor rules, and GearMatic loadouts shown as equipment sets on bag slots (GearMatic has loadouts on Vanilla / TBC clients only - not on Forever)." },
-    { "Mastercraft_Advice", "Mastercraft's advice remembered", { "Mastercraft" }, since = 37,
-      tip = "Remembers what Mastercraft advises for each item (KEEP, VENDOR, AUCTION, DISENCHANT), learned from its tooltips and read for new items in your bags in the background - so the junk coins for VENDOR items and the advice icons in the bags show without hovering each item." },
-    { "Baganator_Mastercraft", "Mastercraft's junk coin and advice icons in bags", { "Baganator", "Mastercraft" }, since = 37,
-      tip = "Mastercraft in Baganator's bags: its junk coin (greys, and what Master Options sells with them) and an icon with its advice on every bag slot (Bags > Mastercraft advice in bags). While the icons show, GearMatic's best-gold badges stay off - one verdict per slot." },
     { header = "Modules: more (on / off after a reload)" },
-    { "Mastercraft_FishingView", "Fishing view keeps bags and pop-ups", { "Mastercraft" }, since = 12,
-      tip = "While Mastercraft's fishing view hides the interface: Baganator's bags, DeleteCheapestItem's window, confirmation pop-ups and loot rolls stay visible, and Chattynator's chat follows Mastercraft's chat setting. Replaces MasterOptions_Mastercraft_Baganator." },
-    { "Mastercraft_Auctionator", "Scan prices button on Auctionator's page", { "Mastercraft", "Auctionator" }, since = 9,
-      tip = "Mastercraft's Scan prices button on Auctionator's page (next to Full Scan) instead of the tab row or the bottom corner, where it covered Buyout." },
-    { "Mastercraft_Chattynator", "Mastercraft's /played kept out of chat", { "Mastercraft", "Chattynator" }, since = 14,
-      tip = "Mastercraft's own /played request (it records your play time) stays out of Chattynator's chat, as it already does in the game's chat. Your own /played still shows." },
     { "Questie_Chattynator", "Questie quest links re-linked in Chattynator", { "Questie", "Chattynator" }, since = 38,
       tip = "Shift-clicking a Questie quest link in Chattynator's chat puts Questie's fresh link in the chat box (its current title and level), as Questie does in the game's own chat - and keeps what you typed around it." },
     { "OpenMap_QuestieTownsfolk", "One townsfolk menu: Questie's kinds out of OpenMap's", { "OpenMap", "Questie" }, since = 43,
@@ -925,12 +733,12 @@ local MODULES = {
     { "AuctionHouse_TabOverflow", "Auction house tabs fit the window: a More tab", {}, since = 44,
       tip = "The auction house's tab row - the game's Buy, Sell and Auctions and every addon's (Auctionator, CheapUpgrades, Cheap Disenchants) - kept to the window's width: the tabs that would reach past its right edge go into a last tab, More, which lists them. Click one there to open it; while it's open, the More tab bears its name." },
     { "Chat_AddonWhispers","Hide not-online lines from addons' whispers", {}, since = 33,
-      tip = "Hides \"No player named ... is currently playing\" when an addon's hidden whisper (OpenMap's map sharing, Questie's sync, Mastercraft's crafter search ...) went to someone who just logged off - you sent nothing. Your own whispers' answers always show. /mo whispers lists which addon whispered whom." },
+      tip = "Hides \"No player named ... is currently playing\" when an addon's hidden whisper (OpenMap's map sharing, Questie's sync ...) went to someone who just logged off - you sent nothing. Your own whispers' answers always show. /mo whispers lists which addon whispered whom." },
 }
 -- addon folder names as the AddOns list shows them
 local NICE = { ForeverDungeonJournal = "Dungeon Journal", DialogKey_Numy = "DialogKey", Spoken_Bosses = "Spoken Bosses",
     ShortestPathForever = "Shortest Path Forever", OpenMap_MiniMap = "OpenMap MiniMap", OpenMap_Tweaks = "OpenMap Tweaks",
-    DeleteCheapestItem = "DeleteCheapestItem" }
+    DeleteCheapestItem = "DeleteCheapestItem", CraftersJournal = "Crafter's Journal" }
 local function NeedsLine(needs)
     if #needs == 0 then return "Needs: nothing else" end
     local out = {}

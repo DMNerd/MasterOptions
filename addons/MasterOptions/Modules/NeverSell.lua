@@ -3,8 +3,9 @@ MasterOptions_Module("NeverSell", {}, function(ADDON)
 
 -- One "never sell" list for every addon that keeps one, kept in sync both ways:
 --   GearMatic           GearMaticDB.sellIgnore[itemID] = true        never auto-sold (account)
---   Mastercraft         MastercraftDB.settings.lootNever[itemID]     its loot advisor gives no VENDOR / AUCTION
---                                                                    advice, so nothing (ours included) sells it (account)
+--   Crafter's Journal   CraftersJournalDB.neverSell[itemID] = true    never offered for selling in its Inventory and
+--                                                                    vendor list (account; false there = a tool you
+--                                                                    do sell: not an entry, left alone)
 --   DeleteCheapestItem  DCI_CharDB.IgnoredItems = { itemID, ... }    never offered for deletion (per character)
 -- Master Options' own copy: MasterOptionsDB.neverSell[itemID] = true (account).
 --
@@ -13,8 +14,9 @@ MasterOptions_Module("NeverSell", {}, function(ADDON)
 -- there - it comes off every list. The first sync is the union of all of them. DeleteCheapestItem's list is per
 -- character, so its "then" is per character too: another character catches up when it logs in.
 --
--- Entries our own modules put there automatically aren't yours and aren't synced: Mastercraft_Keep's in
--- GearMatic (GearMaticDB.moKeep) and DeleteCheapestItem_Protect's (DCI_CharDB.moProtected). An item you put on
+-- Entries our own modules put there automatically aren't yours and aren't synced: DeleteCheapestItem_Protect's
+-- (DCI_CharDB.moProtected), and in GearMatic those of the retired Mastercraft_Keep (GearMaticDB.moKeep, until
+-- /mo > Problems removes them). An item you put on
 -- the list yourself is yours: those modules let go of it (they never take off what isn't theirs).
 --
 -- /mo never <item link or ID>       add          /mo never remove <item link or ID>   remove
@@ -60,7 +62,7 @@ SOURCES[#SOURCES + 1] = {
     end,
     add = function(g, id)
         g.sellIgnore[id] = true
-        if type(g.moKeep) == "table" then g.moKeep[id] = nil end -- (yours now: Mastercraft_Keep lets go)
+        if type(g.moKeep) == "table" then g.moKeep[id] = nil end -- (yours now, not a leftover of Mastercraft_Keep)
     end,
     remove = function(g, id) g.sellIgnore[id] = nil end,
     after = function()
@@ -70,24 +72,27 @@ SOURCES[#SOURCES + 1] = {
 }
 
 SOURCES[#SOURCES + 1] = {
-    key = "mastercraft", name = "Mastercraft",
+    key = "craftersjournal", name = "Crafter's Journal",
     get = function()
-        local db = _G.MastercraftDB
-        local s = Loaded("Mastercraft") and type(db) == "table" and db.settings
-        if type(s) ~= "table" then return nil end
-        s.lootNever = type(s.lootNever) == "table" and s.lootNever or {}
-        return s
+        local db = _G.CraftersJournalDB
+        if not (Loaded("CraftersJournal") and type(db) == "table") then return nil end
+        db.neverSell = type(db.neverSell) == "table" and db.neverSell or {}
+        return db
     end,
-    read = function(s)
+    read = function(db)
         local out = {}
-        for key, on in pairs(s.lootNever) do
+        for key, on in pairs(db.neverSell) do
             local id = tonumber(key)
-            if id and on then out[id] = true end
+            if id and on == true then out[id] = true end
         end
         return out
     end,
-    add = function(s, id) s.lootNever[id] = true end,
-    remove = function(s, id) s.lootNever[id] = nil end,
+    add = function(db, id) db.neverSell[id] = true end,
+    remove = function(db, id) if db.neverSell[id] == true then db.neverSell[id] = nil end end,
+    after = function()
+        local cj = _G.CraftersJournal
+        if type(cj) == "table" and type(cj.RenderInventory) == "function" then pcall(cj.RenderInventory, cj) end
+    end,
 }
 
 SOURCES[#SOURCES + 1] = {
@@ -346,16 +351,15 @@ local function SumValues(t, i)
 end
 -- true when anything differs from the last look (and remembers this one)
 local function Moved()
-    local g, mc, c = _G.GearMaticDB, _G.MastercraftDB, _G.DCI_CharDB
-    local ms = type(mc) == "table" and mc.settings
+    local g, c, cj = _G.GearMaticDB, _G.DCI_CharDB, _G.CraftersJournalDB
     local changed = false
     if Put(1, Loaded("GearMatic")) then changed = true end
-    if Put(2, Loaded("Mastercraft")) then changed = true end
+    if Put(2, Loaded("CraftersJournal")) then changed = true end
     if Put(3, Loaded("DeleteCheapestItem")) then changed = true end
     if Put(4, c) then changed = true end
     if Put(5, type(c) == "table" and c.schemaVersion or nil) then changed = true end
     if SumKeys(type(g) == "table" and g.sellIgnore or nil, 6) then changed = true end
-    if SumKeys(type(ms) == "table" and ms.lootNever or nil, 9) then changed = true end
+    if SumKeys(type(cj) == "table" and cj.neverSell or nil, 9) then changed = true end
     if SumValues(type(c) == "table" and c.IgnoredItems or nil, 12) then changed = true end
     if SumKeys(MasterOptionsDB and MasterOptionsDB.neverSell or nil, 15) then changed = true end
     return changed

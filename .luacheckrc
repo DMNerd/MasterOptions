@@ -15,13 +15,13 @@ files["addons/MasterOptions/Modules/DialogKey_Pawn.lua"] = { ignore = { "122/Que
 -- Globals Master Options defines (saved variables, its slash command, what modules share)
 globals = {
     "MasterOptionsDB", "MasterOptions_DialogKeyPawnDB", "MasterOptions_DJOpenMapDB", "MasterOptions_GearMaticForeverDB",
-    "MasterOptions_MastercraftBankDB", "MasterOptions_CheapDisenchantsDB", "MasterOptions_CheapDisenchants", "MasterOptions_AuctionHouseTabOverflow", "MasterOptions_CUMastercraft", "MasterOptions_MastercraftKeepDB", "MasterOptions_MastercraftVendorDB",
+    "MasterOptions_CraftersJournalKeep", "MasterOptions_CheapDisenchantsDB", "MasterOptions_CheapDisenchants", "MasterOptions_AuctionHouseTabOverflow",
     "MasterOptions_MinimapBorderDB",
     "MasterOptions_Module", "MasterOptions_Modules", "MasterOptions_ErrorLog", "MasterOptions_ReportError",
-    "MasterOptions_MastercraftKeep", "MasterOptions_MastercraftVendorSell", "MasterOptions_MinimapBorder",
-    "MasterOptions_NeverSell", "MasterOptions_AddonWhispers", "MasterOptions_GMRefreshBagIcons", "MasterOptions_MastercraftAdvice", "MasterOptions_MastercraftAdviceDB",
-    "MasterOptions_BaganatorMastercraft", "MasterOptions_Pawn", "MasterOptions_QuestieChattynator", "MasterOptions_OpenMapTownsfolk", "MasterOptions_PawnKeeps", "MasterOptions_PawnKeepsMany",
-    "MasterOptions_GearKeeps", "MasterOptions_GearKeepsMany", "MasterOptions_GearMaticSpecKeeps", "MasterOptions_Shared", "MasterOptions_FarmTour", "MasterOptions_DJSpoken", "MasterOptions_MastercraftBank",
+    "MasterOptions_MinimapBorder",
+    "MasterOptions_NeverSell", "MasterOptions_AddonWhispers", "MasterOptions_GMRefreshBagIcons",
+    "MasterOptions_Pawn", "MasterOptions_QuestieChattynator", "MasterOptions_OpenMapTownsfolk", "MasterOptions_PawnKeeps", "MasterOptions_PawnKeepsMany",
+    "MasterOptions_GearKeeps", "MasterOptions_GearKeepsMany", "MasterOptions_GearMaticSpecKeeps", "MasterOptions_Shared", "MasterOptions_DJSpoken",
     "SLASH_MASTEROPTIONS1", "SLASH_MASTEROPTIONS2",
     -- Blizzard tables we add entries to
     "SlashCmdList", "UISpecialFrames",

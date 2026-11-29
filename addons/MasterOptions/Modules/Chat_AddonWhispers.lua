@@ -4,16 +4,15 @@ MasterOptions_Module("Chat_AddonWhispers", {}, function(ADDON)
 -- "No player named 'X' is currently playing." for whispers you never sent.
 --
 -- Addons talk to each other's copies with hidden addon messages, some of them whispered to one player: OpenMap
--- (map sharing with friends), Questie (its party and guild sync), Details, Auctionator, Mastercraft (finding
--- crafters). Whisper someone who has just logged off and the server answers with that system line - in your chat,
--- though you sent nothing. Mastercraft hides the ones its own whispers cause; the others don't.
+-- (map sharing with friends), Questie (its party and guild sync), Details, Auctionator. Whisper someone who has
+-- just logged off and the server answers with that system line - in your chat, though you sent nothing.
 --
 -- This hides the line when the player named was the target of an addon's hidden whisper (any addon:
 -- C_ChatInfo.SendAddonMessage, hooked where it's called, so a queued message counts when it's really sent) in
 -- the last 10 seconds - unless you typed a whisper to that name in that time yourself (SendChatMessage): your
 -- own "not online" answers always show.
 
-local WINDOW = 10 -- seconds (the server answers at once; Mastercraft uses the same)
+local WINDOW = 10 -- seconds (the server answers at once)
 local addonTo, typedTo = {}, {} -- [name key] = GetTime()
 
 local function Now() return GetTime() end

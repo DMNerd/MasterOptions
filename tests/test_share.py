@@ -41,15 +41,15 @@ L('''
 res = {}
 res["a code: one line, Master Options' prefix"] = (E("CODE") or "").startswith("MO1!") and "\n" not in E("CODE")
 res["...read back: the choices by row name, and the never-sell list"] = E('''(function() local d = MO.Share.Decode(CODE)
-  return d and d.rows["Gathering pin size"] ~= nil and d.neverSell[1] == 2589 end)()''') is True
-L('''GPS = Row("Gathering pin size"); WAS = GPS.get(); GPS.set(WAS == "Large" and "Small" or "Large")''')
+  return d and d.rows["Bag icon size"] ~= nil and d.neverSell[1] == 2589 end)()''') is True
+L('''GPS = Row("Bag icon size"); WAS = GPS.get(); GPS.set(WAS == "Large" and "Small" or "Large")''')
 L('NS_LIST = {}; R = MO.Share.Import(CODE)')
 res["used: a choice changed since is set back, the rest already so"] = E("GPS.get() == WAS and R.set >= 1 and R.same > 10") is True
 res["...the never-sell list's items added"] = E("NS_LIST[2589] == true and R.neverSell == 1") is True
 # a code from elsewhere: a row this setup doesn't have, a value no longer a choice
 L('''
   local ser, def = LibStub("AceSerializer-3.0"), LibStub("LibDeflate")
-  local data = { v = 1, rows = { ["A row from the future"] = "Yes", ["Gathering pin size"] = "Enormous" } }
+  local data = { v = 1, rows = { ["A row from the future"] = "Yes", ["Bag icon size"] = "Enormous" } }
   OTHER = "MO1!" .. def:EncodeForPrint(def:CompressDeflate(ser:Serialize(data)))
   R2 = MO.Share.Import(OTHER)
 ''')

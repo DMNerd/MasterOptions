@@ -8,39 +8,30 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased (after 2.21.0): nothing yet.
+Unreleased (after 2.22.0): nothing yet.
 
 Released, not confirmed yet:
 
+2.22.0:
+
+- [ ] **Mastercraft retired**: /mo has no Mastercraft rows or modules; Vendor and bank shows Sell junk and Repair
+      as GearMatic / Off; Gathering pin size changes OpenMap_Tweaks' pins. With old Mastercraft leftovers in
+      GearMatic's never-sell or "always sell" list, Problems offers Remove. No Lua errors at login or at a vendor.
+- [ ] **Cheap Disenchants on Crafter's Journal**: after a Crafter's Journal scan (or with Auctionator prices), the
+      tab's Quick scan lists finds with values near what Crafter's Journal's Inventory says for the same item; a
+      blue you can't disenchant yet is marked "needs an enchanter". A full scan values without the game hitching.
+- [ ] **Crafter's Journal plans kept**: start a route in Crafter's Journal; a material it needs isn't sold by
+      GearMatic at a vendor nor offered by DeleteCheapestItem, and shows the cog in Dungeon Journal's loot.
+- [ ] **Never-sell with Crafter's Journal**: right-click an item to "never sell" in its Inventory - chat says it's on
+      in the others too; /mo never remove it - it's back to sellable in Crafter's Journal.
+
 2.21.0:
 
-- [ ] **Cheap Disenchants, Quick scan** (with Auctionator): press Quick scan. Auctionator says it's starting its scan;
-      the status goes through steps 1/4 to 4/4 with the thin bar filling for each; the list fills; the footer says
-      "Auctionator's quick scan, just now". The game doesn't lag while it runs.
-- [ ] **Cheap Disenchants, Full scan** (with Auctionator): press Full scan. Auctionator's full scan runs (it takes a
-      while: it loads every item); the list fills when Auctionator says it's finished. The button counts down 15:00
-      after it. Pressed again within the 15 minutes: "a full scan can run again in N min".
-- [ ] **Cheap Disenchants, the auction house's own opening scan**: close and reopen the auction house, wait for
-      Auctionator's scan to finish, then open the tab: the list is there without pressing anything.
-- [ ] **Cheap Disenchants, the tab's top**: two rows, nothing overlapping and clear of the portrait - Quick scan,
-      Full scan, List: Profitable / Cheapest and the status on the first; Blues too, Hide "needs an enchanter" on the
-      left of the second, Max price and its gold / silver / copper field on its right.
-- [ ] **Cheap Disenchants, Cheapest**: press Cheapest - its button lit, the list is every disenchantable item, the
-      cheapest first, a loss in red; Profitable brings the finds back. Both without a new scan.
-- [ ] **Cheap Disenchants, the list**: every other row a shade lighter; the profit with its share of the price
-      ("+1g 20s 150%"); an item with one of your auctions among it says "you have one listed"; the empty list says
-      what to do before the first scan, and that nothing was found when nothing was.
-- [ ] **Cheap Disenchants, Max price**: type 50s - the list shrinks a moment later, no new scan. 0 - everything back.
-- [ ] **Cheap Disenchants, Hide "needs an enchanter"**: ticking it takes those rows out at once; unticking brings
-      them back.
 - [ ] **Auction house tabs, More**: open the auction house - the tab row ends at the window's right edge with a
       "More »" tab; its click lists the rest (Selling, Cancelling, Auctionator ...). Pick one: its page opens, the
       More tab shows chosen with its name. Buy (or any tab in the row): More back to "More »", not chosen.
       "Arrange tabs..." at the list's end: click a tab's line to go round Auto / Always in row / Always in More -
       the row changes at once, no gap where a tab left; still so after a /reload.
-- [ ] **Cheap Disenchants, heads-up in chat**: open the auction house on another tab and let Auctionator's scan run
-      (or press its Scan): a moment after it's done, chat says "Cheap Disenchants: N items ... Best: [item] +..."
-      (only when something was found), and the game doesn't hitch meanwhile. Untick "Tell me in chat": nothing said.
 - [ ] **OpenMap's Pins list window** (the list of your map pins): Shift-click on a row starts a Shortest Path journey
       there; with a chat box open it still puts the pin in chat; a plain click still goes there; the row's tooltip
       says "Shift-click: journey there (Shortest Path)".

@@ -1,7 +1,9 @@
+# DeleteCheapestItem_Protect: what must not be offered for deletion (here: a profession tool) goes on
+# DeleteCheapestItem's ignore list, listed as ours, and comes off again when no longer needed; your own entries stay.
 import sys
 from lupa import LuaRuntime
 
-keep_path, protect_path = sys.argv[1], sys.argv[2]
+protect_path = sys.argv[1]
 lua = LuaRuntime(unpack_returned_tuples=True)
 lua.execute("function MasterOptions_Module(name, needs, body) body('MasterOptions_' .. name) end")  # (module files: run at once, as their old addon did)
 lua.execute(r'''
@@ -16,7 +18,7 @@ BAG = {
   { itemID = 6256, hyperlink = "item:6256", quality = 1 },  -- Fishing Pole
   { itemID = 1111, hyperlink = "item:1111", quality = 2 },  -- an upgrade (Pawn)
   { itemID = 2222, hyperlink = "item:2222", quality = 0 },  -- grey junk
-  { itemID = 2589, hyperlink = "item:2589", quality = 1 },  -- Linen Cloth (a guide needs it)
+  { itemID = 2589, hyperlink = "item:2589", quality = 1 },  -- Linen Cloth
   { itemID = 3333, hyperlink = "item:3333", quality = 1 },  -- ignored by the player
 }
 C_Container = { GetContainerNumSlots = function(b) return b == 0 and #BAG or 0 end,
@@ -25,13 +27,7 @@ C_Item = { IsEquippableItem = function(link) return link == "item:1111" or link 
 function PawnGetItemData(link) return { link = link } end
 function PawnIsItemAnUpgrade(item) if item.link == "item:1111" then return { { PercentUpgrade = 0.12 } } end return nil end
 GearMaticDB = { sellIgnore = { [4444] = true }, sellMark = {} }
-MastercraftDB = { settings = {}, goals = { ["Player-6943-00A6A3F9"] = { { id = 2592 } } } } -- tracking Wool Cloth
 DCI_CharDB = { IgnoredItems = { 3333 } }
--- a fake GameTooltip showing Linen Cloth with Mastercraft's line
-GameTooltip = { lines = { "Linen Cloth", " ", "Mastercraft", "Tailoring guide needs" } }
-function GameTooltip:GetName() return "GameTooltip" end
-function GameTooltip:NumLines() return #self.lines end
-for i = 1, 10 do _G["GameTooltipTextLeft" .. i] = { GetText = function() return GameTooltip.lines[i] end } end
 function list(t) local o = {} for k, v in pairs(t) do o[#o+1] = tostring(type(k) == "number" and k > 100 and k or v) end table.sort(o) return table.concat(o, ",") end
 function arr(t) local o = {} for _, v in ipairs(t) do o[#o+1] = tostring(v) end table.sort(o) return table.concat(o, ",") end
 ''')
@@ -39,20 +35,16 @@ load = lua.eval("function(src, name) local f, e = load(src, '=' .. name); if not
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # (run with -I)
 from shared_lua import load_shared; load_shared(lua, protect_path)
 from shared_lua import fake_frames; fake_frames(lua)
-load(open(keep_path, encoding="utf-8").read(), "keep")("MasterOptions_Mastercraft_Keep")
 load(open(protect_path, encoding="utf-8").read(), "protect")("MasterOptions_DeleteCheapestItem_Protect")
-L = lua.execute
-L('Fire("ADDON_LOADED", "MasterOptions_Mastercraft_Keep"); Fire("PLAYER_LOGIN"); RunTimers()')
-print("after login:")
-print("  DCI ignore list:      ", lua.eval("arr(DCI_CharDB.IgnoredItems)"), "(added by patch:", lua.eval("list(DCI_CharDB.moProtected)") + ")")
-print("  GearMatic never-sell: ", lua.eval("list(GearMaticDB.sellIgnore)"), "(added:", lua.eval("list(GearMaticDB.moKeep)") + ")")
-# hover Linen Cloth: Mastercraft's tooltip says a guide needs it
-L('for _, fn in ipairs(POSTCALLS) do fn(GameTooltip, { id = 2589 }) end; RunTimers(); Fire("BAG_UPDATE_DELAYED")')
-print("after hovering Linen Cloth (guide needs it):")
-print("  DCI ignore list:      ", lua.eval("arr(DCI_CharDB.IgnoredItems)"))
-print("  GearMatic never-sell: ", lua.eval("list(GearMaticDB.sellIgnore)"))
-# the upgrade leaves the bags, Linen is no longer needed (tooltip without the line)
-L('table.remove(BAG, 2); GameTooltip.lines = { "Linen Cloth" }; for _, fn in ipairs(POSTCALLS) do fn(GameTooltip, { id = 2589 }) end; RunTimers(); Fire("BAG_UPDATE_DELAYED")')
-print("after the upgrade is gone and Linen isn't needed any more:")
-print("  DCI ignore list:      ", lua.eval("arr(DCI_CharDB.IgnoredItems)"), "(patch's:", lua.eval("list(DCI_CharDB.moProtected)") + ")")
-print("  GearMatic never-sell: ", lua.eval("list(GearMaticDB.sellIgnore)"), "(patch's:", lua.eval("list(GearMaticDB.moKeep)") + ")")
+L, E = lua.execute, lua.eval
+from shared_lua import Checks; check = Checks()
+L('Fire("PLAYER_LOGIN"); RunTimers()')
+check("after login: the fishing pole protected, your own entry kept", E("arr(DCI_CharDB.IgnoredItems)"), "3333,6256")
+check("...listed as ours (yours isn't)", E("list(DCI_CharDB.moProtected)"), "6256")
+check("grey junk and a plain material not protected", "2222" not in E("arr(DCI_CharDB.IgnoredItems)") and "2589" not in E("arr(DCI_CharDB.IgnoredItems)"), True)
+L('table.remove(BAG, 1); RunTimers(); Fire("BAG_UPDATE_DELAYED"); RunTimers()')
+check("the pole gone from the bags: taken off again, your entry stays", E("arr(DCI_CharDB.IgnoredItems)"), "3333")
+L('MasterOptions_CraftersJournalKeep = { IsNeeded = function(id) return id == 2589 end }; Fire("BAG_UPDATE_DELAYED"); RunTimers()')
+check("Linen Cloth needed by a Crafter's Journal route: protected too", E("arr(DCI_CharDB.IgnoredItems)"), "2589,3333")
+check("GearMatic's never-sell list untouched", E("list(GearMaticDB.sellIgnore)"), "4444")
+check.done()

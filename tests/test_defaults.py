@@ -16,13 +16,11 @@ CheapUpgrades = {}
 SlashCmdList.PAWN_FOREVER = function(m) print("/pff " .. m) end
 ''')
 
-# Upgrade path: a character last set up at defaults version 22 gets only the rows added since (the Fishing bobber
-# mark, since 23) - its own older choices stay as they are.
+# Upgrade path: a character last set up at defaults version 22 gets only the rows added since (the Minimap row and
+# the Quest reward marker, since 23) - its own older choices stay as they are.
 lua.execute(r'''
   MasterOptionsDB.applied["Testchar Alpha-"] = 22
-  SparklesDB = { sparkleBobber = true }
-  MastercraftDB.settings.fishMarker = true      -- both marks on: the new row's recommendation (Sparkles) applies
-  MastercraftDB.settings.nodesWhen = "always"   -- an older row (since 2), recommended "While tracking": must stay
+  SYNDICATOR_CONFIG.show_inventory_tooltips = false -- an older row (Counts on your characters, since 3), recommended Syndicator: must stay
   -- BetterBlizzFrames' classic minimap and minimap tweaks on, with OpenMap_MiniMap loaded: the new Minimap row applies
   BetterBlizzFramesDB.classicMinimap = true; BetterBlizzFramesDB.foreverMinimapTweaks = true
   -- Pawn's and GearMatic's quest reward markers both on: the new Quest reward marker row (Pawn) applies
@@ -36,9 +34,7 @@ L('Fire("ADDON_LOADED", "MasterOptions")')
 L('Fire("PLAYER_LOGIN")')
 L('RunTimers(); RunTimers()')
 res = {
-    "new row applied: Sparkles' bobber effect on": lua.eval("SparklesDB.sparkleBobber") is True,
-    "new row applied: Mastercraft's bobber mark off": lua.eval("MastercraftDB.settings.fishMarker") is False,
-    "older row left alone (When nodes show stays Always)": lua.eval("MastercraftDB.settings.nodesWhen") == "always",
+    "older row left alone (Counts on your characters stays Off)": lua.eval("SYNDICATOR_CONFIG.show_inventory_tooltips") is False,
     "character moved up to the current defaults version": lua.eval('MasterOptionsDB.applied["Testchar Alpha-"]') > 22,
     "Quest reward marker applied: Pawn's on, GearMatic's off (its autoDetect untouched)": lua.eval(
         "PawnCommon.ShowQuestUpgradeAdvisor == true and GearMaticDB.profiles.Default.autoDetectQuestReward == false and GearMaticDB.profiles.Default.autoDetect ~= false") is True,
@@ -66,7 +62,7 @@ lua.execute(r'''
   BAGP = p
   if JUNK then JUNK.set("Greys only") end
 ''')
-res["Junk coin 'Greys only': poor_quality chosen, GearMatic's and Mastercraft's plugins ignored by Baganator"] = lua.eval(
+res["Junk coin 'Greys only': poor_quality chosen, GearMatic's plugin (and Master Options' old Mastercraft one) ignored by Baganator"] = lua.eval(
     'JUNK ~= nil and BAGP.junk_plugin == "poor_quality" and type(BAGP.junk_plugin_ignored) == "table" and BAGP.junk_plugin_ignored.gearmatic == true and BAGP.junk_plugin_ignored.mastercraft == true') is True
 # Town NPC icons: OpenMap's world-map townsfolk are a third source - Questie + OpenMap on the same kind is a
 # conflict; picking Questie turns OpenMap's off (the kinds move to Questie); Game's tracking leaves OpenMap's
@@ -139,16 +135,16 @@ lua.execute('Row("Minimap buttons").set("In a tray")')
 res["Minimap buttons -> in a tray"] = E('OMMP.buttonTray == true and Row("Minimap buttons").get() == "In a tray"')
 res["Minimap pins from: OpenMap_MiniMap's gathered spots count (a third pin)"] = E('Row("Minimap pins from").get() ~= "Off"')
 lua.execute('Row("Minimap pins from").set("OpenMap_Tweaks")')
-lua.execute('MastercraftDB.settings.nodesMapSize = 1; Row("Gathering pin size").set("Small")')
-res["Gathering pin size -> Small: Mastercraft's pins 12 / 10 pixels"] = E(
-    'math.abs(MastercraftDB.settings.nodesMapSize * 16 - 12) < 0.01 and math.abs(MastercraftDB.settings.nodesMiniSize * 14 - 10) < 0.01 and Row("Gathering pin size").get() == "Small"')
+lua.execute('OpenMapTweaksDB = OpenMapTweaksDB or {}; Row("Gathering pin size").set("Large")')
+res["Gathering pin size -> Large: OpenMap_Tweaks' pins 16 / 14 pixels"] = E(
+    'OpenMapTweaksDB.gatherIconSize == 16 and OpenMapTweaksDB.gatherMinimapSize == 14 and Row("Gathering pin size").get() == "Large"')
 res["Minimap pins from -> OpenMap_Tweaks: OpenMap_MiniMap's gathered spots off"] = E('OMMP.gatherPins == false and Row("Minimap pins from").get() ~= "Both (conflict)"')
 L('RunTimers()')
 lua.execute(r'''
-  SparklesDB.sparkleBobber = true; MastercraftDB.settings.fishMarker = true -- you pick Both afterwards
+  SYNDICATOR_CONFIG.show_inventory_tooltips = false -- you pick Off afterwards
   Fire("PLAYER_LOGIN"); RunTimers(); RunTimers()
 ''')
-res["next login: your own choice (Both) stays"] = lua.eval("MastercraftDB.settings.fishMarker") is True
+res["next login: your own choice (Off) stays"] = lua.eval("SYNDICATOR_CONFIG.show_inventory_tooltips") is False
 for k, v in res.items():
     print(("ok   " if v else "FAIL ") + k)
 errs = lua.eval("ERRORS")

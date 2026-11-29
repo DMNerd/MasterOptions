@@ -4,8 +4,8 @@ MasterOptions_Module("AuctionHouse_TabOverflow", {}, function(ADDON)
 -- The auction house's tab row kept to the window's width: what doesn't fit goes into a "More" tab.
 --
 -- Under the auction house hang the game's tabs (Buy, Sell, Auctions) and every addon's, made through LibAHTab
--- (Auctionator's Shopping, Selling, Cancelling, Auctionator; CheapUpgrades' Upgrades, Alts; Master Options' Cheap
--- Disenchants): ten in a row, wider than the window. A last tab, "More", lists the ones not in the row: a click on
+-- (Auctionator's Shopping, Selling, Cancelling, Auctionator; CheapUpgrades' Upgrades, Alts):
+-- ten in a row, wider than the window. A last tab, "More", lists the ones not in the row: a click on
 -- one there opens it, as its own tab would; while one of them is open, the More tab bears its name and shows chosen.
 --
 -- Which tab goes where (More's list, "Arrange tabs"; kept in MasterOptionsDB.ahTabs by the tab's frame name):
