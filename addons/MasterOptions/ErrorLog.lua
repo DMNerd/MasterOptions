@@ -52,8 +52,9 @@ local function Record(addon, where, msg, stack)
     recording = true
     pcall(function()
         local now = time()
+        -- (version: Master Options' own - a module has no .toc of its own)
         Add({ addon = addon or "?", where = where, msg = tostring(msg or "?"), stack = stack, count = 1,
-              first = now, last = now, version = addon and Meta(addon, "Version") })
+              first = now, last = now, version = (addon and Meta(addon, "Version")) or Meta("MasterOptions", "Version") })
         if not said and type(MasterOptionsDB) == "table" then
             said = true
             print(("|cffffd200Master Options:|r %s hit an error. /mo > Problems shows it (Copy gives the text for a bug report)."):format(addon or "a patch"))
@@ -130,6 +131,16 @@ f:RegisterEvent("ADDON_LOADED")
 f:SetScript("OnEvent", function(_, _, name)
     if name ~= "MasterOptions" then return end
     MasterOptionsDB = MasterOptionsDB or {}
+    -- errors from an older Master Options: dropped after an update (fixed, likely - logged again if not), so an old
+    -- one doesn't sit in Problems looking like news
+    local now = Meta("MasterOptions", "Version")
+    local list = List()
+    if now and list then
+        for i = #list, 1, -1 do
+            local v = list[i].version
+            if v and v ~= now then table.remove(list, i) end
+        end
+    end
     local early = pending
     pending = {}
     for i = #early, 1, -1 do Add(early[i]) end

@@ -81,6 +81,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Fixed
 
+- **An old error no longer lingers in Problems after an update.** Errors logged by an older Master Options are
+  dropped at login: the update probably fixed them, and if not, they're logged again. Each error now records the
+  Master Options version it happened in.
 - **The errors window (Problems > Copy) was see-through.** The /mo window and its rows showed through the text, and
   the rows' buttons drew over it. It now has a solid background and sits above the /mo window.
 

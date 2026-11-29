@@ -57,6 +57,15 @@ calls = []
 L('CHANGED = 0; MasterOptions_ErrorLog.OnChange = function() CHANGED = CHANGED + 1 end')
 L('MasterOptions_ErrorLog.Clear()')
 check("clear empties it and tells the window", E("MasterOptions_ErrorLog.Count()") == 0 and E("CHANGED") == 1)
+# an update: what an older Master Options logged is dropped at login (fixed, likely - logged again if not); this
+# version's and the ones without a version are kept. A module's entry carries Master Options' version.
+L('MasterOptions_ReportError("MasterOptions_SomeModule", "x", "mine")')
+check("a module's entry: Master Options' version", E("MasterOptionsDB.errors[1].version") == "1.0.0")
+L('MasterOptionsDB.errors = { { addon = "a", msg = "old", version = "0.9.0" }, { addon = "a", msg = "now", version = "1.0.0" }, { addon = "a", msg = "unknown" } }')
+lua.eval("function(s) return load(s, '=ErrorLog2')() end")(open(sys.argv[1], encoding="utf-8").read())
+L('Fire("ADDON_LOADED", "MasterOptions")')
+check("after an update: an older version's error dropped, this version's and unknown kept",
+      E("#MasterOptionsDB.errors") == 2 and E("MasterOptionsDB.errors[1].msg") == "now" and E("MasterOptionsDB.errors[2].msg") == "unknown")
 
 if fails:
     print("ERRORS: %d" % len(fails)); sys.exit(1)
