@@ -375,3 +375,10 @@ CraftersJournal|literal|local e = { itemID = id, count = it.count, keep = keep, 
 CraftersJournal|literal|e.ahLater = n - onAH|Shared.lua (more for the auction house later)
 CraftersJournal|literal|e.de, e.deCan, e.deRank = de, ES.Disenchant:CanDisenchant(de.skill)|Shared.lua (disenchant beats selling)
 CraftersJournal|function|function ES:OnScanComplete(scan, followed)|Shared.lua (its scan done: the verdicts again)
+CraftersJournal|function|function ES:OnScanComplete(scan, followed)|CraftersJournal_CheapDisenchants.lua (its scan read: scan.items[id].minUnit)
+CraftersJournal|function|function Shopping.Status()|CraftersJournal_Auctionator.lua (what's left: lists[].items[] { it = { itemID, source, max }, left })
+CraftersJournal|literal|s.items[#s.items + 1] = { it = it, bought = have[i], left = missing,|CraftersJournal_Auctionator.lua
+CraftersJournal|literal|ES.ahListButton = listButton|CraftersJournal_Auctionator.lua (the button beside it)
+CraftersJournal|function|function ES:DataItemName(itemID)|CraftersJournal_Auctionator.lua (a name the game hasn't sent)
+Auctionator|function|function Auctionator.API.v1.CreateShoppingList(callerID, name, searchStrings)|CraftersJournal_Auctionator.lua
+Auctionator|function|function Auctionator.API.v1.ConvertToSearchString(callerID, term)|CraftersJournal_Auctionator.lua

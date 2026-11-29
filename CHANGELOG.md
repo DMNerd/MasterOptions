@@ -17,6 +17,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
   It's the same setting as DeleteCheapestItem's own "Auction price source" and takes effect after a `/reload`.
 
+- **Crafter's Journal's shopping list into Auctionator** (new module CraftersJournal_Auctionator). A "To
+  Auctionator" button over the auction house, next to Crafter's Journal's own "Shopping list" button, and
+  `/mo cjlist` make an Auctionator shopping list called "Crafter's Journal". It lists:
+  - what's still to buy on the auction house, from your started routes and the lists you saved
+  - how many of each
+  - the max price where Crafter's Journal has one
+
+  The list is replaced each time, and Auctionator's Shopping tab searches it all at once. What you buy at a vendor
+  isn't in it.
+- **Cheap Disenchants reads Crafter's Journal's scans too.** When Crafter's Journal finishes an auction house scan,
+  the list is read from it, the same as from Auctionator's scans. With the tab closed this happens in the background,
+  and the heads-up comes in chat. Right after another read it isn't read again, because Crafter's Journal reading
+  Auctionator's scan has the same auctions.
 - **Store mats and Take mats at the bank, back for Crafter's Journal** (new module CraftersJournal_BankMats). Two
   buttons appear under the bank window (the game's or Baganator's) while the bank is open. They move what the
   routes you started and your shopping lists in Crafter's Journal still need:

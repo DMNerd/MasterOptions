@@ -10,6 +10,17 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased (after 2.22.0):
 
+- [ ] **To Auctionator** (with something on Crafter's Journal's shopping list): open the auction house. A "To
+      Auctionator" button sits left of Crafter's Journal's "Shopping list" button and doesn't overlap Auctionator's
+      or Crafter's Journal's buttons.
+  - Click it: chat says how many items went over.
+  - Auctionator's Shopping tab has the list "Crafter's Journal", with the right amounts, and searches it.
+  - Vendor materials aren't on it.
+  - `/mo cjlist` does the same.
+- [ ] **Cheap Disenchants from Crafter's Journal's scan**: on another auction house tab, press Crafter's Journal's
+      Scan. When it's done, chat gives the Cheap Disenchants heads-up (if something was found), and the tab's footer
+      says "Crafter's Journal's scan". With Auctionator's scan just before it, there's no second heads-up.
+
 - [ ] **DeleteCheapestItem's auction prices**: /mo > Vendor and bank shows "Auctionator", and after a `/reload`
       DeleteCheapestItem's own options say Auction price source: Auctionator. Its button's tooltip shows "Use
       auction prices from Auctionator". Switch to Automatic and `/reload`: its dropdown shows Automatic.

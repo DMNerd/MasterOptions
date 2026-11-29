@@ -1,0 +1,62 @@
+# CraftersJournal_Auctionator: what's still to buy on the auction house in Crafter's Journal's shopping list (its
+# Shopping.Status: every list it shows, what's left of each item) as Auctionator's shopping list "Crafter's Journal" -
+# exact names, how many, a max price where it has one; vendor buys left out; a button over the auction house, /mo cjlist.
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # (the tests' folder: run with -I)
+import shared_lua
+MODULE = sys.argv[1]
+lua = shared_lua.module_test(MODULE)
+shared_lua.fake_frames(lua, timers_now=True)
+check = shared_lua.Checks()
+lua.execute(r'''
+  PRINTS = {}
+  print = function(line) table.insert(PRINTS, line) end
+  NAMES = { [2589] = "Linen Cloth", [2321] = "Fine Thread", [2996] = "Bolt of Linen Cloth", [4306] = "Silk Cloth" }
+  C_Item = { GetItemNameByID = function(id) return NAMES[id] end }
+  STATUS = { lists = {
+    { items = {
+      { it = { itemID = 2589, need = 40, source = "ah" }, left = 20 },
+      { it = { itemID = 2321, need = 12, source = "vendor" }, left = 12 },      -- (bought at a vendor)
+      { it = { itemID = 2996, need = 5, source = "ah" }, left = 0 } } },        -- (have them all)
+    { items = {
+      { it = { itemID = 2589, need = 10, source = "ah", max = 30 }, left = 10 }, -- (the same item, another list)
+      { it = { itemID = 4306, need = 8, source = "ah" }, left = 8 },
+      { it = { itemID = 9999, need = 2, source = "ah" }, left = 2 } } } } }    -- (no name yet)
+  CraftersJournal = { Shopping = { Status = function() return STATUS end } }
+  LISTS = {}
+  Auctionator = { API = { v1 = {
+    ConvertToSearchString = function(caller, t)
+      assert(caller == "Master Options")
+      return ('"%s"%s;q%d%s'):format(t.searchString, t.isExact and "!" or "", t.quantity or 0, t.maxPrice and (";max" .. t.maxPrice) or "") end,
+    CreateShoppingList = function(caller, name, strings) LISTS[name] = table.concat(strings, " | ") end } } }
+  -- the auction house and Crafter's Journal's buttons over it
+  local function Frame() local f = { scripts = {}, shown = false }
+    function f:SetSize() end function f:SetText(t) self.text = t end
+    function f:SetScript(k, fn) self.scripts[k] = fn end
+    function f:ClearAllPoints() self.point = nil end function f:SetPoint(...) self.point = { ... } end
+    function f:Show() self.shown = true end function f:IsShown() return self.shown end
+    return f end
+  AuctionHouseFrame = Frame()
+  CraftersJournal.ahListButton = Frame(); CraftersJournal.ahListButton.shown = true
+  local plain = CreateFrame
+  CreateFrame = function(kind, name, parent, template) if kind == "Button" then local b = Frame(); if name then _G[name] = b end; return b end
+    return plain(kind, name, parent, template) end
+  GameTooltip = { Hide = function() end }
+''')
+lua.eval("function(s) local f, e = load(s, '=cjauc'); if not f then error(e) end; return f end")(shared_lua.module_source(MODULE))("MasterOptions_CraftersJournal_Auctionator")
+E, L = lua.eval, lua.execute
+
+L('Fire("AUCTION_HOUSE_SHOW")')
+check("a To Auctionator button over the auction house, left of Crafter's Journal's Shopping list button",
+      (E("MasterOptionsCJToAuctionator.shown"), E("MasterOptionsCJToAuctionator.point[2] == CraftersJournal.ahListButton")), (True, True))
+L('MasterOptionsCJToAuctionator.scripts.OnClick()')
+check("its click: Auctionator's list \"Crafter's Journal\" - exact names, what's left of each (one item's lists added up, its max price), not what's bought at a vendor nor what you have",
+      E("LISTS[\"Crafter's Journal\"]"), '"Linen Cloth"!;q30;max30 | "Silk Cloth"!;q8')
+check("...chat says how many, and that one hasn't its name yet", (lambda p: ("2 items" in p, "1 not yet" in p))(E("PRINTS[#PRINTS]") or ""), (True, True))
+L('STATUS = { lists = { { items = { { it = { itemID = 2589, source = "ah" }, left = 0 } } } } }; LISTS = {}; MasterOptions_CraftersJournalAuctionator.ToAuctionator()')
+check("nothing left to buy: no list made, says so", (E("LISTS[\"Crafter's Journal\"]"), "nothing left to buy" in (E("PRINTS[#PRINTS]") or "")), (None, True))
+L('CraftersJournal.ahListButton.shown = false; Fire("AUCTION_HOUSE_SHOW")')
+check("without Crafter's Journal's button: over the auction house's top right", E("MasterOptionsCJToAuctionator.point[2] == AuctionHouseFrame"), True)
+L('CraftersJournal.Shopping.Status = function() error("boom") end; MasterOptions_CraftersJournalAuctionator.ToAuctionator()')
+check("Crafter's Journal failing: says it couldn't be read, no error", ("couldn't be read" in (E("PRINTS[#PRINTS]") or ""), E("ERRS")), (True, 0))
+check.done()

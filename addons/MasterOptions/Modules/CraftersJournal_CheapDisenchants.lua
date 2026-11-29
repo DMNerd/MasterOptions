@@ -348,6 +348,34 @@ local function TakeHeld()
     end
 end
 
+-- Crafter's Journal's own scan as it completes (its Scan button, or its reading of another addon's full read): its
+-- saved scan ({ items = { [itemID] = { minUnit, listings, ... } } }: each item's lowest price, as Auctionator's quick
+-- scan) offered as the rows - in the background with the tab closed too, and what's found said in chat. Not while a
+-- read is going on, nor just after one (Crafter's Journal reading Auctionator's scan: the same auctions, Auctionator's
+-- rows already read - they say more)
+local CJ_AFTER = 30 -- seconds after a read in which Crafter's Journal's scan is the same auctions again
+local function TakeCraftersJournal(scan)
+    if busy or type(scan) ~= "table" or type(scan.items) ~= "table" then return end
+    if GetTime and lastFinish > 0 and GetTime() - lastFinish < CJ_AFTER then return end
+    local rows = {}
+    for id, e in pairs(scan.items) do
+        if type(id) == "number" and type(e) == "table" and type(e.minUnit) == "number" then rows[#rows + 1] = { id, e.minUnit } end
+    end
+    if #rows == 0 then return end
+    announceGen = not Shown() and generation + 1 or nil
+    local gen = Begin("Crafter's Journal's scan")
+    Work(gen, rows, function(r) Offer(r[1], r[2]) end,
+        function(k, n) return ("Reading Crafter's Journal's scan (1/3): %d / %d"):format(k, n) end, function() Resolve(gen) end)
+end
+do
+    local cj = _G.CraftersJournal
+    if type(cj) == "table" and type(cj.OnScanComplete) == "function" and hooksecurefunc then
+        hooksecurefunc(cj, "OnScanComplete", function(_, scan)
+            Check("reading Crafter's Journal's scan", pcall(TakeCraftersJournal, scan))
+        end)
+    end
+end
+
 local function AuctionatorQuick()
     local A = _G.Auctionator
     local ref = A and A.State and A.State.IncrementalScanFrameRef

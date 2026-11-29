@@ -95,7 +95,8 @@ lua.execute(r'''
     Disenchant = {
       Value = function(_, id, scan) READS = READS + 1; SCANARG = scan
         if DE[id] then return { value = DE[id], skill = NEEDS[id] and 300 or 1, partial = false } end end,
-      CanDisenchant = function(_, skill) return skill < 300, 150 end } }
+      CanDisenchant = function(_, skill) return skill < 300, 150 end },
+    OnScanComplete = function() end }
   SEARCHED = nil
   function hooksecurefunc(t, k, fn) local o = t[k]; t[k] = function(...) local r = o(...); fn(...); return r end end
   AuctionHouseFrame = { SearchBar = { SearchBox = { SetText = function(_, t) SEARCHED = t end }, StartSearch = function() STARTED = true end },
@@ -313,6 +314,21 @@ res["...its rows listed when it's complete"] = E("Has(7001) ~= nil and Has(7001)
 L('CANFULL = false; FULLS = 0; Auctionator.State.FullScanFrameRef.state.TimeOfLastReplicateScan = NOW; MasterOptions_CheapDisenchants.ScanFull()')
 res["Full scan within Auctionator's 15 minutes: not started, says when it can"] = E("FULLS") == 0 and "full scan can run again in 15 min" in (E("PRINTS[#PRINTS]") or "")
 
+# Crafter's Journal's own scan completing (its Scan button): its saved scan's lowest prices read, in the background with
+# the tab closed, and said in chat; not again just after a read (the same auctions, e.g. its reading of Auctionator's)
+L(r'''
+  GT = 1000; function GetTime() return GT end
+  ITEMQ[8001] = 2; ITEM[8001] = { 45, 2, "INVTYPE_WEAPON" }; DE[8001] = 30000
+  MasterOptionsCheapDisenchants:Hide(); NP = #PRINTS
+  CraftersJournal:OnScanComplete({ items = { [8001] = { minUnit = 4000, listings = 3 }, [10940] = { minUnit = 50 } } }, true)
+  Run()
+''')
+res["Crafter's Journal's scan with the tab closed: read in the background"] = E("Has(8001) ~= nil and Has(8001).buyout == 4000") is True
+res["...and said in chat"] = E("#PRINTS") == E("NP") + 1 and "item:8001" in (E("PRINTS[#PRINTS]") or "")
+L('GT = 1010; CraftersJournal:OnScanComplete({ items = { [8001] = { minUnit = 100 } } }, true); Run()')
+res["...another one just after a read: not read again (the same auctions)"] = E("Has(8001).buyout") == 4000
+L('GT = 1100; CraftersJournal:OnScanComplete({ items = { [8001] = { minUnit = 100 } } }, true); Run(); MasterOptionsCheapDisenchants:Show(); Run()')
+res["...later: read"] = E("Has(8001).buyout") == 100
 # the empty list says what to do
 L(r'''
   MasterOptionsCheapDisenchants:Show()
