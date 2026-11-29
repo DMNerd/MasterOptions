@@ -3,6 +3,62 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-11-29 - Master Options 2.22.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 357 | **updated** (was 354) | ok |
+| Baganator | 870 | same | ok |
+| BetterBlizzFrames | v2.2.4b | **updated** (was v2.2.4) | ok |
+| BetterBlizzPlates | v2.2.6c | **updated** (was v2.2.5c) | ok |
+| CraftersJournal | 0.73.0 | - | ok |
+| DeleteCheapestItem | v1.12.0 | **updated** (was v1.11.0) | ok |
+| Details | #Details.20261124.15450.172 | same | ok |
+| DialogKey_Numy | v1.2.62 | same | ok |
+| ForeverDungeonJournal | 2.1.8 | same | ok |
+| GearMatic | 6.11.0 | same | ok |
+| Chattynator | 241 | same | ok |
+| CheapUpgrades | 0.18.14 | same | ok |
+| OpenMap | v0.8.14 | same | ok |
+| OpenMap_MiniMap | 1.4.1 | same | ok |
+| OpenMap_Tweaks | 1.5.5 | same | ok |
+| Questie | 12.16.0 | same | ok |
+| QuestieDB | 1.1.7 | same | ok |
+| ShortestPathForever | 1.50.4 | **updated** (was 1.50.1) | ok |
+| Sparkles_Forever | 0.6.0-beta | same | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 293 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, Pawn, Pawn_Forever.
+
+**Notes:**
+- **Auctionator 357** (its CHANGELOG.md): "More fallbacks for mis-serialized databases". The EventBus scan events
+  Cheap Disenchants listens to, LibAHTab and its API v1 are unchanged (5 names ok). Nothing to do.
+- **ShortestPathForever 1.50.2 - 1.50.4** (its CHANGELOG.md):
+  - It walks routes through cities and caves more accurately.
+  - It draws looping tours whole on the world map and shades the covered parts of a route.
+  - It sets the minutes a route may add to fly instead of walk.
+  - Its tracker keeps the game's font.
+  - For addon authors:
+    - API minor 14: `NavigateRoute` takes a `loop` option.
+    - API minor 15: `PlanRoute(owner, from, to, callback)` plans a route without starting it.
+  - Our OpenMapPins and Navigation arrow names are unchanged (26 ok). Nothing to do.
+  - Worth knowing for later: PlanRoute could give journey times for, say, the nearest vendor of a Crafter's Journal
+    material.
+- **DeleteCheapestItem 1.12.0** (its CHANGELOG.md): a choice of auction price source (Automatic or one per provider,
+  auxForever too). DCI_CharDB.IgnoredItems, which Protect and NeverSell write, is unchanged (5 ok). Nothing to do.
+- **BetterBlizzFrames 2.2.4b** (its CHANGELOG.md): it adds Show Tradeskill Casts and Hide Rep Bar, plus Forever
+  PlayerFrame tweaks. The quest indicator, dark mode and minimap keys are unchanged (9 ok). Nothing to do.
+- **BetterBlizzPlates 2.2.6 - 2.2.6c** (its CHANGELOG.md):
+  - The defaults now match Blizzard's new nameplates.
+  - It follows the game's Nameplate Size.
+  - New Hide Healthbar and Class Indicator visibility dropdowns replace older settings.
+  - It adds its own popup system and Lua error fixes.
+  - The keys we use are unchanged (3 ok): questIndicator, avoidCVarPickup and the nameplateToggles_ sets. Nothing
+    to do.
+
 ## 2026-11-28 - Master Options 2.21.0
 
 | Addon | Version | Since the last check | Names |
