@@ -4,7 +4,9 @@
 # Questie 12.15.0, BetterBlizzFrames 2.2.4, ForeverDungeonJournal 2.1.7 and the rest as audited); 2026-11-28: OpenMap_MiniMap 1.4.1,
 # DeleteCheapestItem 1.11.0, ShortestPathForever 1.50.0; later 2026-11-28: Questie 12.16.0, QuestieDB 1.1.7, CheapUpgrades 0.18.14,
 # ForeverDungeonJournal 2.1.8, ShortestPathForever 1.50.1; 2026-11-29: Auctionator 357, ShortestPathForever 1.50.4,
-# DeleteCheapestItem 1.12.0, BetterBlizzFrames 2.2.4b, BetterBlizzPlates 2.2.6c; later 2026-11-29: DeleteCheapestItem 1.13.0, Chattynator 242.
+# DeleteCheapestItem 1.12.0, BetterBlizzFrames 2.2.4b, BetterBlizzPlates 2.2.6c; later 2026-11-29: DeleteCheapestItem 1.13.0, Chattynator 242; 2026-11-30:
+# CraftersJournal 0.73.1, DeleteCheapestItem 1.13.1, ForeverDungeonJournal 2.1.9, Chattynator 243, CheapUpgrades 0.18.15,
+# OpenMap 0.8.15, ShortestPathForever 1.51.4.
 
 
 # --- OpenMap_Tweaks (1.5.5)
@@ -12,7 +14,7 @@ OpenMap_Tweaks|global|OpenMapTweaksDB|MasterOptions.lua
 OpenMap_Tweaks|config-key|gatherMinimap|MasterOptions.lua
 OpenMap_Tweaks|function|OPENMAPTWEAKS|MasterOptions.lua (/omt gather)
 
-# --- CheapUpgrades (0.18.14)
+# --- CheapUpgrades (0.18.15)
 CheapUpgrades|global|CheapUpgradesDB|MasterOptions.lua, CheapUpgrades_Baganator.lua
 CheapUpgrades|config-key|tooltipPrice|MasterOptions.lua
 CheapUpgrades|config-key|tooltipUpgrades|MasterOptions.lua
@@ -100,7 +102,7 @@ GearMatic|config-value|pawnScale.Hidden|MasterOptions.lua (Pawn scales)
 GearMatic|config-value|"gearmatic_upgrade_corner"|MasterOptions.lua
 GearMatic|config-value|"gearmatic_upgrade"|MasterOptions.lua
 
-# --- OpenMap (0.8.14) / OpenMap_MiniMap (1.4.1) / ForeverDungeonJournal (2.1.8) / Questie (12.16.0)
+# --- OpenMap (0.8.15) / OpenMap_MiniMap (1.4.1) / ForeverDungeonJournal (2.1.9) / Questie (12.16.0)
 OpenMap|method|function ns:GetModule|DungeonJournal_OpenMap.lua
 OpenMap|text|NewModule("worldmap"|DungeonJournal_OpenMap.lua
 OpenMap|config-key|pinsHidden|DungeonJournal_OpenMap.lua
@@ -149,7 +151,7 @@ Questie|method|function QuestieMenu:OnLogin(|MasterOptions.lua
 Questie|config-key|nameplateEnabled|MasterOptions.lua
 Questie|config-key|nameplateTargetFrameEnabled|MasterOptions.lua
 
-# --- DialogKey_Numy (1.2.62) / Chattynator (242) / Auctionator (357) / BetterBlizzPlates (2.2.6c) / BetterBlizzFrames (2.2.4b) / Details / DeleteCheapestItem (1.13.0) / Sparkles (0.6.0-beta) / ShortestPathForever
+# --- DialogKey_Numy (1.2.62) / Chattynator (243) / Auctionator (357) / BetterBlizzPlates (2.2.6c) / BetterBlizzFrames (2.2.4b) / Details / DeleteCheapestItem (1.13.1) / Sparkles (0.6.0-beta) / ShortestPathForever
 DialogKey_Numy|config-key|itemChoice|DialogKey_Pawn.lua
 DialogKey_Numy|event|QUEST_COMPLETE|DialogKey_Pawn.lua
 DialogKey_Numy|function|QuestInfoItem_OnClick|DialogKey_Pawn.lua
@@ -361,7 +363,7 @@ ShortestPathForever|literal|"destinationPin",|AddonSettings.lua (its Settings en
 ShortestPathForever|literal|"ShortestPathForever_" .. key,|AddonSettings.lua SetSPF (its settings registered by key)
 
 
-# --- Crafter's Journal (0.73.0; no API for other addons - its addon table is read)
+# --- Crafter's Journal (0.73.1; no API for other addons - its addon table is read)
 CraftersJournal|global|_G.CraftersJournal = ES|CraftersJournal_CheapDisenchants.lua, CraftersJournal_Keep.lua
 CraftersJournal|function|function Disenchant:Value(itemID, scan)|CraftersJournal_CheapDisenchants.lua
 CraftersJournal|function|function Disenchant:CanDisenchant(skill)|CraftersJournal_CheapDisenchants.lua (needs an enchanter)

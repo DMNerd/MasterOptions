@@ -3,6 +3,45 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-11-30 - Master Options 2.23.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 357 | same | ok |
+| Baganator | 870 | same | ok |
+| BetterBlizzFrames | v2.2.4b | same | ok |
+| BetterBlizzPlates | v2.2.6c | same | ok |
+| CraftersJournal | 0.73.1 | **updated** (was 0.73.0) | ok |
+| DeleteCheapestItem | v1.13.1 | **updated** (was v1.13.0) | ok |
+| Details | #Details.20261124.15450.172 | same | ok |
+| DialogKey_Numy | v1.2.62 | same | ok |
+| ForeverDungeonJournal | 2.1.9 | **updated** (was 2.1.8) | ok |
+| GearMatic | 6.11.0 | same | ok |
+| Chattynator | 243 | **updated** (was 242) | ok |
+| CheapUpgrades | 0.18.15 | **updated** (was 0.18.14) | ok |
+| OpenMap | v0.8.15 | **updated** (was v0.8.14) | ok |
+| OpenMap_MiniMap | 1.4.1 | same | ok |
+| OpenMap_Tweaks | 1.5.5 | same | ok |
+| Questie | 12.16.0 | same | ok |
+| QuestieDB | 1.1.7 | same | ok |
+| ShortestPathForever | 1.51.4 | **updated** (was 1.50.4) | ok |
+| Sparkles_Forever | 0.6.0-beta | same | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 293 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, Pawn, Pawn_Forever.
+
+**Notes:** nothing to change in Master Options, and nothing it does has moved into the originals. Each update below was checked for that.
+- ShortestPathForever 1.51.0-1.51.4: Shift-click now journeys to Dungeon Journal's dungeon markers, NeedRoll's markers and OpenMap's entrance and quest icons. Master Options' Shift-click (ShortestPathForever_OpenMapPins) is on OpenMap's own pins: yours, Dungeon Journal's Show on Map pins, shared ones. Shortest Path's check doesn't match those, so the two never both start a journey. Its new "Keep original map icons when routing" draws its journey pins behind other icons. "One trip, one pin" still gives every trip an OpenMap pin and hides Shortest Path's goal marker meanwhile, which the new option doesn't do. Also: travel milestones removed, Mountbound guides, routing fixes.
+- Crafter's Journal 0.73.1 (0.73.0's notes read too): Auctionator is optional again, with a new Scan mode (Auctionator or its own). "Crafter's Journal scan buttons" became "Hide the Scan button", which hides only its in-window button; the one CraftersJournal_Auctionator moves onto Auctionator's page stays. In 0.73.1 the clean-up after an auction house scan is spread over frames. OnScanComplete, Inventory and Shopping are unchanged (Cheap Disenchants, the tooltips and the icons read them).
+- DeleteCheapestItem v1.13.1: the reagent bag is left out of the free-space count. Nothing for Master Options.
+- ForeverDungeonJournal 2.1.9: "Hide Dungeon Map inside the dungeon" moved to Options > Maps, with new switches for boss icons and the "Hide quests" buttons. "Always show dungeon locations" is new, plus quest, loot and map fixes. Master Options' "Map inside dungeons" picks between Dungeon Journal's and OpenMap's map, which is something else. SetWaypointArrow and ClearWaypointArrow (DungeonJournal_ShowOnMap) are still there.
+- Chattynator 243: "hide last names" is no longer on by default. Nothing for Master Options.
+- CheapUpgrades 0.18.15: the "Best quest reward" chat line now follows "Chat alert for new gear". Nothing for Master Options.
+- OpenMap v0.8.15: no "action blocked" when opening the map in combat (pass-through buttons wait for the fight's end again), and "Find a place" sits over the title bar. Nothing for Master Options.
+
 ## 2026-11-29 - Master Options 2.22.0
 
 | Addon | Version | Since the last check | Names |
