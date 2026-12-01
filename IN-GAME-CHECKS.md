@@ -17,6 +17,9 @@ Unreleased:
   - At a vendor neither is sold, and `/mo cjvendor` says "your best food (keep 20)".
   - DeleteCheapestItem doesn't offer them.
   - A food above your level, or a drink, isn't kept. Off: they're sellable again.
+- [ ] **Crafter's Journal's vendor items greyed out**: in Baganator's bags, an item with the vendor icon is grey with the
+      junk coin, away from a vendor. A route material, your best food, or a never-sell item is not grey. Set Also sell
+      ... to Off and `/reload`: they're no longer grey.
 - [ ] **Vendor selling on by default**: without touching the row, /mo > Vendor and bank > Also sell what Crafter's Journal
       says to vendor shows Goods. At a vendor, an item with Crafter's Journal's vendor icon is sold with your junk;
       `/mo cjvendor` says why any isn't. Set it to Off: nothing of Crafter's Journal's is sold at the next visit.

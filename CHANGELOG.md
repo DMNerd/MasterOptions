@@ -18,6 +18,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Changed
 
+- **What Crafter's Journal's selling will sell is greyed out in the bags.** With GearMatic as Baganator's junk plugin
+  (Bags > Junk coin in bags: GearMatic) and Grey out junk in bags on, those items get the junk coin and the grey, as
+  GearMatic's own junk does, away from the vendor too. Not in the bank, and not with the selling Off.
 - **What shows the vendor icon is what gets sold.** Selling what Crafter's Journal says to vendor now follows its verdict
   as the bag icon shows it. Before, it also held back items Crafter's Journal had no auction house price for, or flagged
   as possibly worth more there, and items Auctionator priced above the vendor. Those got the vendor icon but were never

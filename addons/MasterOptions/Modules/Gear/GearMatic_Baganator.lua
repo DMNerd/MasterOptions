@@ -7,7 +7,8 @@ MasterOptions_Module("GearMatic_Baganator", { "GearMatic", "Baganator" }, functi
 -- that Baganator can't see:
 --
 -- 1. Junk: GearMatic's vendor sweep sells more than greys (its junk list, marked items, outgrown gear and
---    low-value items when turned on). Registered as a Baganator junk plugin "GearMatic", so the junk coin
+--    low-value items when turned on - and what Crafter's Journal says to vendor, CraftersJournal_VendorSell). Registered
+--    as a Baganator junk plugin "GearMatic", so the junk coin
 --    (and junk sorting) shows exactly what GearMatic will sell. Pick it in Baganator > Junk, or in /mo.
 -- 2. Loadouts: GearMatic's own gear loadouts registered as a Baganator equipment-set source, so their
 --    items get Baganator's equipment-set border and icon like Blizzard set items.
@@ -38,6 +39,10 @@ if api.RegisterJunkPlugin then
         end
         -- items you marked to sell
         if VA.MarkSellCheck and VA.MarkSellCheck(bagID, slotID, itemID) then return true end
+        -- what Crafter's Journal says to vendor and Master Options has GearMatic sell (CraftersJournal_VendorSell; marked
+        -- only at the vendor, so asked here)
+        local cjv = _G.MasterOptions_CraftersJournalVendorSell
+        if cjv and cjv.WouldSell and cjv.WouldSell(bagID, slotID, itemID) then return true end
         if VA.IsSellMarked and VA.IsSellMarked(itemID) then return false end
         -- outgrown gear (only with GearMatic's "sell gear" on) and the low-value rule (has its own threshold)
         if s.autoSellGear == true and VA.GearSellCheck and VA.GearSellCheck(bagID, slotID) then return true end

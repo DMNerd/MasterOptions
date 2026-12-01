@@ -79,6 +79,16 @@ check("/mo cjvendor: each item, sold or why not",
       ("item:2589 x8 - |cff40ff40sold" in explain, "keeps some for a route" in explain, "item:4306 x2 - |cff40ff40sold" in explain,
        "GearMatic's never-sell" in explain, "kept gear - Pawn: an upgrade" in explain, "plans need it" in explain, "Auctionator" not in explain),
       (True, True, True, True, True, True, True))
+# Baganator's junk (GearMatic_Baganator's plugin asks): what will be sold is junk - greyed out with the coin
+L('MasterOptionsDB.cjVendorSell = nil')
+check("will be sold - Baganator's junk: the linen and the unpriced silk yes; the wool (auction), the needed bolt no",
+      (E("MasterOptions_CraftersJournalVendorSell.WouldSell(0, 1, 2589)"), E("MasterOptions_CraftersJournalVendorSell.WouldSell(0, 5, 4306)"),
+       E("MasterOptions_CraftersJournalVendorSell.WouldSell(0, 4, 2592)"), E("MasterOptions_CraftersJournalVendorSell.WouldSell(0, 10, 2996)")),
+      (True, True, False, False))
+check("...not in the bank, nor with the selling Off",
+      (E("MasterOptions_CraftersJournalVendorSell.WouldSell(-1, 1, 2589)"),
+       E("(function() MasterOptionsDB.cjVendorSell = 'off'; local r = MasterOptions_CraftersJournalVendorSell.WouldSell(0, 1, 2589); MasterOptionsDB.cjVendorSell = nil; return r end)()")),
+      (False, False))
 L('GearMaticDB.moSell = { [2589] = true }; GearMaticDB.sellMark[2589] = true; Fire("PLAYER_LOGIN")')
 check("a visit cut short (a disconnect): its marks off at the next login", E("Marked()"), "9999")
 check("no errors", E("ERRS"), 0)

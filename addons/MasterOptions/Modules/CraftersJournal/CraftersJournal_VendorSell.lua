@@ -168,7 +168,28 @@ local function Explain()
 end
 S.Command("cjvendor", Explain, "cjvendor - what Crafter's Journal says to sell to a vendor, and why each is (not) sold")
 
-MasterOptions_CraftersJournalVendorSell = { Candidates = Candidates, Explain = Explain, Mode = Mode } -- (for the tests)
+---------------------------------------------------------------------------
+-- Will this bag slot be sold at the next vendor? - for Baganator's junk (GearMatic_Baganator's junk plugin): what
+-- goes is greyed out with the junk coin, as GearMatic's own junk is. Kept per slot until the bags or Crafter's
+-- Journal's verdicts change.
+---------------------------------------------------------------------------
+local willSell = {}
+S.OnCraftersJournalBagsChanged(function() willSell = {} end)
+local function WouldSell(bag, slot, itemID)
+    if type(bag) ~= "number" or bag < 0 or bag > LAST_BAG or Mode() == "off" or not Seller() then return false end
+    local key = bag .. ":" .. slot .. ":" .. tostring(itemID)
+    local known = willSell[key]
+    if known ~= nil then return known end
+    local bags = S.CraftersJournalBags()
+    local info = slotInfo(bag, slot)
+    local e = bags and info and info.itemID == itemID and bags[itemID]
+    local ok, yes = pcall(Sells, e, bag, slot, info)
+    known = ok and e and yes == true or false
+    willSell[key] = known
+    return known
+end
+
+MasterOptions_CraftersJournalVendorSell = { Candidates = Candidates, Explain = Explain, Mode = Mode, WouldSell = WouldSell }
 
 local f = CreateFrame("Frame")
 f:RegisterEvent("PLAYER_LOGIN")
