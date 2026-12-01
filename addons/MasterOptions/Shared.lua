@@ -156,7 +156,8 @@ end
 
 -- GearMatic's own verdict on a bag slot: an upgrade (for you or an alt), best in slot, or in an equipment set.
 -- An upgrade only for an alt doesn't keep a soulbound piece: it can't be sent to them. true, and why (for /mo vendor)
-function S.GearMaticKeeps(link, bag, slot, itemID)
+-- (noSets: equipment sets left to the asker's addon - DeleteCheapestItem hides them itself since 1.14.0)
+function S.GearMaticKeeps(link, bag, slot, itemID, noSets)
     local gm = GM()
     if not gm then return false end
     local bo = gm.BagOverlay
@@ -171,7 +172,7 @@ function S.GearMaticKeeps(link, bag, slot, itemID)
         end
     end
     local va = gm.VendorAutomation
-    if va and va.InEquipmentSet then
+    if va and va.InEquipmentSet and not noSets then
         local ok, inSet = pcall(va.InEquipmentSet, bag, slot, itemID)
         if ok and inSet then return true, "in an equipment set" end
     end

@@ -3,6 +3,43 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-12-01 - Master Options 2.23.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 358 | **updated** (was 357) | ok |
+| Baganator | 871 | **updated** (was 870) | ok |
+| BetterBlizzFrames | v2.2.4b | same | ok |
+| BetterBlizzPlates | v2.2.6c | same | ok |
+| CraftersJournal | 0.74.0 | **updated** (was 0.73.1) | ok |
+| DeleteCheapestItem | v1.14.0 | **updated** (was v1.13.1) | ok |
+| Details | #Details.20261124.15450.172 | same | ok |
+| DialogKey_Numy | v1.2.62 | same | ok |
+| ForeverDungeonJournal | 2.1.9 | same | ok |
+| GearMatic | 6.12.0 | **updated** (was 6.11.0) | ok |
+| Chattynator | 244 | **updated** (was 243) | ok |
+| CheapUpgrades | 0.18.16 | **updated** (was 0.18.15) | ok |
+| OpenMap | v0.8.15 | same | ok |
+| OpenMap_MiniMap | 1.4.1 | same | ok |
+| OpenMap_Tweaks | 1.5.5 | same | ok |
+| Questie | 12.16.0 | same | ok |
+| QuestieDB | 1.1.7 | same | ok |
+| ShortestPathForever | 1.51.4 | same | ok |
+| Sparkles_Forever | 0.6.0-beta | same | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 294 | **updated** (was 293) | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, Pawn, Pawn_Forever.
+
+**Notes:**
+- DeleteCheapestItem v1.14.0 adds its own "Hide equipment set items" (`HideEquipmentSetItems`), which **makes part of Master Options' protection redundant**. DeleteCheapestItem_Protect no longer puts equipment set pieces on DeleteCheapestItem's ignore list; DeleteCheapestItem's own option now does it, exact copy by exact copy. A new row, Vendor and bank > "DeleteCheapestItem hides equipment set items" (recommended On, DEFAULTS_VERSION 47), turns that option on. What DeleteCheapestItem doesn't know of stays Master Options' to protect: upgrades, GearMatic's best in slot and loadouts, profession tools, and Crafter's Journal materials.
+- GearMatic 6.12.0 brings a drop map (where each enemy or chest that drops an item is, on the world map or GearMatic's own dungeon maps), drop chances in tooltips (the "Where an item drops" row already picks GearMatic's `dropRateTooltip`), and better drop counting. Its never-sell and "always sell" lists move to a TradeMatic tab. Until TradeMatic is released (about a week, GearMatic says) they're greyed out there, but GearMatic still uses the saved `sellIgnore` and `sellMark`. NeverSell and CraftersJournal_VendorSell write those lists, so **check them again when TradeMatic ships**. The lists also redraw the bag marks at once now.
+- Crafter's Journal 0.74.0 (its notes are headed 0.73.2): the shopping list asks for nothing for a step until you have its recipe (unless it's a trainer or auction house recipe), and puts extra crafts' materials in the stage that crafts them. Also: bolt and leather steps, the Train row, and reputation on scrolls. CraftersJournal_Auctionator's "To Auctionator" reads that shopping list, so it follows these changes with nothing to do. No API names changed.
+- CheapUpgrades 0.18.16: "Gear for a coming level" (a level selector on its Upgrades and Alts tabs, list only), less lag at the auction house with Pawn's stat weights, and `/cu status`. Nothing for Master Options.
+- Auctionator 358, Baganator 871, Syndicator 294, Chattynator 244: toc updates for 12.1.7, Auctionator's parts size, and Chattynator closing its config in combat. Nothing for Master Options.
+
 ## 2026-11-30 - Master Options 2.23.0
 
 | Addon | Version | Since the last check | Names |

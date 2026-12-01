@@ -1,5 +1,6 @@
 # DeleteCheapestItem_Protect: what must not be offered for deletion (here: a profession tool) goes on
 # DeleteCheapestItem's ignore list, listed as ours, and comes off again when no longer needed; your own entries stay.
+# Equipment set pieces aren't ours to protect any more: DeleteCheapestItem hides them itself (1.14.0).
 import sys
 from lupa import LuaRuntime
 
@@ -20,10 +21,12 @@ BAG = {
   { itemID = 2222, hyperlink = "item:2222", quality = 0 },  -- grey junk
   { itemID = 2589, hyperlink = "item:2589", quality = 1 },  -- Linen Cloth
   { itemID = 3333, hyperlink = "item:3333", quality = 1 },  -- ignored by the player
+  { itemID = 5555, hyperlink = "item:5555", quality = 2 },  -- a piece of an equipment set
 }
 C_Container = { GetContainerNumSlots = function(b) return b == 0 and #BAG or 0 end,
                 GetContainerItemInfo = function(b, s) return b == 0 and BAG[s] or nil end }
-C_Item = { IsEquippableItem = function(link) return link == "item:1111" or link == "item:2222" end }
+C_Item = { IsEquippableItem = function(link) return link == "item:1111" or link == "item:2222" or link == "item:5555" end }
+GearMatic = { VendorAutomation = { InEquipmentSet = function(_, _, id) return id == 5555 end } }
 function PawnGetItemData(link) return { link = link } end
 function PawnIsItemAnUpgrade(item) if item.link == "item:1111" then return { { PercentUpgrade = 0.12 } } end return nil end
 GearMaticDB = { sellIgnore = { [4444] = true }, sellMark = {} }
@@ -41,6 +44,7 @@ from shared_lua import Checks; check = Checks()
 L('Fire("PLAYER_LOGIN"); RunTimers()')
 check("after login: the fishing pole protected, your own entry kept", E("arr(DCI_CharDB.IgnoredItems)"), "3333,6256")
 check("...listed as ours (yours isn't)", E("list(DCI_CharDB.moProtected)"), "6256")
+check("a piece of an equipment set: left to DeleteCheapestItem's own Hide equipment set items (1.14.0)", "5555" not in E("arr(DCI_CharDB.IgnoredItems)"), True)
 check("grey junk and a plain material not protected", "2222" not in E("arr(DCI_CharDB.IgnoredItems)") and "2589" not in E("arr(DCI_CharDB.IgnoredItems)"), True)
 L('table.remove(BAG, 1); RunTimers(); Fire("BAG_UPDATE_DELAYED"); RunTimers()')
 check("the pole gone from the bags: taken off again, your entry stays", E("arr(DCI_CharDB.IgnoredItems)"), "3333")

@@ -4,14 +4,15 @@ MasterOptions_Module("DeleteCheapestItem_Protect", { "DeleteCheapestItem" }, fun
 -- DeleteCheapestItem <-> Pawn / GearMatic / Crafter's Journal protection patch.
 --
 -- DeleteCheapestItem offers the cheapest item in your bags for deletion, guarded only by its own ignore
--- list (and "hide soulbound"). It knows nothing of upgrades or sets, and a fishing pole or skinning knife is
+-- list, "hide soulbound" and (since 1.14.0) "hide equipment set items". It knows nothing of upgrades, and a fishing pole or skinning knife is
 -- about the cheapest thing you carry. Deleting can't be undone.
 --
 -- Its functions are private, so this patch keeps entries in its saved ignore list (DCI_CharDB.IgnoredItems,
 -- per character) for what's in your bags and must not be offered:
 --   * upgrades: Pawn says so (any scale you show), or GearMatic marks an upgrade for you or an alt
 --   * GearMatic best-in-slot items
---   * pieces of an equipment set or a GearMatic loadout
+--   * pieces of a GearMatic loadout (equipment sets: DeleteCheapestItem's own "hide equipment set items", turned on by
+--     /mo > Vendor and bank - this patch protected set pieces itself until then)
 --   * profession tools (mining pick, skinning knife, fishing poles, enchanting rods ...)
 --   * materials your Crafter's Journal routes and shopping lists need (with CraftersJournal_Keep)
 -- What it added is listed in DCI_CharDB.moProtected and taken off again when no longer needed; entries you
@@ -38,7 +39,7 @@ local Report = MasterOptions_Shared.ErrorReporters(ADDON) -- (caught errors to /
 
 local Shared = MasterOptions_Shared
 local PawnUpgrade = Shared.KeepsGear           -- (Pawn or GearMatic: Master Options' shared check)
-local GearMaticKeeps = Shared.GearMaticKeeps   -- (GearMatic's bag verdict, equipment sets)
+local GearMaticKeeps = Shared.GearMaticKeeps   -- (GearMatic's bag verdict; equipment sets left to DeleteCheapestItem)
 local LoadoutIDs = Shared.GearMaticLoadoutIDs  -- (GearMatic loadouts: every item ID in them)
 
 -- Pawn's and GearMatic's word on each piece of gear, kept per link: this runs on every bag update (looting), and
@@ -85,7 +86,7 @@ local function Protected()
     for _, g in ipairs(gear) do
         local up
         if pawnKeeps then up = pawnKeeps[g.link] == true else up = PawnUpgrade(g.link) end
-        local keeps = (up or GearMaticKeeps(g.link, g.bag, g.slot, g.id)) and true or false
+        local keeps = (up or GearMaticKeeps(g.link, g.bag, g.slot, g.id, true)) and true or false
         gearVerdict[g.link] = keeps
         if keeps then want[g.id] = true end
     end

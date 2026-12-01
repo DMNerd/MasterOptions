@@ -9,6 +9,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Changed
 
+- **Equipment set pieces: DeleteCheapestItem's own protection.** DeleteCheapestItem 1.14.0 can hide equipment set
+  items itself, so Master Options no longer puts them on its ignore list. The new row Vendor and bank >
+  DeleteCheapestItem hides equipment set items turns that option on (recommended, applied once). Master Options still
+  protects what DeleteCheapestItem doesn't know of: upgrades, GearMatic's best in slot and loadouts, profession tools,
+  Crafter's Journal materials.
 - **UI style WoW is the classic look, without Forever's newer bronze.** Where an addon lets the bronze go, WoW now
   takes it off: BetterBlizzFrames' action bars and cast bars (its Gray action bars), DeleteCheapestItem's window frame,
   and Spoken's windows (no bronze tint, the parchment small window). Dark also gives Spoken's small window its dark

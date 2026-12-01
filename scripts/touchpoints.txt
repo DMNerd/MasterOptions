@@ -6,7 +6,8 @@
 # ForeverDungeonJournal 2.1.8, ShortestPathForever 1.50.1; 2026-11-29: Auctionator 357, ShortestPathForever 1.50.4,
 # DeleteCheapestItem 1.12.0, BetterBlizzFrames 2.2.4b, BetterBlizzPlates 2.2.6c; later 2026-11-29: DeleteCheapestItem 1.13.0, Chattynator 242; 2026-11-30:
 # CraftersJournal 0.73.1, DeleteCheapestItem 1.13.1, ForeverDungeonJournal 2.1.9, Chattynator 243, CheapUpgrades 0.18.15,
-# OpenMap 0.8.15, ShortestPathForever 1.51.4.
+# OpenMap 0.8.15, ShortestPathForever 1.51.4; 2026-12-01: Auctionator 358, Baganator 871, Syndicator 294, Chattynator 244,
+# CraftersJournal 0.74.0, DeleteCheapestItem 1.14.0, GearMatic 6.12.0, CheapUpgrades 0.18.16.
 
 
 # --- OpenMap_Tweaks (1.5.5)
@@ -14,7 +15,7 @@ OpenMap_Tweaks|global|OpenMapTweaksDB|MasterOptions.lua
 OpenMap_Tweaks|config-key|gatherMinimap|MasterOptions.lua
 OpenMap_Tweaks|function|OPENMAPTWEAKS|MasterOptions.lua (/omt gather)
 
-# --- CheapUpgrades (0.18.15)
+# --- CheapUpgrades (0.18.16)
 CheapUpgrades|global|CheapUpgradesDB|MasterOptions.lua, CheapUpgrades_Baganator.lua
 CheapUpgrades|config-key|tooltipPrice|MasterOptions.lua
 CheapUpgrades|config-key|tooltipUpgrades|MasterOptions.lua
@@ -43,7 +44,7 @@ Pawn_Forever|text|"forever"|MasterOptions.lua
 Pawn_Forever|text|"stock"|MasterOptions.lua
 Pawn_Forever|event|PLAYER_LEVEL_UP|MasterOptions.lua
 
-# --- Baganator (870) / Syndicator (293)
+# --- Baganator (871) / Syndicator (294)
 Baganator|global|BAGANATOR_CONFIG|MasterOptions.lua
 Baganator|global|BAGANATOR_CURRENT_PROFILE|MasterOptions.lua
 Baganator|config-key|"current_skin"|MasterOptions.lua (UI style)
@@ -67,7 +68,7 @@ Syndicator|function|function Syndicator.API.GetCurrentCharacter()|CraftersJourna
 Syndicator|literal|bank = byKey.bank or 0,|CraftersJournal_Tooltip.lua (a character's bank count)
 Syndicator|literal|warband = { 0 },|CraftersJournal_Tooltip.lua (the account bank)
 
-# --- GearMatic (6.11.0)
+# --- GearMatic (6.12.0)
 GearMatic|global|GearMaticDB|MasterOptions.lua, modules
 GearMatic|config-key|autoSellJunk|MasterOptions.lua
 GearMatic|config-key|autoRepair|MasterOptions.lua
@@ -151,7 +152,7 @@ Questie|method|function QuestieMenu:OnLogin(|MasterOptions.lua
 Questie|config-key|nameplateEnabled|MasterOptions.lua
 Questie|config-key|nameplateTargetFrameEnabled|MasterOptions.lua
 
-# --- DialogKey_Numy (1.2.62) / Chattynator (243) / Auctionator (357) / BetterBlizzPlates (2.2.6c) / BetterBlizzFrames (2.2.4b) / Details / DeleteCheapestItem (1.13.1) / Sparkles (0.6.0-beta) / ShortestPathForever
+# --- DialogKey_Numy (1.2.62) / Chattynator (244) / Auctionator (358) / BetterBlizzPlates (2.2.6c) / BetterBlizzFrames (2.2.4b) / Details / DeleteCheapestItem (1.14.0) / Sparkles (0.6.0-beta) / ShortestPathForever
 DialogKey_Numy|config-key|itemChoice|DialogKey_Pawn.lua
 DialogKey_Numy|event|QUEST_COMPLETE|DialogKey_Pawn.lua
 DialogKey_Numy|function|QuestInfoItem_OnClick|DialogKey_Pawn.lua
@@ -191,6 +192,7 @@ DeleteCheapestItem|global|DCI_CharDB|DeleteCheapestItem_Protect.lua, NeverSell.l
 DeleteCheapestItem|config-key|IgnoredItems|DeleteCheapestItem_Protect.lua, NeverSell.lua
 DeleteCheapestItem|config-key|schemaVersion|NeverSell.lua (migration guard)
 DeleteCheapestItem|config-key|AuctionPriceSource|Options.lua (DeleteCheapestItem's auction prices)
+DeleteCheapestItem|config-key|HideEquipmentSetItems|Options.lua (DeleteCheapestItem hides equipment set items)
 DeleteCheapestItem|literal|DCI.AUCTION_SOURCE_AUTO = "auto"|Options.lua (Automatic)
 DeleteCheapestItem|literal|{ key = "Auctionator",|Options.lua (its provider key)
 Sparkles_Forever|global|SparklesDB|MasterOptions.lua
@@ -363,7 +365,7 @@ ShortestPathForever|literal|"destinationPin",|AddonSettings.lua (its Settings en
 ShortestPathForever|literal|"ShortestPathForever_" .. key,|AddonSettings.lua SetSPF (its settings registered by key)
 
 
-# --- Crafter's Journal (0.73.1; no API for other addons - its addon table is read)
+# --- Crafter's Journal (0.74.0; no API for other addons - its addon table is read)
 CraftersJournal|global|_G.CraftersJournal = ES|CraftersJournal_CheapDisenchants.lua, CraftersJournal_Keep.lua
 CraftersJournal|function|function Disenchant:Value(itemID, scan)|CraftersJournal_CheapDisenchants.lua
 CraftersJournal|function|function Disenchant:CanDisenchant(skill)|CraftersJournal_CheapDisenchants.lua (needs an enchanter)

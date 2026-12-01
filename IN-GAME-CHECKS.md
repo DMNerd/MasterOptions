@@ -10,6 +10,9 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- [ ] **Equipment set pieces, DeleteCheapestItem's own**: after `/reload`, /mo > Vendor and bank > DeleteCheapestItem hides
+      equipment set items is On, and DeleteCheapestItem's own options show Hide equipment set items ticked. A set
+      piece isn't offered for deletion, and isn't on its ignore list. A second, unsaved copy of it can be offered.
 - [ ] **UI style: the classic look**: /mo > UI style says Mixed; pick WoW, then `/reload`.
   - The action bars and cast bars are grey, not bronze (BetterBlizzFrames).
   - DeleteCheapestItem's window has the plain Blizzard frame.

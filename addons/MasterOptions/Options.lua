@@ -112,6 +112,15 @@ local OPTIONS = {
         set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.repairWaitsForUpgrade = (not v) and false or nil end,
     },
     {
+        -- (DeleteCheapestItem 1.14.0's "Hide equipment set items": its profile's HideEquipmentSetItems - the exact copies
+        -- saved in an equipment set are never offered for deletion. DeleteCheapestItem_Protect kept them itself before.)
+        kind = "toggle", label = "DeleteCheapestItem hides equipment set items", rec = true, since = 47,
+        needs = "DeleteCheapestItem",
+        tip = "DeleteCheapestItem's own \"Hide equipment set items\": the pieces saved in an equipment set are never offered for deletion. Master Options protected set pieces itself until DeleteCheapestItem could; it still keeps out what DeleteCheapestItem doesn't know of - upgrades, GearMatic's best in slot and loadouts, profession tools, Crafter's Journal materials.",
+        get = function() local p = MO.DCIProfile and MO.DCIProfile(); if p then return p.HideEquipmentSetItems == true end end,
+        set = function(v) local p = MO.DCIProfile and MO.DCIProfile(); if p then p.HideEquipmentSetItems = v and true or false end end,
+    },
+    {
         -- (DeleteCheapestItem 1.12.0's "Auction price source": its AceDB profile's AuctionPriceSource, "auto" or a
         -- provider's key; it resolves the source once and keeps the prices, so a change takes a reload)
         kind = "choice", label = "DeleteCheapestItem's auction prices", rec = "Auctionator", since = 46, reload = true,
