@@ -7,6 +7,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Keep your best food** (new module KeepFood; Vendor and bank, 20 by default; Off, 5, 10, 20, 40 or 60). Your best
+  food isn't sold at a vendor (GearMatic, or Crafter's Journal's vendor selling) or offered for deletion
+  (DeleteCheapestItem), and shows as kept in Crafter's Journal's bag icons and tooltip. The best food you can eat at your
+  level (the most health) is kept first until the number is covered. A worse food you carry more of than of every better
+  one is kept too, so a big stack of bread isn't left unprotected by a few steaks. Drinks that restore only mana
+  aren't counted.
+
 ### Changed
 
 - **Selling what Crafter's Journal says to vendor is on by default (Goods).** At a vendor, GearMatic now sells with

@@ -43,6 +43,7 @@ $tests = @(
     @("ShortestPathForever_OpenMapPins (one trip, one pin)", "test_spfpins.py", @((F "MasterOptions_ShortestPathForever_OpenMapPins"))),
     @("ShortestPathForever_OpenMapMiniMap", "test_spfgoal.py", @((F "MasterOptions_ShortestPathForever_OpenMapMiniMap"))),
     @("NeverSell (shared never-sell list)", "test_neversell.py", @((F "MasterOptions_NeverSell"))),
+    @("KeepFood (your best food kept)", "test_keepfood.py", @((F "MasterOptions_KeepFood"))),
     @("GearMatic_SellGuard",          "test_sellguard.py", @((F "MasterOptions_GearMatic_SellGuard"))),
     @("GearMatic_SpecKeep (off-spec gear kept)", "test_speckeep.py", @((F "MasterOptions_GearMatic_SpecKeep"))),
     @("CheapUpgrades_GearMatic (weights profile)", "test_cugm.py", @((F "MasterOptions_CheapUpgrades_GearMatic"))),

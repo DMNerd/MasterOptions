@@ -6,7 +6,8 @@ MasterOptions_Module("GearMatic_SellGuard", { "GearMatic" }, function(ADDON)
 -- Master Options' guard keeps:
 --   * anything on the never-sell list (Modules\Vendor\NeverSell.lua; also in GearMatic's sellIgnore - this is the
 --     second lock)
---   * materials your Crafter's Journal routes and shopping lists still need (Modules\CraftersJournal\CraftersJournal_Keep.lua)
+--   * materials your Crafter's Journal routes and shopping lists still need (Modules\CraftersJournal\CraftersJournal_Keep.lua),
+--     and your best food (Modules\Vendor\KeepFood.lua)
 --   * gear Pawn says is an upgrade, or already your best or second-best item, for a scale you show - an
 --     off-spec piece in your bags, which GearMatic's own scoring (one spec) can call outgrown
 -- GearMatic asks guards only in those two rules: its junk list and items you marked "always sell" stay yours.
@@ -20,8 +21,7 @@ local function Keeps(link, bag, slot)
     if id then
         local ns = _G.MasterOptions_NeverSell
         if ns and ns.Has and ns.Has(id) then return true end
-        local keep = _G.MasterOptions_CraftersJournalKeep
-        if keep and keep.IsNeeded and keep.IsNeeded(id) then return true end
+        if MasterOptions_Shared.KeptForYou(id) then return true end
     end
     return PawnKeeps(link)
 end

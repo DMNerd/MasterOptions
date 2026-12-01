@@ -14,7 +14,8 @@ MasterOptions_Module("DeleteCheapestItem_Protect", { "DeleteCheapestItem" }, fun
 --   * pieces of a GearMatic loadout (equipment sets: DeleteCheapestItem's own "hide equipment set items", turned on by
 --     /mo > Vendor and bank - this patch protected set pieces itself until then)
 --   * profession tools (mining pick, skinning knife, fishing poles, enchanting rods ...)
---   * materials your Crafter's Journal routes and shopping lists need (with CraftersJournal_Keep)
+--   * materials your Crafter's Journal routes and shopping lists need (with CraftersJournal_Keep), and your best food
+--     (KeepFood)
 -- What it added is listed in DCI_CharDB.moProtected and taken off again when no longer needed; entries you
 -- added yourself are never touched.
 
@@ -52,7 +53,6 @@ local function Protected()
     local want = {}
     local now = GetTime and GetTime() or 0
     if now == 0 or now - gearAt > 30 then gearVerdict, gearAt = {}, now end
-    local keep = _G.MasterOptions_CraftersJournalKeep
     local loadouts = LoadoutIDs()
     local numSlots = C_Container.GetContainerNumSlots
     -- 1. what's protected by itself; gear goes on a list for Pawn and GearMatic
@@ -65,7 +65,7 @@ local function Protected()
                 local link = info.hyperlink
                 if TOOLS[id] or loadouts[id] then
                     want[id] = true
-                elseif keep and keep.IsNeeded and keep.IsNeeded(id) then
+                elseif Shared.KeptForYou(id) then
                     want[id] = true
                 elseif link and (info.quality or 1) > 0 and IsEquippable(link) then
                     local known = gearVerdict[link]

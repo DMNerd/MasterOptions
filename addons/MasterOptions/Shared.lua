@@ -451,17 +451,22 @@ function S.CraftersJournalBags()
     if not ok or type(list) ~= "table" then return nil end
     local by = {}
     local keep = _G.MasterOptions_CraftersJournalKeep
+    local food = _G.MasterOptions_KeepFood
     for _, e in ipairs(list) do
         if type(e) == "table" and e.itemID then
             by[e.itemID] = e
             -- Crafter's Journal keeps only what its started routes need; CraftersJournal_Keep also counts the route you
-            -- have open and your shopping lists: what it needs beyond Crafter's Journal's own keep is kept too, taken
-            -- from what was to be sold (the later auction listings first, then the vendor's, then the auction's)
-            local need = keep and type(keep.Need) == "function" and keep.Need(e.itemID) or 0
+            -- have open and your shopping lists, and KeepFood your best food: what they need beyond Crafter's Journal's
+            -- own keep is kept too, taken from what was to be sold (the later auction listings first, then the vendor's,
+            -- then the auction's)
+            local plans = keep and type(keep.Need) == "function" and keep.Need(e.itemID) or 0
+            local eat = food and type(food.Need) == "function" and food.Need(e.itemID) or 0
+            if eat > 0 then e.keptFood = eat end
+            local need = plans + eat
             local count, kept = tonumber(e.count) or 0, tonumber(e.keep) or 0
             local more = math.min(count, need) - kept
             if more > 0 then
-                e.keep, e.keptForPlans = kept + more, true
+                e.keep, e.keptForPlans = kept + more, plans > 0 or nil
                 for _, k in ipairs({ "ahLater", "vendorN", "ahN" }) do
                     local n = tonumber(e[k]) or 0
                     local cut = math.min(n, more)
@@ -474,6 +479,15 @@ function S.CraftersJournalBags()
     end
     cjBags = by
     return by
+end
+
+-- kept by Master Options' own keep lists (Crafter's Journal plans, your best food): why, or nil
+function S.KeptForYou(itemID)
+    local keep = _G.MasterOptions_CraftersJournalKeep
+    if keep and type(keep.IsNeeded) == "function" and keep.IsNeeded(itemID) then return "your Crafter's Journal plans need it" end
+    local food = _G.MasterOptions_KeepFood
+    if food and type(food.IsNeeded) == "function" and food.IsNeeded(itemID) then return food.Why(itemID) or "your best food" end
+    return nil
 end
 
 function S.CraftersJournalVerdict(e)

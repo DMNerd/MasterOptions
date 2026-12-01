@@ -10,6 +10,13 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- [ ] **Keep your best food**: /mo > Vendor and bank > Keep your best food shows 20. With a few of a good food and a
+      big stack of a worse one in your bags:
+  - Hover each: the tooltip's Crafter's Journal part says "Keep N - your best food" (or "Kept"), with the tick in
+    the bags.
+  - At a vendor neither is sold, and `/mo cjvendor` says "your best food (keep 20)".
+  - DeleteCheapestItem doesn't offer them.
+  - A food above your level, or a drink, isn't kept. Off: they're sellable again.
 - [ ] **Vendor selling on by default**: without touching the row, /mo > Vendor and bank > Also sell what Crafter's Journal
       says to vendor shows Goods. At a vendor, an item with Crafter's Journal's vendor icon is sold with your junk;
       `/mo cjvendor` says why any isn't. Set it to Off: nothing of Crafter's Journal's is sold at the next visit.

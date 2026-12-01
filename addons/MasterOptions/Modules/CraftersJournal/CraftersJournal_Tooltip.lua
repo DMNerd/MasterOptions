@@ -79,6 +79,9 @@ local function Lines(itemID)
     local shownDE = false
     if verdict == "never" then
         out[#out + 1] = { "Never sold (your mark)", 0.6, 0.6, 0.6 }
+    elseif verdict == "keep" and e.keptFood and not e.keptForPlans then
+        out[#out + 1] = { ((e.count or 0) > (e.keep or 0)) and ("Keep %d - your best food; the other %d can go"):format(e.keep, e.count - e.keep)
+            or "Kept - your best food", 0.25, 1, 0.25 }
     elseif verdict == "keep" and (e.count or 0) > (e.keep or 0) then
         out[#out + 1] = { ("Keep %d for your routes - the other %d can go"):format(e.keep, e.count - e.keep), 0.25, 1, 0.25 }
     elseif verdict == "keep" then

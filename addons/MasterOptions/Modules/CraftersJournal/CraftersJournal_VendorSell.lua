@@ -78,8 +78,8 @@ local function Sells(e, bag, slot, info)
     end
     local gdb = S.GearMaticDB()
     if gdb and type(gdb.sellIgnore) == "table" and gdb.sellIgnore[e.itemID] then return false, "on GearMatic's never-sell list" end
-    local keep = _G.MasterOptions_CraftersJournalKeep
-    if keep and keep.IsNeeded(e.itemID) then return false, "your Crafter's Journal plans need it" end
+    local kept = S.KeptForYou(e.itemID)
+    if kept then return false, kept end
     local link = info.hyperlink
     if link and IsEquippable and IsEquippable(link) then
         if Mode() ~= "all" then return false, "gear (sell mode is Goods)" end
