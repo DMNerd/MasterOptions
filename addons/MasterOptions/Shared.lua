@@ -490,6 +490,72 @@ function S.KeptForYou(itemID)
     return nil
 end
 
+-- A recipe item (scroll, pattern, plans...) as Crafter's Journal knows it: nil when it isn't one of its recipes or no
+-- character of yours is missing it; else { name, prof (its label), you = you have the profession and don't know it
+-- yet, learnNow = your skill is high enough, alts = { names of your other characters with the profession who don't
+-- know it } }. Read from Crafter's Journal's recipe data (ES.Data[prof].recipes[spell].scroll) and what each of your
+-- characters knows (ES.db.known, saved when their profession window opens); faction or specialization recipes are
+-- checked for you only (an alt's faction and specialization aren't known).
+local scrollIndex, altSets
+local function ScrollIndex(cj)
+    if scrollIndex then return scrollIndex end
+    scrollIndex = {}
+    for _, p in ipairs(type(cj.PROFESSIONS) == "table" and cj.PROFESSIONS or {}) do
+        local data = type(cj.Data) == "table" and cj.Data[p.key]
+        if type(data) == "table" and type(data.recipes) == "table" then
+            for spell, r in pairs(data.recipes) do
+                if type(r) == "table" and tonumber(r.scroll) then scrollIndex[tonumber(r.scroll)] = { p.key, spell, r, data } end
+            end
+        end
+    end
+    return scrollIndex
+end
+
+local function AltsMissing(cj, profKey, spell)
+    if not altSets then
+        altSets = {}
+        local me = type(cj.CharKey) == "function" and cj:CharKey()
+        for char, profs in pairs(type(cj.db) == "table" and type(cj.db.known) == "table" and cj.db.known or {}) do
+            if char ~= me and type(profs) == "table" then
+                for key, list in pairs(profs) do
+                    local set = {}
+                    for _, id in ipairs(type(list) == "table" and list or {}) do set[id] = true end
+                    altSets[key] = altSets[key] or {}
+                    altSets[key][(tostring(char):match("^[^-]+")) or tostring(char)] = set
+                end
+            end
+        end
+    end
+    local out = {}
+    for name, set in pairs(altSets[profKey] or {}) do if not set[spell] then out[#out + 1] = name end end
+    table.sort(out)
+    return out
+end
+
+function S.CraftersJournalRecipe(itemID)
+    local cj = S.CraftersJournal()
+    if not cj or type(cj.Data) ~= "table" or type(cj.IsRecipeKnown) ~= "function" or type(cj.HasSpecialization) ~= "function" then
+        return nil
+    end
+    local hit = ScrollIndex(cj)[tonumber(itemID) or 0]
+    if not hit then return nil end
+    local profKey, spell, r, data = hit[1], hit[2], hit[3], hit[4]
+    local out = { name = r.name, prof = type(cj.ProfLabel) == "function" and cj:ProfLabel(profKey) or profKey, alts = {} }
+    local rank = type(cj.GetProfessionSkill) == "function" and data.skillLine and cj:GetProfessionSkill(data.skillLine)
+    local faction = UnitFactionGroup and UnitFactionGroup("player")
+    if rank and not cj:IsRecipeKnown(spell) and not (r.faction and faction and r.faction ~= faction)
+        and not (r.spec and not cj:HasSpecialization(r.spec)) then
+        out.you = true
+        out.learnNow = rank >= (tonumber(r.train) or (type(r.t) == "table" and tonumber(r.t[1])) or 1)
+    end
+    if not r.faction and not r.spec then out.alts = AltsMissing(cj, profKey, spell) end
+    if not out.you and #out.alts == 0 then return nil end
+    return out
+end
+
+-- your characters' known recipes saved again (Crafter's Journal saves them when a profession window opens)
+function S.CraftersJournalRecipesChanged() altSets = nil end
+
 function S.CraftersJournalVerdict(e)
     if type(e) ~= "table" then return nil end
     if e.never then return "never" end

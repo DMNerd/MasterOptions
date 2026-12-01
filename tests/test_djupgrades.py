@@ -32,6 +32,7 @@ lua.execute(r'''
     function r:Show() self.shown = true end; function r:Hide() self.shown = false end
     function r:SetPoint() end; function r:SetSize() end; function r:SetTexCoord() end
     function r:SetTexture(t) self.kind = t end; function r:SetText(t) self.text = t end
+    function r:SetDesaturated(d) self.grey = d end; function r:SetAlpha() end
     return r end
   function NewRow() local row = { icon = { GetObjectType = function() return "Texture" end, GetHeight = function() return 38 end } }
     function row:CreateTexture() return Region() end
@@ -42,7 +43,8 @@ lua.execute(r'''
   ForeverDungeonJournal_NS = { UpdateFavouriteIndicator = function(row, id) row.fdjFavouriteItemID = id end }
   function Show(row, id) ForeverDungeonJournal_NS.UpdateFavouriteIndicator(row, id); return row.moUpgrade end
   function Desc(p) return tostring(p.arrow.shown and p.arrow.kind or "-") .. "|" .. tostring(p.text.shown and p.text.text or "-")
-    .. "|" .. tostring(p.skull.shown and p.skull.kind or "-") .. (p.needed.shown and "|needed" or "") end
+    .. "|" .. tostring(p.skull.shown and p.skull.kind or "-") .. (p.needed.shown and "|needed" or "")
+    .. (p.recipe.shown and (p.recipe.grey and "|recipe-alt" or "|recipe-you") or "") end
   -- CraftersJournal_Keep: 103 needed by a route
   MasterOptions_CraftersJournalKeep = { IsNeeded = function(id) return id == 103 end }
 ''')
@@ -80,6 +82,14 @@ L('CheapUpgrades.ctx = nil; TIMERS = {}; Show(R4, 100)')
 res["CheapUpgrades not ready: asked again a few times, not forever"] = E("#TIMERS") == 1
 L('for i = 1, 10 do RunTimers() end')
 res["...and stops"] = E("#TIMERS") == 0 and E("ERRS") == 0
+# recipes you (or an alt) don't know yet: the scroll mark (Crafter's Journal's recipe data)
+from shared_lua import fake_cj_recipes; fake_cj_recipes(lua)
+L("CheapUpgrades.ctx = {}; for id = 300, 303 do CACHED[id] = true end; R7, R8, R9, R10 = NewRow(), NewRow(), NewRow(), NewRow()")
+res["a recipe you don't know: the scroll"] = E("Desc(Show(R7, 300))") == "-|-|-|recipe-you"
+res["...one only your alt doesn't know: the scroll greyed"] = E("Desc(Show(R8, 302))") == "-|-|-|recipe-alt"
+res["...another faction's recipe: nothing"] = E("Desc(Show(R9, 303))") == "-|-|-"
+L("SKILL = nil; Fire('TRADE_SKILL_SHOW'); RunTimers()")
+res["without the profession: your alt's missing one greyed, the one your alt knows unmarked"] = (E("Desc(Show(R10, 301))"), E("Desc(R7.moUpgrade)")) == ("-|-|-|recipe-alt", "-|-|-")
 for k, v in res.items():
     print(("ok   " if v else "FAIL ") + k)
 print("ERRORS:", sum(1 for v in res.values() if not v))

@@ -19,6 +19,10 @@ Unreleased:
   - A food above your level, or a drink, isn't kept as food. Off: they're sellable again.
 - [ ] **Keep your best drink**: on a mana user, your best drink's tooltip says "Keep N - your best drink" (or "Kept")
       and it isn't sold. On a warrior or rogue no drink is kept.
+- [ ] **Missing recipes in Dungeon Journal**: open a boss whose loot has a recipe of your profession you don't know: a
+      scroll at the bottom right of its icon; hovering says "A <profession> recipe you don't know yet". One you know
+      but an alt (whose profession window was opened once) doesn't: the scroll greyed, "Not known by <alt>". Learn
+      one: its scroll goes.
 - [ ] **Crafter's Journal's vendor items greyed out**: in Baganator's bags, an item with the vendor icon is grey with the
       junk coin, away from a vendor. A route material, your best food, or a never-sell item is not grey. Set Also sell
       ... to Off and `/reload`: they're no longer grey.

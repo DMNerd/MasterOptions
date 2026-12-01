@@ -8,6 +8,8 @@ MasterOptions_Module("CraftersJournal_Tooltip", { "CraftersJournal" }, function(
 --     and the account bank as Syndicator (Baganator's) last saw them - known away from the bank too
 --   * for what you carry, what its Inventory tab says to do with it: sell on the auction house (how many, net each),
 --     sell to a vendor, disenchant (worth more than selling), kept, or never sold
+--   * "A Tailoring recipe you don't know yet" (and whether your skill is high enough), "Not known by <alts>" - a
+--     recipe scroll, pattern or plans one of your characters with that profession is missing
 --   * "Disenchants into about 1g 20s" - its disenchant value at its last scan's prices, and the Enchanting skill
 --     it takes when you haven't got it
 -- Nothing is said in a fight.
@@ -71,6 +73,17 @@ local function Lines(itemID)
         local why = keep.Why(itemID) or "your plans"
         why = why:gsub("^your (%a+) route in Crafter's Journal", "your %1 route")
         out[#out + 1] = { ("%s%s needs %d %s"):format(why:sub(1, 1):upper(), why:sub(2), need, Have(itemID)), 1, 1, 1 }
+    end
+    -- a recipe one of your characters doesn't know yet
+    local recipe = S.CraftersJournalRecipe(itemID)
+    if recipe then
+        if recipe.you then
+            out[#out + 1] = recipe.learnNow and { ("A %s recipe you don't know yet"):format(recipe.prof), 0.25, 1, 0.25 }
+                or { ("A %s recipe you don't know yet - your skill is too low for it"):format(recipe.prof), 1, 0.5, 0.25 }
+        end
+        if #recipe.alts > 0 then
+            out[#out + 1] = { ("Not known by %s (%s)"):format(table.concat(recipe.alts, ", "), recipe.prof), 0.6, 0.8, 1 }
+        end
     end
     -- what to do with what you carry
     local bags = S.CraftersJournalBags()

@@ -391,6 +391,12 @@ CraftersJournal|literal|e.ahLater = n - onAH|Shared.lua (more for the auction ho
 CraftersJournal|literal|e.de, e.deCan, e.deRank = de, ES.Disenchant:CanDisenchant(de.skill)|Shared.lua (disenchant beats selling)
 CraftersJournal|function|function ES:OnScanComplete(scan, followed)|Shared.lua (its scan done: the verdicts again)
 CraftersJournal|function|function ES:OnScanComplete(scan, followed)|CraftersJournal_CheapDisenchants.lua (its scan read: scan.items[id].minUnit)
+CraftersJournal|function|function ES:IsRecipeKnown(spellID)|Shared.lua (CraftersJournalRecipe: a recipe you don't know yet)
+CraftersJournal|function|function ES:HasSpecialization(spec)|Shared.lua (CraftersJournalRecipe)
+CraftersJournal|function|function ES:ProfLabel(key)|Shared.lua (CraftersJournalRecipe)
+CraftersJournal|function|function ES:CharKey()|Shared.lua (CraftersJournalRecipe: you, not an alt, in db.known)
+CraftersJournal|literal|ES.db.known[char][profKey] = list|Shared.lua (CraftersJournalRecipe: what each character knows)
+CraftersJournal|literal|scroll = |Shared.lua (CraftersJournalRecipe: Data[prof].recipes[spell].scroll, the recipe item)
 CraftersJournal|function|function Shopping.Status()|CraftersJournal_Auctionator.lua (what's left: lists[].items[] { it = { itemID, source, max }, left })
 CraftersJournal|literal|s.items[#s.items + 1] = { it = it, bought = have[i], left = missing,|CraftersJournal_Auctionator.lua
 CraftersJournal|literal|ES.ahListButton = listButton|CraftersJournal_Auctionator.lua (the button beside it)

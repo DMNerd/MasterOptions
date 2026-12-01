@@ -16,6 +16,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   one is kept too, so a big stack of bread isn't left unprotected by a few steaks.
 - **Keep your best drink** (Vendor and bank, 20 by default): the same for drinks, by the mana they restore, only on a
   character that uses mana. A warrior or rogue keeps no drinks.
+- **Missing recipes marked in Dungeon Journal's loot.** A recipe you don't know yet gets a scroll at the bottom right
+  of its icon; greyed when only one of your other characters with that profession is missing it. Item tooltips say it
+  too: "A Tailoring recipe you don't know yet" (and when your skill is still too low), "Not known by <alt>". From
+  Crafter's Journal's recipe data; your alts' recipes as Crafter's Journal saved them when their profession window was
+  last opened.
 
 ### Changed
 

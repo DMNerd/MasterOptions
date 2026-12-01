@@ -111,6 +111,13 @@ check("can't disenchant it: sold, and what it would disenchant into with the ski
       ("Sell to a vendor: 1 for 300c" in t, "Disenchants into about 2500c - needs Enchanting 150" in t), (True, True))
 check("never sell", "Never sold" in E("Hover(6256)"), True)
 check("nothing to say: nothing added", E("Hover(9999)"), "")
+# recipe items: one of your characters doesn't know it yet
+from shared_lua import fake_cj_recipes; fake_cj_recipes(lua)
+check("a recipe you don't know, your skill high enough", E("Hover(300)"), "|cffd9a066Crafter's Journal|r | A Tailoring recipe you don't know yet")
+check("...your skill too low; your alt doesn't know it either",
+      E("Hover(301)"), "|cffd9a066Crafter's Journal|r | A Tailoring recipe you don't know yet - your skill is too low for it | Not known by Alt (Tailoring)")
+check("...one you know, your alt doesn't", E("Hover(302)"), "|cffd9a066Crafter's Journal|r | Not known by Alt (Tailoring)")
+check("...another faction's: nothing", E("Hover(303)"), "")
 L('function InCombatLockdown() return true end')
 check("in a fight: nothing added", E("Hover(2589)"), "")
 L('function InCombatLockdown() return false end; CraftersJournal.Inventory.List = function() error("boom") end; Fire("BAG_UPDATE_DELAYED")')

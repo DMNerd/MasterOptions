@@ -143,6 +143,33 @@ def fake_tooltip(lua):
     lua.execute(FAKE_TOOLTIP)
 
 
+# Crafter's Journal's recipe data, added to the test's CraftersJournal (made when missing): Tailoring, your skill
+# SKILL (nil: you haven't the profession); recipe items 300 (Red Linen Robe, trains at 25), 301 (trains at 200),
+# 302 (one you know); your alt "Alt" knows only the robe; 303 is a Horde recipe
+FAKE_CJ_RECIPES = r'''
+  CraftersJournal = CraftersJournal or {}
+  SKILL = 100
+  CraftersJournal.PROFESSIONS = { { key = "Tailoring" } }
+  CraftersJournal.Data = { Tailoring = { skillLine = 197, recipes = {
+    [2389] = { name = "Red Linen Robe", scroll = 300, train = 25 },
+    [2390] = { name = "Deep Robe", scroll = 301, train = 200 },
+    [2391] = { name = "Known Robe", scroll = 302, train = 10 },
+    [2392] = { name = "Horde Robe", scroll = 303, train = 10, faction = "Horde" } } } }
+  CraftersJournal.db = CraftersJournal.db or {}
+  CraftersJournal.db.known = { ["Me-1"] = { Tailoring = { 2391 } }, ["Alt-2"] = { Tailoring = { 2389 } } }
+  function CraftersJournal:IsRecipeKnown(s) return s == 2391 end
+  function CraftersJournal:HasSpecialization() return false end
+  function CraftersJournal:GetProfessionSkill() return SKILL end
+  function CraftersJournal:ProfLabel(k) return k end
+  function CraftersJournal:CharKey() return "Me-1" end
+  function UnitFactionGroup() return "Alliance" end
+'''
+
+
+def fake_cj_recipes(lua):
+    lua.execute(FAKE_CJ_RECIPES)
+
+
 def module_source(tested_path):
     return open(tested_path, encoding="utf-8").read()
 
