@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased:
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.24.0:
 
 - [ ] **Equipment set pieces, DeleteCheapestItem's own**: after `/reload`, /mo > Vendor and bank > DeleteCheapestItem hides
       equipment set items is On, and DeleteCheapestItem's own options show Hide equipment set items ticked. A set
@@ -19,8 +23,6 @@ Unreleased:
   - Spoken's windows have no bronze tint (at once, before the reload), and its small window is parchment.
   - The row says WoW. Switch to Dark: Spoken's small window turns dark at once.
 - [ ] **Modules in folders**: after `/reload`, /mo > Modules shows every module running as before, and no Lua errors.
-
-Released, not confirmed yet:
 
 2.23.0:
 
