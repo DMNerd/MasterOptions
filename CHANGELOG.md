@@ -18,6 +18,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Changed
 
+- **What shows the vendor icon is what gets sold.** Selling what Crafter's Journal says to vendor now follows its verdict
+  as the bag icon shows it. Before, it also held back items Crafter's Journal had no auction house price for, or flagged
+  as possibly worth more there, and items Auctionator priced above the vendor. Those got the vendor icon but were never
+  sold. Route materials, your best food, never-sell items and kept gear are still never sold.
 - **Selling what Crafter's Journal says to vendor is on by default (Goods).** At a vendor, GearMatic now sells with
   your junk what Crafter's Journal's Inventory sends to a vendor whole, unless you turned the row off (Vendor and bank >
   Also sell what Crafter's Journal says to vendor > Off). The same items as before are held back: route materials, what

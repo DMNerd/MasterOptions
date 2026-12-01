@@ -7,10 +7,11 @@ MasterOptions_Module("CraftersJournal_VendorSell", { "CraftersJournal", "GearMat
 --   * GearMatic sells them: they go on its "always sell" list for this visit only (GearMaticDB.moSell lists them,
 --     taken off again when the vendor closes), and its own sell pass sells them.
 --   * Only what Crafter's Journal sends to the vendor whole: every one you carry (GearMatic sells all of a marked
---     item). Never: what it keeps some of for a route, what it says to put on the auction house (now or later), what
---     it hasn't an auction house price for (it says vendor then, untested - an item nobody priced isn't sold for
---     you), what's on the never-sell list or GearMatic's, what your Crafter's Journal plans need (CraftersJournal_Keep:
---     its shopping lists too), greys (GearMatic sells those anyway).
+--     item) - what gets the vendor icon in the bags: Crafter's Journal's verdict is followed as it is (its auction house
+--     prices and market signals already weighed; since 2.25.0 no second guess by Auctionator's price or its "risky" and
+--     "no price" notes). Never: what it keeps some of for a route, what it says to put on the auction house (now or
+--     later), what's on the never-sell list or GearMatic's, what Master Options keeps (your Crafter's Journal plans,
+--     your best food), greys (GearMatic sells those anyway).
 --   * "Goods": no gear. "Goods and gear": gear too, but never Pawn or GearMatic upgrades, set or loadout pieces.
 --   * Nothing when GearMatic's Sell junk is off.
 -- /mo cjvendor says, item by item, what would be sold and why not.
@@ -50,36 +51,19 @@ local function GearStays(link, bag, slot, itemID)
     return S.GearMaticKeeps(link, bag, slot, itemID)
 end
 
--- Auctionator's price for an item (copper; nil: none) - what's worth more on the auction house isn't vendored, whatever
--- Crafter's Journal weighed (its own scan, its market signals)
-local function AuctionatorPrice(itemID)
-    local a = _G.Auctionator
-    local api = type(a) == "table" and type(a.API) == "table" and a.API.v1
-    local get = type(api) == "table" and api.GetAuctionPriceByItemID
-    if type(get) ~= "function" then return nil end
-    local ok, p = pcall(get, "Master Options", itemID)
-    return ok and type(p) == "number" and p > 0 and p or nil
-end
-
 -- one item of the bags (Crafter's Journal's entry e, a slot of it): sold? - and why not
 local function Sells(e, bag, slot, info)
     if not e then return false, "Crafter's Journal doesn't say to sell it" end
     if e.never then return false, "on the never-sell list" end
     if (info.quality or 1) <= 0 or info.hasNoValue then return false, "grey or no vendor price (GearMatic's junk)" end
     if (e.vendorN or 0) <= 0 then return false, "Crafter's Journal doesn't say vendor" end
-    if (e.keep or 0) > 0 then return false, "Crafter's Journal keeps some for a route" end
-    if (e.ahN or 0) > 0 or (e.ahLater or 0) > 0 then return false, "Crafter's Journal puts some on the auction house" end
-    if e.noAH then return false, "no auction house price in Crafter's Journal's scan (not compared)" end
-    if e.riskyAH then return false, "the auction house may pay more (Crafter's Journal: risky)" end
-    if e.vendorN < (e.count or 0) then return false, "not all of them go to the vendor" end
-    local auc = AuctionatorPrice(e.itemID)
-    if auc and auc > (e.vendorUnit or 0) then
-        return false, ("Auctionator prices it above the vendor (%s each)"):format(S.Money(auc))
-    end
-    local gdb = S.GearMaticDB()
-    if gdb and type(gdb.sellIgnore) == "table" and gdb.sellIgnore[e.itemID] then return false, "on GearMatic's never-sell list" end
     local kept = S.KeptForYou(e.itemID)
     if kept then return false, kept end
+    if (e.keep or 0) > 0 then return false, "Crafter's Journal keeps some for a route" end
+    if (e.ahN or 0) > 0 or (e.ahLater or 0) > 0 then return false, "Crafter's Journal puts some on the auction house" end
+    if e.vendorN < (e.count or 0) then return false, "not all of them go to the vendor" end
+    local gdb = S.GearMaticDB()
+    if gdb and type(gdb.sellIgnore) == "table" and gdb.sellIgnore[e.itemID] then return false, "on GearMatic's never-sell list" end
     local link = info.hyperlink
     if link and IsEquippable and IsEquippable(link) then
         if Mode() ~= "all" then return false, "gear (sell mode is Goods)" end

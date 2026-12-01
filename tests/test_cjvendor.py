@@ -1,6 +1,7 @@
 # CraftersJournal_VendorSell: at a vendor, what Crafter's Journal's Inventory sends to the vendor whole goes on
 # GearMatic's "always sell" list for that visit and into its sell pass - on by default (Goods); never what it keeps
-# some of, puts on the auction house, hasn't priced, nor anything protected; gear only in "Goods and gear", never kept
+# some of, puts on the auction house, nor anything protected - its verdict followed as the bag icon shows it (no
+# second guess by Auctionator's price or its "no price" note); gear only in "Goods and gear", never kept
 # gear; the marks taken off when the vendor closes; /mo cjvendor explains.
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # (run with -I: shared_lua beside this file)
@@ -18,13 +19,13 @@ cjv.execute(r'''
     { itemID = 2589, hyperlink = "item:2589", quality = 1, stackCount = 3 },   -- (a second stack of it)
     { itemID = 2321, hyperlink = "item:2321", quality = 1, stackCount = 8 },   -- thread: keep some for a route
     { itemID = 2592, hyperlink = "item:2592", quality = 1, stackCount = 4 },   -- wool: auction house
-    { itemID = 4306, hyperlink = "item:4306", quality = 1, stackCount = 2 },   -- silk: no auction price (untested)
+    { itemID = 4306, hyperlink = "item:4306", quality = 1, stackCount = 2 },   -- silk: no auction price (Crafter's Journal says vendor all the same)
     { itemID = 3300, hyperlink = "item:3300", quality = 0, stackCount = 1 },   -- a grey
     { itemID = 765,  hyperlink = "item:765",  quality = 1, stackCount = 6 },   -- herb: GearMatic's never-sell
     { itemID = 2488, hyperlink = "item:2488", quality = 2, stackCount = 1 },   -- a sword (gear)
     { itemID = 2961, hyperlink = "item:2961", quality = 2, stackCount = 1 },   -- boots (gear, kept: an upgrade)
     { itemID = 2996, hyperlink = "item:2996", quality = 1, stackCount = 2 },   -- bolt: a shopping list needs it
-    { itemID = 4234, hyperlink = "item:4234", quality = 1, stackCount = 3 },   -- leather: Auctionator pays more
+    { itemID = 4234, hyperlink = "item:4234", quality = 1, stackCount = 3 },   -- leather: Auctionator pays more (Crafter's Journal says vendor)
   }
   GEAR = { [2488] = true, [2961] = true }
   C_Container = {
@@ -63,20 +64,20 @@ E, L = cjv.eval, cjv.execute
 L('MasterOptionsDB.cjVendorSell = "off"; Fire("MERCHANT_SHOW")')
 check("Off (your choice): nothing marked, no sell pass", (E("Marked()"), E("PASSES")), ("9999", 0))
 L('Fire("MERCHANT_CLOSED"); MasterOptionsDB.cjVendorSell = nil; Fire("MERCHANT_SHOW")')
-check("Goods, the default (nothing chosen): only what goes to the vendor whole - linen (both stacks; Auctionator pays less); not kept-some, auction, unpriced, grey, never-sell, gear, needed, nor what Auctionator prices above the vendor",
-      E("Marked()"), "2589,9999")
-check("...GearMatic's sell pass run, the stacks in its queue", (E("PASSES"), E("Queued()")), (1, "2589@1,2589@2"))
+check("Goods, the default (nothing chosen): what goes to the vendor whole - linen (both stacks), the unpriced silk, the leather Auctionator prices higher; not kept-some, auction, grey, never-sell, gear, needed",
+      E("Marked()"), "2589,4234,4306,9999")
+check("...GearMatic's sell pass run, the stacks in its queue", (E("PASSES"), E("Queued()")), (1, "2589@1,2589@2,4306@5,4234@11"))
 L('Fire("MERCHANT_CLOSED")')
 check("vendor closed: our marks off again, yours kept", E("Marked()"), "9999")
 L('MasterOptionsDB.cjVendorSell = "all"; QUEUE = {}; Fire("MERCHANT_SHOW")')
-check("Goods and gear: the sword too, not the kept boots", E("Marked()"), "2488,2589,9999")
+check("Goods and gear: the sword too, not the kept boots", E("Marked()"), "2488,2589,4234,4306,9999")
 L('Fire("MERCHANT_CLOSED"); GearMatic.db.profile.autoSellJunk = false; PASSES = 0; Fire("MERCHANT_SHOW")')
 check("GearMatic's Sell junk off: nothing sold", (E("Marked()"), E("PASSES")), ("9999", 0))
 L('GearMatic.db.profile.autoSellJunk = true; Fire("MERCHANT_CLOSED"); OUT = {}; MasterOptions_CraftersJournalVendorSell.Explain()')
 explain = "\n".join(E("table.concat(OUT, '\\n')").split("\n"))
 check("/mo cjvendor: each item, sold or why not",
-      ("item:2589 x8 - |cff40ff40sold" in explain, "keeps some for a route" in explain, "no auction house price" in explain,
-       "GearMatic's never-sell" in explain, "kept gear - Pawn: an upgrade" in explain, "plans need it" in explain, "Auctionator prices it above the vendor" in explain),
+      ("item:2589 x8 - |cff40ff40sold" in explain, "keeps some for a route" in explain, "item:4306 x2 - |cff40ff40sold" in explain,
+       "GearMatic's never-sell" in explain, "kept gear - Pawn: an upgrade" in explain, "plans need it" in explain, "Auctionator" not in explain),
       (True, True, True, True, True, True, True))
 L('GearMaticDB.moSell = { [2589] = true }; GearMaticDB.sellMark[2589] = true; Fire("PLAYER_LOGIN")')
 check("a visit cut short (a disconnect): its marks off at the next login", E("Marked()"), "9999")
