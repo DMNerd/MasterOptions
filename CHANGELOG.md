@@ -7,6 +7,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [2.25.0] - 2026-12-01
+
 ### Added
 
 - **Keep your best food** (new module KeepFood; Vendor and bank, 20 by default; Off, 5, 10, 20, 40 or 60). Your best
@@ -881,7 +883,8 @@ Not released on its own: part of 2.6.0.
   them work together (until now separate `MasterOptions_<Addon>_<Addon>` addons). Each module runs only when the
   addons it works with are loaded.
 
-[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.24.0...HEAD
+[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.25.0...HEAD
+[2.25.0]: https://github.com/DMNerd/MasterOptions/compare/v2.24.0...v2.25.0
 [2.24.0]: https://github.com/DMNerd/MasterOptions/compare/v2.23.0...v2.24.0
 [2.23.0]: https://github.com/DMNerd/MasterOptions/compare/v2.22.0...v2.23.0
 [2.22.0]: https://github.com/DMNerd/MasterOptions/compare/v2.21.0...v2.22.0

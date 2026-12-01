@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased:
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.25.0:
 
 - [ ] **Keep your best food**: /mo > Vendor and bank > Keep your best food shows 20. With a few of a good food and a
       big stack of a worse one in your bags:
@@ -29,8 +33,6 @@ Unreleased:
 - [ ] **Vendor selling on by default**: without touching the row, /mo > Vendor and bank > Also sell what Crafter's Journal
       says to vendor shows Goods. At a vendor, an item with Crafter's Journal's vendor icon is sold with your junk;
       `/mo cjvendor` says why any isn't. Set it to Off: nothing of Crafter's Journal's is sold at the next visit.
-
-Released, not confirmed yet:
 
 2.24.0:
 
