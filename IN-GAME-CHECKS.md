@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased: nothing yet.
+Unreleased:
+
+- [ ] **Vendor selling on by default**: without touching the row, /mo > Vendor and bank > Also sell what Crafter's Journal
+      says to vendor shows Goods. At a vendor, an item with Crafter's Journal's vendor icon is sold with your junk;
+      `/mo cjvendor` says why any isn't. Set it to Off: nothing of Crafter's Journal's is sold at the next visit.
 
 Released, not confirmed yet:
 

@@ -140,16 +140,16 @@ local OPTIONS = {
     },
     {
         -- (MasterOptionsDB.cjVendorSell; Modules\CraftersJournal\CraftersJournal_VendorSell.lua)
-        kind = "choice", label = "Also sell what Crafter's Journal says to vendor", rec = "Off", since = 46,
+        kind = "choice", label = "Also sell what Crafter's Journal says to vendor", rec = "Goods", since = 46,
         needs = "MasterOptions_CraftersJournal_VendorSell", choices = { "Goods", "Goods and gear", "Off" },
         tip = "At a vendor, what Crafter's Journal's Inventory tab says to sell to a vendor is sold by GearMatic with your junk (on its \"always sell\" list for that visit only). Only items it sends to the vendor whole: never what it keeps some of for a route, puts on the auction house (now or later), or hasn't an auction house price for, nor what Auctionator prices above the vendor; never the never-sell list, GearMatic's, or what your Crafter's Journal plans need. Goods: materials, potions, food and other non-gear. Goods and gear: gear too, but never Pawn or GearMatic upgrades, set or loadout pieces. Nothing is sold while GearMatic's Sell junk is off. /mo cjvendor says what would be sold, and why not.",
         get = function()
             local m = MasterOptionsDB and MasterOptionsDB.cjVendorSell
-            return (m == "all" and "Goods and gear") or (m == "goods" and "Goods") or "Off"
+            return (m == "all" and "Goods and gear") or (m == "off" and "Off") or "Goods" -- (nothing chosen: Goods)
         end,
         set = function(v)
             MasterOptionsDB = MasterOptionsDB or {}
-            MasterOptionsDB.cjVendorSell = (v == "Goods and gear" and "all") or (v == "Goods" and "goods") or nil
+            MasterOptionsDB.cjVendorSell = (v == "Goods and gear" and "all") or (v == "Off" and "off") or "goods"
         end,
     },
 

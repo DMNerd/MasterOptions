@@ -7,6 +7,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Changed
+
+- **Selling what Crafter's Journal says to vendor is on by default (Goods).** At a vendor, GearMatic now sells with
+  your junk what Crafter's Journal's Inventory sends to a vendor whole, unless you turned the row off (Vendor and bank >
+  Also sell what Crafter's Journal says to vendor > Off). The same items as before are held back: route materials, what
+  goes to the auction house or Auctionator prices higher, never-sell items, and gear (only with Goods and gear).
+
 ## [2.24.0] - 2026-12-01
 
 ### Changed

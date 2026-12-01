@@ -1,5 +1,5 @@
 # CraftersJournal_VendorSell: at a vendor, what Crafter's Journal's Inventory sends to the vendor whole goes on
-# GearMatic's "always sell" list for that visit and into its sell pass - opt-in (Off by default); never what it keeps
+# GearMatic's "always sell" list for that visit and into its sell pass - on by default (Goods); never what it keeps
 # some of, puts on the auction house, hasn't priced, nor anything protected; gear only in "Goods and gear", never kept
 # gear; the marks taken off when the vendor closes; /mo cjvendor explains.
 import sys, os
@@ -60,10 +60,10 @@ cjv.execute(r'''
 cjv.eval("function(s) local f, e = load(s, '=cjvendor'); if not f then error(e) end; return f end")(module_source(sys.argv[1]))("MasterOptions_CraftersJournal_VendorSell")
 E, L = cjv.eval, cjv.execute
 
-L('Fire("MERCHANT_SHOW")')
-check("Off by default: nothing marked, no sell pass", (E("Marked()"), E("PASSES")), ("9999", 0))
-L('MasterOptionsDB.cjVendorSell = "goods"; Fire("MERCHANT_SHOW")')
-check("Goods: only what goes to the vendor whole - linen (both stacks; Auctionator pays less); not kept-some, auction, unpriced, grey, never-sell, gear, needed, nor what Auctionator prices above the vendor",
+L('MasterOptionsDB.cjVendorSell = "off"; Fire("MERCHANT_SHOW")')
+check("Off (your choice): nothing marked, no sell pass", (E("Marked()"), E("PASSES")), ("9999", 0))
+L('Fire("MERCHANT_CLOSED"); MasterOptionsDB.cjVendorSell = nil; Fire("MERCHANT_SHOW")')
+check("Goods, the default (nothing chosen): only what goes to the vendor whole - linen (both stacks; Auctionator pays less); not kept-some, auction, unpriced, grey, never-sell, gear, needed, nor what Auctionator prices above the vendor",
       E("Marked()"), "2589,9999")
 check("...GearMatic's sell pass run, the stacks in its queue", (E("PASSES"), E("Queued()")), (1, "2589@1,2589@2"))
 L('Fire("MERCHANT_CLOSED")')

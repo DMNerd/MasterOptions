@@ -2,7 +2,7 @@
 MasterOptions_Module("CraftersJournal_VendorSell", { "CraftersJournal", "GearMatic" }, function(ADDON)
 
 -- What Crafter's Journal's Inventory tab says to sell to a vendor, sold at the vendor by GearMatic's junk selling -
--- opt-in (Vendor and bank > Also sell what Crafter's Journal says to vendor: Off by default). Crafter's Journal sells
+-- on by default since 2.25.0 (Vendor and bank > Also sell what Crafter's Journal says to vendor: Goods). Crafter's Journal sells
 -- only when you click; GearMatic sells at every vendor.
 --   * GearMatic sells them: they go on its "always sell" list for this visit only (GearMaticDB.moSell lists them,
 --     taken off again when the vendor closes), and its own sell pass sells them.
@@ -15,7 +15,7 @@ MasterOptions_Module("CraftersJournal_VendorSell", { "CraftersJournal", "GearMat
 --   * Nothing when GearMatic's Sell junk is off.
 -- /mo cjvendor says, item by item, what would be sold and why not.
 --
--- MasterOptionsDB.cjVendorSell: "off" (the default) | "goods" | "all"
+-- MasterOptionsDB.cjVendorSell: nil or "goods" (the default) | "all" | "off"
 
 local S = MasterOptions_Shared
 local _, Check = S.ErrorReporters(ADDON) -- (caught errors to /mo > Problems)
@@ -26,7 +26,8 @@ local LAST_BAG = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
 
 local function Mode()
     local m = MasterOptionsDB and MasterOptionsDB.cjVendorSell
-    return (m == "goods" or m == "all") and m or "off"
+    if m == "off" or m == "all" then return m end
+    return "goods"
 end
 
 -- GearMatic sells junk (Master Options' "Sell junk automatically": GearMatic)
