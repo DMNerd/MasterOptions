@@ -13,8 +13,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   food isn't sold at a vendor (GearMatic, or Crafter's Journal's vendor selling) or offered for deletion
   (DeleteCheapestItem), and shows as kept in Crafter's Journal's bag icons and tooltip. The best food you can eat at your
   level (the most health) is kept first until the number is covered. A worse food you carry more of than of every better
-  one is kept too, so a big stack of bread isn't left unprotected by a few steaks. Drinks that restore only mana
-  aren't counted.
+  one is kept too, so a big stack of bread isn't left unprotected by a few steaks.
+- **Keep your best drink** (Vendor and bank, 20 by default): the same for drinks, by the mana they restore, only on a
+  character that uses mana. A warrior or rogue keeps no drinks.
 
 ### Changed
 

@@ -40,7 +40,7 @@ read_globals = {
     "GetNumQuestChoices", "GetNumSkillLines", "GetProfessionInfo", "GetProfessions", "GetQuestItemInfo",
     "GetQuestItemLink", "GetRealmName", "GetSkillLineInfo", "GetSpellInfo", "GetTime", "IsShiftKeyDown", "strsplit", "ChatEdit_GetActiveWindow", "ChatFrameMixin","IsAltKeyDown", "IsControlKeyDown", "EnumerateFrames","GetTrackingTexture",
     "HideUIPanel", "InCombatLockdown", "IsAddOnLoadOnDemand", "IsAddOnLoaded", "IsEquippableItem", "IsInInstance",
-    "IsModifierKeyDown", "IsResting", "ReloadUI", "UnitClass", "UnitFactionGroup", "UnitLevel", "UnitGUID", "UnitName", "UseContainerItem",
+    "IsModifierKeyDown", "IsResting", "ReloadUI", "UnitClass", "UnitFactionGroup", "UnitLevel", "UnitPowerMax", "UnitGUID", "UnitName", "UseContainerItem",
     "GameTooltip_Hide", "QuestInfoItem_OnClick", "QuestInfo_GetRewardButton",
     "GetCursorInfo", "ERR_CHAT_PLAYER_NOT_FOUND_S", "ChatFrame_AddMessageEventFilter", "C_ChatInfo", "SendChatMessage", "ClearCursor", "CursorHasItem", "GetInventoryItemLink", "C_AuctionHouse", "GetMoneyString", "GetItemCount", "GetItemIcon", "ChatEdit_InsertLink", "ChatFrameUtil",
     "CreateSettingsButtonInitializer", "CreateSettingsListSectionHeaderInitializer",

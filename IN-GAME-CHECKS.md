@@ -16,7 +16,9 @@ Unreleased:
     the bags.
   - At a vendor neither is sold, and `/mo cjvendor` says "your best food (keep 20)".
   - DeleteCheapestItem doesn't offer them.
-  - A food above your level, or a drink, isn't kept. Off: they're sellable again.
+  - A food above your level, or a drink, isn't kept as food. Off: they're sellable again.
+- [ ] **Keep your best drink**: on a mana user, your best drink's tooltip says "Keep N - your best drink" (or "Kept")
+      and it isn't sold. On a warrior or rogue no drink is kept.
 - [ ] **Crafter's Journal's vendor items greyed out**: in Baganator's bags, an item with the vendor icon is grey with the
       junk coin, away from a vendor. A route material, your best food, or a never-sell item is not grey. Set Also sell
       ... to Off and `/reload`: they're no longer grey.

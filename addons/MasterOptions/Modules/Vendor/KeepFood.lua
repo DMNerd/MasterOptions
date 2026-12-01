@@ -1,30 +1,41 @@
 -- Master Options module: runs always (no other addon needed).
 MasterOptions_Module("KeepFood", {}, function(ADDON)
 
--- Your best food is kept: not sold at a vendor (GearMatic's selling, with GearMatic_SellGuard; what Crafter's Journal
--- says to vendor, CraftersJournal_VendorSell), not offered for deletion (DeleteCheapestItem_Protect), and kept in
--- Crafter's Journal's verdicts (the tick in the bags). Vendor and bank > Keep your best food: how many (Off, 5 ... 60).
+-- Your best food - and, for a character that uses mana, your best drink - is kept: not sold at a vendor (GearMatic's
+-- selling, with GearMatic_SellGuard; what Crafter's Journal says to vendor, CraftersJournal_VendorSell), not offered for
+-- deletion (DeleteCheapestItem_Protect), and kept in Crafter's Journal's verdicts (the tick in the bags).
+-- Vendor and bank > Keep your best food / Keep your best drink: how many (Off, 5 ... 60).
 --
--- Which food (what you carry and can eat at your level - drinks that restore no health aren't food):
+-- Which food (what you carry and can eat at your level; one that restores mana only is a drink, not food):
 --   * the best first - the most health it restores (its tooltip's "Restores N health"; where that can't be read, the
 --     higher required level) - kept until the number you set is covered: 5 of the best and 15 of the next, for 20
 --   * a worse food you carry more of than of every better one is kept too (up to the number): 5 of the best don't
 --     leave 40 of a slightly worse one unprotected
+-- Drinks the same, by the mana they restore - only when the character uses mana (a warrior or rogue keeps none).
+-- One that restores both counts as both: the larger of the two numbers is kept.
 -- Selling and deleting go by item, not by stack: a food that's kept is kept whole.
 --
--- MasterOptionsDB.keepFood: how many to keep (nil: 20, the default; 0: off)
+-- MasterOptionsDB.keepFood / keepDrink: how many to keep (nil: 20, the default; 0: off)
 
 local _, Check = MasterOptions_Shared.ErrorReporters(ADDON)
 local DEFAULT = 20
 local FOOD_CLASS, FOOD_SUBCLASS = 0, 5 -- (Consumable, Food & Drink)
+local MANA = 0 -- (Enum.PowerType.Mana)
+local MANA_CLASSES = { MAGE = true, PRIEST = true, WARLOCK = true, DRUID = true, PALADIN = true, SHAMAN = true, HUNTER = true }
 local numSlots = C_Container.GetContainerNumSlots
 local slotInfo = C_Container.GetContainerItemInfo
 local LAST_BAG = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
 
-local function Amount()
-    local n = MasterOptionsDB and MasterOptionsDB.keepFood
+local function Amount(key)
+    local n = MasterOptionsDB and MasterOptionsDB[key or "keepFood"]
     if n == nil then return DEFAULT end
     return math.max(0, math.floor(tonumber(n) or 0))
+end
+
+-- the character uses mana (its class does, or it has a mana bar - a druid in a form still counts)
+local function UsesMana()
+    if UnitClass and MANA_CLASSES[select(2, UnitClass("player")) or ""] then return true end
+    return UnitPowerMax and (tonumber(UnitPowerMax("player", MANA)) or 0) > 0 or false
 end
 
 local function Instant(id)
@@ -40,26 +51,30 @@ local function MinLevel(id)
     return tonumber(lvl) or 0
 end
 
--- the health it restores (nil: its tooltip couldn't be read; 0: it restores none - a drink)
-local healthCache = {}
-local function Health(id)
-    if healthCache[id] ~= nil then return healthCache[id] or nil end
+local function Number(s) return s and tonumber((s:gsub("[,%.]", ""))) end
+
+-- the health and mana it restores (nil, nil: its tooltip couldn't be read)
+local restoresCache = {}
+local function Restores(id)
+    local c = restoresCache[id]
+    if c then return c[1], c[2] end
     local ti = _G.C_TooltipInfo
     local tt = ti and ti.GetItemByID
     if not tt then return nil end
     local ok, data = pcall(tt, id)
     if not ok or type(data) ~= "table" or type(data.lines) ~= "table" or #data.lines == 0 then return nil end
-    local best = 0
+    local hp, mana = 0, 0
     for _, line in ipairs(data.lines) do
         local text = type(line) == "table" and line.leftText
         if type(text) == "string" then
-            local n = text:match("[Rr]estores ([%d,%.]+) health")
-            n = n and tonumber((n:gsub("[,%.]", "")))
-            if n and n > best then best = n end
+            local h = Number(text:match("[Rr]estores ([%d,%.]+) health"))
+            local m = Number(text:match("[Rr]estores.-([%d,%.]+) mana"))
+            if h and h > hp then hp = h end
+            if m and m > mana then mana = m end
         end
     end
-    healthCache[id] = best
-    return best
+    restoresCache[id] = { hp, mana }
+    return hp, mana
 end
 
 -- what you carry: { [itemID] = count }
@@ -75,50 +90,60 @@ local function Carried()
     return out
 end
 
--- every food you carry and can eat, best first: { id, count, health, level }
-local function Foods()
+-- every food and every drink you carry and can use, best first: { id, count, value, level }
+local function Lists()
     local level = UnitLevel and UnitLevel("player") or 0
-    local list = {}
+    local foods, drinks = {}, {}
     for id, count in pairs(Carried()) do
         local classID, subclassID = Instant(id)
-        if classID == FOOD_CLASS and subclassID == FOOD_SUBCLASS then
-            local lvl = MinLevel(id)
-            local hp = Health(id)
-            if lvl <= level and hp ~= 0 then -- (0: a drink; nil: unread - counted as food, ranked by level)
-                list[#list + 1] = { id = id, count = count, health = hp or 0, level = lvl }
+        local lvl = (classID == FOOD_CLASS and subclassID == FOOD_SUBCLASS) and MinLevel(id)
+        if lvl and lvl <= level then
+            local hp, mana = Restores(id)
+            if hp ~= 0 then -- (0: mana only, a drink; nil: unread - counted as food, ranked by level)
+                foods[#foods + 1] = { id = id, count = count, value = hp or 0, level = lvl }
             end
+            if mana and mana > 0 then drinks[#drinks + 1] = { id = id, count = count, value = mana, level = lvl } end
         end
     end
-    table.sort(list, function(a, b)
-        if a.health ~= b.health then return a.health > b.health end
+    local function Better(a, b)
+        if a.value ~= b.value then return a.value > b.value end
         if a.level ~= b.level then return a.level > b.level end
         if a.count ~= b.count then return a.count > b.count end
         return a.id < b.id
-    end)
-    return list
+    end
+    table.sort(foods, Better)
+    table.sort(drinks, Better)
+    return foods, drinks
 end
 
--- how many of each food to keep: { [itemID] = n }
-local need, at = {}, nil
-local function Refresh()
-    need, at = {}, GetTime and GetTime() or 0
-    local n = Amount()
+-- how many of each to keep: the best first until n are covered, and one you carry more of than of every better one
+local function Pick(list, n, into, kind, kinds)
     if n <= 0 then return end
-    local left, most = n, 0 -- (most: the largest count among the better foods)
-    for _, f in ipairs(Foods()) do
+    local left, most = n, 0 -- (most: the largest count among the better ones)
+    for _, f in ipairs(list) do
         local k = 0
         if left > 0 then k = math.min(f.count, left); left = left - k end
-        if f.count > most then k = math.max(k, math.min(f.count, n)) end -- (more of it than of any better food)
+        if f.count > most then k = math.max(k, math.min(f.count, n)) end -- (more of it than of any better one)
         most = math.max(most, f.count)
-        if k > 0 then need[f.id] = k end
+        if k > (into[f.id] or 0) then into[f.id], kinds[f.id] = k, kind end
     end
 end
 
+-- { [itemID] = n } and what each is kept as ("food" | "drink")
+local need, kindOf, at = {}, {}, nil
+local function Refresh()
+    need, kindOf, at = {}, {}, GetTime and GetTime() or 0
+    local foods, drinks = Lists()
+    Pick(foods, Amount("keepFood"), need, "food", kindOf)
+    if UsesMana() then Pick(drinks, Amount("keepDrink"), need, "drink", kindOf) end
+end
+
 local function Fresh()
-    if at == nil then Check("finding your best food", pcall(Refresh)) end
+    if at == nil then Check("finding your best food and drink", pcall(Refresh)) end
 end
 
 local function Need(itemID) Fresh(); return need[tonumber(itemID) or 0] or 0 end
+local function Kind(itemID) if Need(itemID) > 0 then return kindOf[tonumber(itemID) or 0] end end
 
 local f = CreateFrame("Frame")
 f:RegisterEvent("BAG_UPDATE_DELAYED")
@@ -129,8 +154,13 @@ f:SetScript("OnEvent", function() at = nil end) -- (worked out again when next a
 MasterOptions_KeepFood = {
     IsNeeded = function(itemID) return Need(itemID) > 0 end,
     Need = Need,
-    Why = function(itemID) if Need(itemID) > 0 then return ("your best food (keep %d)"):format(Amount()) end end,
+    Kind = Kind,
+    Why = function(itemID)
+        local kind = Kind(itemID)
+        if kind then return ("your best %s (keep %d)"):format(kind, Amount(kind == "drink" and "keepDrink" or "keepFood")) end
+    end,
     Amount = Amount,
+    UsesMana = UsesMana,
     Refresh = function() at = nil end,
 }
 end)

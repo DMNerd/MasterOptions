@@ -57,6 +57,15 @@ check("the reason given", E("MasterOptions_KeepFood.Why(4599)"), "your best food
 check("...and by Master Options' shared keep check (sell guard, deletion, vendor selling)",
       E("MasterOptions_Shared.KeptForYou(4541)"), "your best food (keep 20)")
 check("...not for what isn't kept", E("MasterOptions_Shared.KeptForYou(2589)"), None)
+# drinks: only for a character that uses mana
+check("no mana (a warrior): no drink kept", E("MasterOptions_KeepFood.Need(1179)"), 0)
+L('UnitClass = function() return "Mage", "MAGE" end; MasterOptions_KeepFood.Refresh()')
+check("a mage: the milk kept as your best drink (20 of 20); the food as before",
+      (needs(), E("MasterOptions_KeepFood.Why(1179)"), E("MasterOptions_KeepFood.Why(4599)")),
+      ("8952=0 4599=5 3771=8 4541=20 1179=20 2589=0", "your best drink (keep 20)", "your best food (keep 20)"))
+L('MasterOptionsDB.keepDrink = 0; MasterOptions_KeepFood.Refresh()')
+check("Keep your best drink Off: the milk not kept", E("MasterOptions_KeepFood.Need(1179)"), 0)
+L('MasterOptionsDB.keepDrink = nil; UnitClass = function() return "Warrior", "WARRIOR" end; UnitPowerMax = function() return 0 end; MasterOptions_KeepFood.Refresh()')
 # Crafter's Journal says to vendor all the bread: Master Options keeps 20 of it, the other 20 can still go
 L('''
   CraftersJournal = { db = {}, Inventory = { List = function()

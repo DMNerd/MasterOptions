@@ -142,7 +142,7 @@ local OPTIONS = {
         -- (MasterOptionsDB.keepFood: how many; nil = 20; Modules\Vendor\KeepFood.lua)
         kind = "choice", label = "Keep your best food", rec = "20", since = 48,
         needs = "MasterOptions_KeepFood", choices = { "Off", "5", "10", "20", "40", "60" },
-        tip = "How much food is kept from selling and deleting: GearMatic doesn't sell it at a vendor, Crafter's Journal's \"sell to a vendor\" doesn't take it, DeleteCheapestItem doesn't offer it, and it shows as kept in Crafter's Journal's bag icons and tooltips. Your best food first (the most health it restores, food you can eat at your level) until this many are covered; a worse food you carry more of than of every better one is kept too. A food that's kept is kept whole: selling and deleting go by item. Drinks that restore only mana aren't counted.",
+        tip = "How much food is kept from selling and deleting: GearMatic doesn't sell it at a vendor, Crafter's Journal's \"sell to a vendor\" doesn't take it, DeleteCheapestItem doesn't offer it, and it shows as kept in Crafter's Journal's bag icons and tooltips. Your best food first (the most health it restores, food you can eat at your level) until this many are covered; a worse food you carry more of than of every better one is kept too. A food that's kept is kept whole: selling and deleting go by item. Drinks that restore only mana aren't counted here (Keep your best drink).",
         get = function()
             local n = MasterOptionsDB and MasterOptionsDB.keepFood
             if n == nil then return "20" end
@@ -151,6 +151,22 @@ local OPTIONS = {
         set = function(v)
             MasterOptionsDB = MasterOptionsDB or {}
             MasterOptionsDB.keepFood = (v == "Off") and 0 or (tonumber(v) or 20)
+            if _G.MasterOptions_KeepFood then MasterOptions_KeepFood.Refresh() end
+        end,
+    },
+    {
+        -- (MasterOptionsDB.keepDrink: how many; nil = 20; Modules\Vendor\KeepFood.lua)
+        kind = "choice", label = "Keep your best drink", rec = "20", since = 49,
+        needs = "MasterOptions_KeepFood", choices = { "Off", "5", "10", "20", "40", "60" },
+        tip = "For a character that uses mana (a warrior or rogue keeps none): how many drinks are kept from selling and deleting, as for your best food. Your best drink first (the most mana it restores, drinks you can use at your level) until this many are covered; a worse drink you carry more of than of every better one is kept too.",
+        get = function()
+            local n = MasterOptionsDB and MasterOptionsDB.keepDrink
+            if n == nil then return "20" end
+            return (tonumber(n) or 0) <= 0 and "Off" or tostring(n)
+        end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB.keepDrink = (v == "Off") and 0 or (tonumber(v) or 20)
             if _G.MasterOptions_KeepFood then MasterOptions_KeepFood.Refresh() end
         end,
     },
@@ -798,7 +814,7 @@ local MODULES = {
     { header = "Modules: selling (on / off after a reload)" },
     { "NeverSell", "One never-sell list for every addon", {}, since = 24,
       tip = "One never-sell list, kept the same in GearMatic (never auto-sold), Crafter's Journal (never offered for selling) and DeleteCheapestItem (never offered for deletion): add or remove an item in any of them, or with /mo never <item>, and it changes in all. /mo never lists it." },
-    { "KeepFood", "Your best food is kept from selling and deleting", {}, since = 48,
+    { "KeepFood", "Your best food (and drink, if you use mana) is kept from selling and deleting", {}, since = 48,
       tip = "Your best food (how much: Vendor and bank > Keep your best food) isn't sold by GearMatic (with GearMatic_SellGuard) or by Crafter's Journal's vendor selling, isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and shows as kept in Crafter's Journal's bag icons and tooltips. A worse food you carry more of than of every better one is kept too." },
     { "CraftersJournal_Keep", "Materials your Crafter's Journal plans need are kept", { "CraftersJournal" }, since = 45,
       tip = "What the routes you started in Crafter's Journal and your shopping lists there still need isn't sold by GearMatic (with GearMatic_SellGuard), isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and gets a cog in Dungeon Journal's loot. Crafter's Journal's own Inventory already keeps them from its sell list." },
