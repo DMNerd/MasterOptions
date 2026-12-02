@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased:
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.26.0:
 
 - [ ] **Missing-recipe scroll in bags**: after `/reload`, /mo > Bags > Missing-recipe scroll in bags is on. A recipe
       you don't know has a scroll in the bottom-right corner of its slot; one only an alt is missing has it greyed.
@@ -23,8 +27,6 @@ Unreleased:
       Pawn or GearMatic upgrade as skipped; selling skips it with "kept by Master Options: ...". Shift-click an item
       to blacklist it: after a few seconds it's on /mo never (and GearMatic's list); take it off with /mo never remove:
       gone from its blacklist too. /mo > Vendor and bank > Sell junk automatically says GearMatic.
-
-Released, not confirmed yet:
 
 2.25.0:
 
