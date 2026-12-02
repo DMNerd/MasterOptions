@@ -7,7 +7,9 @@
 # DeleteCheapestItem 1.12.0, BetterBlizzFrames 2.2.4b, BetterBlizzPlates 2.2.6c; later 2026-11-29: DeleteCheapestItem 1.13.0, Chattynator 242; 2026-11-30:
 # CraftersJournal 0.73.1, DeleteCheapestItem 1.13.1, ForeverDungeonJournal 2.1.9, Chattynator 243, CheapUpgrades 0.18.15,
 # OpenMap 0.8.15, ShortestPathForever 1.51.4; 2026-12-01: Auctionator 358, Baganator 871, Syndicator 294, Chattynator 244,
-# CraftersJournal 0.74.0, DeleteCheapestItem 1.14.0, GearMatic 6.12.0, CheapUpgrades 0.18.16.
+# CraftersJournal 0.74.0, DeleteCheapestItem 1.14.0, GearMatic 6.12.0, CheapUpgrades 0.18.16; 2026-12-02: GearMatic 6.13.0,
+# CheapUpgrades 0.18.18, ForeverDungeonJournal 3.0.0, Questie 12.17.1, QuestieDB 1.1.9, ShortestPathForever 1.51.5, Sparkles 0.6.1-beta,
+# DialogKey_Numy 1.2.63, BetterBlizzFrames 2.2.4c, BetterBlizzPlates 2.2.6d.
 
 
 # --- OpenMap_Tweaks (1.5.5)
@@ -15,7 +17,7 @@ OpenMap_Tweaks|global|OpenMapTweaksDB|MasterOptions.lua
 OpenMap_Tweaks|config-key|gatherMinimap|MasterOptions.lua
 OpenMap_Tweaks|function|OPENMAPTWEAKS|MasterOptions.lua (/omt gather)
 
-# --- CheapUpgrades (0.18.16)
+# --- CheapUpgrades (0.18.18)
 CheapUpgrades|global|CheapUpgradesDB|MasterOptions.lua, CheapUpgrades_Baganator.lua
 CheapUpgrades|config-key|tooltipPrice|MasterOptions.lua
 CheapUpgrades|config-key|tooltipUpgrades|MasterOptions.lua
@@ -68,7 +70,7 @@ Syndicator|function|function Syndicator.API.GetCurrentCharacter()|CraftersJourna
 Syndicator|literal|bank = byKey.bank or 0,|CraftersJournal_Tooltip.lua (a character's bank count)
 Syndicator|literal|warband = { 0 },|CraftersJournal_Tooltip.lua (the account bank)
 
-# --- GearMatic (6.12.0)
+# --- GearMatic (6.13.0)
 GearMatic|global|GearMaticDB|MasterOptions.lua, modules
 GearMatic|config-key|autoSellJunk|MasterOptions.lua
 GearMatic|config-key|autoRepair|MasterOptions.lua
@@ -103,7 +105,7 @@ GearMatic|config-value|pawnScale.Hidden|MasterOptions.lua (Pawn scales)
 GearMatic|config-value|"gearmatic_upgrade_corner"|MasterOptions.lua
 GearMatic|config-value|"gearmatic_upgrade"|MasterOptions.lua
 
-# --- OpenMap (0.8.15) / OpenMap_MiniMap (1.4.1) / ForeverDungeonJournal (2.1.9) / Questie (12.16.0)
+# --- OpenMap (0.8.15) / OpenMap_MiniMap (1.4.1) / ForeverDungeonJournal (3.0.0) / Questie (12.17.1)
 OpenMap|method|function ns:GetModule|DungeonJournal_OpenMap.lua
 OpenMap|text|NewModule("worldmap"|DungeonJournal_OpenMap.lua
 OpenMap|config-key|pinsHidden|DungeonJournal_OpenMap.lua
@@ -152,7 +154,7 @@ Questie|method|function QuestieMenu:OnLogin(|MasterOptions.lua
 Questie|config-key|nameplateEnabled|MasterOptions.lua
 Questie|config-key|nameplateTargetFrameEnabled|MasterOptions.lua
 
-# --- DialogKey_Numy (1.2.62) / Chattynator (244) / Auctionator (358) / BetterBlizzPlates (2.2.6c) / BetterBlizzFrames (2.2.4b) / Details / DeleteCheapestItem (1.14.0) / Sparkles (0.6.0-beta) / ShortestPathForever
+# --- DialogKey_Numy (1.2.63) / Chattynator (244) / Auctionator (358) / BetterBlizzPlates (2.2.6d) / BetterBlizzFrames (2.2.4c) / Details / DeleteCheapestItem (1.14.0) / Sparkles (0.6.1-beta) / ShortestPathForever
 DialogKey_Numy|config-key|itemChoice|DialogKey_Pawn.lua
 DialogKey_Numy|event|QUEST_COMPLETE|DialogKey_Pawn.lua
 DialogKey_Numy|function|QuestInfoItem_OnClick|DialogKey_Pawn.lua

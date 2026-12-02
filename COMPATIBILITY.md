@@ -3,6 +3,58 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-12-02 - Master Options 2.25.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 358 | same | ok |
+| Baganator | 871 | same | ok |
+| BetterBlizzFrames | v2.2.4c | **updated** (was v2.2.4b) | ok |
+| BetterBlizzPlates | v2.2.6d | **updated** (was v2.2.6c) | ok |
+| CraftersJournal | 0.74.0 | same | ok |
+| DeleteCheapestItem | v1.14.0 | same | ok |
+| Details | #Details.20261124.15450.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | **updated** (was v1.2.62) | ok |
+| ForeverDungeonJournal | 3.0.0 | **updated** (was 2.1.9) | ok |
+| GearMatic | 6.13.0 | **updated** (was 6.12.0) | ok |
+| Chattynator | 244 | same | ok |
+| CheapUpgrades | 0.18.18 | **updated** (was 0.18.16) | ok |
+| OpenMap | v0.8.15 | same | ok |
+| OpenMap_MiniMap | 1.4.1 | same | ok |
+| OpenMap_Tweaks | 1.5.5 | same | ok |
+| Questie | 12.17.1 | **updated** (was 12.16.0) | ok |
+| QuestieDB | 1.1.9 | **updated** (was 1.1.7) | ok |
+| ShortestPathForever | 1.51.5 | **updated** (was 1.51.4) | ok |
+| Sparkles_Forever | 0.6.1-beta | **updated** (was 0.6.0-beta) | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 294 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, Pawn, Pawn_Forever.
+
+**Notes:** nothing to change; every name Master Options relies on is still there.
+- **ForeverDungeonJournal 3.0.0** (no changelog published; CurseForge lists no files): the addon's files moved into
+  folders (Core, Systems, Data). `FDJ.UpdateFavouriteIndicator(row, itemID)` is now in Systems\Favourites.lua and is
+  still called for every loot row, and the star is still at -8, so DungeonJournal_Upgrades' marks, including 2.25.0's
+  missing-recipe scroll, are unaffected. It doesn't mark upgrades or unknown recipes itself: no overlap.
+- **GearMatic 6.13.0**: Drop Map routing across the sea, a sound channel setting, route steps said in party chat. Its
+  sell markers now keep one copy of anything not learned yet (recipes, books, pets, mounts, toys) and sell the extras,
+  and quest items beyond what the quest asks. Our keep lists (Crafter's Journal plans, best food and drink) go through
+  its sell guard as before. The sell lists are still in GearMatic (`sellIgnore` and `sellMark` found); the TradeMatic
+  move hasn't shipped yet.
+- **CheapUpgrades 0.18.17 and 0.18.18**: no changelog found (none in the folder, and its CurseForge page doesn't load).
+  All 26 names are found.
+- **Questie 12.17.0 and 12.17.1, QuestieDB 1.1.9**: party icon sliders, a quest-starting loot sound, a current-zone
+  tracker filter, and loot-bag or cog icons for item and object quest starters; Forever quest data fixes. Questie_Chattynator
+  and OpenMap_QuestieTownsfolk are unaffected.
+- **Sparkles 0.6.1-beta**: the fishing bobber follows its own switch; "Hide game icons on others" is renamed "Hide
+  Blizzard interact icons on NPCs", but its saved key is unchanged; files moved into folders. Master Options doesn't touch
+  the bobber.
+- **ShortestPathForever 1.51.5**: controller fix for the map button menu. **BetterBlizzFrames 2.2.4c**: Show Second
+  Name and Dark Mode tweaks. **BetterBlizzPlates 2.2.6d**: Hide Level split by unit type, fixes. **DialogKey_Numy
+  1.2.63**: TOC bump. None of them touch what Master Options sets.
+
 ## 2026-12-01 - Master Options 2.23.0
 
 | Addon | Version | Since the last check | Names |
