@@ -44,6 +44,7 @@ $tests = @(
     @("ShortestPathForever_OpenMapMiniMap", "test_spfgoal.py", @((F "MasterOptions_ShortestPathForever_OpenMapMiniMap"))),
     @("NeverSell (shared never-sell list)", "test_neversell.py", @((F "MasterOptions_NeverSell"))),
     @("KeepFood (your best food kept)", "test_keepfood.py", @((F "MasterOptions_KeepFood"))),
+    @("ExtendedVendor_SellGuard (its selling keeps what's protected)", "test_evfguard.py", @((F "MasterOptions_ExtendedVendor_SellGuard"))),
     @("KeepRecipes (a recipe your characters miss kept)", "test_keeprecipes.py", @((F "MasterOptions_KeepRecipes"))),
     @("GearMatic_SellGuard",          "test_sellguard.py", @((F "MasterOptions_GearMatic_SellGuard"))),
     @("GearMatic_SpecKeep (off-spec gear kept)", "test_speckeep.py", @((F "MasterOptions_GearMatic_SpecKeep"))),

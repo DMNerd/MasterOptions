@@ -19,6 +19,10 @@ Unreleased:
 - [ ] **Classic round minimap by default**: after `/reload` (the recommended setup asks for one), the minimap is round
       with the classic ring, the zone's name plate and the clock; /mo > Look > Minimap look says WoW classic. Switch to
       Action bar and reload: the square map with the action-bar frame and the coordinates tab, as before.
+- [ ] **Extended Vendor Forever**: at a vendor your bags stay open. Its Bags tab preview of Sell Uncommon counts a
+      Pawn or GearMatic upgrade as skipped; selling skips it with "kept by Master Options: ...". Shift-click an item
+      to blacklist it: after a few seconds it's on /mo never (and GearMatic's list); take it off with /mo never remove:
+      gone from its blacklist too. /mo > Vendor and bank > Sell junk automatically says GearMatic.
 
 Released, not confirmed yet:
 

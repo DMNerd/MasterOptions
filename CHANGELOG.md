@@ -18,6 +18,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Missing-recipe scroll in bags** (Bags, on by default). The scroll from Dungeon Journal's loot, in the bottom-right
   corner of Baganator's bag and bank slots: a recipe you don't know yet; greyed when only an alt is missing it. A stack
   shows its count instead.
+- **Extended Vendor Forever support.**
+  - Its sell buttons (Sell Poor ... Epic+) and its auto-sell keep what Master Options protects, as GearMatic's selling
+    does: the never-sell list, Crafter's Journal plan materials, your best food and drink, recipes your characters
+    don't know, gear Pawn or GearMatic keeps, set and loadout pieces. Its sell preview counts them as skipped ("kept by
+    Master Options: ...").
+  - Its blacklist joins the one never-sell list (with GearMatic, Crafter's Journal and DeleteCheapestItem).
+  - Vendor and bank > Sell junk automatically: GearMatic or Extended Vendor (greys only), one of them.
+  - Vendor and bank > Extended Vendor keeps your bags open (on by default): it closed them at every vendor, hiding the
+    greyed items about to be sold.
 
 ### Changed
 

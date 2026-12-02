@@ -33,6 +33,12 @@ local DROP_SOURCES = {
       end },
 }
 
+-- Extended Vendor Forever's profile (account-wide; the same table as EVF.profile once it has loaded)
+local function EVFProfile()
+    local db = Loaded("ExtendedVendorForever") and _G.ExtendedVendorForeverDB
+    return type(db) == "table" and type(db.profile) == "table" and db.profile or nil
+end
+
 local function Multi(label, rec, since, tip, sources, offLabel)
     local choices = {}
     for _, src in ipairs(sources) do choices[#choices + 1] = src[1] end
@@ -95,10 +101,24 @@ local OPTIONS = {
     },
 
     { header = "Vendor and bank" },
-    GearMaticRow({
-        kind = "choice", label = "Sell junk automatically", rec = "GearMatic",
-        tip = "GearMatic sells junk at every vendor.",
-    }, "autoSellJunk"),
+    -- (GearMatic's autoSellJunk, or Extended Vendor Forever's "Auto-sell Poor at vendors" - its profile.autoSellJunk,
+    -- off by its own default: two sellers at the same vendor raced for the same bag slots)
+    Multi("Sell junk automatically", "GearMatic", nil,
+        "Who sells your junk at every vendor. GearMatic: greys, your GearMatic junk and marked items (and what Crafter's Journal says to vendor, Also sell ... below). Extended Vendor Forever: its \"Auto-sell Poor at vendors\" - greys only. One of them: both at once raced for the same items.", {
+        { "GearMatic", function() return gmOn("autoSellJunk") and GM() ~= nil end,
+          function(on) local g = GM(); if g then g.autoSellJunk = on end end },
+        { "ExtendedVendorForever", function() local p = EVFProfile(); return p ~= nil and p.autoSellJunk == true end,
+          function(on) local p = EVFProfile(); if p then p.autoSellJunk = on end end },
+    }, "Off"),
+    {
+        -- (Extended Vendor Forever's profile.autoOpenBagsOnVendor: off - its default - closes every bag when a vendor
+        -- opens, Baganator's too)
+        kind = "toggle", label = "Extended Vendor keeps your bags open", rec = true, since = 52,
+        needs = "ExtendedVendorForever",
+        tip = "Extended Vendor Forever closes your bags when a vendor opens unless its \"open bags at vendor\" is on. On: your bags stay open (or open) at the vendor, so you see what's about to be sold - the greyed items with the junk coin.",
+        get = function() local p = EVFProfile(); return p ~= nil and p.autoOpenBagsOnVendor == true end,
+        set = function(v) local p = EVFProfile(); if p then p.autoOpenBagsOnVendor = v and true or false end end,
+    },
     GearMaticRow({
         kind = "choice", label = "Repair automatically", rec = "GearMatic",
         tip = "GearMatic repairs your gear at every vendor that can, with your own gold.",
@@ -859,6 +879,8 @@ local MODULES = {
       tip = "One never-sell list, kept the same in GearMatic (never auto-sold), Crafter's Journal (never offered for selling) and DeleteCheapestItem (never offered for deletion): add or remove an item in any of them, or with /mo never <item>, and it changes in all. /mo never lists it." },
     { "KeepFood", "Your best food (and drink, if you use mana) is kept from selling and deleting", {}, since = 48,
       tip = "Your best food (how much: Vendor and bank > Keep your best food) isn't sold by GearMatic (with GearMatic_SellGuard) or by Crafter's Journal's vendor selling, isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and shows as kept in Crafter's Journal's bag icons and tooltips. A worse food you carry more of than of every better one is kept too." },
+    { "ExtendedVendor_SellGuard", "Extended Vendor's selling keeps what's protected", { "ExtendedVendorForever" }, since = 52,
+      tip = "Extended Vendor Forever's sell buttons (Sell Poor ... Epic+) and its auto-sell keep what Master Options protects, as GearMatic's selling does: the never-sell list, what your Crafter's Journal plans need, your best food and drink, a recipe one of your characters doesn't know, gear Pawn or GearMatic says to keep, GearMatic's set and loadout pieces. Its preview counts them as skipped (\"kept by Master Options\"). Its blacklist is one of the never-sell lists kept in sync." },
     { "KeepRecipes", "A recipe your characters don't know is kept", { "CraftersJournal" }, since = 50,
       tip = "One copy of a recipe you or one of your other characters doesn't know yet (Crafter's Journal's recipe data) isn't sold by GearMatic (with GearMatic_SellGuard) or by Crafter's Journal's vendor selling, isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and shows as kept in Crafter's Journal's bag icons and tooltips. Switch: Vendor and bank > Keep recipes your characters don't know." },
     { "CraftersJournal_Keep", "Materials your Crafter's Journal plans need are kept", { "CraftersJournal" }, since = 45,
@@ -898,7 +920,8 @@ local MODULES = {
 -- addon folder names as the AddOns list shows them
 local NICE = { ForeverDungeonJournal = "Dungeon Journal", DialogKey_Numy = "DialogKey", Spoken_Bosses = "Spoken Bosses",
     ShortestPathForever = "Shortest Path Forever", OpenMap_MiniMap = "OpenMap MiniMap", OpenMap_Tweaks = "OpenMap Tweaks",
-    DeleteCheapestItem = "DeleteCheapestItem", CraftersJournal = "Crafter's Journal" }
+    DeleteCheapestItem = "DeleteCheapestItem", CraftersJournal = "Crafter's Journal",
+    ExtendedVendorForever = "Extended Vendor Forever" }
 local function NeedsLine(needs)
     if #needs == 0 then return "Needs: nothing else" end
     local out = {}

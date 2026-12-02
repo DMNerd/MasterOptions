@@ -85,6 +85,12 @@ L('DCI_CharDB.IgnoredItems = { 301 }; DCI_CharDB.schemaVersion = 1; Tick()')
 res["DeleteCheapestItem migration: its replaced list isn't read as removals"] = E("Everywhere(500) and Everywhere(102) and Everywhere(401) and Has(DCI_CharDB.IgnoredItems, 500)")
 L('LOADED.DeleteCheapestItem = false; DCI_CharDB.IgnoredItems = { }; GearMaticDB.sellIgnore[700] = true; Tick()')
 res["an addon not loaded is left alone (not wiped, not read)"] = E("GearMaticDB.sellIgnore[700] == true and GearMaticDB.sellIgnore[500] == true and next(DCI_CharDB.IgnoredItems) == nil")
+# Extended Vendor Forever's blacklist (this character's): joins the list, and what's blacklisted there goes everywhere
+L('LOADED.ExtendedVendorForever = true; EVF = { charBlacklist = { ["900"] = true }, InvalidateSellPreviews = function() end }; Tick()')
+res["Extended Vendor: its blacklist gets the whole list"] = E("EVF.charBlacklist[500] == true and EVF.charBlacklist[700] == true")
+res["...and its entry (a string key, as its Bags tab writes) goes everywhere"] = E("GearMaticDB.sellIgnore[900] == true and MasterOptionsDB.neverSell[900] == true")
+L('EVF.charBlacklist[500] = nil; Tick()')
+res["...taken off there: gone everywhere"] = E("GearMaticDB.sellIgnore[500] == nil and MasterOptionsDB.neverSell[500] == nil")
 for k, v in res.items():
     print(("ok   " if v else "FAIL ") + k)
 print("ERRORS:", sum(1 for v in res.values() if not v))

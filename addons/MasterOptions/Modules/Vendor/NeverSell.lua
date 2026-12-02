@@ -7,6 +7,8 @@ MasterOptions_Module("NeverSell", {}, function(ADDON)
 --                                                                    vendor list (account; false there = a tool you
 --                                                                    do sell: not an entry, left alone)
 --   DeleteCheapestItem  DCI_CharDB.IgnoredItems = { itemID, ... }    never offered for deletion (per character)
+--   Extended Vendor     its character's blacklist[itemID] = true      never sold by its sell buttons (per character:
+--     Forever           ExtendedVendorForeverDB.characters[key])
 -- Master Options' own copy: MasterOptionsDB.neverSell[itemID] = true (account).
 --
 -- How: each list's state at the last sync is remembered (MasterOptionsDB.neverSellSeen[source]). What a list has
@@ -126,6 +128,31 @@ SOURCES[#SOURCES + 1] = {
         for i = #c.IgnoredItems, 1, -1 do
             if tonumber(c.IgnoredItems[i]) == id then table.remove(c.IgnoredItems, i) end
         end
+    end,
+}
+
+SOURCES[#SOURCES + 1] = {
+    key = "evf", name = "Extended Vendor", perChar = true,
+    -- (its blacklist for this character: EVF.charBlacklist, set up when it loads; keyed by number, or by string as
+    -- its Bags tab may also write)
+    get = function()
+        local evf = _G.EVF
+        if not (Loaded("ExtendedVendorForever") and type(evf) == "table" and type(evf.charBlacklist) == "table") then return nil end
+        return evf.charBlacklist
+    end,
+    read = function(b)
+        local out = {}
+        for key, on in pairs(b) do
+            local id = tonumber(key)
+            if id and on then out[id] = true end
+        end
+        return out
+    end,
+    add = function(b, id) b[id] = true end,
+    remove = function(b, id) b[id] = nil; b[tostring(id)] = nil end,
+    after = function()
+        local evf = _G.EVF
+        if type(evf) == "table" and type(evf.InvalidateSellPreviews) == "function" then pcall(evf.InvalidateSellPreviews, evf) end
     end,
 }
 
@@ -352,6 +379,7 @@ end
 -- true when anything differs from the last look (and remembers this one)
 local function Moved()
     local g, c, cj = _G.GearMaticDB, _G.DCI_CharDB, _G.CraftersJournalDB
+    local evf = _G.EVF
     local changed = false
     if Put(1, Loaded("GearMatic")) then changed = true end
     if Put(2, Loaded("CraftersJournal")) then changed = true end
@@ -362,6 +390,8 @@ local function Moved()
     if SumKeys(type(cj) == "table" and cj.neverSell or nil, 9) then changed = true end
     if SumValues(type(c) == "table" and c.IgnoredItems or nil, 12) then changed = true end
     if SumKeys(MasterOptionsDB and MasterOptionsDB.neverSell or nil, 15) then changed = true end
+    if Put(18, Loaded("ExtendedVendorForever")) then changed = true end
+    if SumKeys(type(evf) == "table" and evf.charBlacklist or nil, 19) then changed = true end
     return changed
 end
 

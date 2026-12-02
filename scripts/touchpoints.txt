@@ -423,3 +423,15 @@ Auctionator|function|function Auctionator.API.v1.ConvertToSearchString(callerID,
 
 # --- 2.26.0 (Look > Minimap look: WoW classic - OpenMap_MiniMap's own classic round minimap)
 OpenMap_MiniMap|literal|{ "wow", L["WOW Default"] }|Options.lua (Minimap look), AddonSettings.lua (UI style), OpenMapMiniMap_Border.lua
+
+# --- Extended Vendor Forever (1.8; added in 2.26.0: ExtendedVendor_SellGuard, NeverSell, Vendor and bank rows)
+ExtendedVendorForever|global|EVF = {}|ExtendedVendor_SellGuard.lua, NeverSell.lua
+ExtendedVendorForever|function|function EVF:ShouldSellItem(item, modeName)|ExtendedVendor_SellGuard.lua (wrapped: Master Options' keeps)
+ExtendedVendorForever|function|function EVF:CanSellItemForMode(item, modeName)|ExtendedVendor_SellGuard.lua (calls ShouldSellItem through self)
+ExtendedVendorForever|literal|return self:ShouldSellItem(item, modeName)|ExtendedVendor_SellGuard.lua
+ExtendedVendorForever|function|function EVF:GetBagItem(bag, slot)|ExtendedVendor_SellGuard.lua (item.bag, slot, itemID, link)
+ExtendedVendorForever|function|function EVF:InvalidateSellPreviews()|ExtendedVendor_SellGuard.lua, NeverSell.lua
+ExtendedVendorForever|literal|self.charBlacklist = self.charDB.blacklist|NeverSell.lua (its blacklist, per character)
+ExtendedVendorForever|global|ExtendedVendorForeverDB|Options.lua (its profile)
+ExtendedVendorForever|config-key|autoSellJunk|Options.lua (Sell junk automatically)
+ExtendedVendorForever|config-key|autoOpenBagsOnVendor|Options.lua (Extended Vendor keeps your bags open)
