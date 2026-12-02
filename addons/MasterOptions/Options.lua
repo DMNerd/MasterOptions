@@ -739,16 +739,31 @@ local OPTIONS = {
         get = MO.ButtonsGet, set = MO.ButtonsSet,
     },
     {
-        kind = "choice", label = "Minimap border", rec = "Action bar", since = 19,
-        needs = "MasterOptions_OpenMapMiniMap_Border", choices = { "Action bar", "OpenMap's own" }, off = "OpenMap's own",
-        tip = "Action bar: OpenMap's square minimap and its zone bar framed with the same border as your action bar buttons. OpenMap's own: its thin dark border or gold frame (UI style picks which). Square minimap only. Needs the MasterOptions_OpenMapMiniMap_Border patch.",
+        -- (since 51: WoW classic, OpenMap_MiniMap's own "WOW Default" border - the classic round minimap - is the
+        -- default; Master Options' action-bar frame round the square map stays a choice)
+        kind = "choice", label = "Minimap look", rec = "WoW classic", since = 51, reload = true,
+        needs = "OpenMap_MiniMap", choices = { "WoW classic", "Action bar", "OpenMap's own" }, off = "OpenMap's own",
+        tip = "WoW classic: OpenMap_MiniMap's classic round minimap (its WOW Default border) - the ring, the zone's name on a plate above it, the clock below, and the tracking button, calendar and mail round the ring. Action bar: OpenMap's square minimap and its zone bar framed with the same border as your action bar buttons, with Master Options' coordinates (Minimap coordinates). OpenMap's own: its square map with its thin dark border or gold frame (UI style picks which). Takes a reload.",
         get = function()
+            local p = OMM()
+            if p and p.border == "wow" then return "WoW classic" end
             local d = _G.MasterOptions_MinimapBorderDB
-            return (type(d) == "table" and d.on == false) and "OpenMap's own" or "Action bar"
+            local square = not p or (p.shape or "square") == "square"
+            return (square and not (type(d) == "table" and d.on == false)) and "Action bar" or "OpenMap's own"
         end,
         set = function(v)
+            local p = OMM()
             MasterOptions_MinimapBorderDB = MasterOptions_MinimapBorderDB or {}
             MasterOptions_MinimapBorderDB.on = (v == "Action bar")
+            if p then
+                if v == "WoW classic" then
+                    p.shape, p.border = "round", "wow"
+                else
+                    -- (square; its WOW Default border is a round map's: the dark border instead, or the gold one)
+                    p.shape = "square"
+                    if p.border == "wow" or p.border == nil then p.border = (v == "OpenMap's own") and "gold" or "dark" end
+                end
+            end
             local b = _G.MasterOptions_MinimapBorder
             if b and b.Apply then pcall(b.Apply) end
         end,
@@ -756,7 +771,7 @@ local OPTIONS = {
     {
         kind = "choice", label = "Minimap border thickness", rec = "Thick", since = 20,
         needs = "MasterOptions_OpenMapMiniMap_Border", choices = { "As on buttons", "Thick", "Thicker" },
-        tip = "How thick the action-bar border round the minimap is: as on the action buttons themselves, or thicker (it's a much bigger frame). Changes at once.",
+        tip = "How thick the action-bar border round the minimap is (Minimap look: Action bar): as on the action buttons themselves, or thicker (it's a much bigger frame). Changes at once.",
         get = function()
             local d = _G.MasterOptions_MinimapBorderDB
             local s = type(d) == "table" and d.scale or 1.6
@@ -774,7 +789,7 @@ local OPTIONS = {
         kind = "choice", label = "Minimap coordinates", rec = "Inside, top right", since = 39,
         needs = "MasterOptions_OpenMapMiniMap_Border",
         choices = { "Inside, top right", "Top left", "Top center", "Top right", "Bottom left", "Bottom center", "Bottom right", "Game's place" },
-        tip = "Inside, top right: just the numbers, in the minimap's top-right corner - no tab, no background. Or the coordinates in a small tab sticking out of the minimap's frame, like the zone bar (same background and border): on its top or bottom edge, at the left, centre or right. When the minimap is so close to the top (or bottom) of the screen that the tab would stick off it, the tab goes on the other edge, and this row says so - move the minimap away from the screen's edge to have it where you picked. Shown while the game's coordinates setting is on (Edit Mode's minimap \"show coordinates\", or OpenMap's \"Coordinates under the map\"). Game's place: the game's own line on the map's bottom edge, where OpenMap's bottom row of addon buttons covers it. Changes at once.",
+        tip = "Inside, top right: just the numbers, in the minimap's top-right corner - no tab, no background. Or the coordinates in a small tab sticking out of the minimap's frame, like the zone bar (same background and border): on its top or bottom edge, at the left, centre or right. When the minimap is so close to the top (or bottom) of the screen that the tab would stick off it, the tab goes on the other edge, and this row says so - move the minimap away from the screen's edge to have it where you picked. Shown while the game's coordinates setting is on (Edit Mode's minimap \"show coordinates\", or OpenMap's \"Coordinates under the map\"). Game's place: the game's own line on the map's bottom edge, where OpenMap's bottom row of addon buttons covers it. With the WoW classic minimap (Minimap look) the game's own line is used. Changes at once.",
         -- (the row's short text: says so when the tab had to go on the other edge)
         desc = function()
             local b = _G.MasterOptions_MinimapBorder

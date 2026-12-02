@@ -494,9 +494,10 @@ local function SpokenRefresh()
 end
 
 local STYLES = {
-    -- (OpenMap's minimap, square either way: WoW = its gold frame round map and zone bar, Dark = the thin
-    -- dark border, its default)
-    { name = "OpenMap_MiniMap", label = "OpenMap minimap (shape / border)", wow = "square / gold", dark = "square / dark", reload = true,
+    -- (OpenMap's minimap: WoW = its classic round minimap (its "WOW Default" border: the ring, name plate and clock),
+    -- Dark = square with the thin dark border, its default. Look > Minimap look can put Master Options' action-bar
+    -- frame round a square one instead)
+    { name = "OpenMap_MiniMap", label = "OpenMap minimap (shape / border)", wow = "round / wow", dark = "square / dark", reload = true,
       get = function()
           local p = OMM(); if not p then return nil end
           return (p.shape or "square") .. " / " .. (p.border or "dark")

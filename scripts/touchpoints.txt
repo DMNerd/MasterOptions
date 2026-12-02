@@ -420,3 +420,6 @@ GearMatic|function|function VA._Queue() return queue end|CraftersJournal_VendorS
 GearMatic|literal|GearMaticDB.sellMark = GearMaticDB.sellMark or {}|CraftersJournal_VendorSell.lua (its "always sell" list)
 Auctionator|function|function Auctionator.API.v1.CreateShoppingList(callerID, name, searchStrings)|CraftersJournal_Auctionator.lua
 Auctionator|function|function Auctionator.API.v1.ConvertToSearchString(callerID, term)|CraftersJournal_Auctionator.lua
+
+# --- 2.26.0 (Look > Minimap look: WoW classic - OpenMap_MiniMap's own classic round minimap)
+OpenMap_MiniMap|literal|{ "wow", L["WOW Default"] }|Options.lua (Minimap look), AddonSettings.lua (UI style), OpenMapMiniMap_Border.lua

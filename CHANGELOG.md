@@ -19,6 +19,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   corner of Baganator's bag and bank slots: a recipe you don't know yet; greyed when only an alt is missing it. A stack
   shows its count instead.
 
+### Changed
+
+- **The classic round minimap by default.** OpenMap_MiniMap's own classic minimap (its WOW Default border: the ring,
+  the zone's name on a plate above it, the clock below, tracking, calendar and mail round the ring) is now the default:
+  Look > Minimap look: WoW classic, and the WoW UI style. Master Options' action-bar frame round the square map, with its
+  coordinates tab, stays a choice (Minimap look: Action bar), as does OpenMap's own square look. With the classic
+  minimap the game's own coordinates are left as they are.
+
 ## [2.25.0] - 2026-12-01
 
 ### Added

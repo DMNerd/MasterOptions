@@ -5,9 +5,10 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # (the tests' folder, for -I)
 from shared_lua import master_options_test
 
-lua = master_options_test(sys.argv[1], extra_addons=("Spoken",), setup=r'''
+lua = master_options_test(sys.argv[1], extra_addons=("Spoken", "OpenMap_MiniMap"), setup=r'''
 Baganator = { API = { RequestItemButtonsRefresh = function() end } }
 CheapUpgrades = {}
+OpenMapMiniMapDB = { profile = { shape = "square", border = "gold" } }
 -- Spoken: its private environment, its profile's Frame settings, its window
 REDRAWN = 0
 SpokenEnv = { Addon = { db = { profile = { Frame = { BronzeTint = true, MinimalBackground = "parchment" } } } },
@@ -33,12 +34,22 @@ res["WoW: BetterBlizzFrames' bronze off, action bars and cast bars"] = E(
 res["...DeleteCheapestItem's bronze frame off"] = E("DCI().HideBronzeTheme == true") is True
 res["...Spoken: no bronze tint, the parchment small window, redrawn at once"] = E(
     "SP.BronzeTint == false and SP.MinimalBackground == 'parchment' and REDRAWN > 0") is True
+res["...OpenMap's minimap: its classic round one (WOW Default)"] = E("OpenMapMiniMapDB.profile.shape .. '/' .. OpenMapMiniMapDB.profile.border") == "round/wow"
 res["...and the row says WoW"] = E("STYLE.get()") == "WoW"
 L('REDRAWN = 0; STYLE.set("Dark")')
 res["Dark: the dark looks (BetterBlizzFrames' dark mode, Spoken's dark small window)"] = E(
     "BBF.darkModeUi == true and SP.MinimalBackground == 'dark' and REDRAWN > 0") is True
 res["...the bronze left as it was"] = E("BBF.removeBronzeTint == true and DCI().HideBronzeTheme == true and SP.BronzeTint == false") is True
 res["...and the row says Dark"] = E("STYLE.get()") == "Dark"
+# Look > Minimap look: WoW classic (the default) or Master Options' action-bar frame round the square map
+L('for _, o in ipairs(MO.OPTIONS) do if o.label == "Minimap look" then LOOK = o end end')
+res["Minimap look: WoW classic recommended"] = E("LOOK.rec") == "WoW classic"
+L('LOOK.set("Action bar")')
+res["...Action bar: square with the dark border under our frame, the frame on"] = E(
+    "OpenMapMiniMapDB.profile.shape .. '/' .. OpenMapMiniMapDB.profile.border .. '/' .. tostring(MasterOptions_MinimapBorderDB.on)") == "square/dark/true"
+res["...and the row says so"] = E("LOOK.get()") == "Action bar"
+L('LOOK.set("WoW classic")')
+res["...WoW classic: round, WOW Default, our frame off"] = (E("LOOK.get()"), E("MasterOptions_MinimapBorderDB.on")) == ("WoW classic", False)
 L('SpokenEnv.Addon.db = nil')
 res["Spoken before its settings are set up: left out, no error"] = E("pcall(STYLE.get) and pcall(STYLE.set, 'WoW')") is True
 for k, v in res.items():

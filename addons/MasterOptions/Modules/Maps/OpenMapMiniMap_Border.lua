@@ -12,7 +12,8 @@ MasterOptions_Module("OpenMapMiniMap_Border", { "OpenMap_MiniMap" }, function(AD
 -- OpenMap keeps its frames to itself: its map frame (Frame.body: the rectangle the minimap has at full
 -- size, parented to the minimap's parent) is found as the child there holding the border frame (a frame with
 -- .texture and .lines). Only alpha is changed on OpenMap's textures, and only while this is on.
--- Square shape only: with OpenMap's round shape nothing changes.
+-- Square shape only: with OpenMap's round shape nothing changes, and with its classic minimap (Look > Minimap look:
+-- WoW classic, the default since 2.26.0) the coordinates are the game's own too.
 --
 -- MasterOptions_MinimapBorderDB: { on = true, scale = 1.6 (1 = as thick as on a button), outset (units the rim reaches past the map; RIM x scale) }
 
@@ -542,8 +543,10 @@ end
 PlaceCoords = function()
     local c = Coords()
     local mode = CoordsMode()
-    -- (OpenMap_MiniMap's look off: the game's line - until 2.9.0 it stayed see-through with no tab: no coordinates)
-    if mode == "game" or not OpenMapLook() then
+    -- (OpenMap_MiniMap's look off: the game's line - until 2.9.0 it stayed see-through with no tab: no coordinates;
+    -- its classic minimap (WOW Default border): the game's line too - that look is the classic one, left as it is)
+    local p = OpenMapProfile()
+    if mode == "game" or not OpenMapLook() or (p and p.border == "wow") then
         if tab then tab:Hide() end
         if inner then inner:Hide() end
         if c then c:SetAlpha(1) end

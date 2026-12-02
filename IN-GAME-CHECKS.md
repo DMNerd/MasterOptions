@@ -16,6 +16,9 @@ Unreleased:
 - [ ] **Keep recipes your characters don't know**: carry two copies of a recipe an alt doesn't know. Hover one:
       "Keep 1 - a recipe <alt> doesn't know yet; the other 1 can go". At a vendor one copy stays; with a copy in the bank, both
       can go. DeleteCheapestItem doesn't offer it.
+- [ ] **Classic round minimap by default**: after `/reload` (the recommended setup asks for one), the minimap is round
+      with the classic ring, the zone's name plate and the clock; /mo > Look > Minimap look says WoW classic. Switch to
+      Action bar and reload: the square map with the action-bar frame and the coordinates tab, as before.
 
 Released, not confirmed yet:
 
