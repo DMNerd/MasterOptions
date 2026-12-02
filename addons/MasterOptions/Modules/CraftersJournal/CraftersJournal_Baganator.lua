@@ -51,6 +51,35 @@ if api.RegisterCornerWidget then
     if not ok then Check("adding Crafter's Journal's icons to Baganator", false, err) end
 end
 
+-- A recipe you don't know yet: a scroll in the bottom-right corner (after Baganator's stack count: a stack shows its
+-- count); greyed when only one of your other characters with the profession is missing it - as in Dungeon Journal's
+-- loot (DungeonJournal_Upgrades). Bank slots too. Bags > Missing-recipe scroll in bags.
+local RECIPE_WIDGET, RECIPE_ICON = "masteroptions_cj_recipe", "Interface\\Icons\\INV_Scroll_03"
+if api.RegisterCornerWidget then
+    local ok, err = pcall(api.RegisterCornerWidget, "Recipe you don't know (Master Options)", RECIPE_WIDGET,
+        function(icon, details)
+            local id = type(details) == "table" and details.itemID
+            local r = id and S.CraftersJournalRecipe(id)
+            if not r then return false end
+            icon.tex:SetTexture(RECIPE_ICON)
+            icon.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            icon.tex:SetDesaturated(not r.you)
+            icon.tex:SetAlpha(r.you and 1 or 0.7)
+            S.RaiseCornerIcon(icon)
+            return true
+        end,
+        function(button) return S.CornerIcon(button, 14) end, { corner = "bottom_right", priority = 3 })
+    if not ok then Check("adding the recipe scroll to Baganator", false, err) end
+end
+
+-- a recipe learned (here, or an alt's known recipes saved again): the scrolls again
+local learned = CreateFrame("Frame")
+for _, e in ipairs({ "LEARNED_SPELL_IN_TAB", "TRADE_SKILL_SHOW", "SKILL_LINES_CHANGED" }) do pcall(learned.RegisterEvent, learned, e) end
+learned:SetScript("OnEvent", function(_, event)
+    if event ~= "SKILL_LINES_CHANGED" then S.CraftersJournalRecipesChanged() end
+    S.RefreshBagButtons()
+end)
+
 -- the verdicts changed (your bags, a sale, Crafter's Journal's scan): the icons again
 S.OnCraftersJournalBagsChanged(function() S.RefreshBagButtons() end)
 

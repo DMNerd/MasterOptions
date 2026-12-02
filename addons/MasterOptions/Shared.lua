@@ -452,6 +452,7 @@ function S.CraftersJournalBags()
     local by = {}
     local keep = _G.MasterOptions_CraftersJournalKeep
     local food = _G.MasterOptions_KeepFood
+    local recipes = _G.MasterOptions_KeepRecipes
     for _, e in ipairs(list) do
         if type(e) == "table" and e.itemID then
             by[e.itemID] = e
@@ -462,7 +463,9 @@ function S.CraftersJournalBags()
             local plans = keep and type(keep.Need) == "function" and keep.Need(e.itemID) or 0
             local eat = food and type(food.Need) == "function" and food.Need(e.itemID) or 0
             if eat > 0 then e.keptFood = eat end
-            local need = plans + eat
+            local learn = recipes and type(recipes.Need) == "function" and recipes.Need(e.itemID) or 0
+            if learn > 0 then e.keptRecipe = learn end
+            local need = plans + eat + learn
             local count, kept = tonumber(e.count) or 0, tonumber(e.keep) or 0
             local more = math.min(count, need) - kept
             if more > 0 then
@@ -481,12 +484,15 @@ function S.CraftersJournalBags()
     return by
 end
 
--- kept by Master Options' own keep lists (Crafter's Journal plans, your best food): why, or nil
-function S.KeptForYou(itemID)
+-- kept by Master Options' own keep lists (Crafter's Journal plans, your best food, a recipe one of your characters
+-- doesn't know - noRecipes: not that one, for a check slot by slot): why, or nil
+function S.KeptForYou(itemID, noRecipes)
     local keep = _G.MasterOptions_CraftersJournalKeep
     if keep and type(keep.IsNeeded) == "function" and keep.IsNeeded(itemID) then return "your Crafter's Journal plans need it" end
     local food = _G.MasterOptions_KeepFood
     if food and type(food.IsNeeded) == "function" and food.IsNeeded(itemID) then return food.Why(itemID) or "your best food" end
+    local recipes = _G.MasterOptions_KeepRecipes
+    if not noRecipes and recipes and type(recipes.Why) == "function" then return recipes.Why(itemID) end
     return nil
 end
 

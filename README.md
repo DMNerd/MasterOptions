@@ -135,6 +135,7 @@ purpose (no `.pkgmeta`).
 | GearMatic / SpecKeep | GearMatic | Gear that is your best or 2nd best in GearMatic for any of your specs (off-spec pieces too) is kept from selling and from DeleteCheapestItem. GearMatic alone only looks at the spec you play now; with this, Pawn isn't needed for it |
 | NeverSell | any of GearMatic, CraftersJournal, DeleteCheapestItem | One never-sell list, the same in GearMatic (never auto-sold), Crafter's Journal (never offered for selling) and DeleteCheapestItem (never offered for deletion): change it in any of them - chat says the others followed - or with `/mo never <item>` / `/mo never remove <item>`. `/mo never` lists it, /mo > Never sell shows it (add by shift-click, drag or item ID; Remove per item), and a lock marks its items in Baganator's bags. Protect's automatic entries aren't part of it |
 | KeepFood | (none) | Your best food kept from selling and deleting (Vendor and bank > Keep your best food: how many, 20 by default). The best food you can eat first until that many are covered; a worse food you carry more of than of every better one is kept too. On a mana user, the best drink the same way (Keep your best drink). GearMatic doesn't sell it, Crafter's Journal's vendor selling doesn't take it, DeleteCheapestItem doesn't offer it |
+| KeepRecipes | CraftersJournal | One copy of a recipe you or one of your other characters doesn't know yet kept from selling and deleting (Vendor and bank > Keep recipes your characters don't know); a copy in the bank is the one kept |
 
 ## Commands
 

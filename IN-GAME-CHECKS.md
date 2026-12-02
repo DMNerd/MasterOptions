@@ -8,7 +8,14 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased: nothing yet.
+Unreleased:
+
+- [ ] **Missing-recipe scroll in bags**: after `/reload`, /mo > Bags > Missing-recipe scroll in bags is on. A recipe
+      you don't know has a scroll in the bottom-right corner of its slot; one only an alt is missing has it greyed.
+      Learn one: its scroll goes.
+- [ ] **Keep recipes your characters don't know**: carry two copies of a recipe an alt doesn't know. Hover one:
+      "Keep 1 - a recipe <alt> doesn't know yet; the other 1 can go". At a vendor one copy stays; with a copy in the bank, both
+      can go. DeleteCheapestItem doesn't offer it.
 
 Released, not confirmed yet:
 

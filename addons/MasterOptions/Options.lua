@@ -171,6 +171,17 @@ local OPTIONS = {
         end,
     },
     {
+        -- (MasterOptionsDB.keepRecipes: false = off; Modules\Vendor\KeepRecipes.lua)
+        kind = "toggle", label = "Keep recipes your characters don't know", rec = true, since = 50,
+        needs = "MasterOptions_KeepRecipes",
+        tip = "One copy of a recipe you or one of your other characters with that profession doesn't know yet is kept from selling and deleting: GearMatic doesn't sell it, Crafter's Journal's \"sell to a vendor\" doesn't take it, DeleteCheapestItem doesn't offer it, and it shows as kept in Crafter's Journal's bag icons and tooltips. A copy in your bank is the one kept; extra copies sell as before. Your other characters count once their profession window has been opened (Crafter's Journal saves what they know then). GearMatic already keeps one copy of a recipe for your own profession; this adds the ones your other characters need.",
+        get = function() return not (MasterOptionsDB and MasterOptionsDB.keepRecipes == false) end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB.keepRecipes = v and true or false
+        end,
+    },
+    {
         -- (MasterOptionsDB.cjVendorSell; Modules\CraftersJournal\CraftersJournal_VendorSell.lua)
         kind = "choice", label = "Also sell what Crafter's Journal says to vendor", rec = "Goods", since = 46,
         needs = "MasterOptions_CraftersJournal_VendorSell", choices = { "Goods", "Goods and gear", "Off" },
@@ -580,6 +591,23 @@ local OPTIONS = {
         scope = "Baganator profile",
     },
     {
+        -- (Baganator corner widget "masteroptions_cj_recipe", Modules\CraftersJournal\CraftersJournal_Baganator.lua; last in
+        -- the bottom right, after the stack count)
+        kind = "toggle", label = "Missing-recipe scroll in bags", rec = true, since = 50, reload = true,
+        needs = { "Baganator", "MasterOptions_CraftersJournal_Baganator" },
+        tip = "A scroll in the bottom-right corner of Baganator's bag and bank slots on a recipe you don't know yet (Crafter's Journal's recipe data); greyed when only one of your other characters with that profession is missing it. The same mark as in Dungeon Journal's loot. A stack shows its count instead.",
+        get = function() local p = BAG(); return p ~= nil and CornerHas(p, "masteroptions_cj_recipe") end,
+        set = function(v)
+            local p = BAG(); if not p then return end
+            CornerRemove(p, "masteroptions_cj_recipe")
+            if v then
+                p[CORNERS[4]] = type(p[CORNERS[4]]) == "table" and p[CORNERS[4]] or {}
+                table.insert(p[CORNERS[4]], "masteroptions_cj_recipe")
+            end
+        end,
+        scope = "Baganator profile",
+    },
+    {
         kind = "choice", label = "GearMatic vendor badge", needs = "GearMatic",
         choices = { "Gold $", "Gold coin", "Off" }, off = "Off",
         tip = "GearMatic's badge in the bottom-left corner of gear you don't need, when a vendor pays the most for it. Gold coin looks like Baganator's junk coin, which means \"will be sold\" - Gold $ keeps the two apart.",
@@ -816,6 +844,8 @@ local MODULES = {
       tip = "One never-sell list, kept the same in GearMatic (never auto-sold), Crafter's Journal (never offered for selling) and DeleteCheapestItem (never offered for deletion): add or remove an item in any of them, or with /mo never <item>, and it changes in all. /mo never lists it." },
     { "KeepFood", "Your best food (and drink, if you use mana) is kept from selling and deleting", {}, since = 48,
       tip = "Your best food (how much: Vendor and bank > Keep your best food) isn't sold by GearMatic (with GearMatic_SellGuard) or by Crafter's Journal's vendor selling, isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and shows as kept in Crafter's Journal's bag icons and tooltips. A worse food you carry more of than of every better one is kept too." },
+    { "KeepRecipes", "A recipe your characters don't know is kept", { "CraftersJournal" }, since = 50,
+      tip = "One copy of a recipe you or one of your other characters doesn't know yet (Crafter's Journal's recipe data) isn't sold by GearMatic (with GearMatic_SellGuard) or by Crafter's Journal's vendor selling, isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and shows as kept in Crafter's Journal's bag icons and tooltips. Switch: Vendor and bank > Keep recipes your characters don't know." },
     { "CraftersJournal_Keep", "Materials your Crafter's Journal plans need are kept", { "CraftersJournal" }, since = 45,
       tip = "What the routes you started in Crafter's Journal and your shopping lists there still need isn't sold by GearMatic (with GearMatic_SellGuard), isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and gets a cog in Dungeon Journal's loot. Crafter's Journal's own Inventory already keeps them from its sell list." },
     { "GearMatic_RepairGuard", "GearMatic's repair waits for upgrades in your bags", { "GearMatic" }, since = 46,

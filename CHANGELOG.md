@@ -7,6 +7,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Keep recipes your characters don't know** (new module KeepRecipes; Vendor and bank, on by default). One copy of a
+  recipe that you or one of your other characters with that profession doesn't know yet isn't sold (GearMatic,
+  Crafter's Journal's vendor selling) or offered for deletion (DeleteCheapestItem), and shows as kept in Crafter's
+  Journal's bag icons and tooltip ("Kept - a recipe Alt doesn't know yet"). A copy in your bank is the one kept; extra
+  copies sell as before. GearMatic 6.13 already keeps one copy for your own profession; this adds the ones your alts
+  need.
+- **Missing-recipe scroll in bags** (Bags, on by default). The scroll from Dungeon Journal's loot, in the bottom-right
+  corner of Baganator's bag and bank slots: a recipe you don't know yet; greyed when only an alt is missing it. A stack
+  shows its count instead.
+
 ## [2.25.0] - 2026-12-01
 
 ### Added
