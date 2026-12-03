@@ -3,6 +3,47 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-12-03 - Master Options 2.26.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 358 | same | ok |
+| Baganator | 871 | same | ok |
+| BetterBlizzFrames | v2.2.4d | **updated** (was v2.2.4c) | ok |
+| BetterBlizzPlates | v2.2.6e | **updated** (was v2.2.6d) | ok |
+| CraftersJournal | 0.75.1 | **updated** (was 0.74.0) | ok |
+| DeleteCheapestItem | v1.14.1 | **updated** (was v1.14.0) | ok |
+| Details | #Details.20261124.15450.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| ForeverDungeonJournal | 3.0.1 | same | ok |
+| GearMatic | 6.15.3 | **updated** (was 6.15.0) | ok |
+| Chattynator | 244 | same | ok |
+| CheapUpgrades | 0.18.18 | same | ok |
+| OpenMap | v0.8.16 | **updated** (was v0.8.15) | ok |
+| OpenMap_MiniMap | 1.4.1 | same | ok |
+| OpenMap_Tweaks | 1.5.5 | same | ok |
+| Questie | 12.18.0 | **updated** (was 12.17.1) | ok |
+| QuestieDB | 1.1.10 | **updated** (was 1.1.9) | ok |
+| ShortestPathForever | 1.51.5 | same | ok |
+| Sparkles_Forever | 0.6.1-beta | same | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 294 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, Pawn, Pawn_Forever.
+
+**Notes:** Crafter's Journal 0.75.1 (its GitHub CHANGELOG; 0.75.0 has no notes of its own): a gamepad safe mode for
+Auction House purchases and the route assistant out of beta - nothing about its recipe data, never-sell list or vendor
+selling, and all 40 names are still there. GearMatic 6.15.3: one "sold items for a grand total" emote per vendor visit
+(counting the player's own and other addons' sales, so Crafter's Journal's and Extended Vendor's too) instead of one
+line per sell lane; 6.15.1/6.15.2's Drop Map chat lines and guild queue were reverted. DeleteCheapestItem 1.14.1 reads
+AuctionMaster's new public price API. OpenMap 0.8.16: follow mode, the game's own map pin as an option, townsfolk icons
+making room, terrain view, trainers split by profession, and a new API (HoldWindow, Showing, the OpenMap_Showing event);
+nothing renamed. Questie 12.18.0 has no release notes (QuestieDB 1.1.10: Forever class and race requirements).
+BetterBlizzFrames 2.2.4d / BetterBlizzPlates 2.2.6e: cast bar and combo point fixes. Nothing to change.
+
 ## 2026-12-02 - Master Options 2.26.0
 
 | Addon | Version | Since the last check | Names |
