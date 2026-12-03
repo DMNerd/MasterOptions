@@ -81,6 +81,9 @@ GearMatic|config-key|usePawnWeights|MasterOptions.lua
 GearMatic|config-key|pawnAutoImport|MasterOptions.lua
 GearMatic|config-key|autoDetectTooltip|MasterOptions.lua (Upgrade % per spec)
 GearMatic|config-key|autoEquipUpgrades|MasterOptions.lua
+GearMatic|config-key|charPaneExtras|Options.lua (GearMatic: missing enchants and gems)
+GearMatic|function|function Paperdoll.ApplyCharPaneSettings()|Options.lua (GearMatic.Paperdoll: the marks redrawn)
+GearMatic|literal|sold items for a grand total of %s.|ExtendedVendor_SellGuard.lua (One sale total: GearMatic's says the visit's)
 GearMatic|config-key|autoDetectQuestReward|MasterOptions.lua (Quest reward marker)
 GearMatic|function|function C.CurrentCharKey|GearMatic_Forever.lua
 GearMatic|function|function C.RealmCharKey|GearMatic_Forever.lua
@@ -437,3 +440,5 @@ ExtendedVendorForever|literal|self.charBlacklist = self.charDB.blacklist|NeverSe
 ExtendedVendorForever|global|ExtendedVendorForeverDB|Options.lua (its profile)
 ExtendedVendorForever|config-key|autoSellJunk|Options.lua (Sell junk automatically)
 ExtendedVendorForever|config-key|autoOpenBagsOnVendor|Options.lua (Extended Vendor keeps your bags open)
+ExtendedVendorForever|function|function EVF:Print(msg)|ExtendedVendor_SellGuard.lua (wrapped: One sale total)
+ExtendedVendorForever|literal|"sold %d stacks / %d items for %s"|ExtendedVendor_SellGuard.lua (the sale line left out)

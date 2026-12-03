@@ -119,6 +119,14 @@ local OPTIONS = {
         get = function() local p = EVFProfile(); return p ~= nil and p.autoOpenBagsOnVendor == true end,
         set = function(v) local p = EVFProfile(); if p then p.autoOpenBagsOnVendor = v and true or false end end,
     },
+    {
+        -- (MasterOptionsDB.oneSaleTotal: false = off; Modules\Vendor\ExtendedVendor_SellGuard.lua)
+        kind = "toggle", label = "One sale total", rec = true, since = 53,
+        needs = { "GearMatic", "MasterOptions_ExtendedVendor_SellGuard" },
+        tip = "GearMatic says one grand total of everything you sold at a vendor when you leave it - its sales, yours and Extended Vendor's - as an emote (or a line in your chat with its vendor emote off: Chat > Annoying mode). On: Extended Vendor Forever's own \"sold N stacks / N items for X\" after each of its sell buttons, which repeated part of it, is left out of your chat; its window's status line still shows it.",
+        get = function() return not (MasterOptionsDB and MasterOptionsDB.oneSaleTotal == false) end,
+        set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.oneSaleTotal = v and true or false end,
+    },
     GearMaticRow({
         kind = "choice", label = "Repair automatically", rec = "GearMatic",
         tip = "GearMatic repairs your gear at every vendor that can, with your own gold.",
@@ -536,6 +544,17 @@ local OPTIONS = {
         tip = "GearMatic equips gear it scores as better on its own. Turn off if you'd rather decide with Pawn or CheapUpgrades.",
         get = function() return gmOn("autoEquipUpgrades") and GM() ~= nil end,
         set = function(v) local g = GM(); if g then g.autoEquipUpgrades = v end end,
+    },
+    {
+        -- (GearMatic 6.15's charPaneExtras: on unless false; its Paperdoll redraws the character pane's marks)
+        kind = "toggle", label = "GearMatic: missing enchants and gems", needs = "GearMatic", rec = true, since = 53,
+        tip = "GearMatic marks each slot of your character pane whose item is missing an enchant or a gem (a small icon in the slot's top-left corner; its tooltip names Icy Veins' picks for your spec), and a worn item's tooltip names the enchant Icy Veins recommends for it. The same as GearMatic's own \"Show missing enchants and gems\".",
+        get = function() return gmOn("charPaneExtras") and GM() ~= nil end,
+        set = function(v)
+            local g = GM(); if g then g.charPaneExtras = v and true or false end
+            local pd = type(_G.GearMatic) == "table" and _G.GearMatic.Paperdoll
+            if pd and type(pd.ApplyCharPaneSettings) == "function" then pcall(pd.ApplyCharPaneSettings) end
+        end,
     },
 
     { header = "Bags (Baganator)" },

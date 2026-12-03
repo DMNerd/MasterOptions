@@ -8,7 +8,13 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased: nothing yet.
+Unreleased:
+
+- [ ] **One sale total**: sell something with one of Extended Vendor's sell buttons, then close the vendor. No
+      "sold N stacks / N items" line from Extended Vendor in chat; GearMatic's "sold items for a grand total of X"
+      comes a second after closing and includes it. Turn /mo > Vendor and bank > One sale total off: its line is back.
+- [ ] **GearMatic: missing enchants and gems**: /mo > Upgrade markers. Off: the small marks on the character pane's
+      slots go at once; on: they're back.
 
 Released, not confirmed yet:
 

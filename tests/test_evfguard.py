@@ -24,6 +24,7 @@ ev.execute(r'''
     if item.itemID == 4306 then return false, "crafting material protected" end
     return true, "matched"
   end
+  function EVF:Print(msg) if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage(self.prefix .. " " .. tostring(msg)) end end
   function EVF:CanSellItemForMode(item, modeName) return self:ShouldSellItem(item, modeName) end
   function Item(id, bag, slot) return { itemID = id, link = "item:" .. id, bag = bag or 0, slot = slot or 1 } end
   function Ask(id, bag, slot) local ok, why = EVF:CanSellItemForMode(Item(id, bag, slot), "green"); return tostring(ok) .. "|" .. tostring(why) end
@@ -37,6 +38,19 @@ check("Pawn's upgrade", E("Ask(2961)"), "false|kept by Master Options: Pawn: an 
 check("a recipe: the kept copy stays, the other sells", (E("Ask(300, 0, 1)"), E("Ask(300, 0, 2)")),
       ("false|kept by Master Options: a recipe Alt doesn't know yet", "true|matched"))
 check("what Extended Vendor refused itself: its own reason", E("Ask(4306)"), "false|crafting material protected")
+# one sale total: with GearMatic loaded (it says the visit's grand total), Extended Vendor's sale line is left out of chat
+ev.execute('''
+  SAID = {}; EVF.prefix = "EVF"; LOADED_GM = true
+  C_AddOns = { IsAddOnLoaded = function(n) return n == "GearMatic" and LOADED_GM end }
+  DEFAULT_CHAT_FRAME = { AddMessage = function(_, m) SAID[#SAID + 1] = m end }
+  function Said() local s = table.concat(SAID, "|"); SAID = {}; return s end
+''')
+ev.execute('EVF:Print("sold 3 stacks / 7 items for 1g 2s."); EVF:Print("blacklisted item 5")')
+check("GearMatic loaded: Extended Vendor's sale line left out, its other lines kept", E("Said()"), "EVF blacklisted item 5")
+ev.execute('MasterOptionsDB = { oneSaleTotal = false }; EVF:Print("sold 3 stacks / 7 items for 1g 2s.")')
+check("One sale total off: its sale line said", E("Said()"), "EVF sold 3 stacks / 7 items for 1g 2s.")
+ev.execute('MasterOptionsDB = {}; LOADED_GM = false; EVF:Print("sold 3 stacks / 7 items for 1g 2s.")')
+check("without GearMatic: its sale line said", E("Said()"), "EVF sold 3 stacks / 7 items for 1g 2s.")
 ev.execute('MasterOptions_NeverSell.Has = function() error("boom") end')
 check("an error: kept, not sold by a guess", E("Ask(2488)"), "false|kept by Master Options (it couldn't check)")
 check("...and reported", E("ERRS"), 1)

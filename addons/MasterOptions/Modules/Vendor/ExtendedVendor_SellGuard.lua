@@ -13,6 +13,10 @@ MasterOptions_Module("ExtendedVendor_SellGuard", { "ExtendedVendorForever" }, fu
 -- previews, before every sale and again just before each item goes) is wrapped. What it would sell and Master Options
 -- keeps is skipped with the reason ("kept by Master Options: ..."), shown in its sell preview's skipped counts and in
 -- chat when a sale skips it. A right-click sale of one item (its Bags tab) isn't asked: that's your own click.
+-- One sale total: GearMatic (6.15.3) says one grand total of everything sold at a vendor when you leave - its sales,
+-- yours, Extended Vendor's - as an emote, or a chat line with its vendor emote off. Extended Vendor's own "sold N stacks
+-- / N items for X" after each sell button repeated part of it, so while GearMatic is loaded that one line is left out
+-- of chat (its panel's status line keeps it). Vendor and bank > One sale total (MasterOptionsDB.oneSaleTotal ~= false).
 
 local EVF = _G.EVF
 if type(EVF) ~= "table" or type(EVF.ShouldSellItem) ~= "function" then return end
@@ -64,6 +68,20 @@ end
 S.OnCraftersJournalBagsChanged(function()
     if type(EVF.InvalidateSellPreviews) == "function" then pcall(EVF.InvalidateSellPreviews, EVF) end
 end)
+
+-- its sale summary left out of chat while GearMatic says the visit's total
+local function QuietSaleLine(msg)
+    return not (MasterOptionsDB and MasterOptionsDB.oneSaleTotal == false) and S.AddOnLoaded("GearMatic")
+        and type(msg) == "string" and msg:find("^sold %d+ stacks / %d+ items for ") ~= nil
+end
+if type(EVF.Print) == "function" then
+    local print = EVF.Print
+    EVF.Print = function(self, msg, ...)
+        local ok, quiet = pcall(QuietSaleLine, msg)
+        if ok and quiet then return end
+        return print(self, msg, ...)
+    end
+end
 
 MasterOptions_ExtendedVendorSellGuard = { Kept = Kept } -- (for the tests)
 end)
