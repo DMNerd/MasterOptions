@@ -420,7 +420,8 @@ GearMatic|function|function VA.AutoRepair()|GearMatic_RepairGuard.lua (wrapped: 
 GearMatic|literal|        VA.AutoRepair()|GearMatic_RepairGuard.lua (called as a field at MERCHANT_SHOW: the wrap is what runs)
 GearMatic|function|MarkerVerdict|GearMatic_RepairGuard.lua (its bag marker: .upgrade for you)
 Baganator|literal|<Button parentKey="DepositReagentsButton"|CraftersJournal_BankMats.lua (Take mats beside it)
-Auctionator|function|function Auctionator.API.v1.GetAuctionPriceByItemID(callerID, itemID)|CraftersJournal_VendorSell.lua (above the vendor: not sold)
+Auctionator|function|function Auctionator.API.v1.GetAuctionPriceByItemID(callerID, itemID)|Shared.lua (AuctionatorOverrules: clearly above the vendor -> auction), CraftersJournal_CheapDisenchants.lua
+Auctionator|function|function Auctionator.API.v1.GetAuctionAgeByItemID(callerID, itemID)|Shared.lua (AuctionatorOverrules: a price over a week old not trusted)
 GearMatic|function|function VA._Queue() return queue end|CraftersJournal_VendorSell.lua
 GearMatic|literal|GearMaticDB.sellMark = GearMaticDB.sellMark or {}|CraftersJournal_VendorSell.lua (its "always sell" list)
 Auctionator|function|function Auctionator.API.v1.CreateShoppingList(callerID, name, searchStrings)|CraftersJournal_Auctionator.lua

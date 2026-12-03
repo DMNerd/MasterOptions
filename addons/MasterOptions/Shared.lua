@@ -442,6 +442,42 @@ end
 function S.OnCraftersJournalBagsChanged(fn) cjListeners[#cjListeners + 1] = fn end
 S.CraftersJournalBagsChanged = CJStale -- (a keep setting changed: worked out again, the bag icons too)
 
+-- Auctionator overrules Crafter's Journal's "vendor" (Vendor and bank > Auctionator's price beats the vendor's:
+-- MasterOptionsDB.aucBeatsVendor ~= false): an item it sends to a vendor whole goes to the auction house instead when
+-- Auctionator's price, after the 5% cut, is clearly more - half as much again as the vendor pays - and no older than
+-- a week (Crafter's Journal said vendor mostly for want of a price of its own: no scan, or an old one). Done here, in
+-- the entry everything reads, so its bag icon, tooltip, grey junk look and our selling all say the same.
+local AH_CUT, CLEARLY, MAX_AGE_DAYS = 0.95, 1.5, 7
+local function AuctionatorNet(itemID)
+    local auc = _G.Auctionator
+    local api = type(auc) == "table" and type(auc.API) == "table" and auc.API.v1
+    if type(api) ~= "table" or type(api.GetAuctionPriceByItemID) ~= "function" then return nil end
+    local ok, p = pcall(api.GetAuctionPriceByItemID, "MasterOptions", itemID)
+    if not ok or type(p) ~= "number" or p <= 0 then return nil end
+    if type(api.GetAuctionAgeByItemID) == "function" then
+        local okA, age = pcall(api.GetAuctionAgeByItemID, "MasterOptions", itemID)
+        if okA and type(age) == "number" and age > MAX_AGE_DAYS then return nil end
+    end
+    return math.floor(p * AH_CUT)
+end
+local function AuctionatorOverrules(e)
+    if MasterOptionsDB and MasterOptionsDB.aucBeatsVendor == false then return end
+    local n = tonumber(e.vendorN) or 0
+    if n <= 0 or (tonumber(e.ahN) or 0) > 0 or (tonumber(e.ahLater) or 0) > 0 or e.never then return end
+    if S.GetItemInfo and select(3, S.GetItemInfo(e.itemID)) == 0 then return end -- (greys: junk, as ever)
+    local vendor = tonumber(e.vendorUnit)
+    if not vendor or vendor <= 0 then
+        vendor = S.GetItemInfo and select(11, S.GetItemInfo(e.itemID))
+        vendor = tonumber(vendor)
+    end
+    if not vendor or vendor <= 0 then return end
+    local net = AuctionatorNet(e.itemID)
+    if net and net >= vendor * CLEARLY then
+        e.ahN, e.vendorN, e.ahUnit, e.vendorUnit = n, 0, net, vendor
+        e.aucOverrule = true
+    end
+end
+
 function S.CraftersJournalBags()
     local cj = S.CraftersJournal()
     local inv = cj and cj.Inventory
@@ -479,6 +515,7 @@ function S.CraftersJournalBags()
                 if (e.ahN or 0) <= 0 and (e.ahLater or 0) <= 0 then e.ahLater = nil end
                 if (e.count or 0) <= (e.keep or 0) then e.de = nil end
             end
+            AuctionatorOverrules(e)
         end
     end
     cjBags = by

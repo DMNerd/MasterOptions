@@ -112,6 +112,9 @@ local function Lines(itemID)
     elseif verdict == "auction" then
         local n = (e.ahN or 0) + (e.ahLater or 0)
         out[#out + 1] = { ("Sell on the auction house: %d at %s each after the cut"):format(n, Money(e.ahUnit)), 1, 0.82, 0 }
+        if e.aucOverrule then -- (Auctionator's price overruled Crafter's Journal's "vendor": Shared.lua)
+            out[#out + 1] = { ("Auctionator's price - a vendor pays only %s each"):format(Money(e.vendorUnit or 0)), 0.7, 0.7, 0.7 }
+        end
     elseif verdict == "vendor" then
         out[#out + 1] = { ("Sell to a vendor: %d for %s"):format(e.vendorN, Money((e.vendorUnit or 0) * e.vendorN)), 1, 1, 1 }
     end

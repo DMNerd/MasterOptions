@@ -18,6 +18,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   or by Master Options' selling of what Crafter's Journal says to vendor (its Goods are the rest now), nor greyed as
   junk in the bags. Extended Vendor Forever keeps them already. Greys still go with your junk, and selling one
   yourself is up to you.
+- **Auctionator's price beats Crafter's Journal's vendor** (Vendor and bank, on by default). When Crafter's Journal
+  says to sell something to a vendor but Auctionator's price, after the 5% cut, is at least half as much again as the
+  vendor pays (and no older than a week), it's an auction house item instead - its bag icon, its tooltip ("Auctionator's
+  price - a vendor pays only ..."), the grey junk look and Master Options' vendor selling all agree. Greys still go to
+  the vendor.
 - **GearMatic: missing enchants and gems** (Upgrade markers, on as GearMatic has it): GearMatic 6.15's marks on
   character pane slots missing an enchant or a gem, and the enchant line in a worn item's tooltip, switched from /mo.
 

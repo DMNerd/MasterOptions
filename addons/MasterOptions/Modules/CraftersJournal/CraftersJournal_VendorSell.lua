@@ -7,9 +7,9 @@ MasterOptions_Module("CraftersJournal_VendorSell", { "CraftersJournal", "GearMat
 --   * GearMatic sells them: they go on its "always sell" list for this visit only (GearMaticDB.moSell lists them,
 --     taken off again when the vendor closes), and its own sell pass sells them.
 --   * Only what Crafter's Journal sends to the vendor whole: every one you carry (GearMatic sells all of a marked
---     item) - what gets the vendor icon in the bags: Crafter's Journal's verdict is followed as it is (its auction house
---     prices and market signals already weighed; since 2.25.0 no second guess by Auctionator's price or its "risky" and
---     "no price" notes). Never: what it keeps some of for a route, what it says to put on the auction house (now or
+--     item) - what gets the vendor icon in the bags: Crafter's Journal's verdict as the bags show it (its auction house
+--     prices and market signals already weighed) - unless Auctionator's price clearly beats the vendor's: then the
+--     verdict itself is "auction" (Shared.lua: AuctionatorOverrules), icon and tooltip too, so nothing disagrees. Never: what it keeps some of for a route, what it says to put on the auction house (now or
 --     later), what's on the never-sell list or GearMatic's, what Master Options keeps (your Crafter's Journal plans,
 --     your best food), greys (GearMatic sells those anyway), crafting materials with Never auto-sell crafting
 --     materials on (S.KeepsMaterial).
@@ -57,6 +57,9 @@ local function Sells(e, bag, slot, info)
     if not e then return false, "Crafter's Journal doesn't say to sell it" end
     if e.never then return false, "on the never-sell list" end
     if (info.quality or 1) <= 0 or info.hasNoValue then return false, "grey or no vendor price (GearMatic's junk)" end
+    if e.aucOverrule then
+        return false, ("Auctionator pays more: %s each after the cut, a vendor %s"):format(S.Money(e.ahUnit or 0), S.Money(e.vendorUnit or 0))
+    end
     if (e.vendorN or 0) <= 0 then return false, "Crafter's Journal doesn't say vendor" end
     local kept = S.KeptForYou(e.itemID)
     if kept then return false, kept end
@@ -156,7 +159,7 @@ local function Explain()
             local info = slotInfo(bag, slot)
             local id = info and info.itemID
             local e = id and bags[id]
-            if e and not seen[id] and (e.vendorN or 0) > 0 then
+            if e and not seen[id] and ((e.vendorN or 0) > 0 or e.aucOverrule) then
                 seen[id] = true
                 local okS, sell, reason = pcall(Sells, e, bag, slot, info)
                 if not okS then sell, reason = false, "error: " .. tostring(sell) end

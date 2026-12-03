@@ -223,6 +223,18 @@ local OPTIONS = {
         end,
     },
     {
+        -- (MasterOptionsDB.aucBeatsVendor: false = off; Shared.lua: AuctionatorOverrules, in Crafter's Journal's entries)
+        kind = "toggle", label = "Auctionator's price beats Crafter's Journal's vendor", rec = true, since = 55,
+        needs = { "CraftersJournal", "Auctionator" },
+        tip = "When Crafter's Journal says to sell something to a vendor but Auctionator's price for it, after the auction house's 5% cut, is clearly more - at least half as much again as the vendor pays, and seen in the last week - it's counted as an auction house item instead: its bag icon, the tooltip (\"Auctionator's price - a vendor pays only ...\"), the grey junk look and Master Options' vendor selling all follow. Crafter's Journal says vendor mostly when its own scan has no price for an item. Greys still go to the vendor.",
+        get = function() return not (MasterOptionsDB and MasterOptionsDB.aucBeatsVendor == false) end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB.aucBeatsVendor = v and true or false
+            if MasterOptions_Shared.CraftersJournalBagsChanged then pcall(MasterOptions_Shared.CraftersJournalBagsChanged) end
+        end,
+    },
+    {
         -- (MasterOptionsDB.cjVendorSell; Modules\CraftersJournal\CraftersJournal_VendorSell.lua)
         kind = "choice", label = "Also sell what Crafter's Journal says to vendor", rec = "Goods", since = 46,
         needs = "MasterOptions_CraftersJournal_VendorSell", choices = { "Goods", "Goods and gear", "Off" },

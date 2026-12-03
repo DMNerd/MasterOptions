@@ -16,6 +16,10 @@ Unreleased:
 - [ ] **Never auto-sell crafting materials**: carry linen or copper ore Crafter's Journal says to vendor. In the bags
       it isn't greyed with the junk coin; at a vendor it stays. `/mo cjvendor` says "a crafting material". Turn the
       row off: greyed again and sold at the next vendor.
+- [ ] **Auctionator's price beats Crafter's Journal's vendor**: find a bag item Crafter's Journal says to vendor
+      whose Auctionator price (its tooltip line) is well above the vendor's. Its bag icon is the auction one, its
+      tooltip says "Sell on the auction house ... / Auctionator's price - a vendor pays only ...", it isn't greyed and
+      isn't sold at the vendor; `/mo cjvendor` says "Auctionator pays more". Row off: back to vendor.
 - [ ] **GearMatic: missing enchants and gems**: /mo > Upgrade markers. Off: the small marks on the character pane's
       slots go at once; on: they're back.
 

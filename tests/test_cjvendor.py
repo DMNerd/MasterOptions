@@ -25,7 +25,7 @@ cjv.execute(r'''
     { itemID = 2488, hyperlink = "item:2488", quality = 2, stackCount = 1 },   -- a sword (gear)
     { itemID = 2961, hyperlink = "item:2961", quality = 2, stackCount = 1 },   -- boots (gear, kept: an upgrade)
     { itemID = 2996, hyperlink = "item:2996", quality = 1, stackCount = 2 },   -- bolt: a shopping list needs it
-    { itemID = 4234, hyperlink = "item:4234", quality = 1, stackCount = 3 },   -- leather: Auctionator pays more (Crafter's Journal says vendor)
+    { itemID = 4234, hyperlink = "item:4234", quality = 1, stackCount = 3 },   -- leather: Crafter's Journal says vendor, Auctionator pays 4x (overruled: auction)
   }
   GEAR = { [2488] = true, [2961] = true }
   C_Container = {
@@ -46,7 +46,12 @@ cjv.execute(r'''
     E(2996, { count = 2, keep = 0, vendorN = 2, ahN = 0 }),
     E(4234, { count = 3, keep = 0, vendorN = 3, ahN = 0, vendorUnit = 15 }),
   }
-  CraftersJournal = { db = {}, Inventory = { List = function() return ENTRIES end } }
+  -- (a fresh list each time, as Crafter's Journal's Inventory:List builds one)
+  CraftersJournal = { db = {}, Inventory = { List = function()
+    local out = {}
+    for _, e in ipairs(ENTRIES) do local c = {}; for k, v in pairs(e) do c[k] = v end; out[#out + 1] = c end
+    return out
+  end } }
   MasterOptions_CraftersJournalKeep = { IsNeeded = function(id) return id == 2996 end }
   -- GearMatic: Sell junk on, its sell pass and queue
   PASSES, QUEUE = 0, {}
@@ -64,20 +69,20 @@ E, L = cjv.eval, cjv.execute
 L('MasterOptionsDB.cjVendorSell = "off"; Fire("MERCHANT_SHOW")')
 check("Off (your choice): nothing marked, no sell pass", (E("Marked()"), E("PASSES")), ("9999", 0))
 L('Fire("MERCHANT_CLOSED"); MasterOptionsDB.cjVendorSell = nil; Fire("MERCHANT_SHOW")')
-check("Goods, the default (nothing chosen): what goes to the vendor whole - linen (both stacks), the unpriced silk, the leather Auctionator prices higher; not kept-some, auction, grey, never-sell, gear, needed",
-      E("Marked()"), "2589,4234,4306,9999")
-check("...GearMatic's sell pass run, the stacks in its queue", (E("PASSES"), E("Queued()")), (1, "2589@1,2589@2,4306@5,4234@11"))
+check("Goods, the default (nothing chosen): what goes to the vendor whole - linen (both stacks), the unpriced silk; not kept-some, auction, grey, never-sell, gear, needed, nor the leather Auctionator clearly prices higher",
+      E("Marked()"), "2589,4306,9999")
+check("...GearMatic's sell pass run, the stacks in its queue", (E("PASSES"), E("Queued()")), (1, "2589@1,2589@2,4306@5"))
 L('Fire("MERCHANT_CLOSED")')
 check("vendor closed: our marks off again, yours kept", E("Marked()"), "9999")
 L('MasterOptionsDB.cjVendorSell = "all"; QUEUE = {}; Fire("MERCHANT_SHOW")')
-check("Goods and gear: the sword too, not the kept boots", E("Marked()"), "2488,2589,4234,4306,9999")
+check("Goods and gear: the sword too, not the kept boots", E("Marked()"), "2488,2589,4306,9999")
 L('Fire("MERCHANT_CLOSED"); GearMatic.db.profile.autoSellJunk = false; PASSES = 0; Fire("MERCHANT_SHOW")')
 check("GearMatic's Sell junk off: nothing sold", (E("Marked()"), E("PASSES")), ("9999", 0))
 L('GearMatic.db.profile.autoSellJunk = true; Fire("MERCHANT_CLOSED"); OUT = {}; MasterOptions_CraftersJournalVendorSell.Explain()')
 explain = "\n".join(E("table.concat(OUT, '\\n')").split("\n"))
 check("/mo cjvendor: each item, sold or why not",
       ("item:2589 x8 - |cff40ff40sold" in explain, "keeps some for a route" in explain, "item:4306 x2 - |cff40ff40sold" in explain,
-       "GearMatic's never-sell" in explain, "kept gear - Pawn: an upgrade" in explain, "plans need it" in explain, "Auctionator" not in explain),
+       "GearMatic's never-sell" in explain, "kept gear - Pawn: an upgrade" in explain, "plans need it" in explain, "Auctionator pays more" in explain),
       (True, True, True, True, True, True, True))
 # Baganator's junk (GearMatic_Baganator's plugin asks): what will be sold is junk - greyed out with the coin
 L('MasterOptionsDB.cjVendorSell = nil')
@@ -95,8 +100,23 @@ L('''MasterOptions_Shared.GetItemInfoInstant = function(id) return id, "", "", "
 check("Never auto-sell crafting materials: the trade goods aren't sold", E("Marked()"), "9999")
 check("...and aren't greyed as junk in the bags", E("MasterOptions_CraftersJournalVendorSell.WouldSell(0, 1, 2589)"), False)
 L('Fire("MERCHANT_CLOSED"); MasterOptionsDB.keepMats = false; MasterOptions_Shared.CraftersJournalBagsChanged(); Fire("MERCHANT_SHOW")')
-check("...off: sold as Crafter's Journal says", E("Marked()"), "2589,4234,4306,9999")
+check("...off: sold as Crafter's Journal says", E("Marked()"), "2589,4306,9999")
 L('Fire("MERCHANT_CLOSED"); MasterOptionsDB = {}')
+# Auctionator's price beats Crafter's Journal's vendor: the leather (vendor 15, Auctionator 60 -> 57 after the cut)
+L('MasterOptions_Shared.GetItemInfoInstant = nil; MasterOptions_Shared.CraftersJournalBagsChanged()')
+check("leather: counted as an auction house item (icon, tooltip and selling agree)",
+      E("(function() local e = MasterOptions_Shared.CraftersJournalBags()[4234]; return MasterOptions_Shared.CraftersJournalVerdict(e) .. ' ' .. e.ahN .. ' ' .. e.ahUnit end)()"),
+      "auction 3 57")
+check("...linen (Auctionator 5, vendor 10) stays the vendor's",
+      E("MasterOptions_Shared.CraftersJournalVerdict(MasterOptions_Shared.CraftersJournalBags()[2589])"), "vendor")
+L('MasterOptionsDB.aucBeatsVendor = false; MasterOptions_Shared.CraftersJournalBagsChanged(); QUEUE = {}; Fire("MERCHANT_SHOW")')
+check("...the row off: Crafter's Journal's vendor again, and sold", E("Marked()"), "2589,4234,4306,9999")
+L('Fire("MERCHANT_CLOSED"); MasterOptionsDB = {}; MasterOptions_Shared.CraftersJournalBagsChanged()')
+# a week-old Auctionator price isn't trusted
+L('Auctionator.API.v1.GetAuctionAgeByItemID = function(_, id) return 9 end; MasterOptions_Shared.CraftersJournalBagsChanged()')
+check("...an Auctionator price over a week old: Crafter's Journal's vendor stands",
+      E("MasterOptions_Shared.CraftersJournalVerdict(MasterOptions_Shared.CraftersJournalBags()[4234])"), "vendor")
+L('Auctionator.API.v1.GetAuctionAgeByItemID = nil; MasterOptions_Shared.CraftersJournalBagsChanged()')
 L('GearMaticDB.moSell = { [2589] = true }; GearMaticDB.sellMark[2589] = true; Fire("PLAYER_LOGIN")')
 check("a visit cut short (a disconnect): its marks off at the next login", E("Marked()"), "9999")
 check("no errors", E("ERRS"), 0)
