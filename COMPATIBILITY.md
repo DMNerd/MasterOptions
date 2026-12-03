@@ -9,6 +9,51 @@ addons Master Options works with, which changed since the check before, and what
 |---|---|---|---|
 | Auctionator | 358 | same | ok |
 | Baganator | 871 | same | ok |
+| BetterBlizzFrames | v2.2.4d | same | ok |
+| BetterBlizzPlates | v2.2.6e | same | ok |
+| CraftersJournal | 0.75.1 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261124.15450.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| ForeverDungeonJournal | 3.0.1 | same | ok |
+| GearMatic | 6.15.4 | **updated** (was 6.15.3) | ok |
+| Chattynator | 244 | same | ok |
+| CheapUpgrades | 0.18.19 | **updated** (was 0.18.18) | ok |
+| OpenMap | v0.8.16 | same | ok |
+| OpenMap_MiniMap | 1.4.1 | same | ok |
+| OpenMap_Tweaks | 1.5.5 | same | ok |
+| Questie | 12.18.0 | same | ok |
+| QuestieDB | 1.1.10 | same | ok |
+| ShortestPathForever | 1.51.5 | same | ok |
+| Sparkles_Forever | 0.6.1-beta | same | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 294 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, Pawn, Pawn_Forever.
+
+**Notes:**
+
+- **GearMatic 6.15.4:** the vendor grand total is now the money gained over the visit (`GetMoney()` a second after
+  MERCHANT_CLOSED minus at MERCHANT_SHOW, repairs and purchases off), and nothing is said when that's zero or less.
+  Its "sold items for a grand total of %s." unchanged. One sale total (unreleased) held Extended Vendor's sale line
+  for good, so with a net loss no sale line was said at all: it now holds the line and says it as the vendor closes
+  when GearMatic won't.
+- **CheapUpgrades 0.18.19** (CurseForge file notes; 0.18.17-0.18.18 too, its slug is `cheap-upgrades`): no forbidden
+  call when right-clicking a potion or hearthstone with the auction house open (its tabs now lie over the auction
+  house instead of changing its view); hit and expertise over the cap no longer counted; school spell damage not at
+  0 spell power; the list built in half the time. 0.18.18: the auction house window says which weights it lists by.
+  0.18.17: reads an item's "Classes:" line. Its tabs still come through LibAHTab with Auctionator: our More tab
+  unchanged. Nothing to change.
+
+## 2026-12-03 - Master Options 2.26.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 358 | same | ok |
+| Baganator | 871 | same | ok |
 | BetterBlizzFrames | v2.2.4d | **updated** (was v2.2.4c) | ok |
 | BetterBlizzPlates | v2.2.6e | **updated** (was v2.2.6d) | ok |
 | CraftersJournal | 0.75.1 | **updated** (was 0.74.0) | ok |

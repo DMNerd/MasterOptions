@@ -16,7 +16,9 @@ MasterOptions_Module("ExtendedVendor_SellGuard", { "ExtendedVendorForever" }, fu
 -- One sale total: GearMatic (6.15.3) says one grand total of everything sold at a vendor when you leave - its sales,
 -- yours, Extended Vendor's - as an emote, or a chat line with its vendor emote off. Extended Vendor's own "sold N stacks
 -- / N items for X" after each sell button repeated part of it, so while GearMatic is loaded that one line is left out
--- of chat (its panel's status line keeps it). Vendor and bank > One sale total (MasterOptionsDB.oneSaleTotal ~= false).
+-- of chat (its panel's status line keeps it). GearMatic 6.15.4 says the visit's gain (repairs and purchases off), and
+-- nothing when there was none: then Extended Vendor's held lines come after all, as the vendor closes.
+-- Vendor and bank > One sale total (MasterOptionsDB.oneSaleTotal ~= false).
 
 local EVF = _G.EVF
 if type(EVF) ~= "table" or type(EVF.ShouldSellItem) ~= "function" then return end
@@ -69,18 +71,40 @@ S.OnCraftersJournalBagsChanged(function()
     if type(EVF.InvalidateSellPreviews) == "function" then pcall(EVF.InvalidateSellPreviews, EVF) end
 end)
 
--- its sale summary left out of chat while GearMatic says the visit's total
+-- its sale summary held back while GearMatic says the visit's total. Since GearMatic 6.15.4 that total is the money
+-- gained over the visit (repairs and purchases taken off) and nothing is said when it's zero or less - then the held
+-- lines are shown after all, as the vendor closes, so a sale is never left unsaid.
+local visitStart, held = nil, {}
 local function QuietSaleLine(msg)
-    return not (MasterOptionsDB and MasterOptionsDB.oneSaleTotal == false) and S.AddOnLoaded("GearMatic")
+    return visitStart ~= nil and not (MasterOptionsDB and MasterOptionsDB.oneSaleTotal == false) and S.AddOnLoaded("GearMatic")
         and type(msg) == "string" and msg:find("^sold %d+ stacks / %d+ items for ") ~= nil
 end
 if type(EVF.Print) == "function" then
     local print = EVF.Print
     EVF.Print = function(self, msg, ...)
         local ok, quiet = pcall(QuietSaleLine, msg)
-        if ok and quiet then return end
+        if ok and quiet then held[#held + 1] = msg return end
         return print(self, msg, ...)
     end
+    local function Money() return (GetMoney and GetMoney()) or 0 end
+    local visit = CreateFrame("Frame")
+    visit:RegisterEvent("MERCHANT_SHOW")
+    visit:RegisterEvent("MERCHANT_CLOSED")
+    visit:SetScript("OnEvent", function(_, event)
+        if event == "MERCHANT_SHOW" then
+            visitStart, held = Money(), {}
+            return
+        end
+        if not visitStart then return end
+        local start, lines = visitStart, held
+        visitStart, held = nil, {}
+        if #lines == 0 then return end
+        -- (GearMatic weighs the visit a second after closing: the same measure, a moment later)
+        C_Timer.After(1.5, function()
+            if Money() - start > 0 then return end -- (GearMatic says the total)
+            for _, msg in ipairs(lines) do Check("Extended Vendor's sale line", pcall(print, EVF, msg)) end
+        end)
+    end)
 end
 
 MasterOptions_ExtendedVendorSellGuard = { Kept = Kept } -- (for the tests)

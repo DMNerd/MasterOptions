@@ -9,10 +9,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
-- **One sale total** (Vendor and bank, on by default). GearMatic 6.15.3 says one grand total of everything you sold
-  at a vendor when you leave it, Extended Vendor Forever's sales included; Extended Vendor's own "sold N stacks / N
-  items for X" after each of its sell buttons repeated part of it and is left out of your chat now (its window's
-  status line still shows it).
+- **One sale total** (Vendor and bank, on by default). GearMatic says one grand total for your vendor visit when you
+  leave, Extended Vendor Forever's sales included; Extended Vendor's own "sold N stacks / N items for X" after each of
+  its sell buttons repeated part of it and is left out of your chat now (its window's status line still shows it).
+  Since GearMatic 6.15.4 its total is what you gained over the visit (repairs and purchases taken off), and it says
+  nothing when you spent as much or more - then Extended Vendor's line shows after all as you close the vendor.
 - **Never auto-sell crafting materials** (Vendor and bank, on by default). Trade goods and reagents - cloth, ore,
   herbs, leather and the rest the game counts as crafting materials - aren't sold by GearMatic's automatic selling
   or by Master Options' selling of what Crafter's Journal says to vendor (its Goods are the rest now), nor greyed as

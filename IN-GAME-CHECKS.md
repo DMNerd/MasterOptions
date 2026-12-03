@@ -12,7 +12,9 @@ Unreleased:
 
 - [ ] **One sale total**: sell something with one of Extended Vendor's sell buttons, then close the vendor. No
       "sold N stacks / N items" line from Extended Vendor in chat; GearMatic's "sold items for a grand total of X"
-      comes a second after closing and includes it. Turn /mo > Vendor and bank > One sale total off: its line is back.
+      comes a second after closing and includes it. Sell a little and buy something dearer at the same visit:
+      GearMatic says nothing, and Extended Vendor's line shows as you close. Turn /mo > Vendor and bank > One sale
+      total off: its line is back.
 - [ ] **Never auto-sell crafting materials**: carry linen or copper ore Crafter's Journal says to vendor. In the bags
       it isn't greyed with the junk coin; at a vendor it stays. `/mo cjvendor` says "a crafting material". Turn the
       row off: greyed again and sold at the next vendor.

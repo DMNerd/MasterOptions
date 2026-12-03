@@ -44,12 +44,20 @@ ev.execute('''
   C_AddOns = { IsAddOnLoaded = function(n) return n == "GearMatic" and LOADED_GM end }
   DEFAULT_CHAT_FRAME = { AddMessage = function(_, m) SAID[#SAID + 1] = m end }
   function Said() local s = table.concat(SAID, "|"); SAID = {}; return s end
+  MONEY = 1000; function GetMoney() return MONEY end
 ''')
-ev.execute('EVF:Print("sold 3 stacks / 7 items for 1g 2s."); EVF:Print("blacklisted item 5")')
+ev.execute('Fire("MERCHANT_SHOW"); EVF:Print("sold 3 stacks / 7 items for 1g 2s."); EVF:Print("blacklisted item 5")')
 check("GearMatic loaded: Extended Vendor's sale line left out, its other lines kept", E("Said()"), "EVF blacklisted item 5")
-ev.execute('MasterOptionsDB = { oneSaleTotal = false }; EVF:Print("sold 3 stacks / 7 items for 1g 2s.")')
+ev.execute('MONEY = 11200; Fire("MERCHANT_CLOSED")')
+check("...money gained over the visit (GearMatic says the total): still left out", E("Said()"), "")
+ev.execute('Fire("MERCHANT_SHOW"); EVF:Print("sold 3 stacks / 7 items for 1g 2s."); MONEY = 900; Fire("MERCHANT_CLOSED")')
+check("...spent more than sold (GearMatic says nothing since 6.15.4): its sale line said after all",
+      E("Said()"), "EVF sold 3 stacks / 7 items for 1g 2s.")
+ev.execute('EVF:Print("sold 3 stacks / 7 items for 1g 2s.")')
+check("...away from a vendor visit: said", E("Said()"), "EVF sold 3 stacks / 7 items for 1g 2s.")
+ev.execute('Fire("MERCHANT_SHOW"); MasterOptionsDB = { oneSaleTotal = false }; EVF:Print("sold 3 stacks / 7 items for 1g 2s.")')
 check("One sale total off: its sale line said", E("Said()"), "EVF sold 3 stacks / 7 items for 1g 2s.")
-ev.execute('MasterOptionsDB = {}; LOADED_GM = false; EVF:Print("sold 3 stacks / 7 items for 1g 2s.")')
+ev.execute('MasterOptionsDB = {}; LOADED_GM = false; EVF:Print("sold 3 stacks / 7 items for 1g 2s."); Fire("MERCHANT_CLOSED")')
 check("without GearMatic: its sale line said", E("Said()"), "EVF sold 3 stacks / 7 items for 1g 2s.")
 ev.execute('MasterOptions_NeverSell.Has = function() error("boom") end')
 check("an error: kept, not sold by a guess", E("Ask(2488)"), "false|kept by Master Options (it couldn't check)")
