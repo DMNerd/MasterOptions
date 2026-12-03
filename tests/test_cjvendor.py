@@ -89,6 +89,14 @@ check("...not in the bank, nor with the selling Off",
       (E("MasterOptions_CraftersJournalVendorSell.WouldSell(-1, 1, 2589)"),
        E("(function() MasterOptionsDB.cjVendorSell = 'off'; local r = MasterOptions_CraftersJournalVendorSell.WouldSell(0, 1, 2589); MasterOptionsDB.cjVendorSell = nil; return r end)()")),
       (False, False))
+# Never auto-sell crafting materials (on by default): linen, silk, leather are trade goods (class 7) - none sold
+L('''MasterOptions_Shared.GetItemInfoInstant = function(id) return id, "", "", "", 0, (id == 2589 or id == 4306 or id == 4234) and 7 or 15 end
+     MasterOptionsDB = {}; MasterOptions_Shared.CraftersJournalBagsChanged(); QUEUE = {}; Fire("MERCHANT_SHOW")''')
+check("Never auto-sell crafting materials: the trade goods aren't sold", E("Marked()"), "9999")
+check("...and aren't greyed as junk in the bags", E("MasterOptions_CraftersJournalVendorSell.WouldSell(0, 1, 2589)"), False)
+L('Fire("MERCHANT_CLOSED"); MasterOptionsDB.keepMats = false; MasterOptions_Shared.CraftersJournalBagsChanged(); Fire("MERCHANT_SHOW")')
+check("...off: sold as Crafter's Journal says", E("Marked()"), "2589,4234,4306,9999")
+L('Fire("MERCHANT_CLOSED"); MasterOptionsDB = {}')
 L('GearMaticDB.moSell = { [2589] = true }; GearMaticDB.sellMark[2589] = true; Fire("PLAYER_LOGIN")')
 check("a visit cut short (a disconnect): its marks off at the next login", E("Marked()"), "9999")
 check("no errors", E("ERRS"), 0)

@@ -440,6 +440,7 @@ local function CJWatch(cj)
 end
 -- fn() when the verdicts change (bags, a sale, a scan)
 function S.OnCraftersJournalBagsChanged(fn) cjListeners[#cjListeners + 1] = fn end
+S.CraftersJournalBagsChanged = CJStale -- (a keep setting changed: worked out again, the bag icons too)
 
 function S.CraftersJournalBags()
     local cj = S.CraftersJournal()
@@ -494,6 +495,18 @@ function S.KeptForYou(itemID, noRecipes)
     local recipes = _G.MasterOptions_KeepRecipes
     if not noRecipes and recipes and type(recipes.Why) == "function" then return recipes.Why(itemID) end
     return nil
+end
+
+-- A crafting material kept from automatic selling (Vendor and bank > Never auto-sell crafting materials:
+-- MasterOptionsDB.keepMats ~= false): trade goods and reagents (item classes 7 and 5) or what the game marks as a
+-- crafting reagent - as Extended Vendor Forever tells them, which keeps them itself. Greys aren't counted.
+function S.KeepsMaterial(itemID)
+    if MasterOptionsDB and MasterOptionsDB.keepMats == false then return false end
+    itemID = tonumber(itemID)
+    if not itemID then return false end
+    local classID = S.GetItemInfoInstant and select(6, S.GetItemInfoInstant(itemID))
+    if classID == 7 or classID == 5 then return true end
+    return S.GetItemInfo and select(17, S.GetItemInfo(itemID)) == true or false
 end
 
 -- A recipe item (scroll, pattern, plans...) as Crafter's Journal knows it: nil when it isn't one of its recipes or no

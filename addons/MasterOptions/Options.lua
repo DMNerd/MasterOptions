@@ -210,6 +210,19 @@ local OPTIONS = {
         end,
     },
     {
+        -- (MasterOptionsDB.keepMats: false = off; MasterOptions_Shared.KeepsMaterial, asked by GearMatic_SellGuard and
+        -- CraftersJournal_VendorSell; Extended Vendor Forever keeps them itself)
+        kind = "toggle", label = "Never auto-sell crafting materials", rec = true, since = 54,
+        needs_any = { "MasterOptions_GearMatic_SellGuard", "MasterOptions_CraftersJournal_VendorSell" },
+        tip = "Trade goods and reagents (cloth, ore, herbs, leather, elemental and the rest - what the game marks as a crafting material) are never sold by automatic selling: GearMatic's low-value selling, or what Crafter's Journal says to sell to a vendor (Also sell ... below: with this on, its Goods are the rest). Extended Vendor Forever keeps them already. Greys still sell with your junk; selling one yourself (right-click) is up to you.",
+        get = function() return not (MasterOptionsDB and MasterOptionsDB.keepMats == false) end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB.keepMats = v and true or false
+            if MasterOptions_Shared.CraftersJournalBagsChanged then pcall(MasterOptions_Shared.CraftersJournalBagsChanged) end
+        end,
+    },
+    {
         -- (MasterOptionsDB.cjVendorSell; Modules\CraftersJournal\CraftersJournal_VendorSell.lua)
         kind = "choice", label = "Also sell what Crafter's Journal says to vendor", rec = "Goods", since = 46,
         needs = "MasterOptions_CraftersJournal_VendorSell", choices = { "Goods", "Goods and gear", "Off" },

@@ -11,7 +11,8 @@ MasterOptions_Module("CraftersJournal_VendorSell", { "CraftersJournal", "GearMat
 --     prices and market signals already weighed; since 2.25.0 no second guess by Auctionator's price or its "risky" and
 --     "no price" notes). Never: what it keeps some of for a route, what it says to put on the auction house (now or
 --     later), what's on the never-sell list or GearMatic's, what Master Options keeps (your Crafter's Journal plans,
---     your best food), greys (GearMatic sells those anyway).
+--     your best food), greys (GearMatic sells those anyway), crafting materials with Never auto-sell crafting
+--     materials on (S.KeepsMaterial).
 --   * "Goods": no gear. "Goods and gear": gear too, but never Pawn or GearMatic upgrades, set or loadout pieces.
 --   * Nothing when GearMatic's Sell junk is off.
 -- /mo cjvendor says, item by item, what would be sold and why not.
@@ -59,6 +60,7 @@ local function Sells(e, bag, slot, info)
     if (e.vendorN or 0) <= 0 then return false, "Crafter's Journal doesn't say vendor" end
     local kept = S.KeptForYou(e.itemID)
     if kept then return false, kept end
+    if S.KeepsMaterial(e.itemID) then return false, "a crafting material (Never auto-sell crafting materials)" end
     if (e.keep or 0) > 0 then return false, "Crafter's Journal keeps some for a route" end
     if (e.ahN or 0) > 0 or (e.ahLater or 0) > 0 then return false, "Crafter's Journal puts some on the auction house" end
     if e.vendorN < (e.count or 0) then return false, "not all of them go to the vendor" end

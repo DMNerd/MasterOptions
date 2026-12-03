@@ -9,6 +9,7 @@ MasterOptions_Module("GearMatic_SellGuard", { "GearMatic" }, function(ADDON)
 --   * materials your Crafter's Journal routes and shopping lists still need (Modules\CraftersJournal\CraftersJournal_Keep.lua),
 --     your best food and drink (Modules\Vendor\KeepFood.lua), and one copy of a recipe one of your characters doesn't
 --     know (Modules\Vendor\KeepRecipes.lua)
+--   * crafting materials, with Vendor and bank > Never auto-sell crafting materials (MasterOptions_Shared.KeepsMaterial)
 --   * gear Pawn says is an upgrade, or already your best or second-best item, for a scale you show - an
 --     off-spec piece in your bags, which GearMatic's own scoring (one spec) can call outgrown
 -- GearMatic asks guards only in those two rules: its junk list and items you marked "always sell" stay yours.
@@ -26,6 +27,7 @@ local function Keeps(link, bag, slot)
         local recipes = _G.MasterOptions_KeepRecipes
         if recipes and recipes.KeepsSlot(id, bag, slot) then return true end
         if MasterOptions_Shared.KeptForYou(id, true) then return true end
+        if MasterOptions_Shared.KeepsMaterial(id) then return true end -- (Never auto-sell crafting materials)
     end
     return PawnKeeps(link)
 end

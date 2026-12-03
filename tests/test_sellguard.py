@@ -33,6 +33,12 @@ res = {
     "Pawn's best item for a scale kept": E("GUARDS.MasterOptions(Link(400)) == true"),
     "anything else left to GearMatic": E("GUARDS.MasterOptions(Link(500)) == false"),
 }
+lua.execute('MasterOptions_Shared.GetItemInfoInstant = function(id) return id, "", "", "", 0, id == 2589 and 7 or (id == 3371 and 5) or 15 end')
+res["a crafting material (trade goods) kept"] = E("GUARDS.MasterOptions(Link(2589)) == true")
+res["a reagent kept"] = E("GUARDS.MasterOptions(Link(3371)) == true")
+lua.execute('MasterOptionsDB = { keepMats = false }')
+res["Never auto-sell crafting materials off: left to GearMatic"] = E("GUARDS.MasterOptions(Link(2589)) == false")
+lua.execute('MasterOptionsDB = nil')
 res["Pawn erroring: no error out of the guard (Pawn's call is caught), item left to GearMatic"] = E("GUARDS.MasterOptions(Link(666)) == false")
 for k, v in res.items():
     print(("ok   " if v else "FAIL ") + k)

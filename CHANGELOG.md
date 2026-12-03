@@ -13,6 +13,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   at a vendor when you leave it, Extended Vendor Forever's sales included; Extended Vendor's own "sold N stacks / N
   items for X" after each of its sell buttons repeated part of it and is left out of your chat now (its window's
   status line still shows it).
+- **Never auto-sell crafting materials** (Vendor and bank, on by default). Trade goods and reagents - cloth, ore,
+  herbs, leather and the rest the game counts as crafting materials - aren't sold by GearMatic's automatic selling
+  or by Master Options' selling of what Crafter's Journal says to vendor (its Goods are the rest now), nor greyed as
+  junk in the bags. Extended Vendor Forever keeps them already. Greys still go with your junk, and selling one
+  yourself is up to you.
 - **GearMatic: missing enchants and gems** (Upgrade markers, on as GearMatic has it): GearMatic 6.15's marks on
   character pane slots missing an enchant or a gem, and the enchant line in a worn item's tooltip, switched from /mo.
 
