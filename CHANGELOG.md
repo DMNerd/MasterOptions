@@ -26,6 +26,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   the vendor.
 - **GearMatic: missing enchants and gems** (Upgrade markers, on as GearMatic has it): GearMatic 6.15's marks on
   character pane slots missing an enchant or a gem, and the enchant line in a worn item's tooltip, switched from /mo.
+- **CheapUpgrades follows GearMatic's spec** (Stat weights, on by default). CheapUpgrades' "Which spec do you play?"
+  box on every new character is gone: its spec is the one GearMatic scores you as - your Main spec pick in GearMatic,
+  else the talent tree you put points in (a Feral druid's cat or bear as GearMatic has it) - and it follows when that
+  changes. A spec you pick in CheapUpgrades yourself stays; `/cu welcome` still asks. Until GearMatic knows (no
+  talent points yet) CheapUpgrades uses its first spec.
 
 ## [2.26.0] - 2026-12-02
 

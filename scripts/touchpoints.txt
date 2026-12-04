@@ -258,6 +258,12 @@ CheapUpgrades|config-key|CU.chardb.profile[specKey]|CheapUpgrades_GearMatic.lua,
 CheapUpgrades|literal|1% = 14 crit, 10 hit, haste|CheapUpgrades_GearMatic.lua (the rating table its units use)
 CheapUpgrades|literal|key = "SVMELEE"|CheapUpgrades_GearMatic.lua (spec keys)
 GearMatic|function|function SI.PawnLiveScaleName|CheapUpgrades_GearMatic.lua (stands aside while GearMatic is on Pawn's scale)
+GearMatic|function|function SI.IsCurrentSpecScale(scale, activeIdx)|CheapUpgrades_GearMatic.lua (CheapUpgrades follows GearMatic's spec)
+GearMatic|function|function SI.SetMainSpec(token)|CheapUpgrades_GearMatic.lua (a Main spec pick followed)
+CheapUpgrades|function|function Options:MaybeAskSpec()|CheapUpgrades_GearMatic.lua (its welcome box, answered from GearMatic)
+CheapUpgrades|literal|CU.chardb.specAsked = true|CheapUpgrades_GearMatic.lua
+CheapUpgrades|literal|CU.chardb.watchSpecs[spec.key] = true|CheapUpgrades_GearMatic.lua
+CheapUpgrades|literal|CU.chardb.spec = chosen[1].key|CheapUpgrades_GearMatic.lua
 # --- added in 2.6.0 (Annoying mode: what posts in chat as you)
 GearMatic|config-key|vendorEmote|MasterOptions.lua (Annoying mode)
 GearMatic|config-key|sendToParty|MasterOptions.lua (Annoying mode)

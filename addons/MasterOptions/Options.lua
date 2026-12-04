@@ -550,6 +550,19 @@ local OPTIONS = {
             end
         end,
     },
+    {
+        -- (MasterOptionsDB.cuFollowSpec: false = off; Modules\Gear\CheapUpgrades_GearMatic.lua)
+        kind = "toggle", label = "CheapUpgrades follows GearMatic's spec", rec = true, since = 56,
+        needs = { "CheapUpgrades", "GearMatic", "MasterOptions_CheapUpgrades_GearMatic" },
+        tip = "CheapUpgrades' \"Which spec do you play?\" box on every new character isn't shown: its spec is the one GearMatic scores you as - your Main spec pick in GearMatic, else the talent tree you put points in (cat or bear for a Feral druid as GearMatic has it). It follows GearMatic's changes; a spec you then pick in CheapUpgrades yourself stays. Until GearMatic knows (no talent points yet) CheapUpgrades uses its first spec. /cu welcome still asks.",
+        get = function() return not (MasterOptionsDB and MasterOptionsDB.cuFollowSpec == false) end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB.cuFollowSpec = v and true or false
+            local m = _G.MasterOptions_CheapUpgradesGearMatic
+            if v and m and m.FollowSpec then m.FollowSpec() end
+        end,
+    },
 
     { header = "Upgrade markers" },
     {

@@ -32,6 +32,10 @@ lua.execute(r'''
     local p = { spec = spec, name = name, weights = weights, class = class }; PROFILES[#PROFILES + 1] = p; return p end
   function P:SetActive(spec, name) CheapUpgrades.chardb.profile[spec] = name end
   function Prof(spec) return P:Get("DRUID", spec, "GearMatic") end
+  -- CheapUpgrades' welcome box (Options:MaybeAskSpec) and GearMatic's Main spec pick
+  ASKED = 0
+  CheapUpgrades.Options = { MaybeAskSpec = function() ASKED = ASKED + 1 end, Load = function() end }
+  GearMatic.ScaleImport.SetMainSpec = function() end
 ''')
 lua.eval("function(s) return load(s, '=p') end")(src)("MasterOptions_CheapUpgrades_GearMatic")
 E, L = lua.eval, lua.execute
@@ -61,6 +65,24 @@ res["GearMatic on Pawn's scale: stands aside (CheapUpgrades follows Pawn), your 
     and E('CheapUpgrades.chardb.profile.BEAR') == "My bear" and E("EVALS") == 1 and E('Prof("BALANCE") ~= nil'))
 L('GearMatic.ScaleImport.PawnLiveScaleName = function() return nil end; Fire("PLAYER_TALENT_UPDATE"); RunTimers()')
 res["GearMatic back on its own weights: the profiles in use again"] = E('CheapUpgrades.chardb.profile.BALANCE') == "GearMatic"
+# CheapUpgrades follows GearMatic's spec: its welcome box answered from GearMatic
+L('CUR = nil; GearMatic.ScaleImport.IsCurrentSpecScale = function(s) return CUR ~= nil and s.specToken == CUR end')
+L('CheapUpgrades.Options:MaybeAskSpec()')
+res["GearMatic not sure yet (no talents): no box, CheapUpgrades' own first spec for now"] = (
+    E("ASKED") == 0 and E("CheapUpgrades.chardb.specAsked") is True and E("CheapUpgrades.chardb.spec") is None)
+L('CUR = "Feral_Tank"; Fire("CHARACTER_POINTS_CHANGED"); RunTimers()')
+res["talents in Feral, GearMatic's bear: CheapUpgrades on Bear"] = (
+    E("CheapUpgrades.chardb.spec") == "BEAR" and E("CheapUpgrades.chardb.watchSpecs.BEAR") is True)
+L('CUR = "Balance"; Fire("PLAYER_TALENT_UPDATE"); RunTimers()')
+res["GearMatic's spec changes: followed, the old one no longer watched"] = (
+    E("CheapUpgrades.chardb.spec") == "BALANCE" and E("CheapUpgrades.chardb.watchSpecs.BEAR") is None)
+L('CheapUpgrades.chardb.spec = "RESTO"; CUR = "Feral_DPS"; Fire("PLAYER_TALENT_UPDATE"); RunTimers()')
+res["a spec you picked in CheapUpgrades stays yours"] = E("CheapUpgrades.chardb.spec") == "RESTO"
+L('CheapUpgrades.chardb.spec = "BALANCE"; GearMatic.ScaleImport.SetMainSpec("Feral_DPS"); RunTimers()')
+res["a Main spec picked in GearMatic: followed"] = E("CheapUpgrades.chardb.spec") == "CAT"
+L('MasterOptionsDB.cuFollowSpec = false; CheapUpgrades.chardb.specAsked = nil; CheapUpgrades.Options:MaybeAskSpec()')
+res["row off: CheapUpgrades asks itself"] = E("ASKED") == 1
+L('MasterOptionsDB.cuFollowSpec = nil')
 L('GearMatic.ScaleImport = nil; Fire("PLAYER_LEVEL_UP"); RunTimers()')
 res["GearMatic not ready: nothing done, no error"] = E("ERRS") == 0
 for k, v in res.items():

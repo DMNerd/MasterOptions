@@ -24,6 +24,10 @@ Unreleased:
       isn't sold at the vendor; `/mo cjvendor` says "Auctionator pays more". Row off: back to vendor.
 - [ ] **GearMatic: missing enchants and gems**: /mo > Upgrade markers. Off: the small marks on the character pane's
       slots go at once; on: they're back.
+- [ ] **CheapUpgrades follows GearMatic's spec**: log in on a new character - no "Welcome to Cheap Upgrades / Which
+      spec do you play?" box. Once you have talent points (or pick a Main spec in GearMatic), CheapUpgrades' settings
+      show that spec ticked. Change GearMatic's Main spec: CheapUpgrades follows within a second. Pick another spec in
+      CheapUpgrades yourself: it stays after a /reload. Row off and `/cu welcome`: the box as before.
 
 Released, not confirmed yet:
 

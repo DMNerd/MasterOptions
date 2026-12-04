@@ -21,6 +21,7 @@ MasterOptions_Module("CheapUpgrades_GearMatic", { "CheapUpgrades", "GearMatic" }
 -- aside: CheapUpgrades then follows Pawn too (its "use Pawn's weights"), so both still agree.
 -- A profile of your own chosen for a spec in CheapUpgrades stays in use there. With this module off, a spec on
 -- "GearMatic" goes back to CheapUpgrades' own weights (MasterOptions.lua, at login).
+-- It also answers CheapUpgrades' "Which spec do you play?" box from GearMatic's spec (below).
 
 local PROFILE = "GearMatic"
 
@@ -162,10 +163,99 @@ local function Sync()
     return changed
 end
 
+--------------------------------------------------------------------------------
+-- CheapUpgrades' spec <- GearMatic's (Upgrades > "CheapUpgrades follows GearMatic's spec", MasterOptionsDB.cuFollowSpec)
+-- CheapUpgrades asks every new character "Which spec do you play?" (its welcome box, Options:MaybeAskSpec, 3 s
+-- after login). GearMatic already knows: your Main spec pick, else the talent tree you put points in (its
+-- ScaleImport.IsCurrentSpecScale, which tells Feral cat from bear). So CheapUpgrades' spec is set to GearMatic's
+-- and its box isn't shown; it follows GearMatic's changes (talents, a new Main spec pick). A spec you then pick in
+-- CheapUpgrades yourself stays yours (Master Options only moves the spec it set). Before GearMatic knows (no talent
+-- points, no pick) CheapUpgrades uses its own first spec until it does. /cu welcome still asks.
+--------------------------------------------------------------------------------
+local function FollowOn() return not (MasterOptionsDB and MasterOptionsDB.cuFollowSpec == false) end
+
+-- CheapUpgrades' spec key for the spec GearMatic scores this character as, or nil while GearMatic doesn't know
+local function GearMaticSpec(class)
+    local gm = _G.GearMatic
+    local si, c = gm and gm.ScaleImport, gm and gm.Compat
+    if not (si and type(si.GetScalesForClass) == "function" and type(si.IsCurrentSpecScale) == "function"
+        and c and type(c.CurrentCharKey) == "function") then return nil end
+    local key = c.CurrentCharKey()
+    local map = key and SPECS[class]
+    if not map then return nil end
+    for _, scale in ipairs(si.GetScalesForClass(key) or {}) do
+        if type(scale) == "table" and si.IsCurrentSpecScale(scale) then
+            local keys = map[Token(scale) or ""]
+            if keys then return keys[1] end
+        end
+    end
+    return nil
+end
+
+-- the spec Master Options last set in CheapUpgrades, per character (to tell it from one you picked there)
+local function SetStore()
+    MasterOptionsDB = MasterOptionsDB or {}
+    MasterOptionsDB.cuSpecSet = MasterOptionsDB.cuSpecSet or {}
+    return MasterOptionsDB.cuSpecSet
+end
+
+-- Returns true when CheapUpgrades' spec changed.
+local function FollowSpec()
+    local cu = _G.CheapUpgrades
+    if not (FollowOn() and cu and type(cu.GetClass) == "function" and type(cu.chardb) == "table") then return false end
+    local gm = _G.GearMatic
+    local charKey = gm and gm.Compat and type(gm.Compat.CurrentCharKey) == "function" and gm.Compat.CurrentCharKey()
+    if not charKey then return false end
+    local want = GearMaticSpec(cu:GetClass())
+    if not want then return false end
+    local store, chardb = SetStore(), cu.chardb
+    local ours = store[charKey]
+    -- yours: a spec picked in CheapUpgrades after Master Options set one
+    if ours and chardb.spec and chardb.spec ~= ours then return false end
+    chardb.specAsked = true
+    store[charKey] = want
+    if chardb.spec == want and type(chardb.watchSpecs) == "table" and chardb.watchSpecs[want] then return false end
+    local watch = type(chardb.watchSpecs) == "table" and chardb.watchSpecs or {}
+    if ours and ours ~= want then watch[ours] = nil end
+    watch[want] = true
+    chardb.watchSpecs, chardb.spec = watch, want
+    if type(cu.Evaluate) == "function" then pcall(cu.Evaluate, cu) end
+    if cu.Options and type(cu.Options.Load) == "function" then pcall(cu.Options.Load, cu.Options) end
+    return true
+end
+
+-- CheapUpgrades' welcome box: answered from GearMatic instead (left to ask only when this is off)
+local opts = _G.CheapUpgrades and _G.CheapUpgrades.Options
+if type(opts) == "table" and type(opts.MaybeAskSpec) == "function" then
+    local ask = opts.MaybeAskSpec
+    opts.MaybeAskSpec = function(self, ...)
+        if FollowOn() and _G.CheapUpgrades and type(_G.CheapUpgrades.chardb) == "table" then
+            local ok, err = pcall(FollowSpec)
+            if not ok then Report("setting CheapUpgrades' spec from GearMatic", err) end
+            _G.CheapUpgrades.chardb.specAsked = true -- (GearMatic not sure yet: its own first spec until it is)
+            return
+        end
+        return ask(self, ...)
+    end
+end
+
 local SyncSoon = MasterOptions_Shared.Debounce(function()
     local ok, err = pcall(Sync)
     if not ok then Report("giving CheapUpgrades GearMatic's weights", err) end
+    ok, err = pcall(FollowSpec)
+    if not ok then Report("setting CheapUpgrades' spec from GearMatic", err) end
 end, 1)
+
+-- a new Main spec picked in GearMatic
+local si = _G.GearMatic and _G.GearMatic.ScaleImport
+if type(si) == "table" and type(si.SetMainSpec) == "function" then
+    local set = si.SetMainSpec
+    si.SetMainSpec = function(...)
+        local r = set(...)
+        SyncSoon(1)
+        return r
+    end
+end
 
 local f = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_LEVEL_UP", "PLAYER_TALENT_UPDATE", "CHARACTER_POINTS_CHANGED" }) do
@@ -174,5 +264,7 @@ end
 f:SetScript("OnEvent", function(_, event)
     SyncSoon(event == "PLAYER_LOGIN" and 4 or 1) -- (login: after GearMatic and CheapUpgrades have set up)
 end)
+
+MasterOptions_CheapUpgradesGearMatic = { FollowSpec = function() return pcall(FollowSpec) end }
 
 end)
