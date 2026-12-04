@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased:
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.27.0:
 
 - [ ] **One sale total**: sell something with one of Extended Vendor's sell buttons, then close the vendor. No
       "sold N stacks / N items" line from Extended Vendor in chat; GearMatic's "sold items for a grand total of X"
@@ -28,8 +32,6 @@ Unreleased:
       spec do you play?" box. Once you have talent points (or pick a Main spec in GearMatic), CheapUpgrades' settings
       show that spec ticked. Change GearMatic's Main spec: CheapUpgrades follows within a second. Pick another spec in
       CheapUpgrades yourself: it stays after a /reload. Row off and `/cu welcome`: the box as before.
-
-Released, not confirmed yet:
 
 2.26.0:
 

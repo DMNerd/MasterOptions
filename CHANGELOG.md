@@ -7,6 +7,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [2.27.0] - 2026-12-04
+
 ### Added
 
 - **One sale total** (Vendor and bank, on by default). GearMatic says one grand total for your vendor visit when you
@@ -939,7 +941,8 @@ Not released on its own: part of 2.6.0.
   them work together (until now separate `MasterOptions_<Addon>_<Addon>` addons). Each module runs only when the
   addons it works with are loaded.
 
-[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.26.0...HEAD
+[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.27.0...HEAD
+[2.27.0]: https://github.com/DMNerd/MasterOptions/compare/v2.26.0...v2.27.0
 [2.26.0]: https://github.com/DMNerd/MasterOptions/compare/v2.25.0...v2.26.0
 [2.25.0]: https://github.com/DMNerd/MasterOptions/compare/v2.24.0...v2.25.0
 [2.24.0]: https://github.com/DMNerd/MasterOptions/compare/v2.23.0...v2.24.0
