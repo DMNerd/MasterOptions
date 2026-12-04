@@ -12,7 +12,7 @@
 # DialogKey_Numy 1.2.63, BetterBlizzFrames 2.2.4c, BetterBlizzPlates 2.2.6d, ExtendedVendorForever 1.8; later that day:
 # GearMatic 6.15.0, ForeverDungeonJournal 3.0.1; 2026-12-03: CraftersJournal 0.75.1, GearMatic 6.15.3, DeleteCheapestItem 1.14.1,
 # OpenMap 0.8.16, Questie 12.18.0, QuestieDB 1.1.10, BetterBlizzFrames 2.2.4d, BetterBlizzPlates 2.2.6e; later that day:
-# GearMatic 6.15.4, CheapUpgrades 0.18.19.
+# GearMatic 6.15.4, CheapUpgrades 0.18.19; 2026-12-04: ShortestPathForever 1.52.0, Chattynator 245.
 
 
 # --- OpenMap_Tweaks (1.5.5)
@@ -328,7 +328,7 @@ OpenMap_MiniMap|config-key|buttonTray|AddonSettings.lua (Minimap buttons)
 Questie|config-key|mapCoordinatesEnabled|AddonSettings.lua (World map coordinates)
 ShortestPathForever|literal|arrow = true,|AddonSettings.lua (Navigation arrow)
 ShortestPathForever|literal|arrowLabel = "distance",|AddonSettings.lua (Arrow text)
-ShortestPathForever|literal|local mode = ns.db.arrowLabel|AddonSettings.lua (Arrow text: "time" / "both" read here)
+ShortestPathForever|literal|and ns.db.arrowLabel or nil|AddonSettings.lua (Arrow text: "time" / "both" read here, each redraw)
 ShortestPathForever|literal|tomtom = true,|AddonSettings.lua (Quest and recipe waypoints)
 
 # --- added in 2.10.0 (ShortestPathForever_OpenMapPins: one trip, one pin)

@@ -3,6 +3,49 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-12-04 - Master Options 2.26.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 358 | same | ok |
+| Baganator | 871 | same | ok |
+| BetterBlizzFrames | v2.2.4d | same | ok |
+| BetterBlizzPlates | v2.2.6e | same | ok |
+| CraftersJournal | 0.75.1 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261124.15450.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| ForeverDungeonJournal | 3.0.1 | same | ok |
+| GearMatic | 6.15.4 | same | ok |
+| Chattynator | 245 | **updated** (was 244) | ok |
+| CheapUpgrades | 0.18.19 | same | ok |
+| OpenMap | v0.8.16 | same | ok |
+| OpenMap_MiniMap | 1.4.1 | same | ok |
+| OpenMap_Tweaks | 1.5.5 | same | ok |
+| Questie | 12.18.0 | same | ok |
+| QuestieDB | 1.1.10 | same | ok |
+| ShortestPathForever | 1.52.0 | **updated** (was 1.51.5) | 1 MISSING: local mode = ns.db.arrowLabel |
+| Sparkles_Forever | 0.6.1-beta | same | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 294 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, Pawn, Pawn_Forever.
+
+**Notes:**
+
+- **ShortestPathForever 1.51.6-1.52.0:** a bearing-only arrow while no route is found (the arrow's label read only
+  outside it: `local mode = not bearingOnly and ns.db.arrowLabel or nil`, still every redraw - our Arrow text row's
+  write to `arrowLabel` lands as before; touchpoint literal updated); engineering teleporters (Gadgetzan, Everlook;
+  its own setting); following OpenXP guides (not installed); the minimap route line to ForeverMinimap's far zoom;
+  journeys from Questie's minimap icons with the journey key held (Alt-click when it's Shift); nearby services in
+  your faction's towns; less memory with Follow roads; Plan journey from replacement quest trackers. Nothing to
+  change.
+- **Chattynator 245:** "Hide server name" (not on Forever), an Appearance Collection filter, inactive-tab transparency,
+  "Enable slug flag". None of it is ours. Nothing to change.
+
 ## 2026-12-03 - Master Options 2.26.0
 
 | Addon | Version | Since the last check | Names |
