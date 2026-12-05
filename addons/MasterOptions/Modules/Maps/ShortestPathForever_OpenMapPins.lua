@@ -304,6 +304,71 @@ local function WrapPins()
     end
 end
 
+-- OpenMap's flight masters (Map\Flights.lua: pin.node, pin.u / pin.v on the stitched world, pin.OnClick its route
+-- planner's pick - given once, as the map is built): Shift-click there picked the flight master for a route, its gold
+-- ring left on (a click again picks it again; only a right-click on the map clears it) - and no journey. Now
+-- Shift-click journeys to the flight master, as on the map around it; a plain click still picks it for a route.
+-- Where it is: OpenMapAPI.MapAt / MapFromWorld (the zone under the stitched point, and the point on it).
+local function FlightSpot(pin)
+    local api = _G.OpenMapAPI
+    local u, v = rawget(pin, "u"), rawget(pin, "v")
+    if type(api) ~= "table" or type(api.MapAt) ~= "function" or type(api.MapFromWorld) ~= "function"
+        or type(u) ~= "number" or type(v) ~= "number" then return nil end
+    local map = api.MapAt(u, v)
+    local x, y = nil, nil
+    if map then x, y = api.MapFromWorld(map, u, v) end
+    if type(x) ~= "number" or type(y) ~= "number" or x < 0 or x > 1 or y < 0 or y > 1 then return nil end
+    local om = _G.OpenMap
+    local flights = type(om) == "table" and type(om.MapFlights) == "table" and om.MapFlights.nodes
+    local node = type(flights) == "table" and flights[pin.node]
+    local name = type(node) == "table" and type(node[1]) == "string" and node[1] or "Flight master"
+    return { map = map, x = x, y = y, note = name }
+end
+
+local flightTheirs = setmetatable({}, { __mode = "k" }) -- flight pin -> OpenMap's click
+local function FlightClick(self, ...)
+    local spot = IsShiftKeyDown and IsShiftKeyDown() and FlightSpot(self)
+    if spot and Journey(spot) then return end
+    local own = flightTheirs[self]
+    if own then return own(self, ...) end
+end
+local function FlightTip(self)
+    if not (GameTooltip and GameTooltip.GetOwner) or GameTooltip:GetOwner() ~= self then return end
+    GameTooltip:AddLine("|cffffd100Shift-click:|r journey there (Shortest Path)", 0.6, 0.6, 0.6)
+    GameTooltip:Show()
+end
+local function IsFlightPin(f)
+    return type(f) == "table" and type(rawget(f, "node")) == "number" and type(rawget(f, "u")) == "number"
+        and type(f.OnClick) == "function" and rawget(f, "ring") ~= nil
+end
+local flightRoot
+local function WrapFlights()
+    if not flightRoot then
+        -- (looked for once, with the map open: OpenMap builds its flight masters with the map)
+        local map = _G.WorldMapFrame
+        if not EnumerateFrames or (map and map.IsShown and not map:IsShown()) then return end
+        local f = EnumerateFrames()
+        while f do
+            if IsFlightPin(f) then
+                local cell = f.GetParent and f:GetParent()
+                flightRoot = cell and cell.GetParent and cell:GetParent()
+                break
+            end
+            f = EnumerateFrames(f)
+        end
+        if not flightRoot then return end
+    end
+    for _, cell in ipairs({ flightRoot:GetChildren() }) do
+        for _, pin in ipairs({ cell:GetChildren() }) do
+            if pin.OnClick ~= FlightClick and IsFlightPin(pin) then
+                flightTheirs[pin] = pin.OnClick
+                pin.OnClick = FlightClick
+                if pin.HookScript then pin:HookScript("OnEnter", FlightTip) end
+            end
+        end
+    end
+end
+
 -- OpenMap's Pins list window (OpenMapPins: its rows made once, each row.pin the pin it shows) - Shift-click on a row
 -- journeys there too, as on the pin itself; its own click otherwise (go there, Alt delete, right-click its card, and
 -- with a chat box open still share it)
@@ -336,6 +401,9 @@ local function WatchPinClicks()
         map:HookScript("OnShow", function()
             if next(roots) == nil and C_Timer then
                 C_Timer.After(0, function() Check("Shift-click on OpenMap's pins", pcall(WrapPins)) end)
+            end
+            if C_Timer then -- (OpenMap builds its flight masters as the map opens: after it)
+                C_Timer.After(0, function() Check("Shift-click on OpenMap's flight masters", pcall(WrapFlights)) end)
             end
             Check("Shift-click in OpenMap's pin list", pcall(WrapList)) -- (its rows made with the map)
         end)

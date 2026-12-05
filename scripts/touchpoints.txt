@@ -121,6 +121,9 @@ GearMatic|config-value|"gearmatic_upgrade"|MasterOptions.lua
 
 # --- OpenMap (0.8.15) / OpenMap_MiniMap (1.4.1) / ForeverDungeonJournal (3.0.0) / Questie (12.17.1)
 OpenMap|method|function ns:GetModule|DungeonJournal_OpenMap.lua
+OpenMap|function|function API.MapAt(u, v)|ShortestPathForever_OpenMapPins.lua (flight masters)
+OpenMap|function|function API.MapFromWorld(uiMapID, u, v)|ShortestPathForever_OpenMapPins.lua (flight masters)
+OpenMap|text|pin.OnClick = NodeClick|ShortestPathForever_OpenMapPins.lua (flight masters: pin.node, pin.u/v, pin.ring)
 OpenMap|text|NewModule("worldmap"|DungeonJournal_OpenMap.lua
 OpenMap|config-key|pinsHidden|DungeonJournal_OpenMap.lua
 OpenMap|config-key|pinsFollowNew|DungeonJournal_OpenMap.lua

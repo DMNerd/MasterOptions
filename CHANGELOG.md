@@ -7,6 +7,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Fixed
+
+- **Shift-click on a flight master on the world map starts a Shortest Path journey there.** OpenMap's flight master
+  icons took the Shift-click as a plain click: they picked the flight master for OpenMap's route planner and left its
+  gold ring on (it looked like a pin you couldn't remove - a right-click on the map clears it). A plain click still
+  picks it for a route.
+
 ## [2.28.0] - 2026-12-05
 
 ### Added

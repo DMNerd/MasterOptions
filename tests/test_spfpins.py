@@ -37,7 +37,9 @@ lua.execute(r'''
   LONE = NewRegion({ pressRegions = {}, SetStopAlpha = function() end, shown = false })
   NUMBERED = NewRegion({ pressRegions = {}, SetStopAlpha = function() end, stopNumbers = { 1, 2 }, shown = false })
   local canvas = { GetChildren = function() return LONE, NUMBERED end }
-  WorldMapFrame = NewRegion({ shown = true, GetCanvas = function() return canvas end, HookScript = function() end })
+  MAPSHOW = {}
+  WorldMapFrame = NewRegion({ shown = true, GetCanvas = function() return canvas end,
+    HookScript = function(_, k, fn) if k == "OnShow" then MAPSHOW[#MAPSHOW + 1] = fn end end })
 
   -- OpenMap
   FOLLOWED, CLEARS, REFRESH = nil, 0, 0
@@ -183,6 +185,29 @@ L(r'''
   BTN.hooks[1](BTN)
 ''')
 res["tooltip: Shift-click line says journey, colour kept"] = E("LINES[2].t").startswith("|cffffd200Shift-click:|r journey there") and E("LINES[3].t") == "|cffffd200Alt-click:|r delete it"
+# OpenMap's flight masters: Shift-click journeys there (no route-planner pick, no ring left on); a plain click picks
+L(r'''
+  PICKED = 0
+  function NodeClick(self) PICKED = PICKED + 1 end
+  FROOT = { kids = {} }; FROOT.GetChildren = function(self) return table.unpack(self.kids) end
+  FCELL = { kids = {}, GetParent = function() return FROOT end }; FCELL.GetChildren = function(self) return table.unpack(self.kids) end
+  FROOT.kids[1] = FCELL
+  FP = { node = 12, u = 0.4, v = 0.6, ring = {}, OnClick = NodeClick, GetParent = function() return FCELL end, hooks = {} }
+  function FP:HookScript(k, fn) self.hooks[#self.hooks + 1] = fn end
+  FCELL.kids[1] = FP
+  function EnumerateFrames(f) if f == nil then return FP end end
+  OpenMapAPI = { MapAt = function(u, v) return 1429 end, MapFromWorld = function(m, u, v) return u / 2, v / 2 end }
+  OpenMap = { MapFlights = { nodes = { [12] = { "Goldshire, Elwynn" } } } }
+  for _, fn in ipairs(MAPSHOW) do fn(WorldMapFrame) end
+''')
+res["flight master found and wrapped as the map opens"] = E("FP.OnClick ~= NodeClick") and E("#FP.hooks") == 1
+L('NAV = nil; SHIFT = true; CHAT = false; FP:OnClick()')
+res["Shift-click on a flight master: a journey there, named after it, not picked"] = E(
+    'NAV ~= nil and NAV.map == 1429 and math.abs(NAV.x - 0.2) < 1e-9 and math.abs(NAV.y - 0.3) < 1e-9 and NAV.title == "Goldshire, Elwynn"') and E("PICKED") == 0
+L('NAV = nil; SHIFT = false; FP:OnClick()')
+res["a plain click: OpenMap's pick for a route"] = E("NAV == nil") and E("PICKED") == 1
+L('for _, fn in ipairs(MAPSHOW) do fn(WorldMapFrame) end')
+res["the map opened again: wrapped once"] = E("#FP.hooks") == 1
 res["no errors"] = E("ERRS") == 0
 for k, v in res.items():
     print(("ok   " if v else "FAIL ") + k)

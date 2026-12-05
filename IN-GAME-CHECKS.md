@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased: nothing yet.
+Unreleased:
+
+- [ ] **Shift-click on a flight master**: on the world map, Shift-click a flight master icon: Shortest Path starts a
+      journey there (its pin is named after the flight master), no gold ring left on it. Its tooltip has a
+      "Shift-click: journey there" line. A plain click still picks it, and a second one shows the flight route.
 
 Released, not confirmed yet:
 
