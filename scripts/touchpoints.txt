@@ -17,6 +17,11 @@
 # ShortestPathForever 1.52.3, Sparkles 0.6.2-beta.
 
 
+# --- ForeverFishing (0.9.300)
+ForeverFishing|function|_G.ForeverFishing = FF|Shared.lua (FishingKeep)
+ForeverFishing|config-key|gearItems|Shared.lua (FishingKeep: db.gearItems[slot].id)
+ForeverFishing|function|function FF:IsKnownFishingLure(|Shared.lua (FishingKeep)
+
 # --- OpenMap_Tweaks (1.5.5)
 OpenMap_Tweaks|global|OpenMapTweaksDB|MasterOptions.lua
 OpenMap_Tweaks|config-key|gatherMinimap|MasterOptions.lua
@@ -77,6 +82,7 @@ Syndicator|literal|warband = { 0 },|CraftersJournal_Tooltip.lua (the account ban
 
 # --- GearMatic (6.13.0)
 GearMatic|global|GearMaticDB|MasterOptions.lua, modules
+GearMatic|function|ns.AmmoForever = {|KeepFood.lua (GearMatic.AmmoForever.ammo[id].dps)
 GearMatic|config-key|autoSellJunk|MasterOptions.lua
 GearMatic|config-key|autoRepair|MasterOptions.lua
 GearMatic|config-key|autoSellGear|GearMatic_Baganator.lua

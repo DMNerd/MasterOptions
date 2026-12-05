@@ -14,6 +14,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   its loot holds, with GearMatic's skull when one is best in slot - by the same judge as the arrows on the loot rows
   (Pawn with Pawn Forever, else GearMatic). See at a glance which runs, and which bosses' rolls, are worth it. A
   dungeon Dungeon Journal's RPG mode still locks shows nothing.
+- **Keep your fishing gear and lures** (Vendor and bank, with Forever Fishing). The pole, hat and other gear you
+  picked in Forever Fishing, and the lures it knows, wait in your bags between casts; GearMatic's and Extended
+  Vendor's selling, Crafter's Journal's "sell to a vendor" and DeleteCheapestItem now leave them alone, and Crafter's
+  Journal's tooltip says why.
+- **Keep your best ammo** (Vendor and bank; 1000 by default). The arrows or bullets your ranged weapon fires are kept
+  like your best food: the most damage per second first (GearMatic's Forever ammo table, else the tooltip), ammo you
+  can use at your level, until the number is covered. A hunter with no bow, crossbow or gun worn keeps both kinds.
 
 ### Fixed
 

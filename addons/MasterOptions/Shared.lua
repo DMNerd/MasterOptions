@@ -502,7 +502,9 @@ function S.CraftersJournalBags()
             if eat > 0 then e.keptFood = eat end
             local learn = recipes and type(recipes.Need) == "function" and recipes.Need(e.itemID) or 0
             if learn > 0 then e.keptRecipe = learn end
-            local need = plans + eat + learn
+            local fishing = S.FishingKeep(e.itemID) -- (all of it: your fishing gear and lures)
+            if fishing then e.keptFishing = fishing end
+            local need = plans + eat + learn + (fishing and (tonumber(e.count) or 0) or 0)
             local count, kept = tonumber(e.count) or 0, tonumber(e.keep) or 0
             local more = math.min(count, need) - kept
             if more > 0 then
@@ -522,13 +524,37 @@ function S.CraftersJournalBags()
     return by
 end
 
--- kept by Master Options' own keep lists (Crafter's Journal plans, your best food, a recipe one of your characters
--- doesn't know - noRecipes: not that one, for a check slot by slot): why, or nil
+-- Forever Fishing's gear and lures (Vendor and bank > Keep your fishing gear and lures: MasterOptionsDB.keepFishing ~=
+-- false): the pole, hat and the rest you picked as fishing gear in it (ForeverFishing.db.gearItems[slot].id, this
+-- character's), and the lures it knows (ForeverFishing:IsKnownFishingLure). Between casts they wait in your bags, where
+-- selling and DeleteCheapestItem would take them like any other item. Why, or nil.
+function S.FishingKeep(itemID)
+    if MasterOptionsDB and MasterOptionsDB.keepFishing == false then return nil end
+    local ff = _G.ForeverFishing
+    itemID = tonumber(itemID)
+    if type(ff) ~= "table" or not itemID then return nil end
+    local gear = type(ff.db) == "table" and ff.db.gearItems
+    if type(gear) == "table" then
+        for _, e in pairs(gear) do
+            if type(e) == "table" and e.id == itemID then return "your fishing gear (Forever Fishing)" end
+        end
+    end
+    if type(ff.IsKnownFishingLure) == "function" then
+        local ok, lure = pcall(ff.IsKnownFishingLure, ff, itemID)
+        if ok and lure then return "a fishing lure (Forever Fishing)" end
+    end
+    return nil
+end
+
+-- kept by Master Options' own keep lists (Crafter's Journal plans, your best food, your fishing gear and lures, a
+-- recipe one of your characters doesn't know - noRecipes: not that one, for a check slot by slot): why, or nil
 function S.KeptForYou(itemID, noRecipes)
     local keep = _G.MasterOptions_CraftersJournalKeep
     if keep and type(keep.IsNeeded) == "function" and keep.IsNeeded(itemID) then return "your Crafter's Journal plans need it" end
     local food = _G.MasterOptions_KeepFood
     if food and type(food.IsNeeded) == "function" and food.IsNeeded(itemID) then return food.Why(itemID) or "your best food" end
+    local fishing = S.FishingKeep(itemID)
+    if fishing then return fishing end
     local recipes = _G.MasterOptions_KeepRecipes
     if not noRecipes and recipes and type(recipes.Why) == "function" then return recipes.Why(itemID) end
     return nil

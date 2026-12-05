@@ -36,7 +36,7 @@ read_globals = {
     "C_AddOns", "C_Bank", "C_Container", "C_Item", "C_Map", "C_Minimap", "C_Spell", "C_Texture", "C_Timer", "Enum",
     -- API functions
     "CreateFrame", "DisableAddOn", "EnableAddOn", "GetAddOnDependencies", "GetAddOnEnableState", "GetAddOnInfo",
-    "GetAddOnMetadata", "GetBuildInfo", "GetCVar", "GetCoinTextureString", "GetInventoryItemDurability", "GetItemInfo", "GetItemInfoInstant", "GetMoney", "GetNumAddOns",
+    "GetAddOnMetadata", "GetBuildInfo", "GetCVar", "GetCoinTextureString", "GetInventoryItemDurability", "GetInventoryItemID","GetItemInfo", "GetItemInfoInstant", "GetMoney", "GetNumAddOns",
     "GetNumQuestChoices", "GetNumSkillLines", "GetProfessionInfo", "GetProfessions", "GetQuestItemInfo",
     "GetQuestItemLink", "GetRealmName", "GetSkillLineInfo", "GetSpellInfo", "GetTime", "IsShiftKeyDown", "strsplit", "ChatEdit_GetActiveWindow", "ChatFrameMixin","IsAltKeyDown", "IsControlKeyDown", "EnumerateFrames","GetTrackingTexture",
     "HideUIPanel", "InCombatLockdown", "IsAddOnLoadOnDemand", "IsAddOnLoaded", "IsEquippableItem", "IsInInstance",

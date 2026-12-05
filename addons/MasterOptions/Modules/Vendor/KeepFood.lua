@@ -4,7 +4,8 @@ MasterOptions_Module("KeepFood", {}, function(ADDON)
 -- Your best food - and, for a character that uses mana, your best drink - is kept: not sold at a vendor (GearMatic's
 -- selling, with GearMatic_SellGuard; what Crafter's Journal says to vendor, CraftersJournal_VendorSell), not offered for
 -- deletion (DeleteCheapestItem_Protect), and kept in Crafter's Journal's verdicts (the tick in the bags).
--- Vendor and bank > Keep your best food / Keep your best drink: how many (Off, 5 ... 60).
+-- Vendor and bank > Keep your best food / Keep your best drink: how many (Off, 5 ... 60); Keep your best ammo (Off,
+-- 200 ... 4000).
 --
 -- Which food (what you carry and can eat at your level; one that restores mana only is a drink, not food):
 --   * the best first - the most health it restores (its tooltip's "Restores N health"; where that can't be read, the
@@ -13,13 +14,20 @@ MasterOptions_Module("KeepFood", {}, function(ADDON)
 --     leave 40 of a slightly worse one unprotected
 -- Drinks the same, by the mana they restore - only when the character uses mana (a warrior or rogue keeps none).
 -- One that restores both counts as both: the larger of the two numbers is kept.
+-- Ammo the same (Keep your best ammo), by the damage per second it adds (GearMatic's Forever ammo table, else its
+-- tooltip's "Adds N damage per second"; else the higher required level) - only the kind your ranged weapon fires (a bow
+-- or crossbow: arrows, a gun: bullets); a hunter with neither worn keeps both kinds, anyone else none.
 -- Selling and deleting go by item, not by stack: a food that's kept is kept whole.
 --
--- MasterOptionsDB.keepFood / keepDrink: how many to keep (nil: 20, the default; 0: off)
+-- MasterOptionsDB.keepFood / keepDrink: how many to keep (nil: 20, the default; 0: off); keepAmmo (nil: 1000)
 
 local _, Check = MasterOptions_Shared.ErrorReporters(ADDON)
 local DEFAULT = 20
+local DEFAULTS = { keepAmmo = 1000 }
 local FOOD_CLASS, FOOD_SUBCLASS = 0, 5 -- (Consumable, Food & Drink)
+local PROJECTILE_CLASS, AMMO_KIND = 6, { [2] = "arrow", [3] = "bullet" } -- (Projectile: Arrow, Bullet)
+local WEAPON_CLASS, FIRES = 2, { [2] = "arrow", [18] = "arrow", [3] = "bullet" } -- (Bow, Crossbow, Gun)
+local RANGED_SLOT = 18
 local MANA = 0 -- (Enum.PowerType.Mana)
 local MANA_CLASSES = { MAGE = true, PRIEST = true, WARLOCK = true, DRUID = true, PALADIN = true, SHAMAN = true, HUNTER = true }
 local numSlots = C_Container.GetContainerNumSlots
@@ -28,7 +36,7 @@ local LAST_BAG = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
 
 local function Amount(key)
     local n = MasterOptionsDB and MasterOptionsDB[key or "keepFood"]
-    if n == nil then return DEFAULT end
+    if n == nil then return DEFAULTS[key] or DEFAULT end
     return math.max(0, math.floor(tonumber(n) or 0))
 end
 
@@ -77,6 +85,37 @@ local function Restores(id)
     return hp, mana
 end
 
+-- the ammo kinds this character keeps: { arrow = true } for the kind the worn ranged weapon fires; both for a hunter
+-- without a bow, crossbow or gun worn; none for anyone else
+local function AmmoKinds()
+    local id = GetInventoryItemID and GetInventoryItemID("player", RANGED_SLOT)
+    local classID, subclassID = nil, nil
+    if id then classID, subclassID = Instant(id) end
+    local fires = classID == WEAPON_CLASS and FIRES[subclassID]
+    if fires then return { [fires] = true } end
+    if UnitClass and select(2, UnitClass("player")) == "HUNTER" then return { arrow = true, bullet = true } end
+    return {}
+end
+
+-- the damage per second it adds: GearMatic's Forever ammo table, else its tooltip (0: neither says)
+local function AmmoDps(id)
+    local gm = _G.GearMatic
+    local row = type(gm) == "table" and type(gm.AmmoForever) == "table" and type(gm.AmmoForever.ammo) == "table"
+        and gm.AmmoForever.ammo[id]
+    if type(row) == "table" and tonumber(row.dps) then return tonumber(row.dps) end
+    local ti = _G.C_TooltipInfo
+    local ok, data = false, nil
+    if ti and ti.GetItemByID then ok, data = pcall(ti.GetItemByID, id) end
+    if ok and type(data) == "table" and type(data.lines) == "table" then
+        for _, line in ipairs(data.lines) do
+            local text = type(line) == "table" and line.leftText
+            local n = type(text) == "string" and text:match("[Aa]dds ([%d%.,]+) damage per second")
+            if n then return tonumber((n:gsub(",", "."))) or 0 end
+        end
+    end
+    return 0
+end
+
 -- what you carry: { [itemID] = count }
 local function Carried()
     local out = {}
@@ -90,14 +129,19 @@ local function Carried()
     return out
 end
 
--- every food and every drink you carry and can use, best first: { id, count, value, level }
+-- every food, drink and ammo you carry and can use, best first: { id, count, value, level }
 local function Lists()
     local level = UnitLevel and UnitLevel("player") or 0
-    local foods, drinks = {}, {}
+    local foods, drinks, ammo = {}, {}, { arrow = {}, bullet = {} } -- (ammo: each kind on its own)
+    local kinds = Amount("keepAmmo") > 0 and AmmoKinds() or {}
     for id, count in pairs(Carried()) do
         local classID, subclassID = Instant(id)
         local lvl = (classID == FOOD_CLASS and subclassID == FOOD_SUBCLASS) and MinLevel(id)
-        if lvl and lvl <= level then
+        local kind = classID == PROJECTILE_CLASS and AMMO_KIND[subclassID]
+        if kind and kinds[kind] then
+            local l = MinLevel(id)
+            if l <= level then table.insert(ammo[kind], { id = id, count = count, value = AmmoDps(id), level = l }) end
+        elseif lvl and lvl <= level then
             local hp, mana = Restores(id)
             if hp ~= 0 then -- (0: mana only, a drink; nil: unread - counted as food, ranked by level)
                 foods[#foods + 1] = { id = id, count = count, value = hp or 0, level = lvl }
@@ -113,7 +157,9 @@ local function Lists()
     end
     table.sort(foods, Better)
     table.sort(drinks, Better)
-    return foods, drinks
+    table.sort(ammo.arrow, Better)
+    table.sort(ammo.bullet, Better)
+    return foods, drinks, ammo
 end
 
 -- how many of each to keep: the best first until n are covered, and one you carry more of than of every better one
@@ -129,14 +175,17 @@ local function Pick(list, n, into, kind, kinds)
     end
 end
 
--- { [itemID] = n } and what each is kept as ("food" | "drink")
+-- { [itemID] = n } and what each is kept as ("food" | "drink" | "ammo")
 local need, kindOf, at = {}, {}, nil
 local function Refresh()
     need, kindOf, at = {}, {}, GetTime and GetTime() or 0
-    local foods, drinks = Lists()
+    local foods, drinks, ammo = Lists()
     Pick(foods, Amount("keepFood"), need, "food", kindOf)
     if UsesMana() then Pick(drinks, Amount("keepDrink"), need, "drink", kindOf) end
+    Pick(ammo.arrow, Amount("keepAmmo"), need, "ammo", kindOf)
+    Pick(ammo.bullet, Amount("keepAmmo"), need, "ammo", kindOf)
 end
+local KEY = { food = "keepFood", drink = "keepDrink", ammo = "keepAmmo" }
 
 local function Fresh()
     if at == nil then Check("finding your best food and drink", pcall(Refresh)) end
@@ -149,6 +198,7 @@ local f = CreateFrame("Frame")
 f:RegisterEvent("BAG_UPDATE_DELAYED")
 f:RegisterEvent("PLAYER_LEVEL_UP")
 f:RegisterEvent("MERCHANT_SHOW")
+f:RegisterEvent("PLAYER_EQUIPMENT_CHANGED") -- (a bow for a gun: the other ammo kind)
 f:SetScript("OnEvent", function() at = nil end) -- (worked out again when next asked)
 
 MasterOptions_KeepFood = {
@@ -157,7 +207,7 @@ MasterOptions_KeepFood = {
     Kind = Kind,
     Why = function(itemID)
         local kind = Kind(itemID)
-        if kind then return ("your best %s (keep %d)"):format(kind, Amount(kind == "drink" and "keepDrink" or "keepFood")) end
+        if kind then return ("your best %s (keep %d)"):format(kind, Amount(KEY[kind])) end
     end,
     Amount = Amount,
     UsesMana = UsesMana,

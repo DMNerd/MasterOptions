@@ -199,6 +199,23 @@ local OPTIONS = {
         end,
     },
     {
+        -- (MasterOptionsDB.keepAmmo: how many; nil = 1000; Modules\Vendor\KeepFood.lua)
+        kind = "choice", label = "Keep your best ammo", rec = "1000", since = 57,
+        needs = "MasterOptions_KeepFood", choices = { "Off", "200", "500", "1000", "2000", "4000" },
+        tip = "How many arrows or bullets are kept from selling and deleting, as for your best food: only the kind your ranged weapon fires (a bow or crossbow: arrows, a gun: bullets; a hunter with neither worn keeps both). Your best ammo first (the most damage per second it adds - GearMatic's Forever ammo table, else its tooltip - and ammo you can use at your level) until this many are covered; a worse ammo you carry more of than of every better one is kept too.",
+        get = function()
+            local n = MasterOptionsDB and MasterOptionsDB.keepAmmo
+            if n == nil then return "1000" end
+            return (tonumber(n) or 0) <= 0 and "Off" or tostring(n)
+        end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB.keepAmmo = (v == "Off") and 0 or (tonumber(v) or 1000)
+            if _G.MasterOptions_KeepFood then MasterOptions_KeepFood.Refresh() end
+            if MasterOptions_Shared.CraftersJournalBagsChanged then MasterOptions_Shared.CraftersJournalBagsChanged() end
+        end,
+    },
+    {
         -- (MasterOptionsDB.keepRecipes: false = off; Modules\Vendor\KeepRecipes.lua)
         kind = "toggle", label = "Keep recipes your characters don't know", rec = true, since = 50,
         needs = "MasterOptions_KeepRecipes",
@@ -219,6 +236,17 @@ local OPTIONS = {
         set = function(v)
             MasterOptionsDB = MasterOptionsDB or {}
             MasterOptionsDB.keepMats = v and true or false
+            if MasterOptions_Shared.CraftersJournalBagsChanged then pcall(MasterOptions_Shared.CraftersJournalBagsChanged) end
+        end,
+    },
+    {
+        -- (MasterOptionsDB.keepFishing: false = off; MasterOptions_Shared.FishingKeep, through KeptForYou)
+        kind = "toggle", label = "Keep your fishing gear and lures", rec = true, since = 57, needs = "ForeverFishing",
+        tip = "What you picked as fishing gear in Forever Fishing (its pole, hat and the rest - this character's) and the fishing lures it knows wait in your bags between casts. They're never sold - Extended Vendor's sell buttons, GearMatic's selling, what Crafter's Journal says to vendor - nor offered by DeleteCheapestItem, and Crafter's Journal's bag icon and tooltip say \"Kept - your fishing gear\". Selling one yourself (right-click) is up to you.",
+        get = function() return not (MasterOptionsDB and MasterOptionsDB.keepFishing == false) end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB.keepFishing = v and true or false
             if MasterOptions_Shared.CraftersJournalBagsChanged then pcall(MasterOptions_Shared.CraftersJournalBagsChanged) end
         end,
     },

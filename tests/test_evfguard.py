@@ -38,6 +38,16 @@ check("Pawn's upgrade", E("Ask(2961)"), "false|kept by Master Options: Pawn: an 
 check("a recipe: the kept copy stays, the other sells", (E("Ask(300, 0, 1)"), E("Ask(300, 0, 2)")),
       ("false|kept by Master Options: a recipe Alt doesn't know yet", "true|matched"))
 check("what Extended Vendor refused itself: its own reason", E("Ask(4306)"), "false|crafting material protected")
+# Forever Fishing: its fishing gear (per character) and the lures it knows are kept; the row off: sold again
+ev.execute(r'''
+  ForeverFishing = { db = { gearItems = { [16] = { id = 6256 } } } }
+  function ForeverFishing:IsKnownFishingLure(id) return id == 6529 end
+''')
+check("Forever Fishing's pole", E("Ask(6256)"), "false|kept by Master Options: your fishing gear (Forever Fishing)")
+check("Forever Fishing's lure", E("Ask(6529)"), "false|kept by Master Options: a fishing lure (Forever Fishing)")
+ev.execute("MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.keepFishing = false")
+check("the row off: the pole sells", E("Ask(6256)"), "true|matched")
+ev.execute("MasterOptionsDB.keepFishing = nil; ForeverFishing = nil")
 # one sale total: with GearMatic loaded (it says the visit's grand total), Extended Vendor's sale line is left out of chat
 ev.execute('''
   SAID = {}; EVF.prefix = "EVF"; LOADED_GM = true

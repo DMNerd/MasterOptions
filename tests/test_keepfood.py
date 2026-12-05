@@ -16,12 +16,24 @@ kf.execute(r'''
     [4541] = { 61, 5, 0, 5 },     -- Freshly Baked Bread (worse, but a big stack)
     [1179] = { nil, 15, 0, 5 },   -- Ice Cold Milk (a drink: mana only)
     [2589] = { nil, 0, 7, 5 },    -- Linen Cloth (not food)
+    -- ammo and ranged weapons: { nil, required level, class, subclass, damage per second added }
+    [2512] = { nil, 1, 6, 2, 1.5 },  -- Rough Arrow (the worst, a big stack)
+    [2515] = { nil, 10, 6, 2, 3.5 }, -- Sharp Arrow
+    [3030] = { nil, 25, 6, 2, 7.5 }, -- Razor Arrow (the best)
+    [9399] = { nil, 45, 6, 2, 11.5 },-- Precision Arrow (too high for you)
+    [2516] = { nil, 1, 6, 3, 1.5 },  -- Light Shot (a bullet)
+    [2504] = { nil, 1, 2, 2 },       -- Worn Shortbow
+    [2508] = { nil, 1, 2, 3 },       -- Old Blunderbuss (a gun)
   }
   BAG = {
     { itemID = 8952, stackCount = 10 }, { itemID = 4599, stackCount = 5 }, { itemID = 3771, stackCount = 8 },
     { itemID = 4541, stackCount = 20 }, { itemID = 4541, stackCount = 20 }, { itemID = 1179, stackCount = 20 },
     { itemID = 2589, stackCount = 20 },
+    { itemID = 2512, stackCount = 1000 }, { itemID = 2515, stackCount = 200 }, { itemID = 3030, stackCount = 200 },
+    { itemID = 3030, stackCount = 200 }, { itemID = 9399, stackCount = 200 }, { itemID = 2516, stackCount = 400 },
   }
+  WORN = nil -- (the ranged slot)
+  GetInventoryItemID = function(unit, slot) if slot == 18 then return WORN end end
   C_Container = { GetContainerNumSlots = function(b) return b == 0 and #BAG or 0 end,
     GetContainerItemInfo = function(b, s) return b == 0 and BAG[s] or nil end }
   C_Item = {
@@ -31,7 +43,8 @@ kf.execute(r'''
   C_TooltipInfo = { GetItemByID = function(id)
     local i = ITEMS[id]
     local lines = { { leftText = "Item " .. id } }
-    if i and i[1] then lines[2] = { leftText = ("Use: Restores %d health over 21 sec."):format(i[1]) }
+    if i and i[5] then lines[2] = { leftText = ("Adds %s damage per second"):format(i[5]) }
+    elseif i and i[1] then lines[2] = { leftText = ("Use: Restores %d health over 21 sec."):format(i[1]) }
     else lines[2] = { leftText = "Use: Restores 1,344 mana over 24 sec." } end
     return { lines = lines }
   end }
@@ -66,6 +79,25 @@ check("a mage: the milk kept as your best drink (20 of 20); the food as before",
 L('MasterOptionsDB.keepDrink = 0; MasterOptions_KeepFood.Refresh()')
 check("Keep your best drink Off: the milk not kept", E("MasterOptions_KeepFood.Need(1179)"), 0)
 L('MasterOptionsDB.keepDrink = nil; UnitClass = function() return "Warrior", "WARRIOR" end; UnitPowerMax = function() return 0 end; MasterOptions_KeepFood.Refresh()')
+# ammo: the kind your ranged weapon fires, the most damage per second first
+def ammo():
+    return E("(function() local o = {} for _, id in ipairs({3030, 2515, 2512, 9399, 2516}) do "
+             "o[#o + 1] = id .. '=' .. MasterOptions_KeepFood.Need(id) end return table.concat(o, ' ') end)()")
+check("a warrior with no bow or gun: no ammo kept", ammo(), "3030=0 2515=0 2512=0 9399=0 2516=0")
+L('WORN = 2504; Fire("PLAYER_EQUIPMENT_CHANGED")')
+check("a bow worn, 1000 (the default): the razor arrows (400), the sharp (200), the rough's big stack whole; no bullets, "
+      "nothing above your level", ammo(), "3030=400 2515=200 2512=1000 9399=0 2516=0")
+check("the reason given", E("MasterOptions_KeepFood.Why(3030)"), "your best ammo (keep 1000)")
+L('WORN = 2508; Fire("PLAYER_EQUIPMENT_CHANGED")')
+check("a gun instead: the bullets, no arrows", ammo(), "3030=0 2515=0 2512=0 9399=0 2516=400")
+L('WORN = nil; UnitClass = function() return "Hunter", "HUNTER" end; MasterOptionsDB.keepAmmo = 200; MasterOptions_KeepFood.Refresh()')
+check("a hunter with neither worn, 200: both kinds, the best of each (and the bigger stacks up to 200)",
+      ammo(), "3030=200 2515=0 2512=200 9399=0 2516=200")
+L('GearMatic = { AmmoForever = { ammo = { [2512] = { kind = "arrow", dps = 20 } } } }; WORN = 2504; MasterOptions_KeepFood.Refresh()')
+check("GearMatic's ammo table beats the tooltip: the rough arrows first", ammo(), "3030=0 2515=0 2512=200 9399=0 2516=0")
+L('MasterOptionsDB.keepAmmo = 0; MasterOptions_KeepFood.Refresh()')
+check("Off: no ammo kept", ammo(), "3030=0 2515=0 2512=0 9399=0 2516=0")
+L('MasterOptionsDB.keepAmmo = nil; GearMatic = nil; WORN = nil; UnitClass = function() return "Warrior", "WARRIOR" end; MasterOptions_KeepFood.Refresh()')
 # Crafter's Journal says to vendor all the bread: Master Options keeps 20 of it, the other 20 can still go
 L('''
   CraftersJournal = { db = {}, Inventory = { List = function()

@@ -15,6 +15,11 @@ Unreleased:
 - [ ] **Upgrades counted on dungeons and bosses**: open /dj. Dungeon cards whose loot has upgrades for you show the
       arrow and a green number top left of their picture (the skull too when one is best in slot); open one: its
       bosses with upgrades show the same on their portrait, and the number matches the arrows on that boss's loot.
+- [ ] **Fishing gear and lures kept**: with your fishing pole in your bags (Forever Fishing's gear), hover it: Crafter's
+      Journal's lines say "Kept - your fishing gear (Forever Fishing)"; at a vendor it isn't sold, and
+      DeleteCheapestItem doesn't offer it.
+- [ ] **Best ammo kept**: on a character with a bow or gun and arrows/bullets in the bags, hover the ammo: "Kept - your
+      best ammo"-style line in Crafter's Journal's tooltip; at a vendor it isn't sold.
       Equip one of those upgrades: the counts drop. No Lua errors; the home page doesn't hitch.
 
 Released, not confirmed yet:

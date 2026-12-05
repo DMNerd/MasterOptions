@@ -92,6 +92,8 @@ local function Lines(itemID)
     local shownDE = false
     if verdict == "never" then
         out[#out + 1] = { "Never sold (your mark)", 0.6, 0.6, 0.6 }
+    elseif verdict == "keep" and e.keptFishing and not e.keptForPlans then
+        out[#out + 1] = { "Kept - " .. e.keptFishing, 0.25, 1, 0.25 }
     elseif verdict == "keep" and e.keptFood and not e.keptForPlans then
         local kf = _G.MasterOptions_KeepFood
         local what = "your best " .. (kf and kf.Kind and kf.Kind(itemID) or "food")
