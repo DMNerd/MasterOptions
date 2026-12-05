@@ -6,7 +6,7 @@ import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abs
 from shared_lua import module_test; lua = module_test(_sys.argv[1])
 from shared_lua import fake_frames; fake_frames(lua)
 lua.execute(r'''
-  -- GearMatic: a druid's spec lines (+ a Pawn copy, which must not be used)
+  -- GearMatic: a druid's spec lines (+ a Pawn copy: not used while GearMatic is on its own weights - BUILTIN)
   GM_SCALES = {
     { name = "Pawn copy", spec = "Balance", weights = { spellpower = 99 } },
     { speclogic = true, specToken = "Balance", weights = { spellpower = 6, spelldamage = 6, critrating = 3, hitrating = 7,
@@ -16,7 +16,9 @@ lua.execute(r'''
     { bundled = true, spec = "Restoration", weights = { healing = 2, intellect = 1, mp5 = 2 } },
   }
   GearMatic = { Compat = { CurrentCharKey = function() return "R-Me" end },
-                ScaleImport = { GetScalesForClass = function() return GM_SCALES end } }
+                ScaleImport = { GetScalesForClass = function() return GM_SCALES end,
+                                IsBuiltinChosen = function() return BUILTIN end } }
+  BUILTIN = true
   -- CheapUpgrades: the profile API (Profiles.lua) as it behaves
   PROFILES, EVALS, CREATES = {}, 0, 0
   CheapUpgrades = { chardb = { profile = { BEAR = "My bear" } }, db = {} }
@@ -65,6 +67,23 @@ res["GearMatic on Pawn's scale: stands aside (CheapUpgrades follows Pawn), your 
     and E('CheapUpgrades.chardb.profile.BEAR') == "My bear" and E("EVALS") == 1 and E('Prof("BALANCE") ~= nil'))
 L('GearMatic.ScaleImport.PawnLiveScaleName = function() return nil end; Fire("PLAYER_TALENT_UPDATE"); RunTimers()')
 res["GearMatic back on its own weights: the profiles in use again"] = E('CheapUpgrades.chardb.profile.BALANCE') == "GearMatic"
+# a scale imported into GearMatic: followed while GearMatic uses imports; its own spec line once it's on built-in
+L('BUILTIN = false; Fire("PLAYER_TALENT_UPDATE"); RunTimers()')
+res["GearMatic scoring with an imported scale: CheapUpgrades follows the import"] = (
+    close(E('Prof("BALANCE").weights.SPELL_POWER'), 1.0) and E('Prof("BALANCE").weights.CRIT') is None and E('Prof("BALANCE").weights.HIT') is None)
+L(r'''
+  BUILTIN = true
+  -- the import takes Balance's line in GetScalesForClass: GearMatic's own Balance weights aren't listed there
+  BALANCE_LINE = table.remove(GM_SCALES, 2)
+  GearMatic.ResolveSpecToken = function(flavor, class, idx, role)
+    if idx == 1 then return "Balance" elseif idx == 2 then return role == "dps" and "Feral_DPS" or role == "tank" and "Feral_Tank" or nil
+    elseif idx == 4 then return "Restoration" end end
+  GearMatic.SpecLogicWeights = { BuildForChar = function(flavor, class, tok)
+    if tok == "Balance" then return { spellpower = 5, critrating = 5 } end end }
+  Fire("PLAYER_TALENT_UPDATE"); RunTimers()
+''')
+res["GearMatic on its own weights, its Balance line hidden by an import: built from its spec logic"] = close(E('Prof("BALANCE").weights.CRIT'), 14.0) and close(E('Prof("BALANCE").weights.SPELL_POWER'), 1.0)
+L('table.insert(GM_SCALES, 2, BALANCE_LINE); GearMatic.SpecLogicWeights = nil')
 # CheapUpgrades follows GearMatic's spec: its welcome box answered from GearMatic
 L('CUR = nil; GearMatic.ScaleImport.IsCurrentSpecScale = function(s) return CUR ~= nil and s.specToken == CUR end')
 L('CheapUpgrades.Options:MaybeAskSpec()')

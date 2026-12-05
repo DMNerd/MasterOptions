@@ -29,6 +29,7 @@ $tests = @(
     @("module loader",               "test_modules.py", @((Join-Path $a "MasterOptions\Modules.lua"))),
     @("module list in the options",  "test_moduleslist.py", @((Join-Path $a "MasterOptions\Options.lua"))),
     @("error log",                   "test_errlog.py", @((Join-Path $a "MasterOptions\ErrorLog.lua"))),
+    @("GearMatic off Pawn's weights once Pawn is gone", "test_offpawn.py", @((Join-Path $a "MasterOptions\Pawn.lua"))),
     @("Pawn scales / stat weights",  "test_pawn.py",   @($mo)),
     @("recommended defaults: upgrade", "test_defaults.py", @($mo)),
     @("Share setup (codes)",          "test_share.py",  @($mo)),

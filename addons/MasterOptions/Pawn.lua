@@ -415,8 +415,38 @@ bridge:SetScript("OnEvent", function(_, event)
     end
 end)
 
+-- Pawn not installed, GearMatic still on "Pawn's weights" (usePawnWeights, pawnAutoImport: set by "GearMatic stat
+-- weights: Pawn" while Pawn was there): it keeps scoring with the copy of Pawn's scale it imported then (a scale in
+-- its bag with source "pawn", pinned as _active) - a frozen copy nothing updates, which CheapUpgrades can't follow.
+-- Both flags off, and each character (at its login: the flags may be shared, the scales aren't) back on GearMatic's
+-- own weights (ScaleImport.UseBuiltinScale) when its active scale is such a copy: source "pawn" and named the way
+-- Pawn names its own scales ('"PawnForever":ROGUE2', '"Classic":WARRIOR2'). A Pawn string you imported yourself
+-- carries its own name and stays. True when GearMatic changed.
+local function GearMaticOffPawn()
+    if RawLoaded("Pawn") or not RawLoaded("GearMatic") then return false end
+    local g, gm = GM(), _G.GearMatic
+    local changed = false
+    if g and (g.usePawnWeights or g.pawnAutoImport) then
+        g.usePawnWeights, g.pawnAutoImport = false, false
+        changed = true
+    end
+    local si, c = type(gm) == "table" and gm.ScaleImport, type(gm) == "table" and gm.Compat
+    local key = c and type(c.CurrentCharKey) == "function" and c.CurrentCharKey()
+    local gdb = _G.GearMaticDB
+    local bag = key and type(gdb) == "table" and type(gdb.scales) == "table" and gdb.scales[key]
+    local name = type(bag) == "table" and not bag._builtin and bag._active
+    local active = name and bag[name]
+    if type(active) == "table" and active.source == "pawn" and type(name) == "string" and name:match('^"[^"]+":%u+%d+$')
+        and si and type(si.UseBuiltinScale) == "function" then
+        pcall(si.UseBuiltinScale)
+        changed = true
+    end
+    if changed then pcall(RefreshGearMatic) end
+    return changed
+end
 
 -- for the files after this one
+MO.GearMaticOffPawn = GearMaticOffPawn
 MO.ClearPawnHidden = ClearPawnHidden
 MO.FollowSpec = FollowSpec
 MO.FollowSpecOn = FollowSpecOn

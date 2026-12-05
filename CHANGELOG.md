@@ -13,6 +13,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   icons took the Shift-click as a plain click: they picked the flight master for OpenMap's route planner and left its
   gold ring on (it looked like a pin you couldn't remove - a right-click on the map clears it). A plain click still
   picks it for a route.
+- **CheapUpgrades' and GearMatic's upgrade percentages agree again.** Two causes:
+  - With Pawn uninstalled, GearMatic kept scoring with the copy of Pawn's scale it made while Pawn was there
+    (Master Options' "GearMatic stat weights: Pawn", a row that went with Pawn). At login it now goes back to
+    GearMatic's own weights, on every character with such a copy. A Pawn string you imported yourself stays.
+  - CheapUpgrades / GearMatic skipped a spec whose GearMatic line was an imported scale, so CheapUpgrades used its
+    own weights there (a rogue's Combat). It now takes the weights GearMatic really scores the spec with.
 
 ## [2.28.0] - 2026-12-05
 

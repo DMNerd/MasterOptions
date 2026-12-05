@@ -5,7 +5,8 @@ MasterOptions_Module("CheapUpgrades_GearMatic", { "CheapUpgrades", "GearMatic" }
 --
 -- CheapUpgrades values items with its own weights, Pawn's scale, or a weights profile of yours. This gives it a
 -- profile named "GearMatic" for every spec of your class, made from the weights GearMatic itself uses for that
--- spec (ScaleImport.GetScalesForClass: its spec lines, the same as its tooltip's rows), and uses it - so
+-- spec (ScaleImport.GetScalesForClass: its spec lines, the same as its tooltip's rows; a scale imported into GearMatic
+-- only while GearMatic scores with imports - on its own weights, its spec logic's line for that spec), and uses it - so
 -- CheapUpgrades' "+23%" and the auction house upgrades follow GearMatic. Kept up to date at login, on level-up
 -- and on talent changes. GearMatic's weights alone carry no procs, set bonuses or caps, so its own verdicts can
 -- still differ a little.
@@ -92,7 +93,35 @@ local function Token(scale)
     return type(t) == "string" and t:gsub("[%s_]", ""):lower() or nil
 end
 
--- CheapUpgrades spec key -> GearMatic's weights for it (GearMatic's own spec lines: not a copy of a Pawn scale)
+-- GearMatic's own weights for every spec of the class, as its spec lines build them (SpecLogicWeights.BuildForChar,
+-- the tokens ResolveSpecToken gives, your ladder variant) - asked directly: in GetScalesForClass a scale imported
+-- into GearMatic for a spec takes that spec's line, and its own weights for the spec aren't listed at all
+local function OwnSpecLines(gm, si, key, class)
+    local slw = type(gm.SpecLogicWeights) == "table" and gm.SpecLogicWeights
+    if not (slw and type(slw.BuildForChar) == "function" and type(gm.ResolveSpecToken) == "function") then return {} end
+    local flavor = gm.Compat and gm.Compat.Flavor or "forever"
+    local out = {}
+    for idx = 1, 5 do
+        local tokens = {}
+        local tok = gm.ResolveSpecToken(flavor, class, idx)
+        if tok then tokens[1] = tok
+        else
+            for _, role in ipairs({ "dps", "tank" }) do
+                local r = gm.ResolveSpecToken(flavor, class, idx, role)
+                if r then tokens[#tokens + 1] = r end
+            end
+        end
+        for _, t in ipairs(tokens) do
+            local choice = type(si.GetLadderVariant) == "function" and si.GetLadderVariant(key, class .. "_" .. t) or nil
+            local ok, w = pcall(slw.BuildForChar, flavor, class, t, nil, choice)
+            if ok and type(w) == "table" and next(w) then out[#out + 1] = { specToken = t, weights = w } end
+        end
+    end
+    return out
+end
+
+-- CheapUpgrades spec key -> the weights GearMatic scores that spec with: a scale imported into GearMatic for it
+-- while GearMatic uses imports (not "built-in" chosen), else GearMatic's own spec line
 local function GearMaticWeights(class)
     local gm = _G.GearMatic
     local si, c = gm and gm.ScaleImport, gm and gm.Compat
@@ -101,14 +130,18 @@ local function GearMaticWeights(class)
     if not key then return nil end
     local map = SPECS[class]
     if not map then return nil end
+    local builtin = type(si.IsBuiltinChosen) == "function" and si.IsBuiltinChosen(key) or false
     local out = {}
-    for _, scale in ipairs(si.GetScalesForClass(key) or {}) do
-        if type(scale) == "table" and (scale.speclogic or scale.bundled) and type(scale.weights) == "table" then
-            for _, specKey in ipairs(map[Token(scale) or ""] or {}) do
-                if not out[specKey] then out[specKey] = scale.weights end
-            end
+    local function Take(scale)
+        if type(scale) ~= "table" or type(scale.weights) ~= "table" then return end
+        for _, specKey in ipairs(map[Token(scale) or ""] or {}) do
+            if not out[specKey] then out[specKey] = scale.weights end
         end
     end
+    for _, scale in ipairs(si.GetScalesForClass(key) or {}) do
+        if type(scale) == "table" and (scale.speclogic or scale.bundled or not builtin) then Take(scale) end
+    end
+    for _, scale in ipairs(OwnSpecLines(gm, si, key, class)) do Take(scale) end -- (specs an ignored import hid)
     return out
 end
 

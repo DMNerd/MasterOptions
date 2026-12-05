@@ -13,6 +13,10 @@ Unreleased:
 - [ ] **Shift-click on a flight master**: on the world map, Shift-click a flight master icon: Shortest Path starts a
       journey there (its pin is named after the flight master), no gold ring left on it. Its tooltip has a
       "Shift-click: journey there" line. A plain click still picks it, and a second one shows the flight route.
+- [ ] **CheapUpgrades and GearMatic agree**: log in the rogue: a chat line says GearMatic is back on its own stat
+      weights (once). /cu > Stat weights shows the "GearMatic" profile for Combat. Hover an item both rate: CheapUpgrades'
+      "+N%" and GearMatic's percentage are close (procs, set bonuses and caps can still move GearMatic's a little).
+      The warrior too, at its next login.
 
 Released, not confirmed yet:
 

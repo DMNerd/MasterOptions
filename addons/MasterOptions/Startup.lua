@@ -168,6 +168,14 @@ ev:SetScript("OnEvent", function()
             end
             if was and cuAddon.Evaluate then pcall(cuAddon.Evaluate, cuAddon) end
         end
+        -- Pawn gone, GearMatic left on it: Master Options' "GearMatic stat weights: Pawn" (a row that needs Pawn, so it
+        -- went with it) left GearMatic scoring with a frozen copy of Pawn's scale it imported back then (source "pawn")
+        -- - neither GearMatic's own weights nor anything CheapUpgrades could follow. Back to GearMatic's own, as the
+        -- row's recommendation is without Pawn; a scale you imported into GearMatic yourself stays.
+        local okP, back = pcall(MO.GearMaticOffPawn)
+        if okP and back then
+            print("|cffffd200Master Options:|r Pawn isn't installed: GearMatic is back on its own stat weights (it was still on the copy of Pawn's scale it made while Pawn was there).")
+        end
         -- matched bag icons: a choice changed in the addon itself (GearMatic's weights, its junk selling)
         local okI, icons = pcall(SyncIcons)
         if okI and icons then

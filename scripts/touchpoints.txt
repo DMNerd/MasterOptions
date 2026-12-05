@@ -83,6 +83,13 @@ Syndicator|literal|warband = { 0 },|CraftersJournal_Tooltip.lua (the account ban
 # --- GearMatic (6.13.0)
 GearMatic|global|GearMaticDB|MasterOptions.lua, modules
 GearMatic|function|ns.AmmoForever = {|KeepFood.lua (GearMatic.AmmoForever.ammo[id].dps)
+GearMatic|function|function SI.IsBuiltinChosen(charKey)|CheapUpgrades_GearMatic.lua
+GearMatic|function|function SI.GetLadderVariant(charKey, specKey)|CheapUpgrades_GearMatic.lua
+GearMatic|function|function ns.ResolveSpecToken(flavor, class, index, role)|CheapUpgrades_GearMatic.lua
+GearMatic|function|function M.BuildForChar(flavor, classToken, specName, playerStat, choice)|CheapUpgrades_GearMatic.lua (SpecLogicWeights)
+GearMatic|function|function SI.UseBuiltinScale()|Pawn.lua (GearMaticOffPawn)
+GearMatic|config-key|usePawnWeights|Pawn.lua (GearMaticOffPawn), Options.lua
+GearMatic|config-key|pawnAutoImport|Pawn.lua (GearMaticOffPawn), Options.lua
 GearMatic|config-key|autoSellJunk|MasterOptions.lua
 GearMatic|config-key|autoRepair|MasterOptions.lua
 GearMatic|config-key|autoSellGear|GearMatic_Baganator.lua
