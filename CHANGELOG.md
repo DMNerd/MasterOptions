@@ -7,6 +7,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Fixed
+
+- **Dungeon Journal's Show on Map puts an OpenMap pin down again.** Dungeon Journal 3.0.2 dropped its own waypoint
+  arrow, which Master Options followed to place the pin; it now places it without.
+
 ## [2.27.0] - 2026-12-04
 
 ### Added

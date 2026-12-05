@@ -3,6 +3,58 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-12-05 - Master Options 2.27.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 358 | same | ok |
+| Baganator | 871 | same | ok |
+| BetterBlizzFrames | v2.2.4d | same | ok |
+| BetterBlizzPlates | v2.2.6e | same | ok |
+| CraftersJournal | 0.75.1 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261124.15450.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| ForeverDungeonJournal | 3.0.2 | **updated** (was 3.0.1) | 2 MISSING: function FDJ.SetWaypointArrow(, function FDJ.ClearWaypointArrow( |
+| GearMatic | 6.15.6 | **updated** (was 6.15.4) | ok |
+| Chattynator | 246 | **updated** (was 245) | ok |
+| CheapUpgrades | 0.18.20 | **updated** (was 0.18.19) | ok |
+| OpenMap | v0.8.17 | **updated** (was v0.8.16) | ok |
+| OpenMap_MiniMap | 1.4.1 | same | ok |
+| OpenMap_Tweaks | 1.5.5 | same | ok |
+| Questie | 12.18.0 | same | ok |
+| QuestieDB | 1.1.10 | same | ok |
+| ShortestPathForever | 1.52.3 | **updated** (was 1.52.0) | ok |
+| Sparkles_Forever | 0.6.2-beta | **updated** (was 0.6.1-beta) | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 294 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, Pawn, Pawn_Forever.
+
+**Notes:**
+
+- **ForeverDungeonJournal 3.0.2** (no changelog in its folder; README only): its own waypoint arrow is gone -
+  `FDJ.SetWaypointArrow` / `FDJ.ClearWaypointArrow` are no longer defined, but its map marks still call them
+  (`if FDJ.SetWaypointArrow then ... end`, Systems\MapMarkers.lua). DungeonJournal_ShowOnMap hooked those, so Show on
+  Map no longer put an OpenMap pin down: ours now stand in where they're missing (and post-hook where they exist).
+  Touchpoints follow the call sites.
+- **GearMatic 6.15.5-6.15.6:** an unlearned recipe kept only while one of your characters can learn it (our Keep
+  recipes your characters don't know still keeps one copy for an alt that doesn't know it - not the same rule);
+  in a group, gear for another role scores 0 for shared stats; no disenchant marker on gear the game won't let you
+  disenchant. Nothing to change.
+- **CheapUpgrades 0.18.20** (CurseForge file notes): with dual spec, bag +% and new-gear messages can follow the
+  active talent group; armor type from the spec; Gamepad UI dropdown fix; Ret/Enh hit cap with your own profile.
+  Our spec following writes the same spec and ticks as before. Nothing to change.
+- **OpenMap v0.8.17** (CurseForge file notes; its GitHub CHANGELOG link is gone): "Lock the map window"; classic
+  trainer icons again ("Modern trainer icons" brings 0.8.16's back); townsfolk icons side by side stay; dungeon and
+  world map no longer swap in combat; BlizzMove drag. Nothing to change.
+- **ShortestPathForever 1.52.1-1.52.3:** Stormwind street floors kept; faster login (/way check). Nothing to change.
+- **Chattynator 246:** slug option off by default. **Sparkles 0.6.2-beta:** experimental minimap markers and
+  skinnable-creature glows switched off; no longer changes your gathering tracking. Nothing of ours.
+
 ## 2026-12-04 - Master Options 2.26.0
 
 | Addon | Version | Since the last check | Names |

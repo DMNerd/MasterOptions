@@ -12,7 +12,9 @@
 # DialogKey_Numy 1.2.63, BetterBlizzFrames 2.2.4c, BetterBlizzPlates 2.2.6d, ExtendedVendorForever 1.8; later that day:
 # GearMatic 6.15.0, ForeverDungeonJournal 3.0.1; 2026-12-03: CraftersJournal 0.75.1, GearMatic 6.15.3, DeleteCheapestItem 1.14.1,
 # OpenMap 0.8.16, Questie 12.18.0, QuestieDB 1.1.10, BetterBlizzFrames 2.2.4d, BetterBlizzPlates 2.2.6e; later that day:
-# GearMatic 6.15.4, CheapUpgrades 0.18.19; 2026-12-04: ShortestPathForever 1.52.0, Chattynator 245.
+# GearMatic 6.15.4, CheapUpgrades 0.18.19; 2026-12-04: ShortestPathForever 1.52.0, Chattynator 245; 2026-12-05:
+# ForeverDungeonJournal 3.0.2, GearMatic 6.15.6, Chattynator 246, CheapUpgrades 0.18.20, OpenMap 0.8.17,
+# ShortestPathForever 1.52.3, Sparkles 0.6.2-beta.
 
 
 # --- OpenMap_Tweaks (1.5.5)
@@ -150,8 +152,8 @@ ForeverDungeonJournal|frame|"ForeverDungeonJournalFrame"|DungeonJournal_OpenMap.
 ForeverDungeonJournal|frame|dungeonMapPanel|DungeonJournal_OpenMap.lua
 ForeverDungeonJournal|function|ForeverDungeonJournal_Toggle|DungeonJournal_OpenMap.lua
 ForeverDungeonJournal|frame|ForeverDungeonJournalWorldMapToggle|DungeonJournal_OpenMap.lua
-ForeverDungeonJournal|function|function FDJ.SetWaypointArrow(|DungeonJournal_OpenMap.lua
-ForeverDungeonJournal|function|function FDJ.ClearWaypointArrow(|DungeonJournal_OpenMap.lua
+ForeverDungeonJournal|literal|if FDJ.SetWaypointArrow then FDJ.SetWaypointArrow(target) end|DungeonJournal_ShowOnMap.lua (ours stand in since 3.0.2 dropped its arrow)
+ForeverDungeonJournal|literal|if FDJ.ClearWaypointArrow then FDJ.ClearWaypointArrow(target) end|DungeonJournal_ShowOnMap.lua
 Questie|config-key|townsfolkConfig|MasterOptions.lua (Town NPC icons)
 Questie|config-value|["Stable Master"]|MasterOptions.lua
 Questie|config-value|["Flight Master"]|MasterOptions.lua

@@ -16,8 +16,8 @@ function mod.ClearPin() FOLLOWED = nil end
 function mod.RefreshPins() end
 OpenMap = { GetModule = function(_, n) return n == "worldmap" and mod or nil end }
 OM = mod
--- Dungeon Journal's two arrow functions (its own bodies do nothing here)
-ForeverDungeonJournal_NS = { SetWaypointArrow = function() end, ClearWaypointArrow = function() end }
+-- Dungeon Journal 3.0.2: no arrow functions of its own, its map marks call them "if FDJ.SetWaypointArrow then"
+ForeverDungeonJournal_NS = { MapMarkers = {} }
 function Pins() local o = {} for _, p in ipairs(OM.db.pins.list) do o[#o+1] = ("#%d %s (%.3f,%.3f) colour %d"):format(p.id, p.note, p.x, p.y, p.color) end return table.concat(o, " | ") end
 ''')
 load = lua.eval("function(src) local f, e = load(src, '=djpin'); if not f then error(e) end; return f end")

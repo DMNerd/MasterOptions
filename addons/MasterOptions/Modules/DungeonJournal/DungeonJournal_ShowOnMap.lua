@@ -65,15 +65,19 @@ local function Cleared(spot)
     if mod.RefreshPins then pcall(mod.RefreshPins) end
 end
 
+-- Dungeon Journal 3.0.2 has no arrow of its own any more, but still calls the two "if FDJ.SetWaypointArrow then"
+-- (Systems\MapMarkers.lua): where they're gone, ours stand in; where they're there, ours run after them.
 local hooked = false
+local function OnMap(name, fn)
+    local fdj = _G.ForeverDungeonJournal_NS
+    if type(fdj[name]) == "function" then hooksecurefunc(fdj, name, fn) else fdj[name] = fn end
+end
 local function Hook()
     if hooked then return true end
     local fdj = _G.ForeverDungeonJournal_NS
-    if not (type(fdj) == "table" and type(fdj.SetWaypointArrow) == "function") then return false end
-    hooksecurefunc(fdj, "SetWaypointArrow", function(spot) Check("adding the OpenMap pin", pcall(Shown, spot)) end)
-    if type(fdj.ClearWaypointArrow) == "function" then
-        hooksecurefunc(fdj, "ClearWaypointArrow", function(spot) Check("removing the OpenMap pin", pcall(Cleared, spot)) end)
-    end
+    if not (type(fdj) == "table" and type(fdj.MapMarkers) == "table") then return false end
+    OnMap("SetWaypointArrow", function(spot) Check("adding the OpenMap pin", pcall(Shown, spot)) end)
+    OnMap("ClearWaypointArrow", function(spot) Check("removing the OpenMap pin", pcall(Cleared, spot)) end)
     hooked = true
     return true
 end
