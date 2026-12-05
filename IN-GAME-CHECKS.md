@@ -8,7 +8,14 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased: nothing yet.
+Unreleased:
+
+- [ ] **Show on Map with Dungeon Journal 3.0.2**: on a quest or boss in Dungeon Journal, click Show on Map: an OpenMap
+      pin "Dungeon Journal: ..." appears there and OpenMap follows it. Clear the mark in Dungeon Journal: the pin goes.
+- [ ] **Upgrades counted on dungeons and bosses**: open /dj. Dungeon cards whose loot has upgrades for you show the
+      arrow and a green number top left of their picture (the skull too when one is best in slot); open one: its
+      bosses with upgrades show the same on their portrait, and the number matches the arrows on that boss's loot.
+      Equip one of those upgrades: the counts drop. No Lua errors; the home page doesn't hitch.
 
 Released, not confirmed yet:
 

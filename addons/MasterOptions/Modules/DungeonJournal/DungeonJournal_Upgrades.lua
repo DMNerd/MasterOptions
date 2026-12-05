@@ -18,6 +18,7 @@ MasterOptions_Module("DungeonJournal_Upgrades", { "ForeverDungeonJournal" }, fun
 -- Every row Dungeon Journal draws for an item goes through its FDJ.UpdateFavouriteIndicator(row, itemID) (the
 -- favourite star at the row's right): hooked there. An item the game hasn't sent yet is marked when it arrives;
 -- your gear or talents changing marks the rows again. Dungeon Journal itself is only read.
+-- Its dungeon cards and boss list also say how many upgrades for you their loot holds (below).
 
 local FDJ = _G.ForeverDungeonJournal_NS
 if type(FDJ) ~= "table" or type(FDJ.UpdateFavouriteIndicator) ~= "function" then return end
@@ -121,6 +122,7 @@ end
 -- level changing: every row on screen. CheapUpgrades still starting up is asked again by a timer, a few times.
 local waiting, retries, everyRow = false, 0, false
 local MAX_RETRIES = 5
+local RepaintHolders -- (the dungeon cards and boss buttons, below: true while one still waits for an item)
 local function Visible(row) return type(row.IsVisible) == "function" and row:IsVisible() end
 
 local function PaintRow(row, itemID)
@@ -145,12 +147,148 @@ local function MarkLater(retry, all)
         for row in pairs(rows) do
             if Visible(row) and (whole or row.moWaiting) and PaintRow(row, row.fdjFavouriteItemID) then pending = true end
         end
+        if RepaintHolders and RepaintHolders(whole) then pending = true end
         if pending then MarkLater(true) else retries = 0 end
+    end)
+end
+
+--------------------------------------------------------------------------------
+-- Dungeons and bosses: how many upgrades for you their loot holds (worth the run, worth the roll?)
+--   home cards (its dungeon list)   the arrow and "3" top left of the card's picture, the skull when one is best in
+--                                   slot for you - FDJ.StyleHomeCard(card, ...), the last call for each card
+--   boss list                       the same on the boss's portrait - FDJ.ApplyResultQuestMark(button, boss)
+-- Counted with Marks above (so the loot rows' arrows and these agree): an upgrade for you (not an alt only). A
+-- dungeon Dungeon Journal's RPG mode still locks isn't counted (no spoilers). Each item judged once, until your
+-- gear, talents or level change; an item the game hasn't sent yet is counted when it arrives.
+--------------------------------------------------------------------------------
+local verdicts = {} -- itemID -> { up = bool, skull = bool } (nil: not judged yet)
+local function Verdict(itemID)
+    local v = verdicts[itemID]
+    if v then return v end
+    local m = Marks(itemID)
+    if not m then return nil end
+    v = { up = m.arrow == "up" or m.arrow == "pawn", skull = m.skull == true }
+    verdicts[itemID] = v
+    return v
+end
+
+-- upgrades in some bosses' loot: count, any best in slot, any item not judged yet
+local function CountBosses(bosses)
+    local n, skull, pending, seen = 0, false, false, {}
+    for _, boss in ipairs(bosses or {}) do
+        for _, e in ipairs(type(boss) == "table" and boss.loot or {}) do
+            local id = tonumber(type(e) == "table" and (e[1] or e.itemID))
+            if id and not seen[id] then
+                seen[id] = true
+                local v = Verdict(id)
+                if not v then pending = true
+                elseif v.up then
+                    n = n + 1
+                    skull = skull or v.skull
+                end
+            end
+        end
+    end
+    return n, skull, pending
+end
+
+local holders = setmetatable({}, { __mode = "k" }) -- cards and boss buttons marked: frame -> function painting it
+
+local function Badge(frame, anchor)
+    local b = frame.moUpgradeCount
+    if not b then
+        b = {}
+        b.arrow = frame:CreateTexture(nil, "OVERLAY", nil, 7)
+        b.skull = frame:CreateTexture(nil, "OVERLAY", nil, 7)
+        b.text = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        b.text:SetTextColor(0.25, 1, 0.25)
+        b.text:SetShadowColor(0, 0, 0, 1)
+        b.text:SetShadowOffset(1, -1)
+        frame.moUpgradeCount = b
+    end
+    b.arrow:ClearAllPoints()
+    b.arrow:SetPoint("TOPLEFT", anchor, "TOPLEFT", 2, -2)
+    b.text:ClearAllPoints()
+    b.text:SetPoint("LEFT", b.arrow, "RIGHT", 1, 0)
+    b.skull:ClearAllPoints()
+    b.skull:SetPoint("LEFT", b.text, "RIGHT", 2, 0)
+    return b
+end
+
+-- returns true while some of the loot isn't judged yet (asked again when it arrives)
+local function PaintCount(frame, anchor, bosses)
+    local b = Badge(frame, anchor)
+    b.arrow:Hide(); b.text:Hide(); b.skull:Hide()
+    if not bosses then return false end
+    local n, skull, pending = CountBosses(bosses)
+    if n == 0 then return pending end
+    local gm = _G.GearMatic
+    local pawn = _G.MasterOptions_Pawn
+    local size = 16
+    if pawn and pawn.Judge() == "Pawn" then
+        b.arrow:SetTexture(PAWN_ARROW); b.arrow:SetTexCoord(0, 1, 0, 1)
+        b.arrow:SetSize(size * 0.9, size); b.arrow:Show()
+    elseif type(gm) == "table" and type(gm.ApplyUpgradeArrow) == "function" then
+        gm.ApplyUpgradeArrow(b.arrow, "up")
+        b.arrow:SetSize(size, size); b.arrow:Show()
+    end
+    b.text:SetText(n); b.text:Show()
+    if skull and type(gm) == "table" and type(gm.ApplyBiSSkull) == "function" then
+        gm.ApplyBiSSkull(b.skull)
+        b.skull:SetSize(size * 1.2, size * 1.2); b.skull:Show()
+    end
+    return pending
+end
+
+local function Locked(name) return type(FDJ.IsDungeonLocked) == "function" and FDJ.IsDungeonLocked(name) == true end
+
+local function PaintCard(card)
+    local name = card.dungeonName
+    local d = type(FDJ.DB) == "table" and name and FDJ.DB[name]
+    local bosses = type(d) == "table" and not d.previewOnly and not Locked(name) and d.bosses or nil
+    return PaintCount(card, card.art or card, bosses)
+end
+
+local function PaintBoss(button)
+    local boss = button.moBoss
+    local shown = button.portrait and button.portrait:IsShown() and button.portrait:GetTexture() and button.portrait
+    return PaintCount(button, shown or button, boss and { boss } or nil)
+end
+
+local function PaintHolder(frame)
+    local paint = holders[frame]
+    local ok, again = Check("marking Dungeon Journal's dungeons", pcall(paint, frame))
+    frame.moWaiting = ok and again or nil
+    return frame.moWaiting
+end
+
+RepaintHolders = function(whole)
+    local pending = false
+    for frame in pairs(holders) do
+        if Visible(frame) and (whole or frame.moWaiting) and PaintHolder(frame) then pending = true end
+    end
+    return pending
+end
+
+if type(FDJ.StyleHomeCard) == "function" then
+    hooksecurefunc(FDJ, "StyleHomeCard", function(card)
+        if type(card) ~= "table" or type(card.CreateTexture) ~= "function" then return end
+        holders[card] = PaintCard
+        if PaintHolder(card) then MarkLater(true) end
+    end)
+end
+if type(FDJ.ApplyResultQuestMark) == "function" then
+    hooksecurefunc(FDJ, "ApplyResultQuestMark", function(button, boss)
+        if type(button) ~= "table" or type(button.CreateTexture) ~= "function" then return end
+        button.moBoss = type(boss) == "table" and boss or nil
+        holders[button] = PaintBoss
+        if PaintHolder(button) then MarkLater(true) end
     end)
 end
 
 local function AnyWaitingOnScreen()
     for row in pairs(rows) do if row.moWaiting and Visible(row) then return true end end
+    for frame in pairs(holders) do if frame.moWaiting and Visible(frame) then return true end end
     return false
 end
 
@@ -166,7 +304,8 @@ for _, e in ipairs({ "GET_ITEM_INFO_RECEIVED", "PLAYER_EQUIPMENT_CHANGED", "PLAY
     pcall(f.RegisterEvent, f, e)
 end
 f:SetScript("OnEvent", function(_, event)
-    if not next(rows) then return end
+    if event ~= "GET_ITEM_INFO_RECEIVED" then verdicts = {} end -- (gear, talents, level, a recipe: judged again)
+    if not next(rows) and not next(holders) then return end
     if event == "GET_ITEM_INFO_RECEIVED" then
         -- (thousands of these in an auction house scan: nothing to look at while Dungeon Journal's window is closed)
         local journal = _G.ForeverDungeonJournalFrame

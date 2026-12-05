@@ -7,6 +7,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Upgrades counted on Dungeon Journal's dungeons and bosses** (module DungeonJournal_Upgrades). Each dungeon card
+  on Dungeon Journal's home page and each boss in its boss list shows the upgrade arrow and how many upgrades for you
+  its loot holds, with GearMatic's skull when one is best in slot - by the same judge as the arrows on the loot rows
+  (Pawn with Pawn Forever, else GearMatic). See at a glance which runs, and which bosses' rolls, are worth it. A
+  dungeon Dungeon Journal's RPG mode still locks shows nothing.
+
 ### Fixed
 
 - **Dungeon Journal's Show on Map puts an OpenMap pin down again.** Dungeon Journal 3.0.2 dropped its own waypoint

@@ -19,7 +19,7 @@ lua.execute(r'''
   -- GearMatic: 100 upgrade, 101 an alt's upgrade, 102 best in slot (not an upgrade), 103 nothing
   VERDICTS = 0
   GearMatic = { BagOverlay = { MarkerVerdict = function(link) VERDICTS = VERDICTS + 1; local id = ID(link)
-      return { upgrade = id == 100 or id == 101 or id == 104, alt = id == 101, skull = id == 102 } end },
+      return { upgrade = id == 100 or id == 101 or id == 104 or id == 107, alt = id == 101, skull = id == 102 or id == 107 } end },
     ApplyUpgradeArrow = function(tex, kind) tex.kind = "gm-" .. kind end,
     ApplyBiSSkull = function(tex) tex.kind = "skull" end }
   CheapUpgrades = { ctx = {}, Bags = { BadgeText = function(info) return "+" .. info.pct .. "%" end } }
@@ -33,6 +33,8 @@ lua.execute(r'''
     function r:SetPoint() end; function r:SetSize() end; function r:SetTexCoord() end
     function r:SetTexture(t) self.kind = t end; function r:SetText(t) self.text = t end
     function r:SetDesaturated(d) self.grey = d end; function r:SetAlpha() end
+    function r:ClearAllPoints() end; function r:SetTextColor() end; function r:SetShadowColor() end; function r:SetShadowOffset() end
+    function r:IsShown() return true end; function r:GetTexture() return "portrait" end
     return r end
   function NewRow() local row = { icon = { GetObjectType = function() return "Texture" end, GetHeight = function() return 38 end } }
     function row:CreateTexture() return Region() end
@@ -40,7 +42,17 @@ lua.execute(r'''
     function row:IsShown() return true end
     function row:IsVisible() return not JOURNAL_CLOSED end
     return row end
-  ForeverDungeonJournal_NS = { UpdateFavouriteIndicator = function(row, id) row.fdjFavouriteItemID = id end }
+  ForeverDungeonJournal_NS = { UpdateFavouriteIndicator = function(row, id) row.fdjFavouriteItemID = id end,
+    StyleHomeCard = function() end, ApplyResultQuestMark = function() end,
+    IsDungeonLocked = function(name) return name == LOCKED end,
+    DB = { Mines = { bosses = { { loot = { { 100 }, { 101 }, { 103 } } }, { loot = { { 102 }, { 108 } } } } },
+           Keep = { bosses = { { loot = { { 107 }, { 103 } } } } },
+           Soon = { previewOnly = true, bosses = { { loot = { { 100 } } } } } } }
+  function Count(f) local b = f.moUpgradeCount; if not b then return "none" end
+    return tostring(b.arrow.shown and b.arrow.kind or "-") .. "|" .. tostring(b.text.shown and b.text.text or "-")
+      .. "|" .. tostring(b.skull.shown and b.skull.kind or "-") end
+  function Card(name) local c = NewRow(); c.dungeonName = name; c.art = Region(); ForeverDungeonJournal_NS.StyleHomeCard(c, "default", 200, 120); return c end
+  function BossButton(boss) local b = NewRow(); b.portrait = Region(); ForeverDungeonJournal_NS.ApplyResultQuestMark(b, boss); return b end
   function Show(row, id) ForeverDungeonJournal_NS.UpdateFavouriteIndicator(row, id); return row.moUpgrade end
   function Desc(p) return tostring(p.arrow.shown and p.arrow.kind or "-") .. "|" .. tostring(p.text.shown and p.text.text or "-")
     .. "|" .. tostring(p.skull.shown and p.skull.kind or "-") .. (p.needed.shown and "|needed" or "")
@@ -90,6 +102,23 @@ res["...one only your alt doesn't know: the scroll greyed"] = E("Desc(Show(R8, 3
 res["...another faction's recipe: nothing"] = E("Desc(Show(R9, 303))") == "-|-|-"
 L("SKILL = nil; Fire('TRADE_SKILL_SHOW'); RunTimers()")
 res["without the profession: your alt's missing one greyed, the one your alt knows unmarked"] = (E("Desc(Show(R10, 301))"), E("Desc(R7.moUpgrade)")) == ("-|-|-|recipe-alt", "-|-|-")
+# dungeon cards and the boss list: how many upgrades for you their loot holds
+L("CACHED[107] = true; CACHED[108] = nil; C1 = Card('Mines')")
+res["dungeon card: its upgrades for you counted (not an alt's, not a skull alone); one item not sent yet"] = E("Count(C1)") == "gm-up|1|-"
+L("CACHED[108] = true; GearMatic.BagOverlay.MarkerVerdict = (function(f) return function(link) local v = f(link); if link:find('item:108') then v.upgrade = true end; return v end end)(GearMatic.BagOverlay.MarkerVerdict)")
+L("Fire('GET_ITEM_INFO_RECEIVED'); RunTimers()")
+res["...counted again when it arrives"] = E("Count(C1)") == "gm-up|2|-"
+res["an upgrade that is best in slot: the skull beside the count"] = E("Count(Card('Keep'))") == "gm-up|1|skull"
+res["a dungeon not out yet: nothing"] = E("Count(Card('Soon'))") == "-|-|-"
+L("LOCKED = 'Keep'")
+res["a dungeon Dungeon Journal's RPG mode still locks: nothing (no spoilers)"] = E("Count(Card('Keep'))") == "-|-|-"
+L("LOCKED = nil")
+res["boss list: the boss's own loot counted"] = (E("Count(BossButton(ForeverDungeonJournal_NS.DB.Mines.bosses[1]))"),
+    E("Count(BossButton({ loot = { { 103 } } }))")) == ("gm-up|1|-", "-|-|-")
+L("VERDICTS = 0; Count(Card('Mines'))")
+res["each item judged once (cached)"] = E("VERDICTS") == 0
+L("VERDICTS = 0; Fire('PLAYER_EQUIPMENT_CHANGED'); RunTimers()")
+res["your gear changing: judged again"] = E("VERDICTS") > 0 and E("ERRS") == 0
 for k, v in res.items():
     print(("ok   " if v else "FAIL ") + k)
 print("ERRORS:", sum(1 for v in res.values() if not v))
