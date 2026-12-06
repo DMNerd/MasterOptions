@@ -3,6 +3,40 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-12-06 - Master Options 2.29.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 358 | same | ok |
+| Baganator | 871 | same | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
+| CraftersJournal | 0.76.0 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261124.15450.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| ForeverDungeonJournal | 3.0.3 | **updated** (was 3.0.2) | ok |
+| ForeverFishing | 0.9.300 | same | ok |
+| GearMatic | 6.16.0 | **updated** (was 6.15.7) | ok |
+| Chattynator | 246 | same | ok |
+| CheapUpgrades | 0.18.20 | same | ok |
+| OpenMap | v0.8.17 | same | ok |
+| OpenMap_MiniMap | 1.4.1 | same | ok |
+| Questie | 12.18.0 | same | ok |
+| QuestieDB | 1.1.11 | **updated** (was 1.1.10) | ok |
+| ShortestPathForever | 1.54.0 | same | ok |
+| Sparkles_Forever | 0.6.2-beta | same | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 294 | same | ok |
+| WhatsTraining | 11.4.11 | - | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, OpenMap_Tweaks, Pawn, Pawn_Forever.
+
+**Notes:** GearMatic 6.16.0: its upgrade arrow and best-in-slot skull are always Medium now; its Bag icon size sizes only the corner badge - Master Options' Bag icon size row's tooltip says so (left as GearMatic chose). Character names show the last name, for display only: GearMatic still keys characters by first name, so GearMatic_Forever is still needed. Very big upgrade percents flattened, settings in their own window, drop data export restyled, auto-equip fix: nothing Master Options uses. ForeverDungeonJournal 3.0.3 (no notes) and QuestieDB 1.1.11 (quest data): every name still there.
+
 ## 2026-12-06 - Master Options 2.28.0
 
 | Addon | Version | Since the last check | Names |

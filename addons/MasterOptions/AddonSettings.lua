@@ -116,7 +116,8 @@ local function SetChatLines(on) SetGroup(CHAT_LINES, "chatLinesSaved", on) end
 -- regionType "CornerWidget", tags = { widget id }): an icon (texture or frame) is scaled there. Text (item
 -- level, counts, "+23%") is left alone - Baganator sizes it by its own font size (the sizeFont ones). GearMatic's
 -- widgets are sized by GearMatic itself (its bagIconSize, also for its bottom-left badge, which isn't a widget):
--- the row sets that instead, so nothing is scaled twice.
+-- the row sets that instead, so nothing is scaled twice. (GearMatic 6.16: its arrow and skull are always Medium;
+-- its bagIconSize sizes only the badge. Left so: GearMatic's choice.)
 ---------------------------------------------------------------------------
 local ICON_SCALE = { Large = 1, Medium = 23 / 28, Small = 18 / 28 } -- (GearMatic's steps: its badge 28 / 23 / 18)
 local GM_ICON_SIZE = { Large = "large", Medium = "medium", Small = "small" }

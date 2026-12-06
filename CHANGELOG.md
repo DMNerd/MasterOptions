@@ -41,6 +41,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   ones CheapUpgrades rates gear with (GearMatic's). So 20 Agility beats 20 Spirit on a rogue. Stamina always counts
   for a little. Best puts the most useful first, and Best value ranks by what it's worth per gold. Without
   CheapUpgrades, buff food is ranked by the level it needs, as before.
+- **Bag icon size** (tooltip): since GearMatic 6.16, GearMatic's upgrade arrow and best-in-slot skull are always
+  Medium, and its Bag icon size, which this row sets, sizes only its corner badge. Left as GearMatic chose.
 
 ## [2.29.0] - 2026-12-06
 

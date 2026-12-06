@@ -764,7 +764,7 @@ local OPTIONS = {
     {
         kind = "choice", label = "Bag icon size", needs = "Baganator",
         choices = { "Large", "Medium", "Small" },
-        tip = "One size for every icon on Baganator's bag slots, whichever addon adds it: Pawn's arrow, the junk coin, GearMatic's arrow, skull and badge, and any other addon's corner icons. Text (item level, counts, CheapUpgrades' \"+23%\") keeps Baganator's font size. Large: each addon's own size. Also sets GearMatic's Bag icon size.",
+        tip = "One size for the icons on Baganator's bag slots, whichever addon adds them: Pawn's arrow, the junk coin, GearMatic's corner badge, and any other addon's corner icons. Text (item level, counts, CheapUpgrades' \"+23%\") keeps Baganator's font size. Large: each addon's own size. Also sets GearMatic's Bag icon size, which since GearMatic 6.16 sizes only its corner badge: its upgrade arrow and best-in-slot skull are always Medium.",
         get = function() return BagIconSize() end,
         set = function(v)
             MasterOptionsDB.bagIconSize = ICON_SCALE[v] and v or "Large"
