@@ -9,6 +9,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- **Cheap Consumables at the auction house** (with Crafter's Journal; module CraftersJournal_CheapConsumables). A
+  new tab beside Cheap Disenchants lists the food, drink, buff food and ammo you can use at your level. Ammo is only
+  the kind your ranged weapon fires, and a character without mana gets no drinks. Two lists:
+  - **Best:** the strongest first, at the cheapest listing of each.
+  - **Best value:** what you get per gold, among what's at least half as good as the best.
+
+  With Cooking, a **Cooking** section lists the recipes you know or can learn now and where to learn each one
+  (trainer and fee, recipe vendor, quest, drop, auction house). It compares what the reagents cost, each at the
+  cheaper of vendor and auction house, with buying the food itself. Click a row to open it in Buy. The tab doesn't
+  scan anything itself: it reads Crafter's Journal's last scan and Auctionator's quick scan.
 - **Restock your best ammo** (Vendor and bank, with Extended Vendor Forever; module ExtendedVendor_AmmoRestock).
   Extended Vendor's Restock list keeps an entry for your ammo: as a vendor opens, the best ammo it sells for your
   ranged weapon and level, up to Keep your best ammo's number (better ammo you carry counts toward it). Its Restock
@@ -30,6 +40,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
     GearMatic's own weights, on every character with such a copy. A Pawn string you imported yourself stays.
   - CheapUpgrades / GearMatic skipped a spec whose GearMatic line was an imported scale, so CheapUpgrades used its
     own weights there (a rogue's Combat). It now takes the weights GearMatic really scores the spec with.
+
+### Changed
+
+- **Cheap Disenchants and Cheap Consumables share the auction house's scans.** Master Options listens once to
+  Auctionator's scans and Crafter's Journal's scan, and hands each one to both tabs. Nothing is scanned twice, and
+  neither tab asks the auction house for what another addon has just read.
 
 ## [2.28.0] - 2026-12-05
 

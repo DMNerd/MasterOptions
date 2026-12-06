@@ -413,6 +413,218 @@ function S.Money(c)
 end
 
 ---------------------------------------------------------------------------
+-- The auction house's scans, read once for every Master Options tab that lists from them (Cheap Disenchants, Cheap
+-- consumables). Nobody here scans for himself what another addon has scanned already:
+--   * Auctionator's quick and full scans as they complete (its EventBus): hooked once, handed to each subscriber
+--   * Crafter's Journal's scan as it's saved (its OnScanComplete) - it reads every full read of the auction house,
+--     whoever asked for it (its own, Auctionator's, Cheap Disenchants', another addon's) and keeps each item's lowest
+--     price (db.scans[realm].items[id].minUnit): a tab reading that saved scan needs no scan of its own
+-- S.AuctionFeed.Subscribe(fn): fn(kind, data) - kind "quick" / "full": Auctionator's rows; "cj": Crafter's Journal's
+-- scan ({ items = { [itemID] = { minUnit, ... } } }). Returns true when Auctionator is hooked (Hook(): again later -
+-- its scan frames come with the auction house)
+---------------------------------------------------------------------------
+do
+    local Feed, subs, busHooked, cjHooked = {}, {}, false, false
+    function Feed.Publish(kind, data)
+        for _, fn in ipairs(subs) do pcall(fn, kind, data) end -- (each reports its own errors)
+    end
+    function Feed.Hook()
+        local cj = _G.CraftersJournal
+        if not cjHooked and type(cj) == "table" and type(cj.OnScanComplete) == "function" and hooksecurefunc then
+            cjHooked = true
+            hooksecurefunc(cj, "OnScanComplete", function(_, scan) Feed.Publish("cj", scan) end)
+        end
+        if busHooked then return true end
+        local A = _G.Auctionator
+        local bus = type(A) == "table" and A.EventBus
+        local quick = A and A.IncrementalScan and A.IncrementalScan.Events
+        local full = A and A.FullScan and A.FullScan.Events
+        if not (bus and bus.Register and ((quick and quick.ScanComplete) or (full and full.ScanComplete))) then return false end
+        busHooked = true
+        local wanted = {}
+        if quick and quick.ScanComplete then wanted[#wanted + 1] = quick.ScanComplete end
+        if full and full.ScanComplete then wanted[#wanted + 1] = full.ScanComplete end
+        bus:Register({
+            ReceiveEvent = function(_, eventName, rows)
+                if full and eventName == full.ScanComplete then Feed.Publish("full", rows)
+                elseif quick and eventName == quick.ScanComplete then Feed.Publish("quick", rows) end
+            end,
+        }, wanted)
+        return true
+    end
+    function Feed.Subscribe(fn) subs[#subs + 1] = fn; return Feed.Hook() end
+    S.AuctionFeed = Feed
+end
+
+-- Crafter's Journal's last saved scan of this realm's auction house: its items ({ [itemID] = { minUnit, ... } }) and
+-- when it was taken (time()), or nil
+function S.AuctionScan()
+    local cj = _G.CraftersJournal
+    if type(cj) ~= "table" then return nil end
+    local ok, key = pcall(function() return type(cj.RealmKey) == "function" and cj:RealmKey() end)
+    local scans = type(cj.db) == "table" and type(cj.db.scans) == "table" and cj.db.scans
+    local s = ok and key and scans and scans[key]
+    if type(s) ~= "table" or type(s.items) ~= "table" then return nil end
+    return s.items, tonumber(s.time)
+end
+
+-- an item's lowest auction price per item (copper): Crafter's Journal's last scan, else Auctionator's price; nil: neither
+-- has one. (`addon`: the caller's name, as Auctionator's API wants it)
+function S.AuctionPrice(itemID, addon, items)
+    items = items or S.AuctionScan()
+    local own = items and items[itemID]
+    if type(own) == "table" and type(own.minUnit) == "number" then return own.minUnit end
+    local auc = _G.Auctionator
+    local price = type(auc) == "table" and type(auc.API) == "table" and type(auc.API.v1) == "table" and auc.API.v1.GetAuctionPriceByItemID
+    if not price then return nil end
+    local ok, p = pcall(price, addon or "MasterOptions", itemID)
+    if ok and type(p) == "number" and p > 0 then return p end
+end
+
+-- The auction house's look for a Master Options tab: its background in an inset, its column header buttons; and its
+-- own Buy view searching for an item by its exact name (bought there with Buy Now - nothing is bought by us)
+function S.AuctionInset(parent)
+    local ok, f = pcall(CreateFrame, "Frame", nil, parent, "InsetFrameTemplate")
+    if not ok or not f then f = CreateFrame("Frame", nil, parent) end
+    local bg = f.Bg or f:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints()
+    if not (bg.SetAtlas and pcall(bg.SetAtlas, bg, "auctionhouse-background-index")) then bg:SetColorTexture(0, 0, 0, 0.45) end
+    return f
+end
+function S.AuctionColumnHeader(parent, text)
+    local ok, b = pcall(CreateFrame, "Button", nil, parent, "ColumnDisplayButtonShortTemplate")
+    if not ok or not b then b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate") end
+    b:SetHeight(19)
+    b:SetText(text)
+    return b
+end
+-- a tab's window over the auction house's own view (its title bar left free: it still moves the window), dark behind
+function S.AuctionTabFrame(name, titleH)
+    local ah = _G.AuctionHouseFrame
+    if not ah then return nil end
+    local h = CreateFrame("Frame", name, ah)
+    h:SetPoint("TOPLEFT", ah, "TOPLEFT", 4, 0)
+    h:SetPoint("BOTTOMRIGHT", ah, "BOTTOMRIGHT", -4, 27)
+    h:SetFrameLevel((ah:GetFrameLevel() or 1) + 10)
+    h:EnableMouse(true) -- (clicks don't fall through to the game's view underneath)
+    if h.SetHitRectInsets then h:SetHitRectInsets(0, 0, titleH, 0) end
+    local bg = h:CreateTexture(nil, "BACKGROUND", nil, -8)
+    bg:SetPoint("TOPLEFT", 0, -titleH)
+    bg:SetPoint("BOTTOMRIGHT")
+    bg:SetColorTexture(0.05, 0.05, 0.05, 1)
+    -- the footer: how to buy (h.hint), and how many shown (h.count)
+    h.hint = h:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    h.hint:SetPoint("BOTTOMLEFT", 10, 6)
+    h.hint:SetText("|cffffd100Click|r an item to open it in Buy, where you buy it.  |cffffd100Shift-click|r: link in chat.")
+    h.count = h:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    h.count:SetPoint("BOTTOMRIGHT", -10, 6)
+    return h
+end
+
+-- a row's tooltip begun: the item, a gap under it; its entry (nil: an empty row, no tooltip)
+function S.AuctionRowTooltip(row)
+    local e = row.entry
+    if not e then return nil end
+    GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+    if e.link then pcall(GameTooltip.SetHyperlink, GameTooltip, e.link) end
+    GameTooltip:AddLine(" ")
+    return e
+end
+
+-- the list's rows, like the auction house's: a quality border and icon, the name with a line under it (r.border,
+-- r.icon, r.name, r.sub), every other row a shade lighter; `nameHead`: the item column's header. S.AuctionCell: a
+-- value under a column header
+function S.AuctionRows(inset, nameHead, count, rowH, onEnter, onClick)
+    local rows = {}
+    for i = 1, count do
+        local r = CreateFrame("Button", nil, inset)
+        r:SetHeight(rowH - 2)
+        r:SetPoint("TOPLEFT", 4, -24 - (i - 1) * rowH)
+        r:SetPoint("RIGHT", inset, "RIGHT", -4, 0)
+        local hl = r:CreateTexture(nil, "HIGHLIGHT")
+        hl:SetAllPoints()
+        hl:SetColorTexture(1, 1, 1, 0.14)
+        if i % 2 == 0 then -- (a long list reads across)
+            local stripe = r:CreateTexture(nil, "BACKGROUND")
+            stripe:SetAllPoints()
+            stripe:SetColorTexture(1, 1, 1, 0.035)
+        end
+        r.border = r:CreateTexture(nil, "BORDER")
+        r.border:SetSize(28, 28)
+        r.border:SetPoint("LEFT", 2, 0)
+        r.icon = r:CreateTexture(nil, "ARTWORK")
+        r.icon:SetSize(26, 26)
+        r.icon:SetPoint("CENTER", r.border, "CENTER")
+        r.name = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        r.name:SetPoint("TOPLEFT", r.border, "TOPRIGHT", 8, -2)
+        r.name:SetPoint("RIGHT", nameHead, "RIGHT", -6, 0)
+        r.name:SetJustifyH("LEFT")
+        r.name:SetWordWrap(false)
+        r.sub = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        r.sub:SetPoint("BOTTOMLEFT", r.border, "BOTTOMRIGHT", 8, 2)
+        r.sub:SetJustifyH("LEFT")
+        r:SetScript("OnEnter", onEnter)
+        r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        r:SetScript("OnClick", onClick)
+        rows[i] = r
+    end
+    return rows
+end
+function S.AuctionCell(row, head, justify)
+    local fs = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    fs:SetJustifyH(justify)
+    fs:SetWordWrap(false)
+    fs:SetPoint("LEFT", head, "LEFT", 6, 0)
+    fs:SetPoint("RIGHT", head, "RIGHT", -6, 0)
+    fs:SetPoint("TOP", row, "TOP")
+    fs:SetPoint("BOTTOM", row, "BOTTOM")
+    return fs
+end
+
+-- a row's click: Shift - its link in chat; else `search` (the item opened in Buy). True when it was linked
+function S.AuctionRowLink(link)
+    if not (IsShiftKeyDown and IsShiftKeyDown() and link) then return false end
+    local insert = (ChatFrameUtil and ChatFrameUtil.InsertLink) or ChatEdit_InsertLink
+    if insert then insert(link) end
+    return true
+end
+
+-- a tab through LibAHTab (Master Options ships it, Libs\LibAHTab.lua - Auctionator's, if newer, is the one in use): one
+-- tab row shared with Auctionator, CheapUpgrades and the other Master Options tabs, and no taint (a tab made with the
+-- game's own tab functions spreads it to your bags). Returns AddTab() and Open() (the tab, chosen); build() -> its frame
+function S.AuctionTab(id, title, build)
+    local function Lib() return LibStub and LibStub("LibAHTab-1-0", true) end
+    local tabbed = false
+    local function AddTab()
+        local lib = Lib()
+        if tabbed or not (lib and _G.AuctionHouseFrame) then return end
+        local h = build()
+        if not h then return end
+        tabbed = true
+        if not lib:DoesIDExist(id) then lib:CreateTab(id, h, title, title) end
+    end
+    local function Open()
+        AddTab()
+        local lib = Lib()
+        if lib and lib:DoesIDExist(id) then lib:SetSelected(id) end
+    end
+    return AddTab, Open
+end
+
+function S.AuctionSearch(name)
+    local ah = _G.AuctionHouseFrame
+    if not (name and ah) then return end
+    if ah.SetDisplayMode and _G.AuctionHouseFrameDisplayMode then
+        pcall(ah.SetDisplayMode, ah, _G.AuctionHouseFrameDisplayMode.Buy)
+    end
+    local bar = ah.SearchBar
+    if bar and bar.SearchBox then
+        bar.SearchBox:SetText('"' .. name .. '"')
+        if bar.StartSearch then pcall(bar.StartSearch, bar) end
+    end
+end
+
+---------------------------------------------------------------------------
 -- Crafter's Journal: what it says to do with each item in your bags (its Inventory tab's list)
 ---------------------------------------------------------------------------
 -- Crafter's Journal has no API for other addons: its addon table (the global CraftersJournal) is read, every call

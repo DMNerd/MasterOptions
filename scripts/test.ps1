@@ -61,6 +61,7 @@ $tests = @(
     @("CraftersJournal_VendorSell (opt-in)", "test_cjvendor.py", @((F "MasterOptions_CraftersJournal_VendorSell"))),
     @("GearMatic_RepairGuard (repair waits for upgrades)", "test_repairguard.py", @((F "MasterOptions_GearMatic_RepairGuard"))),
     @("CraftersJournal_CheapDisenchants", "test_cheapde.py", @((F "MasterOptions_CraftersJournal_CheapDisenchants"))),
+    @("CraftersJournal_CheapConsumables (food, drink, ammo, Cooking)", "test_cheapcons.py", @((F "MasterOptions_CraftersJournal_CheapConsumables"))),
     @("AuctionHouse_TabOverflow (More tab)", "test_ahtaboverflow.py", @((F "MasterOptions_AuctionHouse_TabOverflow")))
 )
 

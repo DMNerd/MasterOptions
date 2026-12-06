@@ -214,6 +214,7 @@ MasterOptions_KeepFood = {
     AmmoKinds = AmmoKinds, -- { arrow = true } ... the kinds this character keeps (ExtendedVendor_AmmoRestock too)
     AmmoDps = AmmoDps,     -- the damage per second an ammo adds
     MinLevel = MinLevel,
+    Restores = Restores,   -- the health and mana a food or drink restores (CraftersJournal_CheapConsumables too)
     Refresh = function() at = nil end,
 }
 end)

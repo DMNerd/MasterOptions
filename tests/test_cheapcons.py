@@ -1,0 +1,180 @@
+# CraftersJournal_CheapConsumables: food, drink, buff food and ammo you can use, priced from Crafter's Journal's last
+# scan and Auctionator's quick scan (Master Options' one feed of the auction house's scans - no scan of its own); Best and
+# Best value; the Cooking section: recipes known or learnable now, where to learn them, reagents' cost against buying.
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # (run with -I)
+from shared_lua import module_test, module_source, Checks
+lua = module_test(_sys.argv[1]); src = module_source(_sys.argv[1])
+check = Checks()
+lua.execute(r'''
+  FRAMES, TIMERS, ERRS, NOW = {}, {}, 0, 100000
+  function time() return NOW end
+  function MasterOptions_ReportError(_, _, e) ERRS = ERRS + 1; io.write("ERR ", tostring(e), "\n") end
+  local function Region()
+    local r = { scripts = {}, shown = false }
+    for _, m in ipairs({ "SetSize", "SetPoint", "SetHeight", "SetWidth", "SetJustifyH", "SetAllPoints", "SetColorTexture",
+      "EnableMouse", "EnableMouseWheel", "SetTexture", "SetFrameLevel", "SetHitRectInsets", "SetWordWrap", "SetAtlas",
+      "ClearAllPoints", "SetTextColor" }) do r[m] = function() end end
+    function r:LockHighlight() self.lit = true end
+    function r:UnlockHighlight() self.lit = false end
+    function r:GetFrameLevel() return 1 end
+    function r:GetHeight() return 600 end
+    function r:SetText(t) self.text = t end
+    function r:SetScript(k, fn) self.scripts[k] = fn end
+    function r:HookScript(k, fn) self.scripts[k] = fn end
+    function r:GetScript(k) return self.scripts[k] end
+    function r:IsObjectType() return true end
+    function r:Show() local was = self.shown; self.shown = true; if not was and self.scripts.OnShow then self.scripts.OnShow(self) end end
+    function r:Hide() self.shown = false end
+    function r:IsShown() return self.shown end
+    function r:CreateTexture() return Region() end
+    function r:CreateFontString() return Region() end
+    return r
+  end
+  function CreateFrame(kind, name)
+    local f = Region(); f.ev = {}
+    function f:RegisterEvent(e) self.ev[e] = true end
+    if name then _G[name] = f end
+    FRAMES[#FRAMES + 1] = f; return f
+  end
+  C_Timer = { After = function(d, fn) TIMERS[#TIMERS + 1] = fn end }
+  function Run() for _ = 1, 20 do local t = TIMERS; TIMERS = {}; for _, fn in ipairs(t) do fn() end end end
+  function Fire(e, ...) for _, f in ipairs(FRAMES) do if f.ev[e] and f.scripts.OnEvent then f.scripts.OnEvent(f, e, ...) end end end
+  function UnitLevel() return 30 end
+  function UnitName() return "Me" end
+  function UnitClass() return "Hunter", "HUNTER" end
+  function UnitFactionGroup() return "Alliance" end
+  -- the items: { class, subclass, required level, quality }; FOOD: health, mana, tooltip lines
+  ITEMS = {
+    [2001] = { 0, 5, 1 }, [2002] = { 0, 5, 25 }, [2003] = { 0, 5, 25 }, [2004] = { 0, 5, 15 }, [2005] = { 0, 5, 45 },
+    [2101] = { 0, 5, 25 }, [2102] = { 0, 5, 20 }, [2201] = { 0, 5, 25 }, [2202] = { 0, 5, 25 },
+    [3001] = { 6, 2, 25 }, [3002] = { 6, 3, 25 }, [3003] = { 6, 2, 10 }, [9001] = { 7, 5, 0 },
+    [7001] = { 7, 8, 0 }, [7002] = { 7, 8, 0 }, [2678] = { 7, 8, 0 }, [5001] = { 9, 5, 0 },
+  }
+  FOOD = { [2001] = { 61, 0 }, [2002] = { 874, 0 }, [2003] = { 874, 0 }, [2004] = { 552, 0 }, [2005] = { 2148, 0 },
+    [2101] = { 0, 1344 }, [2102] = { 500, 500 }, [2201] = { 874, 0 }, [2202] = { 0, 0 } }
+  TIPS = {
+    [2201] = { "Use: Restores 874 health over 27 sec. If you spend at least 10 seconds eating you will become well fed and gain 8 Stamina and Spirit for 15 min." },
+    [2202] = { "Use: Occasionally belch fire at your enemies." },
+  }
+  function GetItemInfoInstant(id) local i = ITEMS[id]; if i then return id, "", "", "", 1, i[1], i[2] end end
+  function GetItemInfo(id) local i = ITEMS[id]; if not i then return nil end
+    return "Item " .. id, "|Hitem:" .. id .. "|h[Item " .. id .. "]|h", 1, 1, i[3], "", "", 20, "", "tex" .. id end
+  C_TooltipInfo = { GetItemByID = function(id)
+    local lines = { { leftText = "Item " .. id } }
+    for _, t in ipairs(TIPS[id] or { "Use: Restores some health." }) do lines[#lines + 1] = { leftText = t } end
+    return { lines = lines } end }
+  MANA, KINDS = true, { arrow = true }
+  DPS = { [3001] = 7.5, [3002] = 7.5, [3003] = 4 }
+  MasterOptions_KeepFood = {
+    Restores = function(id) local f = FOOD[id]; if f then return f[1], f[2] end return 0, 0 end,
+    AmmoDps = function(id) return DPS[id] or 0 end,
+    AmmoKinds = function() return KINDS end, UsesMana = function() return MANA end,
+  }
+  -- Crafter's Journal: its last scan (each item's lowest price), its Cooking recipes, vendor prices, where recipes are sold
+  SCAN = { time = 1000, items = {
+    [2001] = { minUnit = 5 }, [2002] = { minUnit = 400 }, [2003] = { minUnit = 300 }, [2004] = { minUnit = 50 }, [2005] = { minUnit = 10 },
+    [2101] = { minUnit = 400 }, [2102] = { minUnit = 100 }, [2201] = { minUnit = 600 }, [2202] = { minUnit = 800 },
+    [3001] = { minUnit = 1 }, [3002] = { minUnit = 1 }, [3003] = { minUnit = 1 }, [9001] = { minUnit = 99 },
+    [7001] = { minUnit = 100 }, [2678] = { minUnit = 50 } } }
+  COOK, KNOWN, USESAUC = 150, { [100] = true }, false
+  CraftersJournal = {
+    db = { scans = { ["r"] = SCAN } }, RealmKey = function() return "r" end,
+    OnScanComplete = function() end,
+    GetProfessionSkill = function(_, line) if line == 185 then return COOK, 225 end end,
+    IsRecipeKnown = function(_, id) return KNOWN[id] == true end,
+    Scanner = { UsesAuctionator = function() return USESAUC end },
+    Data = {
+      Cooking = { recipes = {
+        [100] = { name = "Known Stew", train = 50, fee = 100, r = { { 7001, 1 }, { 2678, 1 } }, out = { 2003, 1 } },
+        [101] = { name = "Trainer Pie", train = 100, fee = 500, r = { { 7002, 2 } }, out = { 2004, 1 } },
+        [102] = { name = "Too Hard", train = 200, fee = 500, r = { { 7001, 1 } }, out = { 2002, 1 } },
+        [103] = { name = "Buff Fish", train = 50, scroll = 5001, scrollPrice = 1200, r = { { 7001, 2 } }, out = { 2201, 1 } },
+        [104] = { name = "Horde Only", train = 1, fee = 1, faction = "Horde", r = { { 7001, 1 } }, out = { 2004, 1 } },
+        [105] = { name = "High Level", train = 1, fee = 1, r = { { 7001, 1 } }, out = { 2005, 1 } },
+        [106] = { name = "Not Food", train = 1, fee = 1, r = { { 7001, 1 } }, out = { 9001, 1 } },
+      } },
+      VendorPrices = { [2678] = 4 },
+      ItemSources = { [5001] = { v = { 10, 11 } } },
+      NPCs = { [10] = { "Horde Vendor", "H" }, [11] = { "Ally Vendor", "A" } },
+    },
+  }
+  function hooksecurefunc(t, k, fn) local o = t[k]; t[k] = function(...) local r = o(...); fn(...); return r end end
+  Auctionator = {
+    EventBus = { Register = function(_, obj, events) LISTENER = obj end },
+    IncrementalScan = { Events = { ScanComplete = "quick_done" } }, FullScan = { Events = { ScanComplete = "full_done" } },
+    State = { IncrementalScanFrameRef = { InitiateScan = function() QUICKS = (QUICKS or 0) + 1 end } },
+  }
+  AuctionHouseFrame = { SearchBar = { SearchBox = { SetText = function(_, t) SEARCHED = t end }, StartSearch = function() end },
+    SetDisplayMode = function() end, SetTitle = function(_, t) TITLE = t end, GetFrameLevel = function() return 1 end,
+    Tabs = { { name = "Buy" }, { name = "Sell" } } }
+  AuctionHouseFrameDisplayMode = { Buy = {} }
+  MasterOptionsDB = {}
+  function Ids(list) local o = {} for _, e in ipairs(list) do o[#o + 1] = e.itemID end return table.concat(o, ",") end
+  function L(section, mode) return Ids(MasterOptions_CheapConsumables.Lists(section, mode)) end
+  function Find(list, id) for _, e in ipairs(list) do if e.itemID == id then return e end end end
+''')
+libs = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(_sys.argv[1])))), "Libs")
+lua.execute("function PanelTemplates_TabResize() end; function PanelTemplates_DeselectTab(t) t.selected = false end; function PanelTemplates_SelectTab(t) t.selected = true end")
+for lib in ("LibStub.lua", "LibAHTab.lua"):
+    lua.eval("function(s, n) return load(s, '=' .. n) end")(open(_os.path.join(libs, lib), encoding="utf-8").read(), lib)()
+lua.eval("function(s) return load(s, '=p') end")(src)("MasterOptions_CraftersJournal_CheapConsumables")
+E, X = lua.eval, lua.execute
+
+check("Food, Best: the most health first, the cheaper of two the same; what needs a higher level, drinks, buff food left out",
+      E('L("food", "best")'), "2003,2002,2004,2102,2001")
+check("Food, Best value: health per gold, among what's at least half as good as the best (the 1-copper bread doesn't win)",
+      E('L("food", "value")'), "2004,2102,2003,2002")
+check("Drink: by the mana (one that restores both is food and drink)", E('L("drink", "best")'), "2101,2102")
+X('MANA = false; MasterOptions_CheapConsumables.Stale()')
+check("...a character without mana: no drinks", E('L("drink", "best")'), "")
+X('MANA = true; MasterOptions_CheapConsumables.Stale()')
+check("Buff food: Well Fed, and food that does something else than restore", E('L("buff", "best")'), "2201,2202")
+check("...the buff it gives", E('Find(MasterOptions_CheapConsumables.Lists("buff", "best"), 2201).buff'), "8 Stamina and Spirit")
+check("Ammo: only the kind your ranged weapon fires (a bow: arrows), the most damage first", E('L("ammo", "best")'), "3001,3003")
+check("...nothing that isn't food, drink or ammo", E('Find(MasterOptions_CheapConsumables.Lists("food", "best"), 9001)'), None)
+
+# the scans: Auctionator's quick scan (newer than Crafter's Journal's) over it; Crafter's Journal's newer scan after it
+check("Master Options' one feed hooked Auctionator's scans", E("LISTENER ~= nil"), True)
+X('''LISTENER:ReceiveEvent("quick_done", {
+  { itemKey = { itemID = 2002 }, minPrice = 100, totalQuantity = 3 },
+  { itemKey = { itemID = 2004 }, minPrice = 1, totalQuantity = 1, containsOwnerItem = true } })''')
+check("Auctionator's quick scan: its lower price used (your own lone listing not)", E('L("food", "best")'), "2002,2003,2004,2102,2001")
+check("...the price from it", E('Find(MasterOptions_CheapConsumables.Lists("food", "best"), 2002).price'), 100)
+X('SCAN.time = NOW + 10; CraftersJournal:OnScanComplete(SCAN, true)')
+check("Crafter's Journal's newer scan: its prices again (Auctionator's older rows dropped)", E('Find(MasterOptions_CheapConsumables.Lists("food", "best"), 2002).price'), 400)
+X('''USESAUC = true; NOW = NOW + 100; LISTENER:ReceiveEvent("full_done", {
+  { replicateInfo = { "x", "t", 1, 1, true, 1, 0, 0, 0, 7, 0, false, nil, "Seller", "x", 0, 2002, true } } })''')
+check("Auctionator's full scan while Crafter's Journal reads it itself: not read twice", E('Find(MasterOptions_CheapConsumables.Lists("food", "best"), 2002).price'), 400)
+X('''USESAUC = false; LISTENER:ReceiveEvent("full_done", {
+  { replicateInfo = { "x", "t", 1, 1, true, 1, 0, 0, 0, 7, 0, false, nil, "Seller", "x", 0, 2002, true } },
+  { replicateInfo = { "x", "t", 1, 1, true, 1, 0, 0, 0, 1, 0, false, nil, "Me", "x", 0, 2002, true } } })''')
+check("...when it doesn't: read here (your own auction left out)", E('Find(MasterOptions_CheapConsumables.Lists("food", "best"), 2002).price'), 7)
+
+# Cooking
+X('R = MasterOptions_CheapConsumables.Recipes(); function RIds() local o = {} for _, e in ipairs(R) do o[#o + 1] = e.spellID end table.sort(o) return table.concat(o, ",") end')
+check("Cooking: known and learnable now (your skill, faction), food you can eat - not too hard, the other faction's, too high, not food",
+      E("RIds()"), "100,101,103")
+check("...a known one: reagents at the cheaper of vendor and auction house, against buying it",
+      E("(function() local e = Find(R, 2003); return e.known and e.cost == 104 and e.buy == 300 and e.reagents[2].from == 'vendor' end)()"), True)
+check("...learnable at the trainer: where, and the fee; a reagent without a price marked",
+      E("(function() local e = Find(R, 2004); return not e.known and e.learn:find('Cooking trainer') ~= nil and e.partial end)()"), True)
+check("...a recipe from a vendor: your faction's vendor named, its price",
+      E("(function() local l = Find(R, 2201).learn; return l:find('Ally Vendor') ~= nil and l:find('Horde Vendor') == nil and l:find('more') == nil end)()"), True)
+check("...buff food from a recipe: in the buff part", E("Find(R, 2201).section"), "buff")
+X('COOK = nil')
+check("without Cooking: none, and why", E("select(2, MasterOptions_CheapConsumables.Recipes())"), "You don't have Cooking - learn it at a Cooking trainer to cook your own food.")
+X('COOK = 150')
+
+# the tab
+X('Fire("AUCTION_HOUSE_SHOW"); MasterOptions_CheapConsumables.Open()')
+check("at the auction house: a Cheap Consumables tab, opened with its title", E("MasterOptionsCheapConsumables ~= nil and MasterOptionsCheapConsumables.shown and TITLE"), "Cheap Consumables")
+X('MasterOptionsCheapConsumables.sections.food.scripts.OnClick()')
+check("...Food: its rows, the best first, health per gold", E("MasterOptionsCheapConsumables.rows[1].entry.itemID"), 2002)
+check("...where the prices come from", "Auctionator's full scan" in (E("MasterOptionsCheapConsumables.status.text") or ""), True)
+X('MasterOptionsCheapConsumables.sections.cook.scripts.OnClick()')
+check("...Cooking: the recipes, a learnable one says where to learn it",
+      any("Cooking trainer" in (E("MasterOptionsCheapConsumables.rows[%d].stat.text" % i) or "") for i in range(1, 4)), True)
+X('MasterOptionsCheapConsumables.rows[1].scripts.OnClick(MasterOptionsCheapConsumables.rows[1])')
+check("...a row's click: searched in Buy by its name", (E("SEARCHED") or "").startswith('"Item '), True)
+check("no errors", E("ERRS"), 0)
+check.done()

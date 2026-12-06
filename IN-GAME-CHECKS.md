@@ -22,6 +22,14 @@ Unreleased:
       Restock: it buys up to that. At a vendor with no ammo the entry stays; Restock your best ammo off: it goes.
 - [ ] **Deleting a journey's pin ends the journey**: Shift-click somewhere on the map (a journey and its gold pin),
       then Alt-click the pin: the journey ends (Shortest Path's arrow gone), and no pin comes back.
+- [ ] **Cheap Consumables** (needs a game restart, a new file): at the auction house, a Cheap Consumables tab. Food
+      lists food you can eat at your level, the most health first, priced from Crafter's Journal's last scan (its
+      age at the top right). Best value puts the most health per gold first. Drink is empty on a warrior or rogue.
+      Ammo shows only what your bow or gun fires. Cooking lists the recipes you know or can learn, each with where to
+      learn it, and hovering a row shows its reagents' prices against buying. Click a row: Buy searches for it.
+      Press Quick scan (Auctionator): the prices say "Auctionator's quick scan, just now".
+- [ ] **Cheap Disenchants still reads the scans**: after Auctionator's quick scan (or Crafter's Journal's Scan), the
+      Cheap Disenchants tab lists what it found, as before.
 
 Released, not confirmed yet:
 
