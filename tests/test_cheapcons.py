@@ -49,6 +49,7 @@ lua.execute(r'''
     [2101] = { 0, 5, 25 }, [2102] = { 0, 5, 20 }, [2201] = { 0, 5, 25 }, [2202] = { 0, 5, 25 },
     [3001] = { 6, 2, 25 }, [3002] = { 6, 3, 25 }, [3003] = { 6, 2, 10 }, [9001] = { 7, 5, 0 },
     [7001] = { 7, 8, 0 }, [7002] = { 7, 8, 0 }, [2678] = { 7, 8, 0 }, [5001] = { 9, 5, 0 },
+    [5002] = { 9, 2, 0 }, [5003] = { 9, 2, 0 }, [5004] = { 9, 5, 0 }, [5005] = { 9, 2, 0 },
   }
   FOOD = { [2001] = { 61, 0 }, [2002] = { 874, 0 }, [2003] = { 874, 0 }, [2004] = { 552, 0 }, [2005] = { 2148, 0 },
     [2101] = { 0, 1344 }, [2102] = { 500, 500 }, [2201] = { 874, 0 }, [2202] = { 0, 0 } }
@@ -75,17 +76,28 @@ lua.execute(r'''
     [2001] = { minUnit = 5 }, [2002] = { minUnit = 400 }, [2003] = { minUnit = 300 }, [2004] = { minUnit = 50 }, [2005] = { minUnit = 10 },
     [2101] = { minUnit = 400 }, [2102] = { minUnit = 100 }, [2201] = { minUnit = 600 }, [2202] = { minUnit = 800 },
     [3001] = { minUnit = 1 }, [3002] = { minUnit = 1 }, [3003] = { minUnit = 1 }, [9001] = { minUnit = 99 },
-    [7001] = { minUnit = 100 }, [2678] = { minUnit = 50 } } }
+    [7001] = { minUnit = 100 }, [2678] = { minUnit = 50 },
+    -- recipe items: 5001 (Buff Fish, you can learn it), 5002 (Tailoring: your alt lacks it), 5003 (Tailoring: your alt
+    -- knows it), 5004 (Known Stew: you know it), 5005 (Tailoring: a vendor sells it for less)
+    [5001] = { minUnit = 900 }, [5002] = { minUnit = 300 }, [5003] = { minUnit = 10 }, [5004] = { minUnit = 10 }, [5005] = { minUnit = 5000 } } }
   COOK, KNOWN, USESAUC = 150, { [100] = true }, false
   CraftersJournal = {
-    db = { scans = { ["r"] = SCAN } }, RealmKey = function() return "r" end,
+    db = { scans = { ["r"] = SCAN }, known = { ["Alt-Realm"] = { Tailoring = { 201 } } } }, RealmKey = function() return "r" end,
     OnScanComplete = function() end,
     GetProfessionSkill = function(_, line) if line == 185 then return COOK, 225 end end,
     IsRecipeKnown = function(_, id) return KNOWN[id] == true end,
     Scanner = { UsesAuctionator = function() return USESAUC end },
+    PROFESSIONS = { { key = "Cooking" }, { key = "Tailoring" } },
+    ProfLabel = function(_, k) return k end, HasSpecialization = function() return true end,
+    CharKey = function() return "Me-Realm" end,
     Data = {
-      Cooking = { recipes = {
-        [100] = { name = "Known Stew", train = 50, fee = 100, r = { { 7001, 1 }, { 2678, 1 } }, out = { 2003, 1 } },
+      Tailoring = { skillLine = 197, recipes = {
+        [200] = { name = "Alt Robe", train = 50, scroll = 5002, r = {}, out = { 9001, 1 } },
+        [201] = { name = "Known Robe", train = 50, scroll = 5003, r = {}, out = { 9001, 1 } },
+        [202] = { name = "Vendor Gloves", train = 50, scroll = 5005, scrollPrice = 400, r = {}, out = { 9001, 1 } },
+      } },
+      Cooking = { skillLine = 185, recipes = {
+        [100] = { name = "Known Stew", train = 50, fee = 100, scroll = 5004, r = { { 7001, 1 }, { 2678, 1 } }, out = { 2003, 1 } },
         [101] = { name = "Trainer Pie", train = 100, fee = 500, r = { { 7002, 2 } }, out = { 2004, 1 } },
         [102] = { name = "Too Hard", train = 200, fee = 500, r = { { 7001, 1 } }, out = { 2002, 1 } },
         [103] = { name = "Buff Fish", train = 50, scroll = 5001, scrollPrice = 1200, r = { { 7001, 2 } }, out = { 2201, 1 } },
@@ -94,7 +106,7 @@ lua.execute(r'''
         [106] = { name = "Not Food", train = 1, fee = 1, r = { { 7001, 1 } }, out = { 9001, 1 } },
       } },
       VendorPrices = { [2678] = 4 },
-      ItemSources = { [5001] = { v = { 10, 11 } } },
+      ItemSources = { [5001] = { v = { 10, 11 } }, [5002] = { d = { 1 } }, [5005] = { v = { 11 } } },
       NPCs = { [10] = { "Horde Vendor", "H" }, [11] = { "Ally Vendor", "A" } },
     },
   }
@@ -165,6 +177,17 @@ X('COOK = nil')
 check("without Cooking: none, and why", E("select(2, MasterOptions_CheapConsumables.Recipes())"), "You don't have Cooking - learn it at a Cooking trainer to cook your own food.")
 X('COOK = 150')
 
+# Patterns: recipe items on the auction house one of your characters is missing (Crafter's Journal's word)
+check("Patterns, Best: yours to learn now first, then your alts'; one a vendor sells for less last; known ones not listed",
+      E('L("patterns", "best")'), "5001,5002,5005")
+check("Patterns, Best value: the cheapest first (a vendor's cheaper one still last)", E('L("patterns", "value")'), "5002,5001,5005")
+X('P = MasterOptions_CheapConsumables.Lists("patterns", "best")')
+check("...yours: learnable now, where else it comes from",
+      E("(function() local e = Find(P, 5001); return e.you and e.learnNow and #e.alts == 0 and e.where:find('Ally Vendor') ~= nil end)()"), True)
+check("...your alt's: named, and the drop it otherwise comes from",
+      E("(function() local e = Find(P, 5002); return not e.you and e.alts[1] == 'Alt' and e.where == 'Recipe: a drop' end)()"), True)
+check("...a vendor sells it for less: said", E("Find(P, 5005).cheaperAtVendor"), True)
+
 # the tab
 X('Fire("AUCTION_HOUSE_SHOW"); MasterOptions_CheapConsumables.Open()')
 check("at the auction house: a Cheap Consumables tab, opened with its title", E("MasterOptionsCheapConsumables ~= nil and MasterOptionsCheapConsumables.shown and TITLE"), "Cheap Consumables")
@@ -174,6 +197,9 @@ check("...where the prices come from", "Auctionator's full scan" in (E("MasterOp
 X('MasterOptionsCheapConsumables.sections.cook.scripts.OnClick()')
 check("...Cooking: the recipes, a learnable one says where to learn it",
       any("Cooking trainer" in (E("MasterOptionsCheapConsumables.rows[%d].stat.text" % i) or "") for i in range(1, 4)), True)
+X('MasterOptionsCheapConsumables.sections.patterns.scripts.OnClick(); MasterOptionsCheapConsumables.best.scripts.OnClick()')
+check("...Patterns: yours first, said so", "learn now" in (E("MasterOptionsCheapConsumables.rows[1].stat.text") or "")
+      and E("MasterOptionsCheapConsumables.headers.stat.text") == "Missing for", True)
 X('MasterOptionsCheapConsumables.rows[1].scripts.OnClick(MasterOptionsCheapConsumables.rows[1])')
 check("...a row's click: searched in Buy by its name", (E("SEARCHED") or "").startswith('"Item '), True)
 check("no errors", E("ERRS"), 0)

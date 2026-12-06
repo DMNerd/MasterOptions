@@ -17,8 +17,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
   With Cooking, a **Cooking** section lists the recipes you know or can learn now and where to learn each one
   (trainer and fee, recipe vendor, quest, drop, auction house). It compares what the reagents cost, each at the
-  cheaper of vendor and auction house, with buying the food itself. Click a row to open it in Buy. The tab doesn't
-  scan anything itself: it reads Crafter's Journal's last scan and Auctionator's quick scan.
+  cheaper of vendor and auction house, with buying the food itself. A **Patterns** section lists the recipes,
+  patterns and plans on the auction house that you, or another of your characters with the profession, don't know
+  yet. It goes by Crafter's Journal, as its tooltip line does. The ones you can learn now come first. Each row says
+  where else the recipe comes from, and warns when a vendor sells it for less. Click a row to open it in Buy. The tab
+  doesn't scan anything itself: it reads Crafter's Journal's last scan and Auctionator's quick scan.
 - **Restock your best ammo** (Vendor and bank, with Extended Vendor Forever; module ExtendedVendor_AmmoRestock).
   Extended Vendor's Restock list keeps an entry for your ammo: as a vendor opens, the best ammo it sells for your
   ranged weapon and level, up to Keep your best ammo's number (better ammo you carry counts toward it). Its Restock

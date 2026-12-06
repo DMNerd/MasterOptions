@@ -13,6 +13,9 @@ MasterOptions_Module("CraftersJournal_CheapConsumables", { "CraftersJournal" }, 
 -- Cooking: the recipes you know or can learn now (your Cooking skill, your faction and class) whose food you can eat -
 -- where to learn it (trainer and fee, recipe vendor, quest, drop, auction house), what its reagents cost (each at the
 -- cheaper of a vendor - Crafter's Journal's vendor prices - and the auction house) against buying the food itself.
+-- Patterns: recipe items on the auction house that you, or another of your characters with the profession, don't know
+-- yet - Crafter's Journal's word (S.CraftersJournalRecipe: the same as its tooltip line and KeepRecipes); yours to learn
+-- now first, where else the scroll comes from, and when a vendor sells it for less.
 --
 -- No scan of its own: the prices are Crafter's Journal's last scan (it reads every full read of the auction house,
 -- whoever asks for it) and Auctionator's quick scan as it completes - Master Options' one feed of the auction house's
@@ -27,8 +30,8 @@ local FOOD_CLASS, FOOD_SUBCLASS, PROJECTILE_CLASS = 0, 5, 6
 local AMMO_KIND = { [2] = "arrow", [3] = "bullet" }
 local COOKING = 185
 local VALUE_SHARE = 0.5 -- Best value: among what's at least this share as good as the best
-local SECTIONS = { "food", "drink", "buff", "ammo", "cook" }
-local SECTION_NAME = { food = "Food", drink = "Drink", buff = "Buff food", ammo = "Ammo", cook = "Cooking" }
+local SECTIONS = { "food", "drink", "buff", "ammo", "cook", "patterns" }
+local SECTION_NAME = { food = "Food", drink = "Drink", buff = "Buff food", ammo = "Ammo", cook = "Cooking", patterns = "Patterns" }
 
 local function DB()
     if type(MasterOptionsDB) ~= "table" then return {} end
@@ -258,36 +261,87 @@ local function Known(cj, spellID)
     return ok and known == true
 end
 
--- where to learn it: "Cooking trainer, 1g" / "Recipe: Shandrina (vendor), 40s" / "Recipe: a quest" / ...
-local function Learn(cj, r, items, at)
+-- where a recipe's scroll comes from besides the auction house: "Recipe from Shandrina (+2 more), 40s" (a vendor of your
+-- faction), "Recipe from a quest", "Recipe: a drop", ... - nil when Crafter's Journal doesn't say; the vendor's price
+local function ScrollSource(cj, r)
     local data = type(cj.Data) == "table" and cj.Data or {}
+    local src = type(data.ItemSources) == "table" and data.ItemSources[r.scroll]
+    if type(src) ~= "table" then return nil end
+    local npcs = type(data.NPCs) == "table" and data.NPCs or {}
+    if type(src.v) == "table" then
+        local mine, names = Faction(), {}
+        for _, npc in ipairs(src.v) do
+            local n = npcs[npc]
+            if type(n) == "table" and n[1] and (n[2] == "" or n[2] == nil or n[2] == mine) then names[#names + 1] = n[1] end
+        end
+        if names[1] then
+            return "Recipe from " .. names[1] .. (#names > 1 and (" (+%d more)"):format(#names - 1) or "")
+                .. (r.scrollPrice and (", " .. S.Money(r.scrollPrice)) or ""), r.scrollPrice
+        end
+    end
+    return (src.q and "Recipe from a quest") or ((src.d or src.w) and "Recipe: a drop") or (src.o and "Recipe: in chests") or nil
+end
+
+-- where to learn it: "Cooking trainer, 1g" / "Recipe from Shandrina, 40s" / "Recipe from a quest" / ...
+local function Learn(cj, r, items, at)
     if r.basic then return "learned with Cooking" end
     if r.fee then return "Cooking trainer, " .. S.Money(r.fee) .. (r.unlock and " (after a quest)" or "") end
     if r.favor then return ("Merchant's Favor x%d (your faction's camp)"):format(r.favor) end
     if r.scroll then
-        local src = type(data.ItemSources) == "table" and data.ItemSources[r.scroll]
-        local npcs = type(data.NPCs) == "table" and data.NPCs or {}
-        local text
-        if type(src) == "table" and type(src.v) == "table" then
-            local mine, names = Faction(), {}
-            for _, npc in ipairs(src.v) do
-                local n = npcs[npc]
-                if type(n) == "table" and n[1] and (n[2] == "" or n[2] == nil or n[2] == mine) then names[#names + 1] = n[1] end
-            end
-            if names[1] then
-                text = "Recipe from " .. names[1] .. (#names > 1 and (" (+%d more)"):format(#names - 1) or "")
-                    .. (r.scrollPrice and (", " .. S.Money(r.scrollPrice)) or "")
-            end
-        end
-        if not text and type(src) == "table" then
-            text = (src.q and "Recipe from a quest") or ((src.d or src.w) and "Recipe: a drop") or (src.o and "Recipe: in chests") or nil
-        end
+        local text = ScrollSource(cj, r)
         local ah = Price(r.scroll, items, at)
         if ah then text = (text and (text .. "; ") or "Recipe: ") .. "auction house " .. S.Money(ah) end
         return text or "Recipe (where from: unknown)"
     end
     if r.trainer then return "Cooking trainer" end
     return "?"
+end
+
+---------------------------------------------------------------------------
+-- Patterns: recipe items on the auction house that you or one of your characters with the profession don't know yet -
+-- Crafter's Journal's word (S.CraftersJournalRecipe, as its tooltip line and KeepRecipes: its recipe data, and what each
+-- character knows, saved when its profession window opens)
+---------------------------------------------------------------------------
+local function Patterns()
+    local cj = CJ()
+    if not cj then return {} end
+    local items, at = S.AuctionScan()
+    local out, seen = {}, {}
+    local function Consider(id)
+        if seen[id] then return end
+        seen[id] = true
+        local rec = S.CraftersJournalRecipe(id)
+        if not rec then return end
+        local price, src = Price(id, items, at)
+        if not price then return end
+        local name, link, quality, _, texture = Info(id)
+        if not name then Load(id) end
+        local where, vendorPrice = ScrollSource(cj, rec.recipe or {})
+        out[#out + 1] = {
+            itemID = id, link = link, name = name or rec.name or ("item " .. id), quality = quality, texture = texture,
+            price = price, src = src, prof = rec.prof, recipe = rec.name, you = rec.you == true, learnNow = rec.learnNow == true,
+            alts = rec.alts or {}, where = where, vendorPrice = vendorPrice,
+            cheaperAtVendor = vendorPrice and vendorPrice <= price or nil, patterns = true,
+        }
+    end
+    for id in pairs(items or {}) do if type(id) == "number" then Consider(id) end end
+    for id in pairs(live) do Consider(id) end
+    return out
+end
+
+-- Best: yours to learn now first, then yours at more skill, then your other characters'; what a vendor sells for
+-- less last; the cheapest first. Best value: the cheapest first (a vendor's cheaper ones last)
+local function RankPatterns(list, mode)
+    local out = {}
+    for _, e in ipairs(list) do out[#out + 1] = e end
+    local function Group(e) return e.learnNow and 0 or (e.you and 1 or 2) end
+    table.sort(out, function(a, b)
+        if (a.cheaperAtVendor or false) ~= (b.cheaperAtVendor or false) then return not a.cheaperAtVendor end
+        if mode ~= "value" and Group(a) ~= Group(b) then return Group(a) < Group(b) end
+        if a.price ~= b.price then return a.price < b.price end
+        return a.name < b.name
+    end)
+    return out
 end
 
 local function Recipes()
@@ -364,17 +418,22 @@ local function RankRecipes(list, mode)
     return out
 end
 
-local recipes, noCooking
+local recipes, noCooking, patterns
 local function Section() local s = DB().section; return SECTION_NAME[s or ""] and s or "food" end
 local function Mode() return DB().mode == "value" and "value" or "best" end
 
--- the list shown: the section's, in the mode's order (worked out again when the prices, your level or your gear changed)
+-- the list shown: the section's, in the mode's order (worked out again when the prices, your level, gear or recipes
+-- changed)
 local function Shown()
     if dirty then
-        lists, recipes, noCooking = nil, nil, nil
+        lists, recipes, noCooking, patterns = nil, nil, nil, nil
         dirty = false
     end
     local section, mode = Section(), Mode()
+    if section == "patterns" then
+        patterns = patterns or Patterns()
+        return RankPatterns(patterns, mode)
+    end
     if section == "cook" then
         if not recipes and not noCooking then recipes, noCooking = Recipes() end
         return recipes and RankRecipes(recipes, mode) or {}, noCooking
@@ -396,6 +455,7 @@ local HEADERS = {
     buff = { stat = "Buff", price = "Price each", value = "Restores" },
     ammo = { stat = "Damage per second", price = "Price each", value = "1000 of them" },
     cook = { stat = "Recipe", price = "Cook (each)", value = "Buy (each)" },
+    patterns = { stat = "Missing for", price = "Price", value = "Elsewhere" },
 }
 local QUALITY_BORDER = { [0] = { 0.6, 0.6, 0.6 }, [1] = { 1, 1, 1 }, [2] = { 0.12, 1, 0 }, [3] = { 0, 0.44, 0.87 } }
 local Money = S.Money
@@ -404,7 +464,17 @@ local function Short(n) return n >= 10000 and ("%.0fk"):format(n / 1000) or tost
 local function RowTooltip(self)
     local e = S.AuctionRowTooltip(self)
     if not e then return end
-    if e.reagents then
+    if e.patterns then
+        GameTooltip:AddDoubleLine("Price", Money(e.price), 1, 0.82, 0, 1, 1, 1)
+        if e.you then
+            GameTooltip:AddLine(e.learnNow and "You don't know it - your skill is high enough to learn it now."
+                or "You don't know it - your skill isn't high enough yet.", 0.3, 1, 0.3, true)
+        end
+        if #e.alts > 0 then GameTooltip:AddLine("Also missing for: " .. table.concat(e.alts, ", "), 1, 1, 1, true) end
+        if e.where then GameTooltip:AddLine("Elsewhere: " .. e.where, 0.7, 0.7, 0.7, true) end
+        if e.cheaperAtVendor then GameTooltip:AddLine("A vendor sells it for less.", 1, 0.4, 0.4, true) end
+        GameTooltip:AddLine("Crafter's Journal's word: what each character knows is saved when its profession window opens.", 0.5, 0.5, 0.5, true)
+    elseif e.reagents then
         GameTooltip:AddLine(e.known and "You know this recipe." or ("Learn it: " .. (e.learn or "?")), e.known and 0.3 or 1, 1, e.known and 0.3 or 0.4, true)
         GameTooltip:AddLine("Reagents:", 1, 0.82, 0)
         for _, rg in ipairs(e.reagents) do
@@ -468,6 +538,7 @@ local function Build()
         buff = "Food that makes you Well Fed (or does something else than restore), by the level it needs.",
         ammo = "The ammo your ranged weapon fires, by the damage per second it adds.",
         cook = "The Cooking recipes you know or can learn now: where to learn them, what the reagents cost against buying the food.",
+        patterns = "Recipes, patterns and plans on the auction house that you - or another of your characters with the profession - don't know yet (Crafter's Journal's word). Yours to learn now first.",
     }
     for _, s in ipairs(SECTIONS) do
         local b = Button(96, SECTION_NAME[s], function()
@@ -541,6 +612,16 @@ end
 
 -- what a row says, by section
 local function Fill(r, e, section)
+    if section == "patterns" then
+        r.sub:SetText(e.prof or "")
+        local who = {}
+        if e.you then who[1] = e.learnNow and "|cff4dff4dyou - learn now|r" or "|cffffd100you - more skill first|r" end
+        if #e.alts > 0 then who[#who + 1] = table.concat(e.alts, ", ") end
+        r.stat:SetText(table.concat(who, "; "))
+        r.price:SetText(Money(e.price))
+        r.value:SetText(e.cheaperAtVendor and ("|cffff6666vendor " .. Money(e.vendorPrice) .. "|r") or ("|cff9d9d9d" .. (e.where or "") .. "|r"))
+        return
+    end
     if section == "cook" then
         local notes = { e.known and "|cff4dff4dknown|r" or "|cffffd100learnable|r" }
         if e.section ~= "food" then notes[#notes + 1] = SECTION_NAME[e.section]:lower() end
@@ -613,6 +694,8 @@ Refresh = function()
             empty = "No auction house scan yet: press Quick scan (Auctionator), or scan with Crafter's Journal or Cheap Disenchants - the prices are read from those scans."
         elseif section == "ammo" and not next(KF() and KF().AmmoKinds() or {}) then
             empty = "No ranged weapon that fires ammo - wear a bow, crossbow or gun."
+        elseif section == "patterns" then
+            empty = "No recipe on the auction house that one of your characters is missing (at the last scan). Crafter's Journal learns what a character knows when its profession window opens."
         elseif section == "drink" and KF() and not KF().UsesMana() then
             empty = "You don't use mana: no drinks needed."
         else
@@ -641,6 +724,7 @@ pcall(f.RegisterEvent, f, "AUCTION_HOUSE_SHOW")
 f:RegisterEvent("PLAYER_LEVEL_UP")
 f:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 pcall(f.RegisterEvent, f, "SKILL_LINES_CHANGED")
+pcall(f.RegisterEvent, f, "LEARNED_SPELL_IN_TAB") -- (a recipe learned: off Patterns, and known in Cooking)
 f:SetScript("OnEvent", function(_, event)
     if event == "AUCTION_HOUSE_SHOW" then
         Check("the Cheap Consumables tab", pcall(AddTab))

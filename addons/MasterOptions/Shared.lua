@@ -785,7 +785,7 @@ function S.KeepsMaterial(itemID)
 end
 
 -- A recipe item (scroll, pattern, plans...) as Crafter's Journal knows it: nil when it isn't one of its recipes or no
--- character of yours is missing it; else { name, prof (its label), you = you have the profession and don't know it
+-- character of yours is missing it; else { name, prof (its label), recipe, spell, you = you have the profession and don't know it
 -- yet, learnNow = your skill is high enough, alts = { names of your other characters with the profession who don't
 -- know it } }. Read from Crafter's Journal's recipe data (ES.Data[prof].recipes[spell].scroll) and what each of your
 -- characters knows (ES.db.known, saved when their profession window opens); faction or specialization recipes are
@@ -834,7 +834,8 @@ function S.CraftersJournalRecipe(itemID)
     local hit = ScrollIndex(cj)[tonumber(itemID) or 0]
     if not hit then return nil end
     local profKey, spell, r, data = hit[1], hit[2], hit[3], hit[4]
-    local out = { name = r.name, prof = type(cj.ProfLabel) == "function" and cj:ProfLabel(profKey) or profKey, alts = {} }
+    local out = { name = r.name, prof = type(cj.ProfLabel) == "function" and cj:ProfLabel(profKey) or profKey, alts = {},
+        recipe = r, spell = spell } -- (its recipe data: scrollPrice, where the scroll comes from - Cheap Consumables' Patterns)
     local rank = type(cj.GetProfessionSkill) == "function" and data.skillLine and cj:GetProfessionSkill(data.skillLine)
     local faction = UnitFactionGroup and UnitFactionGroup("player")
     if rank and not cj:IsRecipeKnown(spell) and not (r.faction and faction and r.faction ~= faction)

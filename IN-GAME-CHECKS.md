@@ -27,7 +27,9 @@ Unreleased:
       age at the top right). Best value puts the most health per gold first. Drink is empty on a warrior or rogue.
       Ammo shows only what your bow or gun fires. Cooking lists the recipes you know or can learn, each with where to
       learn it, and hovering a row shows its reagents' prices against buying. Click a row: Buy searches for it.
-      Press Quick scan (Auctionator): the prices say "Auctionator's quick scan, just now".
+      Press Quick scan (Auctionator): the prices say "Auctionator's quick scan, just now". Patterns lists the recipes on
+      the auction house you or an alt are missing. Yours that you can learn now come first, in green. Each one's
+      tooltip matches Crafter's Journal's own tooltip line for it.
 - [ ] **Cheap Disenchants still reads the scans**: after Auctionator's quick scan (or Crafter's Journal's Scan), the
       Cheap Disenchants tab lists what it found, as before.
 
