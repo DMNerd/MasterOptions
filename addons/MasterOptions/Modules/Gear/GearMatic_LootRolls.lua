@@ -8,6 +8,8 @@ MasterOptions_Module("GearMatic_LootRolls", { "GearMatic" }, function(ADDON)
 -- (GroupLootFrame1..N - wherever ForeverLootRollMover put them, at its size):
 --   green  "Upgrade +12%, best in slot"   for you, by the same judge as the rest of Master Options (Pawn with Pawn
 --                                          Forever, else GearMatic with CheapUpgrades' size); GearMatic's skull
+--   blue   "Upgrade for your Holy spec +8%"   not for the spec you play, for another of yours (GearMatic_SpecKeep:
+--                                          GearMatic's evaluation per spec scale)
 --   yellow "Upgrade for an alt"           GearMatic: for one of your other characters only (grey and "binds to
 --                                          you" when the item binds on pickup: no use to them)
 --          "Recipe you don't know", "Your Crafter's Journal plans need it"   (Crafter's Journal's data)
@@ -66,6 +68,12 @@ local function Verdict(rollID)
             out.who = out.bop and "bop" or "alt"
         end
     end
+    -- no upgrade for the spec you play: one for another spec of yours? (GearMatic_SpecKeep: GearMatic per spec scale)
+    local specs = _G.MasterOptions_GearMaticSpecKeeps
+    if out.who ~= "you" and out.gear and type(specs) == "table" and type(specs.BestFor) == "function" then
+        local best = specs.BestFor(link)[1]
+        if best then out.offspec = best end
+    end
     return out
 end
 
@@ -76,6 +84,8 @@ local function Text(v)
         parts[1] = "|cff1eff00Upgrade" .. (v.pct and (" +%.0f%%"):format(v.pct) or "") .. (v.skull and ", best in slot" or "") .. "|r"
     elseif v.skull then
         parts[1] = "|cff1eff00Best in slot|r"
+    elseif v.offspec then
+        parts[1] = ("|cff66ccffUpgrade for your %s spec +%.0f%%|r"):format(v.offspec.spec, v.offspec.pct)
     elseif v.who == "alt" then
         parts[1] = "|cffffd100Upgrade for an alt|r"
     elseif v.who == "bop" then
@@ -96,7 +106,7 @@ end
 
 -- Greed for you: gear none of your characters wants, which doesn't bind on pickup (opt-in)
 local function WantsGreed(v)
-    return v ~= nil and v.gear and not v.who and not v.skull and not v.recipe and not v.needed
+    return v ~= nil and v.gear and not v.who and not v.skull and not v.offspec and not v.recipe and not v.needed
         and not v.bop and v.canGreed
 end
 

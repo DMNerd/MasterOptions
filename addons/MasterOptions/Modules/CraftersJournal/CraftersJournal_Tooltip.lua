@@ -99,6 +99,11 @@ local function Lines(itemID)
         local what = "your best " .. (kf and kf.Kind and kf.Kind(itemID) or "food")
         out[#out + 1] = { ((e.count or 0) > (e.keep or 0)) and ("Keep %d - %s; the other %d can go"):format(e.keep, what, e.count - e.keep)
             or ("Kept - " .. what), 0.25, 1, 0.25 }
+    elseif verdict == "keep" and e.keptCooking and not e.keptForPlans and not e.keptFood then
+        local kc = _G.MasterOptions_KeepCooking
+        local what = kc and kc.Why(itemID) or "your Cooking still levels from it"
+        out[#out + 1] = { ((e.count or 0) > (e.keep or 0)) and ("Keep %d - %s; the other %d can go"):format(e.keep, what, e.count - e.keep)
+            or ("Kept - " .. what), 0.25, 1, 0.25 }
     elseif verdict == "keep" and e.keptRecipe and not e.keptForPlans and not e.keptFood then
         local kr = _G.MasterOptions_KeepRecipes
         local what = kr and kr.Why(itemID) or "a recipe one of your characters doesn't know yet"

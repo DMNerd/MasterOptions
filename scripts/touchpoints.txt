@@ -512,3 +512,6 @@ WhatsTraining|text|LEVEL_CHANGED|WhatsTraining_TotalCost.lua (the reminder at a 
 WhatsTraining|function|function lib:UpdateMany(ids, ignored)|WhatsTraining_SpecIgnore.lua (its ignore store, FusionIgnoreStore-1.0: the spec's list switched in)
 WhatsTraining|text|self.ignored = addonTable|WhatsTraining_SpecIgnore.lua (lib.ignored: what's ignored now)
 WhatsTraining|function|GetCatalog = function(classToken, filter)|WhatsTraining_SpecIgnore.lua (this class's spells: only those switched)
+GearMatic|function|function S2.EvaluateAgainstScale(charKey, charData, itemLink, equipLoc, scale, useOwned)|GearMatic_SpecKeep.lua BestFor (loot rolls: an upgrade for another spec of yours)
+GearMatic|function|ns.DisplayUpgradePct = displayPct|GearMatic_SpecKeep.lua BestFor (its percent)
+CraftersJournal|text|t = { naranja, amarilla, verde, gris }|KeepCooking.lua (Cooking recipes' colours: kept while orange or yellow)

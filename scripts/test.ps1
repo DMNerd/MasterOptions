@@ -50,6 +50,7 @@ $tests = @(
     @("NeverSell (shared never-sell list)", "test_neversell.py", @((F "MasterOptions_NeverSell"))),
     @("KeepFood (your best food kept)", "test_keepfood.py", @((F "MasterOptions_KeepFood"))),
     @("ExtendedVendor_SellGuard (its selling keeps what's protected)", "test_evfguard.py", @((F "MasterOptions_ExtendedVendor_SellGuard"))),
+    @("KeepCooking (what your Cooking levels from kept)", "test_keepcooking.py", @((F "MasterOptions_KeepCooking"))),
     @("KeepRecipes (a recipe your characters miss kept)", "test_keeprecipes.py", @((F "MasterOptions_KeepRecipes"))),
     @("GearMatic_SellGuard",          "test_sellguard.py", @((F "MasterOptions_GearMatic_SellGuard"))),
     @("GearMatic_LootRolls (what a loot roll's item is to you)", "test_lootrolls.py", @((F "MasterOptions_GearMatic_LootRolls"))),

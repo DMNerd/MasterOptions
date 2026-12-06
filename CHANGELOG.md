@@ -47,6 +47,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   from your talents), the spec you leave keeps its list and the new spec's comes back, so What's Training's lists,
   its Available total, Everything left and the chat line follow your spec. The first time in a spec it starts from
   what you have. Ignored recipes aren't switched.
+- **Keep what your Cooking still levels from** (module KeepCooking; Vendor and bank, on by default). The raw fish,
+  meat and other materials the Cooking recipes you know still give skill-ups from (orange or yellow, Crafter's
+  Journal's data) aren't sold or offered for deletion: enough for a craft per point up to green, at most 20 crafts.
+  Raw fish count as food in the game, so Never auto-sell crafting materials didn't keep them. Crafter's Journal's
+  bag ticks and tooltips say why ("your Cooking still levels from it (Longjaw Mud Snapper)").
+- **Loot rolls: an upgrade for your other spec.** When an item isn't an upgrade for the spec you play but is for
+  another of yours, the roll says "Upgrade for your Holy spec +8%" (blue), from GearMatic's evaluation for that
+  spec. Greed on gear none of your characters wants leaves those alone.
 
 ### Changed
 

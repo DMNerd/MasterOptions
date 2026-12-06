@@ -249,6 +249,17 @@ local OPTIONS = {
         set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.trainReminder = v and true or false end,
     },
     {
+        -- (MasterOptionsDB.keepCooking: false = off; Modules\Vendor\KeepCooking.lua)
+        kind = "toggle", label = "Keep what your Cooking still levels from", rec = true, since = 62,
+        needs = "MasterOptions_KeepCooking",
+        tip = "Raw fish, meat, eggs and the rest that the Cooking recipes you know use while they're still orange or yellow for you (Crafter's Journal's recipe data): enough for a craft per point up to green, at most 20 crafts. Not sold by GearMatic, Extended Vendor or Crafter's Journal's vendor selling, not offered for deletion by DeleteCheapestItem, and kept in Crafter's Journal's bag ticks and tooltips. Raw fish count as food in the game, so Never auto-sell crafting materials doesn't keep them; this does, until the recipes go green.",
+        get = function() return not (MasterOptionsDB and MasterOptionsDB.keepCooking == false) end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.keepCooking = v and true or false
+            if _G.MasterOptions_KeepCooking then MasterOptions_KeepCooking.Refresh() end
+        end,
+    },
+    {
         -- (MasterOptionsDB.keepRecipes: false = off; Modules\Vendor\KeepRecipes.lua)
         kind = "toggle", label = "Keep recipes your characters don't know", rec = true, since = 50,
         needs = "MasterOptions_KeepRecipes",
@@ -1017,6 +1028,8 @@ local MODULES = {
       tip = "Beside What's Training's \"Available total\" on its What can I train? page: \"Everything left: X\" - every spell still to learn, now and at the levels to come, at What's Training's prices with its reputation discount. Hover it: now, next level, later levels, and the ranks of talents you don't have (not counted). Ignored spells and weapon skills aren't counted. And a chat line when there's something to train (Vendor and bank > Tell me when there's something to train)." },
     { "ExtendedVendor_SellGuard","Extended Vendor's selling keeps what's protected", { "ExtendedVendorForever" }, since = 52,
       tip = "Extended Vendor Forever's sell buttons (Sell Poor ... Epic+) and its auto-sell keep what Master Options protects, as GearMatic's selling does: the never-sell list, what your Crafter's Journal plans need, your best food and drink, a recipe one of your characters doesn't know, gear Pawn or GearMatic says to keep, GearMatic's set and loadout pieces. Its preview counts them as skipped (\"kept by Master Options\"). Its blacklist is one of the never-sell lists kept in sync." },
+    { "KeepCooking", "What your Cooking still levels from is kept", { "CraftersJournal" }, since = 62,
+      tip = "The raw fish, meat and other materials the Cooking recipes you know still give skill-ups from (orange or yellow, Crafter's Journal's recipe data) aren't sold by GearMatic (with GearMatic_SellGuard), Extended Vendor (with ExtendedVendor_SellGuard) or Crafter's Journal's vendor selling, aren't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and show as kept in Crafter's Journal's bag icons and tooltips. Switch: Vendor and bank > Keep what your Cooking still levels from." },
     { "KeepRecipes", "A recipe your characters don't know is kept", { "CraftersJournal" }, since = 50,
       tip = "One copy of a recipe you or one of your other characters doesn't know yet (Crafter's Journal's recipe data) isn't sold by GearMatic (with GearMatic_SellGuard) or by Crafter's Journal's vendor selling, isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and shows as kept in Crafter's Journal's bag icons and tooltips. Switch: Vendor and bank > Keep recipes your characters don't know." },
     { "CraftersJournal_Keep", "Materials your Crafter's Journal plans need are kept", { "CraftersJournal" }, since = 45,

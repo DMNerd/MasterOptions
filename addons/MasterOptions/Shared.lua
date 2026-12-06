@@ -995,6 +995,7 @@ function S.CraftersJournalBags()
     local keep = _G.MasterOptions_CraftersJournalKeep
     local food = _G.MasterOptions_KeepFood
     local recipes = _G.MasterOptions_KeepRecipes
+    local cooking = _G.MasterOptions_KeepCooking
     for _, e in ipairs(list) do
         if type(e) == "table" and e.itemID then
             by[e.itemID] = e
@@ -1009,7 +1010,9 @@ function S.CraftersJournalBags()
             if learn > 0 then e.keptRecipe = learn end
             local fishing = S.FishingKeep(e.itemID) -- (all of it: your fishing gear and lures)
             if fishing then e.keptFishing = fishing end
-            local need = plans + eat + learn + (fishing and (tonumber(e.count) or 0) or 0)
+            local cook = cooking and type(cooking.Need) == "function" and cooking.Need(e.itemID) or 0
+            if cook > 0 then e.keptCooking = cook end
+            local need = plans + eat + learn + cook + (fishing and (tonumber(e.count) or 0) or 0)
             local count, kept = tonumber(e.count) or 0, tonumber(e.keep) or 0
             local more = math.min(count, need) - kept
             if more > 0 then
@@ -1051,8 +1054,8 @@ function S.FishingKeep(itemID)
     return nil
 end
 
--- kept by Master Options' own keep lists (Crafter's Journal plans, your best food, your fishing gear and lures, a
--- recipe one of your characters doesn't know - noRecipes: not that one, for a check slot by slot): why, or nil
+-- kept by Master Options' own keep lists (Crafter's Journal plans, your best food, your fishing gear and lures, what
+-- your Cooking still levels from, a recipe one of your characters doesn't know - noRecipes: not that one, for a check slot by slot): why, or nil
 function S.KeptForYou(itemID, noRecipes)
     local keep = _G.MasterOptions_CraftersJournalKeep
     if keep and type(keep.IsNeeded) == "function" and keep.IsNeeded(itemID) then return "your Crafter's Journal plans need it" end
@@ -1060,6 +1063,8 @@ function S.KeptForYou(itemID, noRecipes)
     if food and type(food.IsNeeded) == "function" and food.IsNeeded(itemID) then return food.Why(itemID) or "your best food" end
     local fishing = S.FishingKeep(itemID)
     if fishing then return fishing end
+    local cooking = _G.MasterOptions_KeepCooking
+    if cooking and type(cooking.IsNeeded) == "function" and cooking.IsNeeded(itemID) then return cooking.Why(itemID) end
     local recipes = _G.MasterOptions_KeepRecipes
     if not noRecipes and recipes and type(recipes.Why) == "function" then return recipes.Why(itemID) end
     return nil

@@ -77,8 +77,53 @@ local function KeepsMany(links)
     return out
 end
 
+-- a scale's spec as a name to show: "Holy", "Beast Mastery" (its spec key without the class, else its name)
+local function SpecLabel(scale)
+    local s = type(scale.spec) == "string" and scale.spec:gsub("^%u+_", "") or nil
+    if s and s ~= "" then return (s:gsub("(%l)(%u)", "%1 %2"):gsub("_", " ")) end
+    return type(scale.name) == "string" and scale.name or "another spec"
+end
+
+-- the specs other than the one you play that an item (one you don't own yet too: a loot roll's) is an upgrade for,
+-- biggest first: { { spec = "Holy", pct = 12 }, ... } (empty: none). GearMatic's own evaluation per spec scale
+-- (Scoring2.EvaluateAgainstScale against what you own, as its alt rows ask it), counted as they count: at least +1%,
+-- not an armor-only difference.
+local function BestFor(link)
+    local out = {}
+    local gm = _G.GearMatic
+    local si, _, c = Parts()
+    local s2 = si and gm.Scoring2
+    if not (s2 and type(s2.EvaluateAgainstScale) == "function" and type(gm.DisplayUpgradePct) == "function")
+        or type(link) ~= "string" then return out end
+    local scales = Scales(si, c)
+    local equipLoc = InstantInfo and select(4, InstantInfo(link))
+    if not scales or type(equipLoc) ~= "string" or equipLoc == "" or equipLoc == "INVTYPE_NON_EQUIP_IGNORE" then return out end
+    local okK, key = pcall(c.CurrentCharKey)
+    local db = _G.GearMaticDB
+    local data = okK and key and type(db) == "table" and type(db.chars) == "table" and db.chars[key]
+    if type(data) ~= "table" then return out end
+    local okA, active = pcall(si.GetActiveSpecIndex)
+    active = okA and tonumber(active) or nil
+    for _, scale in ipairs(scales) do
+        if not (active and tonumber(scale.specID) == active) then
+            local ok, eval = pcall(s2.EvaluateAgainstScale, key, data, link, equipLoc, scale, true)
+            if ok and type(eval) == "table" and not eval.armorOnly then
+                local okP, pct = pcall(gm.DisplayUpgradePct, eval)
+                if okP and tonumber(pct) and pct >= 1 then out[#out + 1] = { spec = SpecLabel(scale), pct = pct } end
+            end
+        end
+    end
+    table.sort(out, function(a, b) return a.pct > b.pct end)
+    return out
+end
+
 MasterOptions_GearMaticSpecKeeps = {
     Keeps = function(link) return KeepsMany({ link })[link] == true end,
     KeepsMany = KeepsMany,
+    BestFor = function(link)
+        local ok, list = pcall(BestFor, link)
+        if not ok then Report("GearMatic's best items per spec", list); return {} end
+        return list
+    end,
 }
 end)

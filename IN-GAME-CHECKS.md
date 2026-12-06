@@ -43,6 +43,11 @@ Unreleased:
       Respec (or put points into another tree until GearMatic's spec changes): chat says "What's Training now
       ignores your X spells (N)" the second time you enter a spec, and the lists differ per spec. Ignored recipes
       stay ignored whatever the spec.
+- [ ] **Keep what your Cooking still levels from** (needs a game restart, a new file): carry a raw fish a known
+      orange or yellow Cooking recipe uses. Its tooltip: "Kept - your Cooking still levels from it (recipe)"; GearMatic
+      and Extended Vendor don't sell it; DeleteCheapestItem doesn't offer it. Once the recipe is green, it's not kept.
+- [ ] **Loot rolls: other spec**: a roll for gear that's an upgrade for another spec of yours (not the one you play)
+      says "Upgrade for your X spec +N%" in blue - the same as GearMatic's tooltip for that spec. Auto-Greed skips it.
 
 Released, not confirmed yet:
 

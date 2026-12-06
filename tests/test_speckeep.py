@@ -62,6 +62,29 @@ L(r'''
 res["spare gloves, 2nd best: not kept"] = E("MasterOptions_GearMaticSpecKeeps.Keeps(Link(700))") is False
 res["2nd best ring: not kept either"] = E("MasterOptions_GearMaticSpecKeeps.Keeps(Link(701))") is False
 res["gloves best for the off-spec: kept"] = E("MasterOptions_GearMaticSpecKeeps.Keeps(Link(702))") is True
+# loot not owned yet: GearMatic's evaluation for each spec you don't play (an upgrade there: its spec and size)
+L(r'''
+  local function ID(link) return tonumber(link:match("item:(%d+)")) end
+  CURRENT.specID, OFF.specID, OFF.spec = 2, 3, "ROGUE_Subtlety"
+  HEAL = { specID = 1, spec = "BeastMastery" }
+  GearMatic.ScaleImport.GetScalesForClass = function() return { CURRENT, OFF, HEAL } end
+  GearMatic.ScaleImport.GetActiveSpecIndex = function() return 2 end
+  GearMaticDB = { chars = { ["Realm-Me"] = { class = "ROGUE" } } }
+  EVALS = {}
+  GearMatic.Scoring2.EvaluateAgainstScale = function(key, data, link, loc, scale, owned)
+    EVALS[#EVALS + 1] = tostring(scale.spec or scale.name)
+    local id = ID(link)
+    if id == 800 then return { pct = (scale == OFF and 12) or (scale == HEAL and 30) or 50 } end
+    if id == 801 then return { pct = 40, armorOnly = true } end
+    if id == 802 then return { pct = 0.5 } end
+  end
+  GearMatic.DisplayUpgradePct = function(eval) return eval.pct end
+''')
+res["loot for other specs: biggest first, named without the class, words split; the spec you play not asked"] = (
+    E("(function() local l = MasterOptions_GearMaticSpecKeeps.BestFor(Link(800)); return l[1].spec .. l[1].pct .. ',' .. l[2].spec .. l[2].pct end)()") == "Beast Mastery30,Subtlety12"
+    and E("table.concat(EVALS, ',')") == "ROGUE_Subtlety,BeastMastery")
+res["...an armor-only difference, or under 1%: none"] = (E("#MasterOptions_GearMaticSpecKeeps.BestFor(Link(801))") == 0
+    and E("#MasterOptions_GearMaticSpecKeeps.BestFor(Link(802))") == 0)
 L("GearMatic.Scoring2 = nil")
 res["GearMatic without BestItems: nothing kept, no error"] = (E("next(MasterOptions_GearMaticSpecKeeps.KeepsMany({ Link(300) })) == nil")
     and E("ERRS") == 0)

@@ -75,8 +75,17 @@ run("ITEMS[107] = nil; ROLLS[7] = { item = 107, bop = false, greed = true }; Ope
 check("item not here yet: nothing said", ev("MasterOptions_LootRolls.Label(GroupLootFrame1)"), "")
 run("ITEMS[107] = { 'INVTYPE_HEAD', 10 }; RunTimers()")
 check("...said once it is", ev("MasterOptions_LootRolls.Label(GroupLootFrame1)"), "|cff9d9d9dNot an upgrade - sells for 10c|r")
+# an upgrade for another spec of yours (GearMatic_SpecKeep): said in blue, before an alt's
+run("MasterOptions_GearMaticSpecKeeps = { BestFor = function(link) if link:find('item:102') or link:find('item:108') then return { { spec = 'Holy', pct = 8 } } end return {} end }")
+run("ITEMS[108] = { 'INVTYPE_LEGS', 900 }; ROLLS[8] = { item = 108, bop = false, greed = true }; Open(GroupLootFrame1, 8)")
+check("an upgrade for another spec of yours", ev("MasterOptions_LootRolls.Label(GroupLootFrame1)"), "|cff66ccffUpgrade for your Holy spec +8%|r")
+run("Open(GroupLootFrame1, 2)")
+check("...said before an alt's", ev("MasterOptions_LootRolls.Label(GroupLootFrame1)"), "|cff66ccffUpgrade for your Holy spec +8%|r")
+run("Open(GroupLootFrame1, 1)")
+check("...an upgrade for the spec you play: that, not another's", ev("MasterOptions_LootRolls.Label(GroupLootFrame1)"), "|cff1eff00Upgrade +12%, best in slot|r")
 # opt-in Greed
 run("MasterOptionsDB = { lootRollAutoGreed = true }")
+run("Open(GroupLootFrame1, 8)")
 for rid in range(1, 7):
     run("Open(GroupLootFrame1, %d)" % rid)
 run("Open(GroupLootFrame1, 4)")

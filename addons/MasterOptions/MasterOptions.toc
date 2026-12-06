@@ -50,6 +50,7 @@ Modules\CraftersJournal\CraftersJournal_VendorSell.lua
 Modules\Vendor\NeverSell.lua
 Modules\Vendor\KeepFood.lua
 Modules\Vendor\KeepRecipes.lua
+Modules\Vendor\KeepCooking.lua
 Modules\Vendor\ExtendedVendor_SellGuard.lua
 Modules\Vendor\ExtendedVendor_AmmoRestock.lua
 Modules\Vendor\WhatsTraining_TotalCost.lua
