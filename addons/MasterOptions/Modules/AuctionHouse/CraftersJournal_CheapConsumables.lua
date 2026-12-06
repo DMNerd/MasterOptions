@@ -6,8 +6,9 @@ MasterOptions_Module("CraftersJournal_CheapConsumables", { "CraftersJournal" }, 
 --
 -- A "Cheap Consumables" tab of the auction house (LibAHTab, beside Cheap Disenchants, Pattern Market, Auctionator's and
 -- CheapUpgrades'), in the auction house's own look. Sections: Food (by the health it restores), Drink (by the mana - a
--- character without mana has none), Buff food (what makes you Well Fed, or does something else than restore: by the
--- level it needs), Ammo (the kinds your ranged weapon fires, by the damage per second it adds - KeepFood's), Cooking.
+-- character without mana has none), Buff food (what makes you Well Fed, or does something else than restore: by what
+-- its buff is worth to your spec - its stats at CheapUpgrades' weights, GearMatic's with CheapUpgrades_GearMatic; without
+-- CheapUpgrades by the level it needs), Ammo (the kinds your ranged weapon fires, by the damage per second it adds - KeepFood's), Cooking.
 -- Only what you can use at your level. Two lists: Best - the strongest first, the cheapest listing of each; Best value -
 -- what you get per gold, among what's at least half as good as the best (the 1-copper bread doesn't win).
 -- Cooking: the recipes you know or can learn now (your Cooking skill, your faction and class) whose food you can eat -
@@ -49,7 +50,7 @@ S.AuctionFeed.Hook() -- (Auctionator and Crafter's Journal, if they weren't ther
 ---------------------------------------------------------------------------
 -- What an item is: food and drink, arrows, bullets; what it restores, whether it makes you Well Fed
 ---------------------------------------------------------------------------
-local kindCache, fedCache = {}, {}
+local kindCache, fedCache, fedLine = {}, {}, {}
 local function Kind(id) -- "food" | "arrow" | "bullet" | false
     local k = kindCache[id]
     if k ~= nil then return k end
@@ -74,14 +75,77 @@ local function Buff(id)
     for _, line in ipairs(data.lines) do
         local text = type(line) == "table" and line.leftText
         if type(text) == "string" then
-            if text:lower():find("well fed") then fed = text:match("gain (.-) for") or "Well Fed" end
+            if text:lower():find("well fed") then fed = text:match("gain (.-) for") or "Well Fed"; fedLine[id] = text end
             local u = text:match("^Use: (.+)")
-            if u and not u:find("[Rr]estores") then use = use or u end
+            if u and not u:find("[Rr]estores") then use = use or u; fedLine[id] = fedLine[id] or u end
         end
     end
     fedCache[id] = fed or false
     if not fed and use then fedCache[id] = { use = use } end
     return fedCache[id]
+end
+
+-- The stats a buff gives, from its tooltip line: { [CheapUpgrades' stat] = amount } - ratings in CheapUpgrades' unit,
+-- 1% (as CheapUpgrades_GearMatic converts them). "gain 8 Stamina and Spirit", "gain 20 Agility and 20 Spirit",
+-- "increases your attack power by 40 and your Spirit by 20", "restores 8 mana every 5 seconds". Longest name first,
+-- each taken out of the phrase once matched. AP: attack power (melee or ranged, whichever your spec weighs more);
+-- SPELL_HEALING: spell damage and healing (the larger of the two weights, not both).
+local BUFF_STATS = {
+    { "ranged attack power", "RANGED_ATTACK_POWER" }, { "attack power", "AP" },
+    { "spell damage and healing", "SPELL_HEALING" }, { "damage and healing", "SPELL_HEALING" },
+    { "spell power", "SPELL_HEALING" }, { "spell damage", "SPELL_POWER" }, { "healing", "HEALING" },
+    { "critical strike rating", "CRIT", 14 }, { "crit rating", "CRIT", 14 }, { "hit rating", "HIT", 10 },
+    { "haste rating", "HASTE", 10 }, { "expertise rating", "EXPERTISE", 10 }, { "dodge rating", "DODGE", 12 },
+    { "defense rating", "DEFENSE" }, { "mana every", "MP5" }, { "mana per", "MP5" }, { "health every", "HP5" },
+    { "health per", "HP5" }, { "strength", "STRENGTH" }, { "agility", "AGILITY" }, { "stamina", "STAMINA" },
+    { "intellect", "INTELLECT" }, { "spirit", "SPIRIT" }, { "armor", "ARMOR" },
+}
+local function BuffStats(text)
+    local out = {}
+    local function Found(phrase, n)
+        phrase = " " .. phrase .. " "
+        for _, s in ipairs(BUFF_STATS) do
+            local a, b = phrase:find(s[1], 1, true)
+            if a then
+                out[s[2]] = (out[s[2]] or 0) + n / (s[3] or 1)
+                phrase = phrase:sub(1, a - 1) .. "|" .. phrase:sub(b + 1)
+            end
+        end
+    end
+    text = (text or ""):lower():gsub("by up to", "by"):gsub("up to ", "")
+    for sentence in (text .. "."):gmatch("([^%.]+)%.") do
+        if sentence:find(" by %d") then
+            for phrase, n in sentence:gmatch("([%a%s]+) by (%d+)") do Found(phrase, tonumber(n)) end
+        else
+            for n, phrase in sentence:gmatch("(%d+)([^%d]*)") do Found((phrase:gsub(" for .*", "")), tonumber(n)) end
+        end
+    end
+    return out
+end
+
+-- your spec's stat weights, as CheapUpgrades scores gear with them (GearMatic's, with CheapUpgrades_GearMatic): the
+-- weights and their name; nil without CheapUpgrades
+local function SpecWeights()
+    local cu = _G.CheapUpgrades
+    if type(cu) ~= "table" or type(cu.GetWeights) ~= "function" then return nil end
+    local ok, w, name = pcall(cu.GetWeights, cu)
+    if ok and type(w) == "table" and next(w) then return w, type(name) == "string" and name or "CheapUpgrades' weights" end
+end
+
+-- what a buff is worth to your spec: the stats at your weights (Stamina at least STAMINA_FLOOR: staying alive is worth
+-- something to every spec, even one whose weights leave it out)
+local STAMINA_FLOOR = 0.1
+local function Weight(w, k)
+    local function N(x) return tonumber(w[x]) or 0 end
+    if k == "AP" then return math.max(N("ATTACK_POWER"), N("RANGED_ATTACK_POWER")) end
+    if k == "SPELL_HEALING" then return math.max(N("SPELL_POWER"), N("HEALING")) end
+    if k == "STAMINA" then return math.max(N(k), STAMINA_FLOOR) end
+    return N(k)
+end
+local function Score(stats, w)
+    local total = 0
+    for k, n in pairs(stats) do total = total + Weight(w, k) * n end
+    return math.floor(total * 100 + 0.5) / 100
 end
 
 -- items whose data the client hasn't got yet: loaded, then the lists worked out again (once, a moment later)
@@ -99,7 +163,8 @@ local function Collect()
     local level = Level()
     local mana = not kf or kf.UsesMana()
     local kinds = kf and kf.AmmoKinds() or {}
-    local out = { food = {}, drink = {}, buff = {}, ammo = {} }
+    local weights, weightsName = SpecWeights()
+    local out = { food = {}, drink = {}, buff = {}, ammo = {}, weights = weightsName }
     local seen = {}
     local function Consider(id)
         if seen[id] then return end
@@ -127,7 +192,10 @@ local function Collect()
         local buff = Buff(id)
         if hp == nil or buff == nil then return Load(id) end
         if buff or (hp == 0 and mp == 0) then
-            out.buff[#out.buff + 1] = Entry(minLevel, { buff = type(buff) == "table" and buff.use or buff or nil, hp = hp, mp = mp })
+            -- by what it's worth to your spec (CheapUpgrades' weights), else by the level it needs
+            local score = weights and Score(BuffStats(fedLine[id]), weights) or nil
+            out.buff[#out.buff + 1] = Entry(score or minLevel,
+                { buff = type(buff) == "table" and buff.use or buff or nil, hp = hp, mp = mp, score = score })
             return
         end
         if hp > 0 then out.food[#out.food + 1] = Entry(hp) end
@@ -139,17 +207,20 @@ local function Collect()
 end
 
 -- Best: the strongest first (the same: the cheapest). Best value: what you get per gold, among what's at least half as
--- good as the best listed (buff food: the cheapest of what needs a level within ten of the best)
-local function Rank(list, mode, section)
+-- good as the best listed. Buff food: worth to your spec (its score) the same way; without CheapUpgrades' weights,
+-- Best by the level it needs, Best value the cheapest of what needs a level within ten of the best
+local function Rank(list, mode, section, weighted)
     local out = {}
+    local byLevel = section == "buff" and not weighted
     if mode == "value" then
         local top = 0
         for _, e in ipairs(list) do if e.stat > top then top = e.stat end end
         for _, e in ipairs(list) do
-            local good = section == "buff" and e.stat >= top - 10 or e.stat >= top * VALUE_SHARE
+            local good
+            if byLevel then good = e.stat >= top - 10 else good = e.stat >= top * VALUE_SHARE end
             if good then out[#out + 1] = e end
         end
-        if section == "buff" then
+        if byLevel then
             table.sort(out, function(a, b) if a.price ~= b.price then return a.price < b.price end return a.stat > b.stat end)
         else
             table.sort(out, function(a, b)
@@ -291,7 +362,7 @@ local function Shown()
         return recipes and RankRecipes(recipes, mode) or {}, noCooking
     end
     lists = lists or Collect()
-    return Rank(lists[section] or {}, mode, section)
+    return Rank(lists[section] or {}, mode, section, lists.weights ~= nil)
 end
 
 ---------------------------------------------------------------------------
@@ -333,6 +404,11 @@ local function RowTooltip(self)
         end
     else
         GameTooltip:AddDoubleLine("Price each", Money(e.price), 1, 0.82, 0, 1, 1, 1)
+        if e.score then
+            GameTooltip:AddDoubleLine("Worth to your spec", e.score > 0 and ("%.1f"):format(e.score) or "nothing", 1, 0.82, 0, 1, 1, 1)
+            GameTooltip:AddLine("Its buff's stats at your stat weights (" .. (lists and lists.weights or "CheapUpgrades'")
+                .. ") - the same weights CheapUpgrades rates gear with.", 0.7, 0.7, 0.7, true)
+        end
         GameTooltip:AddLine("From " .. (e.src or "the last scan") .. ".", 0.7, 0.7, 0.7, true)
     end
     GameTooltip:AddLine("Click: open it in Buy, where you buy it.  Shift-click: link in chat.", 0.7, 0.7, 0.7, true)
@@ -343,7 +419,7 @@ local function Changed() offset = 0; if Refresh then Refresh() end end
 local SECTION_HELP = {
     food = "Food you can eat at your level, by the health it restores.",
     drink = "Drinks you can use at your level, by the mana they restore.",
-    buff = "Food that makes you Well Fed (or does something else than restore), by the level it needs.",
+    buff = "Food that makes you Well Fed (or does something else than restore), by what its buff is worth to your spec - CheapUpgrades' stat weights (GearMatic's, with Master Options). Without CheapUpgrades: by the level it needs.",
     ammo = "The ammo your ranged weapon fires, by the damage per second it adds.",
     cook = "The Cooking recipes you know or can learn now: where to learn them, what the reagents cost against buying the food.",
 }
@@ -362,7 +438,7 @@ local function Controls(h)
         "The strongest first - the cheapest listing of each. Cooking: the strongest food first.")
     h.best:SetPoint("TOPLEFT", LEFT, -(TITLE_H + 32))
     h.value = S.AuctionButton(h, 96, "Best value", function() DB().mode = "value"; Changed() end,
-        "What you get per gold, among what's at least half as good as the best (buff food: the cheapest). Cooking: the most saved against buying.")
+        "What you get per gold, among what's at least half as good as the best (buff food: worth to your spec per gold). Cooking: the most saved against buying.")
     h.value:SetPoint("LEFT", h.best, "RIGHT", 2, 0)
     return h.value
 end
@@ -411,7 +487,13 @@ local function Fill(r, e, section)
         r.value:SetText(Money(e.price * 1000))
     elseif section == "buff" then
         r.stat:SetText(e.buff or "")
-        r.value:SetText((e.hp or 0) > 0 and (Short(e.hp) .. " health") or ((e.mp or 0) > 0 and (Short(e.mp) .. " mana") or ""))
+        local restores = (e.hp or 0) > 0 and (Short(e.hp) .. " health") or ((e.mp or 0) > 0 and (Short(e.mp) .. " mana") or "")
+        if e.score then -- (worth to your spec in the last column, what it restores beside the level it needs)
+            if restores ~= "" then r.sub:SetText(r.sub:GetText() .. "  -  restores " .. restores) end
+            r.value:SetText(e.score > 0 and ("%.1f"):format(e.score) or "|cff9d9d9dnothing|r")
+        else
+            r.value:SetText(restores)
+        end
     else
         r.stat:SetText(Short(e.stat) .. (section == "drink" and " mana" or " health"))
         r.value:SetText(Short(e.stat / math.max(1, e.price) * 10000))
@@ -424,6 +506,7 @@ Refresh = function()
     local why
     results, why = Shown()
     for key, text in pairs(HEADERS[section]) do host.headers[key]:SetText(text) end
+    if section == "buff" and lists and lists.weights then host.headers.value:SetText("Worth to your spec") end
     for s, b in pairs(host.sections) do S.AuctionLight(b, s == section) end
     S.AuctionLight(host.best, mode == "best")
     S.AuctionLight(host.value, mode == "value")
@@ -447,6 +530,7 @@ f:RegisterEvent("PLAYER_LEVEL_UP")
 f:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 pcall(f.RegisterEvent, f, "SKILL_LINES_CHANGED")
 pcall(f.RegisterEvent, f, "LEARNED_SPELL_IN_TAB") -- (a Cooking recipe learned: known now)
+pcall(f.RegisterEvent, f, "CHARACTER_POINTS_CHANGED") -- (talents: other stat weights for buff food)
 f:SetScript("OnEvent", function(_, event)
     if event == "AUCTION_HOUSE_SHOW" then
         Check("the Cheap Consumables tab", pcall(AddTab))

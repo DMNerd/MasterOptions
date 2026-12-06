@@ -8,7 +8,13 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased: nothing yet.
+Unreleased:
+
+- [ ] **Buff food for your spec**: on the rogue, Cheap Consumables > Buff food: the last column is "Worth to your
+      spec". Agility and attack power foods come first, Spirit-only food at the bottom ("nothing"). Hover one: its
+      worth and which weights it used.
+- [ ] **Pattern Market: Upgrades**: click Upgrades. Recipes whose item GearMatic marks as an upgrade come first, each
+      saying "upgrade +N%" in green (yellow for an alt's). The order matches CheapUpgrades' percents.
 
 Released, not confirmed yet:
 

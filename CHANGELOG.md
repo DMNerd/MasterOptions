@@ -7,6 +7,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Pattern Market: Upgrades.** A third order beside Best and Best value. Recipes whose item is an upgrade for you
+  come first, biggest first: GearMatic's verdict, and CheapUpgrades' percent, which follows GearMatic's weights.
+  Next come upgrades for one of your alts, then the rest as in Best. Each row says "upgrade +12%" or "upgrade for an
+  alt". An item that binds when made only counts for you if you're the one missing the recipe.
+
+### Changed
+
+- **Cheap Consumables rates buff food for your spec.** A buff's stats are scored at your spec's stat weights, the
+  ones CheapUpgrades rates gear with (GearMatic's). So 20 Agility beats 20 Spirit on a rogue. Stamina always counts
+  for a little. Best puts the most useful first, and Best value ranks by what it's worth per gold. Without
+  CheapUpgrades, buff food is ranked by the level it needs, as before.
+
 ## [2.29.0] - 2026-12-06
 
 ### Added

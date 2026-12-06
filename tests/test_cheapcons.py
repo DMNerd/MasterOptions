@@ -145,6 +145,27 @@ check("...a character without mana: no drinks", E('L("drink", "best")'), "")
 X('MANA = true; MasterOptions_CheapConsumables.Stale()')
 check("Buff food: Well Fed, and food that does something else than restore", E('L("buff", "best")'), "2201,2202")
 check("...the buff it gives", E('Find(MasterOptions_CheapConsumables.Lists("buff", "best"), 2201).buff'), "8 Stamina and Spirit")
+# buff food by what it's worth to your spec: CheapUpgrades' weights (a hunter: Agility 1, ranged AP 0.45, no Spirit)
+X('''
+  for id, lvl in pairs({ [2203] = 25, [2204] = 25, [2205] = 20, [2206] = 25 }) do ITEMS[id] = { 0, 5, lvl } end
+  FOOD[2203], FOOD[2204], FOOD[2205], FOOD[2206] = { 874, 0 }, { 874, 0 }, { 552, 0 }, { 874, 0 }
+  TIPS[2203] = { "Use: Restores 874 health over 27 sec. If you spend at least 10 seconds eating you will become well fed and gain 20 Agility and 20 Spirit for 30 min." }
+  TIPS[2204] = { "Use: Restores 874 health over 27 sec. If you spend at least 10 seconds eating you will become well fed. Well Fed: increases your attack power by 40 and your Spirit by 20 for 30 min." }
+  TIPS[2205] = { "Use: Restores 552 health over 27 sec. If you spend at least 10 seconds eating you will become well fed and gain 12 Spirit for 15 min." }
+  TIPS[2206] = { "Use: Restores 874 health over 27 sec. If you spend at least 10 seconds eating you will become well fed and gain 10 critical strike rating and 20 Spirit for 30 min." }
+  SCAN.items[2203], SCAN.items[2204], SCAN.items[2205], SCAN.items[2206] = { minUnit = 2000 }, { minUnit = 500 }, { minUnit = 100 }, { minUnit = 900 }
+  CheapUpgrades = { GetWeights = function() return { AGILITY = 1, RANGED_ATTACK_POWER = 0.45, CRIT = 9, SPIRIT = 0 }, 'your profile "GearMatic"' end }
+  MasterOptions_CheapConsumables.Stale()
+''')
+check("Buff food, Best: worth to your spec - 20 Agility, 40 attack power (ranged AP's weight), 1% crit, 8 Stamina (a little), Spirit nothing",
+      E('L("buff", "best")'), "2203,2204,2206,2201,2205,2202")
+check("...the scores: 20 Agility = 20, 40 AP at 0.45 = 18, 10 crit rating at 9 per 1% (14 rating) = 6.43, 8 Stamina at 0.1",
+      E('(function(l) local o = {} for _, id in ipairs({ 2203, 2204, 2206, 2201 }) do o[#o + 1] = ("%.2f"):format(Find(l, id).score) end return table.concat(o, " ") end)(MasterOptions_CheapConsumables.Lists("buff", "best"))'),
+      "20.00 18.00 6.43 0.80")
+check("Buff food, Best value: worth per gold, among what's at least half as good as the best", E('L("buff", "value")'), "2204,2203")
+X('CheapUpgrades = nil; MasterOptions_CheapConsumables.Stale()')
+check("...without CheapUpgrades: by the level it needs (the same level: the cheapest first), as before", E('L("buff", "best")'), "2204,2201,2202,2206,2203,2205")
+X('for _, id in ipairs({ 2203, 2204, 2205, 2206 }) do SCAN.items[id] = nil end; MasterOptions_CheapConsumables.Stale()')
 check("Ammo: only the kind your ranged weapon fires (a bow: arrows), the most damage first", E('L("ammo", "best")'), "3001,3003")
 check("...nothing that isn't food, drink or ammo", E('Find(MasterOptions_CheapConsumables.Lists("food", "best"), 9001)'), None)
 
@@ -185,6 +206,21 @@ check("Pattern Market, Best: yours to learn now first, then your alts'; one a ve
       E('Ids(MasterOptions_PatternMarket.List("best"))'), "5001,5002,5005")
 check("Pattern Market, Best value: the cheapest first (a vendor's cheaper one still last)", E('Ids(MasterOptions_PatternMarket.List("value"))'), "5002,5001,5005")
 check("...Alts too off: only yours", E('Ids(MasterOptions_PatternMarket.List("best", true))'), "5001")
+# Upgrades: GearMatic's verdict on what the recipe makes (Alt Robe 9001: an alt's upgrade; Vendor Gloves 9002: yours,
+# CheapUpgrades +12%)
+X('''
+  ITEMS[9002] = { 4, 2, 0 }; CraftersJournal.Data.Tailoring.recipes[202].out = { 9002, 1 }
+  VERDICT = { [9001] = { alt = true }, [9002] = { upgrade = true, skull = true } }
+  GearMatic = { BagOverlay = { MarkerVerdict = function(link) return VERDICT[tonumber(link:match("item:(%d+)"))] or { upgrade = false } end } }
+  CheapUpgrades = { ctx = {}, WatchedInfo = function(_, link) if link:find("item:9002") then return { { info = { state = "upgrade", pct = 12 } } } end return {} end }
+''')
+check("Pattern Market, Upgrades: an upgrade for you first (even one a vendor sells for less), then an alt's, then the rest",
+      E('Ids(MasterOptions_PatternMarket.List("upgrades"))'), "5005,5002,5001")
+check("...how big: CheapUpgrades' percent; GearMatic's best in slot",
+      E('(function(e) return e.upgrade .. " " .. e.pct .. " " .. tostring(e.bis) end)(Find(MasterOptions_PatternMarket.List("upgrades"), 5005))'), "you 12 true")
+X('CraftersJournal.Data.Tailoring.recipes[202].bop = true')
+check("...bound when made, and only an alt missing the recipe: not your upgrade", E('Ids(MasterOptions_PatternMarket.List("upgrades"))'), "5002,5001,5005")
+X('CraftersJournal.Data.Tailoring.recipes[202].bop = nil; CraftersJournal.Data.Tailoring.recipes[202].out = { 9001, 1 }; GearMatic, CheapUpgrades = nil, nil')
 X('P = MasterOptions_PatternMarket.List("best")')
 check("...yours: learnable now, where else it comes from",
       E("(function() local e = Find(P, 5001); return e.you and e.learnNow and #e.alts == 0 and e.where:find('Ally Vendor') ~= nil end)()"), True)

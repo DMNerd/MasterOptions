@@ -208,6 +208,16 @@ end
 -- CheapUpgrades' badge for an item ("+23%" in its colour, or "NEW" for an empty slot): the text, false when it
 -- isn't an upgrade for a spec you watch, nil while CheapUpgrades isn't ready (ask again later)
 function S.CheapUpgradesBadge(link)
+    local best = S.CheapUpgradesBest(link)
+    if not best then return best end
+    local textOk, text = pcall(_G.CheapUpgrades.Bags and _G.CheapUpgrades.Bags.BadgeText, best)
+    if not textOk or type(text) ~= "string" or text == "" then return false end
+    return text
+end
+
+-- CheapUpgrades' biggest upgrade for an item over the specs you watch: its info ({ pct = 0.23 } - pct nil for an
+-- empty slot), false: no upgrade, nil while CheapUpgrades isn't ready
+function S.CheapUpgradesBest(link)
     local cu = _G.CheapUpgrades
     if type(cu) ~= "table" or type(cu.WatchedInfo) ~= "function" then return false end
     if not cu.ctx then return nil end
@@ -218,10 +228,7 @@ function S.CheapUpgradesBadge(link)
     for _, e in ipairs(list) do
         if e.info and e.info.state == "upgrade" and Bigger(e.info, best) then best = e.info end
     end
-    if not best then return false end
-    local textOk, text = pcall(cu.Bags and cu.Bags.BadgeText, best)
-    if not textOk or type(text) ~= "string" or text == "" then return false end
-    return text
+    return best or false
 end
 
 ---------------------------------------------------------------------------
