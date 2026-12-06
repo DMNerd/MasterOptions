@@ -35,6 +35,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   is no upgrade for you or an alt, isn't best in slot, a recipe or a plan's material, and doesn't bind on pickup.
   Chat says what it rolled on.
 
+- **LFG Forever's groups say how many upgrades their dungeon drops** (module LFGForever_Upgrades). After each
+  group's dungeon in LFG Forever's list: "3 upgrades" (", best in slot" when one is), the upgrades for you in that
+  dungeon's loot, counted as on Dungeon Journal's dungeon cards. A group for several dungeons counts them together.
+  Raids aren't counted.
+- **Tell me when there's something to train** (Vendor and bank, on by default). When you level up, and at login once
+  per level: "3 spells to train (1g 20s), you have enough." (or how much you're missing), from What's Training. Its
+  [Take me to my trainer] link starts a ShortestPathForever journey to your nearest class trainer.
+
 ### Changed
 
 - **Cheap Consumables rates buff food for your spec.** A buff's stats are scored at your spec's stat weights, the

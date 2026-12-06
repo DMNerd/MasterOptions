@@ -242,6 +242,22 @@ end
 
 local function Locked(name) return type(FDJ.IsDungeonLocked) == "function" and FDJ.IsDungeonLocked(name) == true end
 
+-- for LFGForever_Upgrades: upgrades for you in some dungeons' loot (Dungeon Journal's names), counted as on its
+-- cards: count, any best in slot, any item not judged yet; nil when none of them has loot to count (or is locked)
+MasterOptions_DungeonJournalUpgrades = {
+    Count = function(names)
+        local bosses = {}
+        for _, name in ipairs(names or {}) do
+            local d = type(FDJ.DB) == "table" and FDJ.DB[name]
+            if type(d) == "table" and not d.previewOnly and not Locked(name) then
+                for _, b in ipairs(d.bosses or {}) do bosses[#bosses + 1] = b end
+            end
+        end
+        if #bosses == 0 then return nil end
+        return CountBosses(bosses)
+    end,
+}
+
 local function PaintCard(card)
     local name = card.dungeonName
     local d = type(FDJ.DB) == "table" and name and FDJ.DB[name]

@@ -112,6 +112,7 @@ purpose (no `.pkgmeta`).
 | CheapUpgrades / GearMatic | CheapUpgrades, GearMatic | CheapUpgrades values items with GearMatic's stat weights: a "GearMatic" weights profile per spec (ratings converted to CheapUpgrades' per-1% units), kept up to date and used unless you picked a profile of your own |
 | DungeonJournal / Upgrades | ForeverDungeonJournal | Dungeon Journal's loot marked: an upgrade arrow and its size (Pawn with Pawn Forever, else GearMatic + CheapUpgrades' size) GearMatic's best-in-slot skull, and a scroll on recipes you (or an alt) don't know yet (Crafter's Journal) |
 | GearMatic / Loot rolls | GearMatic | A line under each Need / Greed roll's item: upgrade +N% for you, for an alt, not an upgrade and its vendor price; opt-in Greed on gear none of your characters wants |
+| LFGForever / Upgrades | LFGForever, ForeverDungeonJournal | Each group in LFG Forever's list says how many upgrades for you its dungeon drops (Dungeon Journal's count) |
 | DialogKey / Pawn | DialogKey | Pre-selects the best quest reward (Pawn / GearMatic) |
 | DeleteCheapestItem / Protect | DeleteCheapestItem | Never offers upgrades, sets, tools or needed materials |
 | OpenMapMiniMap / Border | OpenMap_MiniMap | Square minimap framed with the action bar buttons' border (rounded corners), and a coordinates plate on its edge that moves clear of minimap buttons |
@@ -182,7 +183,9 @@ was found.
 | Details | [CurseForge](https://www.curseforge.com/wow/addons/details) · [GitHub](https://github.com/Tercioo/Details-Damage-Meter) | Chat-tab clash check with Chattynator |
 | Sparkles_Forever | [CurseForge](https://www.curseforge.com/wow/addons/sparkles) · — | Problems flags its corpse enemy plates clashing with BetterBlizzPlates' nameplate toggles |
 | STBU_OpenMapFlightmap ("OpenMap Flightmap \| Forever") | [CurseForge search](https://www.curseforge.com/wow/search?search=OpenMap%20Flightmap) · — | Works alongside: flight master window only, no overlap with OpenMap's or Questie's map icons |
-| WhatsTraining ("What's Training?") | [CurseForge](https://www.curseforge.com/wow/addons/whats-training) · [GitHub](https://github.com/fusionpit/WhatsTraining) | Module WhatsTraining_TotalCost: "Everything left" beside its Available total |
+| WhatsTraining ("What's Training?") | [CurseForge](https://www.curseforge.com/wow/addons/whats-training) · [GitHub](https://github.com/fusionpit/WhatsTraining) | Module WhatsTraining_TotalCost: "Everything left" beside its Available total, and a chat line when there's something to train |
+| LFG Forever (LFGForever, Artefius) | [CurseForge search](https://www.curseforge.com/wow/search?search=LFG%20Forever) · — | Module LFGForever_Upgrades: each group's dungeon says how many upgrades for you it drops |
+| ForeverLootRollMover | — · — | Works alongside: GearMatic_LootRolls' line sits on the game's roll frames wherever it moves them, clear of its vote counts |
 | ShortestPathForever | [CurseForge](https://www.curseforge.com/wow/addons/shortest-path-forever) · [GitHub](https://github.com/cjber/shortest-path-forever) | Draws on OpenMap's stitched map itself (OpenMapAPI); its minimap goal kept visible by a module. While TomTom isn't installed it answers TomTom calls, so waypoints from Questie and OpenMap's Ctrl-click start a journey (its own setting) |
 
 ## Client facts worth knowing

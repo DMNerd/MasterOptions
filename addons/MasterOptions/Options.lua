@@ -241,6 +241,14 @@ local OPTIONS = {
         end,
     },
     {
+        -- (MasterOptionsDB.trainReminder: false = off; Modules\Vendor\WhatsTraining_TotalCost.lua)
+        kind = "toggle", label = "Tell me when there's something to train", rec = true, since = 62,
+        needs = "MasterOptions_WhatsTraining_TotalCost",
+        tip = "A chat line when you level up (and at login, once per level) if What's Training has spells you can train now: how many, what they cost, and whether you have enough gold. With ShortestPathForever, its [Take me to my trainer] link starts a journey to your nearest class trainer (its Nearby services, /spfnear class).",
+        get = function() return not (MasterOptionsDB and MasterOptionsDB.trainReminder == false) end,
+        set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.trainReminder = v and true or false end,
+    },
+    {
         -- (MasterOptionsDB.keepRecipes: false = off; Modules\Vendor\KeepRecipes.lua)
         kind = "toggle", label = "Keep recipes your characters don't know", rec = true, since = 50,
         needs = "MasterOptions_KeepRecipes",
@@ -984,6 +992,8 @@ local MODULES = {
     { header = "Modules: gear (on / off after a reload)" },
     { "DungeonJournal_Upgrades", "Upgrade marks in Dungeon Journal's loot", { "ForeverDungeonJournal" }, since = 29,
       tip = "Dungeon Journal's loot marked: an upgrade arrow and how big (+23%) by whoever judges upgrades - Pawn with Pawn Forever, else GearMatic with CheapUpgrades' size - GearMatic's skull on what's best in slot for you, a cog on what your Crafter's Journal routes and shopping lists need, and a scroll on a recipe you don't know yet (greyed when only one of your other characters is missing it). Its dungeon cards and boss list show the arrow and how many upgrades for you their loot holds (with the skull when one is best in slot) - which runs and rolls are worth it. No more hovering every item." },
+    { "LFGForever_Upgrades", "LFG Forever's groups say how many upgrades their dungeon drops", { "LFGForever", "ForeverDungeonJournal" }, since = 62,
+      tip = "Each group in LFG Forever's list gets \"3 upgrades\" (\", best in slot\" when one is) after its dungeon: the upgrades for you in that dungeon's loot, counted as on Dungeon Journal's dungeon cards (with DungeonJournal_Upgrades on). A group for several dungeons counts them together. Raids aren't counted." },
     { "CheapUpgrades_GearMatic", "CheapUpgrades uses GearMatic's stat weights", { "CheapUpgrades", "GearMatic" }, since = 27,
       tip = "CheapUpgrades values items with GearMatic's stat weights: a \"GearMatic\" weights profile for every spec, kept up to date (level, talents) and used unless you picked a profile of your own in CheapUpgrades. Off: CheapUpgrades' own weights again." },
     { "GearMatic_SpecKeep", "Keep your best gear for every spec", { "GearMatic" }, since = 27,
@@ -1002,7 +1012,7 @@ local MODULES = {
     { "ExtendedVendor_AmmoRestock", "Your best ammo and class reagents on Extended Vendor's Restock list", { "ExtendedVendorForever" }, since = 58,
       tip = "Extended Vendor Forever's Restock list keeps an entry for your ammo (Vendor and bank > Restock your best ammo): the best ammo the vendor you're at sells for your ranged weapon and level, up to Keep your best ammo's number. And one for each reagent your spells use (Restock your class reagents): Flash Powder for Vanish, Blinding Powder for Blind, Arcane Powder, runes, candles, symbols, seeds, an Ankh. Its Restock button buys them; nothing is bought without that click." },
     { "WhatsTraining_TotalCost", "What's Training shows what everything left to train costs", { "WhatsTraining" }, since = 61,
-      tip = "Beside What's Training's \"Available total\" on its What can I train? page: \"Everything left: X\" - every spell still to learn, now and at the levels to come, at What's Training's prices with its reputation discount. Hover it: now, next level, later levels, and the ranks of talents you don't have (not counted). Ignored spells and weapon skills aren't counted." },
+      tip = "Beside What's Training's \"Available total\" on its What can I train? page: \"Everything left: X\" - every spell still to learn, now and at the levels to come, at What's Training's prices with its reputation discount. Hover it: now, next level, later levels, and the ranks of talents you don't have (not counted). Ignored spells and weapon skills aren't counted. And a chat line when there's something to train (Vendor and bank > Tell me when there's something to train)." },
     { "ExtendedVendor_SellGuard","Extended Vendor's selling keeps what's protected", { "ExtendedVendorForever" }, since = 52,
       tip = "Extended Vendor Forever's sell buttons (Sell Poor ... Epic+) and its auto-sell keep what Master Options protects, as GearMatic's selling does: the never-sell list, what your Crafter's Journal plans need, your best food and drink, a recipe one of your characters doesn't know, gear Pawn or GearMatic says to keep, GearMatic's set and loadout pieces. Its preview counts them as skipped (\"kept by Master Options\"). Its blacklist is one of the never-sell lists kept in sync." },
     { "KeepRecipes", "A recipe your characters don't know is kept", { "CraftersJournal" }, since = 50,

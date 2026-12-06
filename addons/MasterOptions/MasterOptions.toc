@@ -4,7 +4,7 @@
 ## Author: DMNerd
 ## Version: 2.29.0
 ## IconTexture: Interface\AddOns\MasterOptions\Icon
-## OptionalDeps: Questie, BetterBlizzPlates, BetterBlizzFrames, GearMatic, OpenMap, OpenMap_Tweaks, OpenMap_MiniMap, Pawn, Pawn_Forever, CheapUpgrades, Baganator, Chattynator, Details, DeleteCheapestItem, Auctionator, CraftersJournal, DialogKey_Numy, ForeverDungeonJournal, Sparkles_Forever, ShortestPathForever, Spoken_Bosses, ExtendedVendorForever, WhatsTraining
+## OptionalDeps: Questie, BetterBlizzPlates, BetterBlizzFrames, GearMatic, OpenMap, OpenMap_Tweaks, OpenMap_MiniMap, Pawn, Pawn_Forever, CheapUpgrades, Baganator, Chattynator, Details, DeleteCheapestItem, Auctionator, CraftersJournal, DialogKey_Numy, ForeverDungeonJournal, Sparkles_Forever, ShortestPathForever, Spoken_Bosses, ExtendedVendorForever, WhatsTraining, LFGForever
 ## SavedVariables: MasterOptionsDB, MasterOptions_DialogKeyPawnDB, MasterOptions_DJOpenMapDB, MasterOptions_GearMaticForeverDB, MasterOptions_MinimapBorderDB, MasterOptions_CheapDisenchantsDB
 
 ErrorLog.lua
@@ -60,5 +60,6 @@ Modules\Vendor\GearMatic_RepairGuard.lua
 Modules\DungeonJournal\DungeonJournal_OpenMap.lua
 Modules\DungeonJournal\DungeonJournal_ShowOnMap.lua
 Modules\DungeonJournal\DungeonJournal_Upgrades.lua
+Modules\DungeonJournal\LFGForever_Upgrades.lua
 Modules\DungeonJournal\DungeonJournal_SpokenBosses.lua
 Modules\Maps\ShortestPathForever_OpenMapPins.lua

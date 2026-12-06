@@ -40,6 +40,7 @@ $tests = @(
     @("DungeonJournal_ShowOnMap pins", "test_djpin.py",  @((F "MasterOptions_DungeonJournal_ShowOnMap"))),
     @("DungeonJournal_OpenMap map",  "test_dmap.py",   @((F "MasterOptions_DungeonJournal_OpenMap"))),
     @("DungeonJournal_Upgrades (loot marks)", "test_djupgrades.py", @((F "MasterOptions_DungeonJournal_Upgrades"))),
+    @("LFGForever_Upgrades (each group's dungeon: its upgrades)", "test_lfgupgrades.py", @((F "MasterOptions_LFGForever_Upgrades"))),
     @("DungeonJournal_SpokenBosses (stories)", "test_djspoken.py", @((F "MasterOptions_DungeonJournal_SpokenBosses"))),
     @("ExtendedVendor_AmmoRestock (best ammo on the Restock list)", "test_ammorestock.py", @((F "MasterOptions_ExtendedVendor_AmmoRestock"))),
     @("WhatsTraining_TotalCost (everything left to train)", "test_whatstraining.py", @((F "MasterOptions_WhatsTraining_TotalCost"))),

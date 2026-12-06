@@ -119,6 +119,10 @@ L("VERDICTS = 0; Count(Card('Mines'))")
 res["each item judged once (cached)"] = E("VERDICTS") == 0
 L("VERDICTS = 0; Fire('PLAYER_EQUIPMENT_CHANGED'); RunTimers()")
 res["your gear changing: judged again"] = E("VERDICTS") > 0 and E("ERRS") == 0
+# for LFG Forever's groups: dungeons counted together by name (each item once); locked or not out yet: nothing
+res["LFG Forever's count: two dungeons together, an item in both once, the skull"] = E(
+    "(function(n, s) return n .. tostring(s) end)(MasterOptions_DungeonJournalUpgrades.Count({ 'Mines', 'Keep' }))") == "3true"
+res["...a dungeon not out yet, or unknown: nil"] = E("MasterOptions_DungeonJournalUpgrades.Count({ 'Soon', 'Nowhere' })") is None
 for k, v in res.items():
     print(("ok   " if v else "FAIL ") + k)
 print("ERRORS:", sum(1 for v in res.values() if not v))

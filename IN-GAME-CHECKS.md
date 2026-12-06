@@ -33,6 +33,13 @@ Unreleased:
 - [ ] **Greed on gear none of your characters wants** (Upgrade markers, off by default): turn it on; a roll for
       gear nobody wants that doesn't bind on pickup is rolled Greed at once and chat says so. Upgrades still wait.
 
+- [ ] **LFG Forever: upgrades per group** (needs a game restart, a new file): /lfg, search dungeons. After a group's
+      dungeon (and its zone / playstyle), a small green "N upgrades" for dungeons with upgrades for you - the same
+      number as that dungeon's card in Dungeon Journal. It doesn't run into the row's buttons on the right.
+- [ ] **Tell me when there's something to train**: at login, a chat line "N spells to train (X), you have enough."
+      when What's Training has spells for you now; not again at the next login at the same level; again at a level
+      up. Click [Take me to my trainer]: ShortestPathForever starts a journey to your class trainer.
+
 Released, not confirmed yet:
 
 2.29.0:

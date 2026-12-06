@@ -11,6 +11,8 @@ MasterOptions_Module("WhatsTraining_TotalCost", { "WhatsTraining" }, function(AD
 -- Read through What's Training's public API (WT_API: GetSpells, Status, its callbacks); the label sits on its page,
 -- beside its total (WhatsTrainingFrame.total), shown and hidden with it, redrawn whenever What's Training redraws
 -- its total. Nothing of What's Training is changed.
+-- Also a chat line at a level up (and at login, once per level) when there's something to train now, with a link to
+-- your nearest class trainer (ShortestPathForever): below.
 
 local _, Check = MasterOptions_Shared.ErrorReporters(ADDON) -- (caught errors to /mo > Problems)
 
@@ -24,7 +26,7 @@ local function Sums()
     local api = API()
     if not api or (type(api.IsReady) == "function" and not api.IsReady()) then return nil end
     local st = api.Status
-    local out = { total = 0, now = 0, next = 0, later = 0, count = 0, talent = 0 }
+    local out = { total = 0, now = 0, next = 0, later = 0, count = 0, talent = 0, nowCount = 0 }
     for _, s in ipairs(api.GetSpells() or {}) do
         local cost = tonumber(s.cost) or 0
         local part = (s.status == st.AVAILABLE or s.status == st.MISSINGREQS) and "now" -- (missing reqs: an earlier rank first)
@@ -33,6 +35,7 @@ local function Sums()
             out[part] = out[part] + cost
             out.total = out.total + cost
             out.count = out.count + 1
+            if part == "now" then out.nowCount = out.nowCount + 1 end
         elseif s.status == st.MISSINGTALENT then
             out.talent = out.talent + cost
         end
@@ -99,21 +102,65 @@ local function AttachNow()
     Check("adding the total to What's Training", pcall(Attach))
 end
 
+--------------------------------------------------------------------------------
+-- A chat line when there's something new to train (Vendor and bank > Tell me when there's something to train):
+-- at a level up, and at login once per level - "3 spells to train (1g 20s), you have enough" - with a link that
+-- takes you to your nearest class trainer through ShortestPathForever's Nearby services (/spfnear class).
+--------------------------------------------------------------------------------
+local LINK = "addon:MasterOptions:trainer"
+local function ReminderOn() return not (MasterOptionsDB and MasterOptionsDB.trainReminder == false) end
+local function CanRoute() return type(SlashCmdList) == "table" and type(SlashCmdList.SPFNEAR) == "function" end
+
+local function ReminderText()
+    local s = Sums()
+    if not s or s.nowCount == 0 then return nil end
+    local money = (GetMoney and GetMoney()) or 0
+    local text = ("%d spell%s to train (%s)"):format(s.nowCount, s.nowCount == 1 and "" or "s", Coins(s.now))
+    text = text .. (money >= s.now and ", you have enough." or (", you need " .. Coins(s.now - money) .. " more."))
+    if CanRoute() then text = text .. " |cff71d5ff|H" .. LINK .. "|h[Take me to my trainer]|h|r" end
+    return text
+end
+
+local function Remind(atLogin)
+    if not ReminderOn() then return end
+    local text = ReminderText()
+    if not text then return end
+    MasterOptionsDB = MasterOptionsDB or {}
+    MasterOptionsDB.trainReminded = MasterOptionsDB.trainReminded or {}
+    local key, level = MasterOptions_Shared.CharacterKey(), UnitLevel("player")
+    if atLogin and MasterOptionsDB.trainReminded[key] == level then return end -- (said at this level already)
+    MasterOptionsDB.trainReminded[key] = level
+    print("|cff4da6ffMaster Options|r: " .. text)
+end
+local function RemindNow(atLogin) Check("saying what there is to train", pcall(Remind, atLogin)) end
+
+if type(SetItemRef) == "function" then
+    hooksecurefunc("SetItemRef", function(link)
+        if link == LINK and CanRoute() then pcall(SlashCmdList.SPFNEAR, "class") end
+    end)
+end
+
 -- What's Training's news (ready, spells or level changed, a spell ignored) - and its page, once there is one
 local api = API()
 if api and type(api.RegisterCallback) == "function" and type(api.Event) == "table" then
     for _, e in ipairs({ "READY", "SPELLS_CHANGED", "LEVEL_CHANGED", "IGNORED_CHANGED" }) do
-        if api.Event[e] then pcall(api.RegisterCallback, ADDON, api.Event[e], function() AttachNow(); UpdateNow() end) end
+        if api.Event[e] then
+            pcall(api.RegisterCallback, ADDON, api.Event[e], function()
+                AttachNow(); UpdateNow()
+                if e == "LEVEL_CHANGED" then RemindNow(false) elseif e == "READY" then RemindNow(true) end
+            end)
+        end
     end
 end
 local f = CreateFrame("Frame")
 f:RegisterEvent("PLAYER_ENTERING_WORLD")
 f:SetScript("OnEvent", AttachNow)
 AttachNow()
+if api and type(api.IsReady) == "function" and api.IsReady() then RemindNow(true) end -- (ready before we were)
 
 MasterOptions_WhatsTrainingTotal = { -- (for the tests)
     Sums = Sums, Label = function() return label and label:GetText() end, Tooltip = function() Tooltip(hover) end,
-    Count = function() return labels end,
+    Count = function() return labels end, ReminderText = ReminderText,
 }
 
 end)

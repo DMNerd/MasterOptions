@@ -25,7 +25,9 @@ X(r'''-- What's Training's page, its API and the game bits the module touches
   local plain = CreateFrame
   function CreateFrame(kind, name, parent) local f = plain(); local r = Region(); for k, v in pairs(r) do f[k] = f[k] or v end
     f.scripts, f.parent = {}, parent; return f end
-  function hooksecurefunc(t, k, fn) local o = t[k]; t[k] = function(...) local r = o(...); fn(...); return r end end
+  function hooksecurefunc(t, k, fn)
+    if type(t) == "string" then t, k, fn = _G, t, k end -- (a global function: hooksecurefunc("Name", fn))
+    local o = t[k]; t[k] = function(...) local r = o(...); fn(...); return r end end
   function C_CurrencyInfo_Coins(c) return c .. "c" end
   C_CurrencyInfo = { GetCoinTextureString = C_CurrencyInfo_Coins }
   GameTooltip = { lines = {} }
@@ -53,9 +55,28 @@ X(r'''-- What's Training's page, its API and the game bits the module touches
     RegisterCallback = function(owner, event, fn) CALLBACKS[event] = fn end,
   }
   WhatsTrainingFrame = CreateFrame("Frame", "WhatsTrainingFrame")
+  -- the character, gold, chat, ShortestPathForever's /spfnear
+  function UnitName() return "Ana", "Tester" end
+  function GetRealmName() return "" end
+  LEVEL, MONEY, SAID, ROUTED = 20, 1000, {}, {}
+  function UnitLevel() return LEVEL end
+  function GetMoney() return MONEY end
+  function print(s) SAID[#SAID + 1] = s end
+  SlashCmdList = { SPFNEAR = function(m) ROUTED[#ROUTED + 1] = m end }
+  function SetItemRef() end
 ''')
 lua.eval("function(s) return load(s, '=wt') end")(shared_lua.module_source(sys.argv[1]))("MasterOptions_WhatsTraining_TotalCost")
 
+check("at login, What's Training ready: one chat line - how many now, their cost, enough gold, the trainer link",
+      E("SAID[1]"), "|cff4da6ffMaster Options|r: 2 spells to train (150c), you have enough. |cff71d5ff|Haddon:MasterOptions:trainer|h[Take me to my trainer]|h|r")
+X('SetItemRef("addon:MasterOptions:trainer", "x", "LeftButton")')
+check("...its link: a journey to the nearest class trainer (/spfnear class)", E("ROUTED[1]"), "class")
+X('CALLBACKS.Ready()')
+check("...said once per level at login", E("#SAID"), 1)
+X('LEVEL = 21; MONEY = 100; CALLBACKS.LevelChanged(21)')
+check("a level up: said again, with what's missing", E("SAID[2]").split(", ")[1], "you need 50c more. |cff71d5ff|Haddon:MasterOptions:trainer|h[Take me to my trainer]|h|r")
+X('MasterOptionsDB.trainReminder = false; LEVEL = 22; CALLBACKS.LevelChanged(22)')
+check("turned off: nothing said", E("#SAID"), 2)
 check("the sums: now (with a spell after an earlier rank), next level, later; talent ranks apart; ignored, known, weapons not",
       E("(function(s) return s.total .. ' ' .. s.now .. ' ' .. s.next .. ' ' .. s.later .. ' ' .. s.count .. ' ' .. s.talent end)(MasterOptions_WhatsTrainingTotal.Sums())"),
       "3450 150 300 3000 5 700")
