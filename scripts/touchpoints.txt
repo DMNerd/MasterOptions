@@ -14,7 +14,8 @@
 # OpenMap 0.8.16, Questie 12.18.0, QuestieDB 1.1.10, BetterBlizzFrames 2.2.4d, BetterBlizzPlates 2.2.6e; later that day:
 # GearMatic 6.15.4, CheapUpgrades 0.18.19; 2026-12-04: ShortestPathForever 1.52.0, Chattynator 245; 2026-12-05:
 # ForeverDungeonJournal 3.0.2, GearMatic 6.15.6, Chattynator 246, CheapUpgrades 0.18.20, OpenMap 0.8.17,
-# ShortestPathForever 1.52.3, Sparkles 0.6.2-beta.
+# ShortestPathForever 1.52.3, Sparkles 0.6.2-beta; 2026-12-06: GearMatic 6.15.7, ShortestPathForever 1.54.0,
+# CraftersJournal 0.76.0, BetterBlizzFrames 2.2.5, BetterBlizzPlates 2.2.7.
 
 
 # --- ForeverFishing (0.9.300)

@@ -3,6 +3,49 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-12-06 - Master Options 2.28.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 358 | same | ok |
+| Baganator | 871 | same | ok |
+| BetterBlizzFrames | v2.2.5 | **updated** (was v2.2.4d) | ok |
+| BetterBlizzPlates | v2.2.7 | **updated** (was v2.2.6e) | ok |
+| CraftersJournal | 0.76.0 | **updated** (was 0.75.1) | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261124.15450.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| ForeverDungeonJournal | 3.0.2 | same | ok |
+| ForeverFishing | 0.9.300 | - | ok |
+| GearMatic | 6.15.7 | **updated** (was 6.15.6) | ok |
+| Chattynator | 246 | same | ok |
+| CheapUpgrades | 0.18.20 | same | ok |
+| OpenMap | v0.8.17 | same | ok |
+| OpenMap_MiniMap | 1.4.1 | same | ok |
+| OpenMap_Tweaks | 1.5.5 | same | ok |
+| Questie | 12.18.0 | same | ok |
+| QuestieDB | 1.1.10 | same | ok |
+| ShortestPathForever | 1.54.0 | **updated** (was 1.52.3) | ok |
+| Sparkles_Forever | 0.6.2-beta | same | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 294 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, Pawn, Pawn_Forever.
+
+**Notes:** Nothing to change. GearMatic 6.15.7 re-simmed Hunter and Rogue weights for the December 4 class tuning -
+CheapUpgrades / GearMatic carries them into CheapUpgrades' "GearMatic" profiles at the next login (it rewrites a
+profile whose weights changed); its off-hand-under-a-two-hander verdict fix needs nothing from us. ShortestPathForever
+1.53.0-1.54.0: `/path clear`, faster Follow-roads planning, the journey key's right-click on map pins for road marks
+(a right-click: OpenMap's flight master Shift-click wrapper takes left clicks only), a display-bar launcher.
+Crafter's Journal 0.76.0 (CurseForge notes; nothing in WhatsNew.lua): route assistant, shopping-by-trip, Make money
+batch profit and % minimum, equipped bags no longer counted as items you have, class-only recipes - its Inventory
+verdicts, keep and functions Master Options reads are unchanged. BetterBlizzFrames 2.2.5: a new Forever "Extra Bronze
+Tints: Player Buffs" (classicFramesBronzeTintBuffs, off by default, under the opt-in extra tints - the bronze-off row
+needs nothing new). BetterBlizzPlates 2.2.7: faction/quest indicator options, Forever fixes.
+
 ## 2026-12-05 - Master Options 2.27.0
 
 | Addon | Version | Since the last check | Names |
