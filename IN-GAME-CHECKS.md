@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased:
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.29.0:
 
 - [ ] **Shift-click on a flight master**: on the world map, Shift-click a flight master icon: Shortest Path starts a
       journey there (its pin is named after the flight master), no gold ring left on it. Its tooltip has a
@@ -37,8 +41,6 @@ Unreleased:
       scan updates both this tab and Cheap Consumables.
 - [ ] **Cheap Disenchants still reads the scans**: after Auctionator's quick scan (or Crafter's Journal's Scan), the
       Cheap Disenchants tab lists what it found, as before.
-
-Released, not confirmed yet:
 
 2.28.0:
 
