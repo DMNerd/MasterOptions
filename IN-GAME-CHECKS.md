@@ -39,6 +39,10 @@ Unreleased:
 - [ ] **Tell me when there's something to train**: at login, a chat line "N spells to train (X), you have enough."
       when What's Training has spells for you now; not again at the next login at the same level; again at a level
       up. Click [Take me to my trainer]: ShortestPathForever starts a journey to your class trainer.
+- [ ] **An ignore list per spec** (needs a game restart, a new file): in What's Training, ignore a spell or two.
+      Respec (or put points into another tree until GearMatic's spec changes): chat says "What's Training now
+      ignores your X spells (N)" the second time you enter a spec, and the lists differ per spec. Ignored recipes
+      stay ignored whatever the spec.
 
 Released, not confirmed yet:
 

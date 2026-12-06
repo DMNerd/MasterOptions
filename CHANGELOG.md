@@ -42,6 +42,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Tell me when there's something to train** (Vendor and bank, on by default). When you level up, and at login once
   per level: "3 spells to train (1g 20s), you have enough." (or how much you're missing), from What's Training. Its
   [Take me to my trainer] link starts a ShortestPathForever journey to your nearest class trainer.
+- **What's Training keeps an ignore list for each spec** (module WhatsTraining_SpecIgnore). Ignore the spells your
+  spec doesn't need in What's Training (right-click: Ignore), once per spec. When your spec changes (GearMatic's,
+  from your talents), the spec you leave keeps its list and the new spec's comes back, so What's Training's lists,
+  its Available total, Everything left and the chat line follow your spec. The first time in a spec it starts from
+  what you have. Ignored recipes aren't switched.
 
 ### Changed
 

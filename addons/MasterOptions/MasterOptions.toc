@@ -53,6 +53,7 @@ Modules\Vendor\KeepRecipes.lua
 Modules\Vendor\ExtendedVendor_SellGuard.lua
 Modules\Vendor\ExtendedVendor_AmmoRestock.lua
 Modules\Vendor\WhatsTraining_TotalCost.lua
+Modules\Vendor\WhatsTraining_SpecIgnore.lua
 Modules\Gear\GearMatic_SpecKeep.lua
 Modules\Gear\GearMatic_LootRolls.lua
 Modules\Vendor\GearMatic_SellGuard.lua

@@ -509,3 +509,6 @@ ForeverDungeonJournal|function|FDJ.DB = {|LFGForever_Upgrades.lua (dungeons by n
 ShortestPathForever|function|SlashCmdList.SPFNEAR = function(message)|WhatsTraining_TotalCost.lua (the reminder's trainer link: /spfnear class)
 ShortestPathForever|text|key = "class",|WhatsTraining_TotalCost.lua (Nearby services' class trainer group)
 WhatsTraining|text|LEVEL_CHANGED|WhatsTraining_TotalCost.lua (the reminder at a level up)
+WhatsTraining|function|function lib:UpdateMany(ids, ignored)|WhatsTraining_SpecIgnore.lua (its ignore store, FusionIgnoreStore-1.0: the spec's list switched in)
+WhatsTraining|text|self.ignored = addonTable|WhatsTraining_SpecIgnore.lua (lib.ignored: what's ignored now)
+WhatsTraining|function|GetCatalog = function(classToken, filter)|WhatsTraining_SpecIgnore.lua (this class's spells: only those switched)
