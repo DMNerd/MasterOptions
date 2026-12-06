@@ -229,6 +229,18 @@ local OPTIONS = {
         end,
     },
     {
+        -- (MasterOptionsDB.reagentRestock: false = off; Modules\Vendor\ExtendedVendor_AmmoRestock.lua)
+        kind = "toggle", label = "Restock your class reagents (Extended Vendor)", rec = true, since = 60,
+        needs = { "MasterOptions_ExtendedVendor_AmmoRestock" },
+        tip = "Puts the reagents your spells use on Extended Vendor's Restock list, so its Restock button at a vendor that sells them tops you up: Flash Powder for Vanish and Blinding Powder for Blind, Arcane Powder and runes, candles, symbols, Gift of the Wild's and Rebirth's reagent for the highest rank you know, an Ankh, Infernal Stones... (20 Flash Powder, 10 Blinding Powder, 40 Arcane Powder; 5 of the rarely used ones). Nothing is bought until you click Restock. Change an entry's number in Extended Vendor and it's yours; take one off the list and it stays off; an entry of your own stays yours.",
+        get = function() return not (MasterOptionsDB and MasterOptionsDB.reagentRestock == false) end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB.reagentRestock = v and true or false
+            if _G.MasterOptions_AmmoRestock then pcall(MasterOptions_AmmoRestock.Changed) end
+        end,
+    },
+    {
         -- (MasterOptionsDB.keepRecipes: false = off; Modules\Vendor\KeepRecipes.lua)
         kind = "toggle", label = "Keep recipes your characters don't know", rec = true, since = 50,
         needs = "MasterOptions_KeepRecipes",
@@ -977,8 +989,8 @@ local MODULES = {
       tip = "One never-sell list, kept the same in GearMatic (never auto-sold), Crafter's Journal (never offered for selling) and DeleteCheapestItem (never offered for deletion): add or remove an item in any of them, or with /mo never <item>, and it changes in all. /mo never lists it." },
     { "KeepFood", "Your best food (and drink, if you use mana) is kept from selling and deleting", {}, since = 48,
       tip = "Your best food (how much: Vendor and bank > Keep your best food) isn't sold by GearMatic (with GearMatic_SellGuard) or by Crafter's Journal's vendor selling, isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and shows as kept in Crafter's Journal's bag icons and tooltips. A worse food you carry more of than of every better one is kept too." },
-    { "ExtendedVendor_AmmoRestock", "Your best ammo on Extended Vendor's Restock list", { "ExtendedVendorForever" }, since = 58,
-      tip = "Extended Vendor Forever's Restock list keeps an entry for your ammo (Vendor and bank > Restock your best ammo): the best ammo the vendor you're at sells for your ranged weapon and level, up to Keep your best ammo's number. Its Restock button buys it; nothing is bought without that click." },
+    { "ExtendedVendor_AmmoRestock", "Your best ammo and class reagents on Extended Vendor's Restock list", { "ExtendedVendorForever" }, since = 58,
+      tip = "Extended Vendor Forever's Restock list keeps an entry for your ammo (Vendor and bank > Restock your best ammo): the best ammo the vendor you're at sells for your ranged weapon and level, up to Keep your best ammo's number. And one for each reagent your spells use (Restock your class reagents): Flash Powder for Vanish, Blinding Powder for Blind, Arcane Powder, runes, candles, symbols, seeds, an Ankh. Its Restock button buys them; nothing is bought without that click." },
     { "ExtendedVendor_SellGuard", "Extended Vendor's selling keeps what's protected", { "ExtendedVendorForever" }, since = 52,
       tip = "Extended Vendor Forever's sell buttons (Sell Poor ... Epic+) and its auto-sell keep what Master Options protects, as GearMatic's selling does: the never-sell list, what your Crafter's Journal plans need, your best food and drink, a recipe one of your characters doesn't know, gear Pawn or GearMatic says to keep, GearMatic's set and loadout pieces. Its preview counts them as skipped (\"kept by Master Options\"). Its blacklist is one of the never-sell lists kept in sync." },
     { "KeepRecipes", "A recipe your characters don't know is kept", { "CraftersJournal" }, since = 50,

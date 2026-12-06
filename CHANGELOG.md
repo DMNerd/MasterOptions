@@ -32,6 +32,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   Extended Vendor's Restock list keeps an entry for your ammo: as a vendor opens, the best ammo it sells for your
   ranged weapon and level, up to Keep your best ammo's number (better ammo you carry counts toward it). Its Restock
   button buys it - nothing is bought without that click. An entry of your own stays yours.
+- **Restock your class reagents** (Vendor and bank, with Extended Vendor Forever). The Restock list also keeps an
+  entry for each reagent your spells use: Flash Powder for Vanish (20), Blinding Powder for Blind (10), Arcane Powder
+  and runes, candles, symbols, an Ankh, Infernal Stones. Gift of the Wild and Rebirth get the reagent for the highest
+  rank you know. Change an entry's number in Extended Vendor and it's yours. Take one off the list and it stays off.
+  A spell you no longer know, or the row turned off, takes its entry away.
 - **Deleting a journey's pin in OpenMap ends the journey.** Alt-click it, or delete it in the pin list: Shortest
   Path's journey stops with it, instead of going on with its own goal marker back in the pin's place.
 - **Shortest Path's journey key** (Shift or Alt, in its Guidance settings) is the one that journeys from OpenMap's

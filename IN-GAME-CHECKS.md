@@ -20,6 +20,9 @@ Unreleased:
 - [ ] **Ammo on the Restock list**: on a character with a bow or gun, open a vendor that sells ammo, then Extended
       Vendor's Restock: an entry for the best ammo it sells for you, quantity 1000 (less better ammo you carry). Click
       Restock: it buys up to that. At a vendor with no ammo the entry stays; Restock your best ammo off: it goes.
+- [ ] **Class reagents on the Restock list**: on a rogue with Vanish (and Blind), open any vendor, then Extended
+      Vendor's Restock: Flash Powder x20 (Blinding Powder x10). At a vendor that sells it (a poison or reagent vendor),
+      click Restock: it buys up to that. Change a number there: it's kept. Restock your class reagents off: they go.
 - [ ] **Deleting a journey's pin ends the journey**: Shift-click somewhere on the map (a journey and its gold pin),
       then Alt-click the pin: the journey ends (Shortest Path's arrow gone), and no pin comes back.
 - [ ] **Cheap Consumables** (needs a game restart, a new file): at the auction house, a Cheap Consumables tab. Food

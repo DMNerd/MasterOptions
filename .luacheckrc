@@ -18,7 +18,7 @@ globals = {
     "MasterOptions_CraftersJournalKeep", "MasterOptions_CheapDisenchantsDB", "MasterOptions_CheapDisenchants", "MasterOptions_CheapConsumables", "MasterOptions_PatternMarket", "MasterOptions_AuctionHouseTabOverflow",
     "MasterOptions_CraftersJournalBank", "MasterOptions_CraftersJournalBaganator", "MasterOptions_CraftersJournalTooltip", "MasterOptions_CraftersJournalAuctionator", "MasterOptions_CraftersJournalVendorSell", "MasterOptions_RepairGuard",
     "MasterOptions_MinimapBorderDB",
-    "MasterOptions_Module", "MasterOptions_Modules", "MasterOptions_KeepFood", "MasterOptions_AmmoRestock", "GetMerchantNumItems", "GetMerchantItemLink", "GetMerchantItemID","MasterOptions_KeepRecipes", "MasterOptions_ExtendedVendorSellGuard", "MasterOptions_CheapUpgradesGearMatic","MasterOptions_ErrorLog", "MasterOptions_ReportError",
+    "MasterOptions_Module", "MasterOptions_Modules", "MasterOptions_KeepFood", "MasterOptions_AmmoRestock", "IsPlayerSpell", "IsSpellKnown","GetMerchantNumItems", "GetMerchantItemLink", "GetMerchantItemID","MasterOptions_KeepRecipes", "MasterOptions_ExtendedVendorSellGuard", "MasterOptions_CheapUpgradesGearMatic","MasterOptions_ErrorLog", "MasterOptions_ReportError",
     "MasterOptions_MinimapBorder",
     "MasterOptions_NeverSell", "MasterOptions_AddonWhispers", "MasterOptions_GMRefreshBagIcons",
     "MasterOptions_Pawn", "MasterOptions_QuestieChattynator", "MasterOptions_OpenMapTownsfolk", "MasterOptions_PawnKeeps", "MasterOptions_PawnKeepsMany",

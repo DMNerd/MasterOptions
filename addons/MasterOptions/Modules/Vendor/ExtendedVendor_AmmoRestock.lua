@@ -15,6 +15,16 @@ MasterOptions_Module("ExtendedVendor_AmmoRestock", { "ExtendedVendorForever" }, 
 --     this row off: the entry goes
 -- Only the entry Master Options made is touched (MasterOptionsDB.ammoRestockItem[character] = its item): an entry
 -- of your own on the list, for any ammo, stays yours.
+--
+-- Your class reagents too (Vendor and bank > Restock your class reagents: MasterOptionsDB.reagentRestock ~= false):
+-- an entry for each reagent a spell you know uses - Flash Powder for Vanish, Blinding Powder for Blind, Arcane Powder,
+-- runes, candles, symbols, seeds, an Ankh... (REAGENTS below; of a spell's ranks, the reagent of the highest you know:
+-- Ironwood Seed, not the Maple Seed of Rebirth's first rank). How many: REAGENTS' number, the total to carry (Extended
+-- Vendor counts what you have). Extended Vendor buys it where a vendor sells it, at its Restock button.
+--   * MasterOptionsDB.reagentRestockItems[character][item] = the number Master Options set; false = you took the entry
+--     off the list (not put back, until this row is turned off and on)
+--   * change an entry's number in Extended Vendor and it's yours; an entry of your own stays yours
+--   * a spell no longer known, or this row off: its entry goes
 
 local S = MasterOptions_Shared
 local _, Check = S.ErrorReporters(ADDON) -- (caught errors to /mo > Problems)
@@ -101,11 +111,8 @@ local function DropMine(entries)
     return i ~= nil
 end
 
--- Brings the entry up to date at an open vendor (or takes it away). True when the list changed.
-local function Update()
-    local e = EVF()
-    if not e or e.restockRun then return false end -- (never while Extended Vendor is buying)
-    local entries = e:GetRestockEntries()
+-- The ammo entry, at an open vendor (or taken away). True when the list changed.
+local function UpdateAmmo(entries)
     local kf = _G.MasterOptions_KeepFood
     local keep = kf and type(kf.Amount) == "function" and kf.Amount("keepAmmo") or 0
     if not On() or keep <= 0 or not (kf and type(kf.AmmoKinds) == "function" and type(kf.AmmoDps) == "function") then
@@ -131,12 +138,119 @@ local function Update()
     return true
 end
 
-local UpdateSoon = S.Debounce(function()
+-- [class] = { { how many to carry, { { spell IDs (its ranks) }, reagent }, { { a higher spell's IDs }, its reagent } } }
+local REAGENTS = {
+    ROGUE = {
+        { 20, { { 1856, 1857, 26889 }, 5140 } },                                   -- Vanish: Flash Powder
+        { 10, { { 2094 }, 5530 } },                                                -- Blind: Blinding Powder
+    },
+    MAGE = {
+        { 40, { { 23028, 27127 }, 17020 } },                                       -- Arcane Brilliance: Arcane Powder
+        { 10, { { 3561, 3562, 3563, 3565, 3566, 3567, 32271, 32272, 33690, 35715 }, 17031 } }, -- Teleport: Rune of Teleportation
+        { 10, { { 10059, 11416, 11417, 11418, 11419, 11420, 32266, 32267, 33691, 35717 }, 17032 } }, -- Portal: Rune of Portals
+        { 20, { { 130 }, 17056 } },                                                -- Slow Fall: Light Feather
+    },
+    PRIEST = {
+        { 20, { { 1706 }, 17056 } },                                               -- Levitate: Light Feather
+        { 40, { { 21562 }, 17028 }, { { 21564, 25392, 27681, 32999, 27683, 39374 }, 17029 } }, -- Prayer of ...: Holy, Sacred Candle
+    },
+    PALADIN = {
+        { 5, { { 19752 }, 17033 } },                                               -- Divine Intervention: Symbol of Divinity
+        { 40, { { 25782, 25916, 27141, 25894, 25918, 27143, 25898, 25895, 25890, 27145, 25899, 27169 }, 21177 } }, -- Greater Blessings: Symbol of Kings
+    },
+    DRUID = {
+        { 20, { { 21849 }, 17021 }, { { 21850 }, 17026 }, { { 26991 }, 22148 } }, -- Gift of the Wild: Wild Berries, Thornroot, Quillvine
+        { 5, { { 20484 }, 17034 }, { { 20739 }, 17035 }, { { 20742 }, 17036 }, { { 20747 }, 17037 }, { { 20748 }, 17038 },
+            { { 26994 }, 22147 } },                                                -- Rebirth: Maple ... Ironwood, Flintweed Seed
+    },
+    SHAMAN = {
+        { 5, { { 20608 }, 17030 } },                                               -- Reincarnation: Ankh
+        { 10, { { 131 }, 17057 } },                                                -- Water Breathing: Shiny Fish Scales
+        { 10, { { 546 }, 17058 } },                                                -- Water Walking: Fish Oil
+    },
+    WARLOCK = {
+        { 5, { { 1122 }, 5565 } },                                                 -- Inferno: Infernal Stone
+        { 3, { { 18540 }, 16583 } },                                               -- Ritual of Doom: Demonic Figurine
+    },
+}
+
+local function ReagentsOn() return not (MasterOptionsDB and MasterOptionsDB.reagentRestock == false) end
+
+local function Known(spells)
+    local f = IsPlayerSpell or IsSpellKnown
+    if not f then return false end
+    for _, id in ipairs(spells) do if f(id) then return true end end
+    return false
+end
+
+-- the reagents you want to carry: { [item] = how many }
+local function ReagentsWanted()
+    local want = {}
+    if not ReagentsOn() then return want end
+    local class = UnitClass and select(2, UnitClass("player"))
+    for _, group in ipairs(REAGENTS[class] or {}) do
+        local item
+        for i = 2, #group do if Known(group[i][1]) then item = group[i][2] end end -- (the highest rank you know)
+        if item then want[item] = math.max(want[item] or 0, group[1]) end
+    end
+    return want
+end
+
+local function MyReagents()
+    MasterOptionsDB = MasterOptionsDB or {}
+    local all = type(MasterOptionsDB.reagentRestockItems) == "table" and MasterOptionsDB.reagentRestockItems or {}
+    MasterOptionsDB.reagentRestockItems = all
+    local key = S.CharacterKey()
+    all[key] = type(all[key]) == "table" and all[key] or {}
+    return all[key]
+end
+
+-- The reagent entries. True when the list changed.
+local function UpdateReagents(entries)
+    local mine, want, changed = MyReagents(), ReagentsWanted(), false
+    for item, set in pairs(mine) do
+        local entry, i = Find(entries, item)
+        if set and entry and entry.quantity ~= set then
+            mine[item] = nil                                 -- (its number changed in Extended Vendor: yours now)
+        elseif not want[item] then
+            if set and i then table.remove(entries, i); changed = true end
+            mine[item] = nil
+        elseif set and not entry then
+            mine[item] = false                               -- (you took it off the list: not put back)
+        end
+    end
+    for item, n in pairs(want) do
+        local entry = Find(entries, item)
+        if mine[item] == nil and not entry then
+            entries[#entries + 1] = { itemID = item, quantity = n }
+            mine[item] = n
+            changed = true
+        elseif mine[item] and entry and entry.quantity ~= n then -- (ours, a new number)
+            entry.quantity, mine[item] = n, n
+            changed = true
+        end
+    end
+    if not ReagentsOn() then MasterOptionsDB.reagentRestockItems[S.CharacterKey()] = nil end -- (off: forget what you took off)
+    return changed
+end
+
+-- Brings Master Options' entries up to date (ammo: at an open vendor). True when the list changed.
+local function Update()
+    local e = EVF()
+    if not e or e.restockRun then return false end -- (never while Extended Vendor is buying)
+    local entries = e:GetRestockEntries()
+    local ammo = UpdateAmmo(entries)
+    local reagents = UpdateReagents(entries)
+    return ammo or reagents
+end
+
+local function UpdateNow()
     local ok, changed = pcall(Update)
-    Check("keeping your ammo on Extended Vendor's Restock list", ok, changed)
+    Check("keeping your ammo and reagents on Extended Vendor's Restock list", ok, changed)
     local e = EVF()
     if ok and changed and e and type(e.QueueRestockRefresh) == "function" then pcall(e.QueueRestockRefresh, e) end
-end, 0.3)
+end
+local UpdateSoon = S.Debounce(UpdateNow, 0.3)
 
 local f = CreateFrame("Frame")
 f:RegisterEvent("MERCHANT_SHOW")
@@ -152,7 +266,7 @@ end)
 f:RegisterEvent("MERCHANT_CLOSED")
 
 MasterOptions_AmmoRestock = {
-    Update = function() return Update() end, -- (for the tests, and the row: Off takes the entry away)
-    Changed = function() local e = EVF(); if e then pcall(DropMine, e:GetRestockEntries()) end end,
+    Update = function() return Update() end, -- (for the tests)
+    Changed = UpdateNow, -- (the rows: Off takes the entries away, On puts the reagents in)
 }
 end)
