@@ -568,12 +568,13 @@ do
     S.AuctionNow = Now
 end
 
--- an item's name, link, quality, required level, icon (nil: the client hasn't its data yet - S.LoadItem)
+-- an item's name, link, quality, required level, icon, how many make a stack (nil: the client hasn't its data yet -
+-- S.LoadItem)
 function S.ItemInfo(id)
     local f = (C_Item and C_Item.GetItemInfo) or _G.GetItemInfo
     if not f then return nil end
-    local name, link, quality, _, minLevel, _, _, _, _, texture = f(id)
-    return name, link, quality, tonumber(minLevel) or 0, texture
+    local name, link, quality, _, minLevel, _, _, stack, _, texture = f(id)
+    return name, link, quality, tonumber(minLevel) or 0, texture, math.max(1, tonumber(stack) or 1)
 end
 -- an item's data asked for (once per item), then(): when it's in
 local loadAsked = {}
@@ -685,8 +686,9 @@ end
 -- A list tab's whole window (Cheap Consumables, Pattern Market): S.AuctionTabFrame; the tab's own buttons (o.controls(h)
 -- makes them, returns the last one of the top row), Auctionator's Quick scan after them and where the prices are from
 -- (h.quick, h.status); the list in an inset under o.topH (h.inset, h.empty, h.headers from o.cols, h.rows with
--- o.tooltip, a click opening the item in Buy, Shift-click linking it); the mouse wheel scrolls (o.scroll(delta)); shown:
--- the auction house titled o.title, o.show(). S.AuctionListShow fills it.
+-- o.tooltip, a click opening the item in Buy, Shift-click linking it); a search box in the footer (h.search; typing:
+-- o.changed(), what a row matches beside its name: o.searchText(entry)); the mouse wheel scrolls (o.scroll(delta));
+-- shown: the auction house titled o.title, o.show(). S.AuctionListShow fills it.
 function S.AuctionListWindow(o)
     local titleH, rowH = o.titleH or 22, o.rowH or 30
     local h = S.AuctionTabFrame(o.name, titleH)
@@ -715,6 +717,25 @@ function S.AuctionListWindow(o)
         local e = self.entry
         if e and not S.AuctionRowLink(e.link) then S.AuctionSearch(e.name) end
     end)
+    -- the search box, in the footer (the hint after it): the list shown again (o.changed) as you type; what a row
+    -- matches: its name, and o.searchText(entry) (who's missing it, its buff ...)
+    local ok, box = pcall(CreateFrame, "EditBox", o.name and (o.name .. "Search") or nil, h, "SearchBoxTemplate")
+    if not ok or not box then box = CreateFrame("EditBox", nil, h, "InputBoxTemplate") end
+    box:SetSize(180, 20)
+    box:SetAutoFocus(false)
+    box:SetPoint("BOTTOMLEFT", 14, 1)
+    box:HookScript("OnTextChanged", function(self)
+        local t = ((self:GetText() or ""):lower():gsub("^%s+", ""):gsub("%s+$", ""))
+        if t ~= (h.filter or "") then
+            h.filter = t ~= "" and t or nil
+            o.changed()
+        end
+    end)
+    box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    h.search, h.searchText = box, o.searchText
+    h.hint:ClearAllPoints()
+    h.hint:SetPoint("LEFT", box, "RIGHT", 12, 0)
     h:EnableMouseWheel(true)
     h:SetScript("OnMouseWheel", function(_, delta) o.scroll(delta) end)
     h:SetScript("OnShow", function()
@@ -727,11 +748,21 @@ function S.AuctionListWindow(o)
 end
 -- the list shown from offset on (fill(row, entry) the module's cells), the empty list's text (empty: when the list is
 -- empty and there are prices - with none, what to scan with, unless keep), Quick scan when Auctionator has it, where
--- the prices are from, "1-24 of 80". Returns the offset kept inside the list
+-- the prices are from, "1-24 of 80". Only what the search box's text is in (plain text, any case). Returns the offset
+-- kept inside the list, and the list shown
 function S.AuctionListShow(h, results, offset, fill, empty, keep)
     if S.AuctionatorQuick() then h.quick:Show() else h.quick:Hide() end
+    local filter, all = h.filter, results
+    if filter then
+        results = {}
+        for _, e in ipairs(all) do
+            local extra = h.searchText and h.searchText(e) or ""
+            if ((e.name or "") .. "\n" .. extra):lower():find(filter, 1, true) then results[#results + 1] = e end
+        end
+    end
     local shown
     offset, shown = S.AuctionShowRows(h.rows, h.inset, h.rowH, results, offset, fill)
+    if filter and #all > 0 and #results == 0 then empty, keep = ('Nothing here matches "%s".'):format(filter), true end
     if #results > 0 then empty = nil
     elseif not keep and not S.AuctionNow.Source() then
         empty = "No auction house scan yet: press Quick scan (Auctionator), or scan with Crafter's Journal or Cheap Disenchants - the prices are read from those scans."
@@ -740,7 +771,7 @@ function S.AuctionListShow(h, results, offset, fill, empty, keep)
     if empty then h.empty:Show() else h.empty:Hide() end
     h.status:SetText(S.AuctionNow.Text())
     h.count:SetText(#results > 0 and ("%d-%d of %d"):format(offset + 1, offset + shown, #results) or "")
-    return offset
+    return offset, results
 end
 
 -- The auction house's look for a Master Options tab: its background in an inset, its column header buttons; and its

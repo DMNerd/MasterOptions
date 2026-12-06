@@ -173,12 +173,12 @@ local function Collect()
         if not k or (k ~= "food" and not kinds[k]) then return end
         local price, src = Now.Price(id, items, at)
         if not price then return end
-        local name, link, quality, minLevel, texture = Info(id)
+        local name, link, quality, minLevel, texture, stack = Info(id)
         if not name then return Load(id) end
         if minLevel > level then return end
         local function Entry(stat, extra)
             local e = { itemID = id, link = link, name = name, quality = quality, texture = texture, level = minLevel,
-                price = price, src = src, stat = stat }
+                price = price, src = src, stat = stat, stack = stack }
             for key, v in pairs(extra or {}) do e[key] = v end
             return e
         end
@@ -291,7 +291,7 @@ local function Recipes()
             and (not r.faction or r.faction:sub(1, 1) == mine) and (not r.class or r.class == class)
         local known = ok and Known(cj, spellID)
         if ok and (known or (tonumber(r.train) or 0) <= skill) then
-            local name, link, quality, minLevel, texture = Info(made)
+            local name, link, quality, minLevel, texture, stack = Info(made)
             local hp, mp = 0, 0
             if name and kf and kf.Restores then hp, mp = kf.Restores(made) end
             local buff = name and Buff(made)
@@ -314,7 +314,7 @@ local function Recipes()
                     level = minLevel, known = known, learn = not known and Learn(r, items, at) or nil,
                     cost = each, partial = partial, reagents = reagents, buy = (Now.Price(made, items, at)),
                     section = section, stat = section == "buff" and minLevel or (hp > 0 and hp or mp), hp = hp, mp = mp,
-                    buff = type(buff) == "table" and buff.use or buff or nil, recipe = r.name,
+                    buff = type(buff) == "table" and buff.use or buff or nil, recipe = r.name, stack = stack,
                 }
             end
         end
@@ -404,6 +404,7 @@ local function RowTooltip(self)
         end
     else
         GameTooltip:AddDoubleLine("Price each", Money(e.price), 1, 0.82, 0, 1, 1, 1)
+        if (e.stack or 1) > 1 then GameTooltip:AddDoubleLine(("A stack (%d)"):format(e.stack), Money(e.price * e.stack), 1, 0.82, 0, 1, 1, 1) end
         if e.score then
             GameTooltip:AddDoubleLine("Worth to your spec", e.score > 0 and ("%.1f"):format(e.score) or "nothing", 1, 0.82, 0, 1, 1, 1)
             GameTooltip:AddLine("Its buff's stats at your stat weights (" .. (lists and lists.weights or "CheapUpgrades'")
@@ -440,7 +441,10 @@ local function Controls(h)
     h.value = S.AuctionButton(h, 96, "Best value", function() DB().mode = "value"; Changed() end,
         "What you get per gold, among what's at least half as good as the best (buff food: worth to your spec per gold). Cooking: the most saved against buying.")
     h.value:SetPoint("LEFT", h.best, "RIGHT", 2, 0)
-    return h.value
+    h.stack = S.AuctionButton(h, 96, "Per stack", function() DB().perStack = not DB().perStack or nil; Changed() end,
+        "Prices for a whole stack (20 bread, 200 arrows - however many the item stacks to) instead of one. The order stays the same.")
+    h.stack:SetPoint("LEFT", h.value, "RIGHT", 12, 0)
+    return h.stack
 end
 
 local function Build()
@@ -450,6 +454,10 @@ local function Build()
         rowH = LIST_ROW, cols = COLS, tooltip = RowTooltip, controls = Controls,
         scroll = function(delta) offset = offset - delta * 3; if Refresh then Refresh() end end,
         show = function() dirty = true; if Refresh then Refresh() end end, -- (your level, bags or ranged weapon may have changed)
+        changed = Changed,
+        searchText = function(e) -- (a buff's stat, a recipe's name, where to learn it)
+            return table.concat({ e.buff or "", e.recipe or "", e.learn or "" }, "\n")
+        end,
     })
     if not h then return nil end
     for _, r in ipairs(h.rows) do
@@ -462,26 +470,36 @@ local function Build()
     return h
 end
 
+-- prices for one, or for a stack (Per stack): how many
+local function PerStack() return DB().perStack == true end
+local function Many(e) return PerStack() and (e.stack or 1) or 1 end
+
 -- what a row says, by section
 local function Fill(r, e, section)
+    local n = Many(e)
+    local stackNote = PerStack() and ("stack of " .. (e.stack or 1)) or nil
     if section == "cook" then
         local notes = { e.known and "|cff4dff4dknown|r" or "|cffffd100learnable|r" }
         if e.section ~= "food" then notes[#notes + 1] = SECTION_NAME[e.section]:lower() end
         if e.stat and e.section ~= "buff" then notes[#notes + 1] = ("restores %s %s"):format(Short(e.stat), e.section == "drink" and "mana" or "health") end
+        notes[#notes + 1] = stackNote
         r.sub:SetText(table.concat(notes, "  -  "))
         r.stat:SetText(e.known and (e.recipe or "") or ("|cffffd100" .. (e.learn or "?") .. "|r"))
-        r.price:SetText(Money(e.cost) .. (e.partial and "|cffff6666*|r" or ""))
+        r.price:SetText(Money(e.cost * n) .. (e.partial and "|cffff6666*|r" or ""))
         if e.buy then
-            local saved = e.buy - e.cost
-            r.value:SetText(("%s |cff%s(%s%s)|r"):format(Money(e.buy), saved >= 0 and "4dff4d" or "ff6666",
+            local saved = (e.buy - e.cost) * n
+            r.value:SetText(("%s |cff%s(%s%s)|r"):format(Money(e.buy * n), saved >= 0 and "4dff4d" or "ff6666",
                 saved >= 0 and "-" or "+", Money(math.abs(saved))))
         else
             r.value:SetText("|cff9d9d9dnot listed|r")
         end
         return
     end
-    r.sub:SetText((e.level and e.level > 0) and ("Requires level " .. e.level) or "")
-    r.price:SetText(Money(e.price))
+    local notes = {}
+    if e.level and e.level > 0 then notes[1] = "Requires level " .. e.level end
+    notes[#notes + 1] = stackNote
+    r.sub:SetText(table.concat(notes, "  -  "))
+    r.price:SetText(Money(e.price * n))
     if section == "ammo" then
         r.stat:SetText(("%.1f"):format(e.stat))
         r.value:SetText(Money(e.price * 1000))
@@ -507,6 +525,11 @@ Refresh = function()
     results, why = Shown()
     for key, text in pairs(HEADERS[section]) do host.headers[key]:SetText(text) end
     if section == "buff" and lists and lists.weights then host.headers.value:SetText("Worth to your spec") end
+    if PerStack() then
+        host.headers.price:SetText(section == "cook" and "Cook (stack)" or "Price per stack")
+        if section == "cook" then host.headers.value:SetText("Buy (stack)") end
+    end
+    S.AuctionLight(host.stack, PerStack())
     for s, b in pairs(host.sections) do S.AuctionLight(b, s == section) end
     S.AuctionLight(host.best, mode == "best")
     S.AuctionLight(host.value, mode == "value")

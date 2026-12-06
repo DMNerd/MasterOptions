@@ -179,6 +179,11 @@ local function Build()
         rowH = LIST_ROW, cols = COLS, tooltip = RowTooltip, controls = Controls,
         scroll = function(delta) offset = offset - delta * 3; if Refresh then Refresh() end end,
         show = function() Stale() end, -- (a recipe learned, another character's known recipes saved since)
+        changed = Changed,
+        searchText = function(e) -- (a profession, an alt's name, "you", "upgrade", where else it comes from)
+            return table.concat({ e.prof or "", e.you and "you" or "", table.concat(e.alts, " "), e.where or "",
+                e.upgrade and ("upgrade " .. e.upgrade) or "" }, "\n")
+        end,
     })
     if not h then return nil end
     for _, r in ipairs(h.rows) do

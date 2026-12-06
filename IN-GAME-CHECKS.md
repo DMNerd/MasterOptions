@@ -16,6 +16,11 @@ Unreleased:
 - [ ] **Pattern Market: Upgrades**: click Upgrades. Recipes whose item GearMatic marks as an upgrade come first, each
       saying "upgrade +N%" in green (yellow for an alt's). The order matches CheapUpgrades' percents.
 
+- [ ] **Search box**: on Pattern Market, type a profession or an alt's name in the box at the bottom left: only theirs
+      are left, and the count says how many. Clear it: all again. Cheap Consumables: type "agility" under Buff food.
+- [ ] **Per stack**: Cheap Consumables > Per stack: prices are for a stack ("stack of 20" under the name), and the
+      header says "Price per stack". Click it again: per item.
+
 Released, not confirmed yet:
 
 2.29.0:

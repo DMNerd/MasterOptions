@@ -13,7 +13,8 @@ lua.execute(r'''
     local r = { scripts = {}, shown = false }
     for _, m in ipairs({ "SetSize", "SetPoint", "SetHeight", "SetWidth", "SetJustifyH", "SetAllPoints", "SetColorTexture",
       "EnableMouse", "EnableMouseWheel", "SetTexture", "SetFrameLevel", "SetHitRectInsets", "SetWordWrap", "SetAtlas",
-      "ClearAllPoints", "SetTextColor" }) do r[m] = function() end end
+      "ClearAllPoints", "SetTextColor", "SetAutoFocus", "ClearFocus" }) do r[m] = function() end end
+    function r:GetText() return self.text end
     function r:LockHighlight() self.lit = true end
     function r:UnlockHighlight() self.lit = false end
     function r:GetFrameLevel() return 1 end
@@ -246,5 +247,20 @@ check("...yours first, said so", "learn now" in (E("MasterOptionsPatternMarket.r
 check("...the vendor's cheaper price shown in red", "vendor" in (E("MasterOptionsPatternMarket.rows[3].where.text") or ""), True)
 X('MasterOptionsPatternMarket.alts.scripts.OnClick()')
 check("...Alts too off: only yours left", E("MasterOptionsPatternMarket.rows[2].shown"), False)
+X('MasterOptionsPatternMarket.alts.scripts.OnClick()')
+X('function Type(box, t) box.text = t; box.scripts.OnTextChanged(box) end; Type(MasterOptionsPatternMarketSearch, "  DROP ")')
+check("search: what matches - where else it comes from too, any case, spaces ignored", E("MasterOptionsPatternMarket.rows[1].entry.itemID .. ' ' .. tostring(MasterOptionsPatternMarket.rows[2].shown)"), "5002 false")
+check("...the count says so", E("MasterOptionsPatternMarket.count.text"), "1-1 of 1")
+X('Type(MasterOptionsPatternMarketSearch, "xyzzy")')
+check("...nothing matches: said", E("MasterOptionsPatternMarket.empty.text"), 'Nothing here matches "xyzzy".')
+X('Type(MasterOptionsPatternMarketSearch, "")')
+check("...cleared: all of them again", E("MasterOptionsPatternMarket.rows[3].shown"), True)
+X('MasterOptions_CheapConsumables.Open(); MasterOptionsCheapConsumables.sections.food.scripts.OnClick(); Type(MasterOptionsCheapConsumablesSearch, "item 2004")')
+X('MasterOptionsCheapConsumables.stack.scripts.OnClick()')
+check("Per stack: the price of a stack (20 of it), said in the header and under the name",
+      E("(function(r) return r.price.text == MasterOptions_Shared.Money(r.entry.price * 20) and MasterOptionsCheapConsumables.headers.price.text == 'Price per stack' and r.sub.text:find('stack of 20') ~= nil end)(MasterOptionsCheapConsumables.rows[1])"), True)
+X('MasterOptionsCheapConsumables.stack.scripts.OnClick()')
+check("...off again: one", E("(function(r) return r.price.text == MasterOptions_Shared.Money(r.entry.price) and MasterOptionsCheapConsumables.headers.price.text == 'Price each' end)(MasterOptionsCheapConsumables.rows[1])"), True)
+check("Cheap Consumables searches too: by the item's name", E("MasterOptionsCheapConsumables.rows[1].entry.itemID .. ' ' .. tostring(MasterOptionsCheapConsumables.rows[2].shown)"), "2004 false")
 check("no errors", E("ERRS"), 0)
 check.done()

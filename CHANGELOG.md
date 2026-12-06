@@ -14,6 +14,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   Next come upgrades for one of your alts, then the rest as in Best. Each row says "upgrade +12%" or "upgrade for an
   alt". An item that binds when made only counts for you if you're the one missing the recipe.
 
+- **A search box on Cheap Consumables and Pattern Market**, bottom left. As you type, the list keeps only what
+  matches, in any case: the item's name, and on Pattern Market also the profession, who's missing it, where else it
+  comes from, or "upgrade". Cheap Consumables also matches a buff's stats and a recipe's name.
+- **Cheap Consumables: Per stack.** Prices for a whole stack (20 bread, 200 arrows) instead of one. On Cooking it
+  applies to both costs and the saving. A row's tooltip always shows both prices.
+
 ### Changed
 
 - **Cheap Consumables rates buff food for your spec.** A buff's stats are scored at your spec's stat weights, the
