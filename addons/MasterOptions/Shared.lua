@@ -1149,6 +1149,23 @@ end
 -- your characters' known recipes saved again (Crafter's Journal saves them when a profession window opens)
 function S.CraftersJournalRecipesChanged() altSets = nil end
 
+-- the group finder's dungeons, by activity ID (language-independent; LFG Forever's activitynames.lua lists them), to
+-- Dungeon Journal's names (LFGForever_Upgrades, LFGForever_FindGroup)
+S.DJ_ACTIVITY_NAMES = {
+    [796] = "Wailing Caverns", [797] = "Scholomance", [798] = "Ragefire Chasm", [799] = "The Deadmines",
+    [800] = "Shadowfang Keep", [801] = "Blackfathom Deeps", [802] = "The Stockade", [803] = "Gnomeregan",
+    [804] = "Razorfen Kraul", [805] = "Scarlet Monastery: Graveyard", [806] = "Razorfen Downs", [807] = "Uldaman",
+    [808] = "Zul'Farrak", [809] = "Maraudon", [810] = "Sunken Temple", [811] = "Blackrock Depths",
+    [812] = "Lower Blackrock Spire", [813] = "Dire Maul: East", [814] = "Dire Maul: West", [815] = "Dire Maul: North",
+    [816] = "Stratholme: Living", [827] = "Scarlet Monastery: Armory", [828] = "Scarlet Monastery: Cathedral",
+    [829] = "Scarlet Monastery: Library", [837] = "Upper Blackrock Spire", [1603] = "Stratholme: Undead",
+    [1978] = "Shaper's Terrace", [1979] = "Blackmaw Hold", [1980] = "Alcaz Prison", [1981] = "Excavation Site: Wetlands",
+    [1982] = "Ruins of Lordaeron", [1983] = "City of Dalaran", [1984] = "Hall of Thanes", [1985] = "The Drowned City",
+    [1986] = "Krol'dok Stronghold",
+}
+-- a name compared loosely: lower case, no leading "the", letters and digits only
+function S.DungeonNameKey(s) return type(s) == "string" and (s:lower():gsub("^the ", ""):gsub("[^%w]", "")) or "" end
+
 function S.CraftersJournalVerdict(e)
     if type(e) ~= "table" then return nil end
     if e.never then return "never" end

@@ -52,6 +52,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   Journal's data) aren't sold or offered for deletion: enough for a craft per point up to green, at most 20 crafts.
   Raw fish count as food in the game, so Never auto-sell crafting materials didn't keep them. Crafter's Journal's
   bag ticks and tooltips say why ("your Cooking still levels from it (Longjaw Mud Snapper)").
+- **Shift-click Dungeon Journal's eye to find a group in LFG Forever** (module LFGForever_FindGroup). The eye on a
+  dungeon page opens Blizzard's group finder; shift-click it and LFG Forever opens instead, with that dungeon picked
+  in its dropdowns and searched. A plain click is Dungeon Journal's as before; the eye's tooltip says so. Not in
+  combat (Dungeon Journal's eye isn't either).
 - **Loot rolls: an upgrade for your other spec.** When an item isn't an upgrade for the spec you play but is for
   another of yours, the roll says "Upgrade for your Holy spec +8%" (blue), from GearMatic's evaluation for that
   spec. Greed on gear none of your characters wants leaves those alone.

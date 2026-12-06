@@ -46,6 +46,10 @@ Unreleased:
 - [ ] **Keep what your Cooking still levels from** (needs a game restart, a new file): carry a raw fish a known
       orange or yellow Cooking recipe uses. Its tooltip: "Kept - your Cooking still levels from it (recipe)"; GearMatic
       and Extended Vendor don't sell it; DeleteCheapestItem doesn't offer it. Once the recipe is green, it's not kept.
+- [ ] **Shift-click Dungeon Journal's eye** (needs a game restart, a new file): on a dungeon page, the eye's tooltip
+      says "Shift-click: find a group in LFG Forever". Shift-click: LFG Forever opens with Dungeons and that dungeon
+      ticked, and its list fills (no ADDON_ACTION_BLOCKED). A plain click still opens Blizzard's group finder. Then
+      /reload: LFG Forever's own saved pick comes back.
 - [ ] **Loot rolls: other spec**: a roll for gear that's an upgrade for another spec of yours (not the one you play)
       says "Upgrade for your X spec +N%" in blue - the same as GearMatic's tooltip for that spec. Auto-Greed skips it.
 

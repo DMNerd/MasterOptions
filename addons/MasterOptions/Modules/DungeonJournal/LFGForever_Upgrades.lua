@@ -9,27 +9,16 @@ MasterOptions_Module("LFGForever_Upgrades", { "LFGForever", "ForeverDungeonJourn
 -- Master Options; a dungeon Dungeon Journal's RPG mode still locks isn't counted). A group for several dungeons
 -- counts them together. Nothing when there's no upgrade, or for raids (Dungeon Journal has their dungeon loot, not
 -- the raid versions').
--- The group finder's dungeons, by activity ID (language-independent; LFG Forever's activitynames.lua lists them),
--- to Dungeon Journal's names; one it doesn't know is matched by name. Each row's dungeon line is LFG Forever's
+-- The group finder's dungeons, by activity ID (MasterOptions_Shared.DJ_ACTIVITY_NAMES), to Dungeon Journal's names;
+-- one it doesn't know is matched by name. Each row's dungeon line is LFG Forever's
 -- (row.ActivityName, set after its zone and playstyle): the count is redrawn whenever it is. LFG Forever is only read.
 
 local _, Check = MasterOptions_Shared.ErrorReporters(ADDON)
 
-local DJ_NAMES = {
-    [796] = "Wailing Caverns", [797] = "Scholomance", [798] = "Ragefire Chasm", [799] = "The Deadmines",
-    [800] = "Shadowfang Keep", [801] = "Blackfathom Deeps", [802] = "The Stockade", [803] = "Gnomeregan",
-    [804] = "Razorfen Kraul", [805] = "Scarlet Monastery: Graveyard", [806] = "Razorfen Downs", [807] = "Uldaman",
-    [808] = "Zul'Farrak", [809] = "Maraudon", [810] = "Sunken Temple", [811] = "Blackrock Depths",
-    [812] = "Lower Blackrock Spire", [813] = "Dire Maul: East", [814] = "Dire Maul: West", [815] = "Dire Maul: North",
-    [816] = "Stratholme: Living", [827] = "Scarlet Monastery: Armory", [828] = "Scarlet Monastery: Cathedral",
-    [829] = "Scarlet Monastery: Library", [837] = "Upper Blackrock Spire", [1603] = "Stratholme: Undead",
-    [1978] = "Shaper's Terrace", [1979] = "Blackmaw Hold", [1980] = "Alcaz Prison", [1981] = "Excavation Site: Wetlands",
-    [1982] = "Ruins of Lordaeron", [1983] = "City of Dalaran", [1984] = "Hall of Thanes", [1985] = "The Drowned City",
-    [1986] = "Krol'dok Stronghold",
-}
+local DJ_NAMES = MasterOptions_Shared.DJ_ACTIVITY_NAMES
 local RAIDS = { [114] = true } -- (the group finder's raid category: not counted)
 
-local function Norm(s) return type(s) == "string" and (s:lower():gsub("^the ", ""):gsub("[^%w]", "")) or "" end
+local Norm = MasterOptions_Shared.DungeonNameKey
 
 -- Dungeon Journal's name for a group finder activity, or nil
 local byName -- Norm(Dungeon Journal name) -> name
