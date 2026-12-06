@@ -481,6 +481,261 @@ function S.AuctionPrice(itemID, addon, items)
     if ok and type(p) == "number" and p > 0 then return p end
 end
 
+-- The auction house as last seen, for the tabs that list from saved prices (Cheap Consumables, Pattern Market):
+-- Crafter's Journal's last scan, and Auctionator's latest quick scan (or its full scan, when Crafter's Journal doesn't
+-- read that itself) over it while it's newer - its rows taken in once here, for every tab.
+--   S.AuctionNow.Snapshot() -> items (Crafter's Journal's scan, or {}), at, live ({ [itemID] = price each }: Auctionator's)
+--   S.AuctionNow.Price(id, items, at, anyPrice) -> price each, where from ("Crafter's Journal's scan" ...); anyPrice:
+--     Auctionator's stored price too (a reagent), else nil when it isn't on the auction house
+--   S.AuctionNow.Source() -> the newest prices' name and time(); S.AuctionNow.OnChange(fn): new prices came in
+do
+    local live, liveAt, liveName = {}, nil, nil
+    local listeners = {}
+    local Now = {}
+    -- (Crafter's Journal reads Auctionator's full scan itself when it scans with Auctionator: its scan follows)
+    local function CJReadsAuctionator()
+        local cj = _G.CraftersJournal
+        local sc = type(cj) == "table" and cj.Scanner
+        if type(sc) ~= "table" or type(sc.UsesAuctionator) ~= "function" then return false end
+        local ok, uses = pcall(sc.UsesAuctionator)
+        return ok and uses == true
+    end
+    local function TakeRows(kind, rows)
+        local me = UnitName and UnitName("player")
+        local out = {}
+        local function Offer(id, each)
+            if type(id) == "number" and type(each) == "number" and each > 0 and (not out[id] or each < out[id]) then
+                out[id] = math.floor(each + 0.5)
+            end
+        end
+        for _, r in ipairs(rows) do
+            if kind == "full" then
+                local info = type(r) == "table" and type(r.replicateInfo) == "table" and r.replicateInfo
+                if info and info[14] ~= me then Offer(info[17], (info[10] or 0) / math.max(1, info[3] or 1)) end -- (not yours)
+            elseif type(r) == "table" and type(r.itemKey) == "table" and (r.totalQuantity or 1) > 0
+                and not (r.containsOwnerItem == true and (r.totalQuantity or 0) <= 1) then -- (only your own: not offered)
+                Offer(r.itemKey.itemID, r.minPrice)
+            end
+        end
+        live, liveAt = out, time()
+        liveName = kind == "full" and "Auctionator's full scan" or "Auctionator's quick scan"
+    end
+    S.AuctionFeed.Subscribe(function(kind, data)
+        if kind == "cj" then
+            local _, at = S.AuctionScan()
+            if liveAt and at and at >= liveAt then live, liveAt = {}, nil end -- (Auctionator's rows: older now)
+        elseif type(data) == "table" and (kind == "quick" or not CJReadsAuctionator()) then
+            TakeRows(kind, data)
+        else
+            return
+        end
+        for _, fn in ipairs(listeners) do pcall(fn) end -- (each reports its own errors)
+    end)
+    function Now.Snapshot()
+        local items, at = S.AuctionScan()
+        return items or {}, at, live
+    end
+    function Now.Price(id, items, at, anyPrice)
+        if liveAt and live[id] and liveAt >= (at or 0) then return live[id], liveName end
+        local own = items and items[id]
+        if type(own) == "table" and type(own.minUnit) == "number" then return own.minUnit, "Crafter's Journal's scan" end
+        if liveAt and live[id] then return live[id], liveName end
+        if anyPrice then
+            local p = S.AuctionPrice(id, nil, items)
+            if p then return p, "Auctionator's price" end
+        end
+    end
+    function Now.Source()
+        local _, at = S.AuctionScan()
+        if liveAt and liveAt >= (at or 0) then return liveName, liveAt end
+        if at then return "Crafter's Journal's scan", at end
+    end
+    -- "Prices: Auctionator's quick scan, 5 min ago" ("" without any)
+    function Now.Text()
+        local name, when = Now.Source()
+        if not name then return "" end
+        local ago = math.floor((time() - when) / 60)
+        return ("Prices: %s, %s"):format(name, ago < 1 and "just now" or ago < 120 and (ago .. " min ago") or (math.floor(ago / 60) .. " h ago"))
+    end
+    function Now.OnChange(fn) listeners[#listeners + 1] = fn end
+    S.AuctionNow = Now
+end
+
+-- an item's name, link, quality, required level, icon (nil: the client hasn't its data yet - S.LoadItem)
+function S.ItemInfo(id)
+    local f = (C_Item and C_Item.GetItemInfo) or _G.GetItemInfo
+    if not f then return nil end
+    local name, link, quality, _, minLevel, _, _, _, _, texture = f(id)
+    return name, link, quality, tonumber(minLevel) or 0, texture
+end
+-- an item's data asked for (once per item), then(): when it's in
+local loadAsked = {}
+function S.LoadItem(id, thenFn)
+    if loadAsked[id] then return end
+    loadAsked[id] = true
+    local Item = _G.Item
+    if Item and Item.CreateFromItemID then Item:CreateFromItemID(id):ContinueOnItemLoad(function() thenFn() end) end
+end
+
+-- Auctionator's quick scan, when it can be started (its frame comes with the auction house): its frame, else nil
+function S.AuctionatorQuick()
+    local A = _G.Auctionator
+    local ref = A and A.State and A.State.IncrementalScanFrameRef
+    return S.AuctionFeed.Hook() and type(ref) == "table" and type(ref.InitiateScan) == "function" and ref or nil
+end
+
+-- where a recipe's scroll comes from besides the auction house (Crafter's Journal's Data.ItemSources): "Recipe from
+-- Shandrina (+2 more), 40s" (a vendor of your faction), "Recipe from a quest", "Recipe: a drop", ... - nil when it
+-- doesn't say; and the vendor's price
+function S.CraftersJournalScrollSource(r)
+    local cj = _G.CraftersJournal
+    local data = type(cj) == "table" and type(cj.Data) == "table" and cj.Data or {}
+    local src = type(r) == "table" and type(data.ItemSources) == "table" and data.ItemSources[r.scroll]
+    if type(src) ~= "table" then return nil end
+    local npcs = type(data.NPCs) == "table" and data.NPCs or {}
+    if type(src.v) == "table" then
+        local f = UnitFactionGroup and UnitFactionGroup("player")
+        local mine, names = type(f) == "string" and f:sub(1, 1) or "", {}
+        for _, npc in ipairs(src.v) do
+            local n = npcs[npc]
+            if type(n) == "table" and n[1] and (n[2] == "" or n[2] == nil or n[2] == mine) then names[#names + 1] = n[1] end
+        end
+        if names[1] then
+            return "Recipe from " .. names[1] .. (#names > 1 and (" (+%d more)"):format(#names - 1) or "")
+                .. (r.scrollPrice and (", " .. S.Money(r.scrollPrice)) or ""), r.scrollPrice
+        end
+    end
+    return (src.q and "Recipe from a quest") or ((src.d or src.w) and "Recipe: a drop") or (src.o and "Recipe: in chests") or nil
+end
+
+-- a tab's button: the game's red button, its tooltip (title, help)
+function S.AuctionButton(parent, width, text, onClick, help)
+    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    b:SetSize(width, 22)
+    b:SetText(text)
+    b:SetScript("OnClick", onClick)
+    b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine(text)
+        GameTooltip:AddLine(help, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return b
+end
+-- a button shown as the one chosen (lit, its name gold) or not (grey)
+function S.AuctionLight(b, on)
+    if on then b:LockHighlight() else b:UnlockHighlight() end
+    local fs = b.GetFontString and b:GetFontString()
+    if fs then fs:SetTextColor(on and 1 or 0.6, on and 0.82 or 0.6, on and 0 or 0.6) end
+end
+
+-- column headers over a list: cols = { { key, title, width } ... }, the one without a width takes what's left (laid
+-- out from the right). Returns { [key] = header }
+function S.AuctionHeaders(inset, cols)
+    local headers, prev = {}, nil
+    for i = #cols, 1, -1 do
+        local c = cols[i]
+        local b = S.AuctionColumnHeader(inset, c[2])
+        if c[3] then
+            b:SetWidth(c[3])
+            if prev then b:SetPoint("TOPRIGHT", prev, "TOPLEFT", 0, 0) else b:SetPoint("TOPRIGHT", inset, "TOPRIGHT", -4, -2) end
+        else
+            b:SetPoint("TOPLEFT", inset, "TOPLEFT", 4, -2)
+            b:SetPoint("TOPRIGHT", prev, "TOPLEFT", 0, 0)
+        end
+        headers[c[1]] = b
+        prev = b
+    end
+    return headers
+end
+
+-- the rows (S.AuctionRows) showing results from offset on: icon, quality border, name; fill(row, entry) the rest.
+-- Returns the offset (kept inside the list) and how many are shown
+local QUALITY_BORDER = { [0] = { 0.6, 0.6, 0.6 }, [1] = { 1, 1, 1 }, [2] = { 0.12, 1, 0 }, [3] = { 0, 0.44, 0.87 }, [4] = { 0.64, 0.21, 0.93 } }
+function S.AuctionShowRows(rows, inset, rowH, results, offset, fill)
+    local fit = math.max(1, math.floor(((inset:GetHeight() or 0) - 26) / rowH))
+    offset = math.max(0, math.min(offset, math.max(0, #results - fit)))
+    local shown = 0
+    for i, r in ipairs(rows) do
+        local e = i <= fit and results[offset + i] or nil
+        r.entry = e
+        if e then
+            local c = QUALITY_BORDER[e.quality or 1] or QUALITY_BORDER[1]
+            r.border:SetColorTexture(c[1], c[2], c[3], 0.9)
+            r.icon:SetTexture(e.texture)
+            r.name:SetText(e.link or e.name or "?")
+            fill(r, e)
+            r:Show()
+            shown = shown + 1
+        else
+            r:Hide()
+        end
+    end
+    return offset, shown
+end
+
+-- A list tab's whole window (Cheap Consumables, Pattern Market): S.AuctionTabFrame; the tab's own buttons (o.controls(h)
+-- makes them, returns the last one of the top row), Auctionator's Quick scan after them and where the prices are from
+-- (h.quick, h.status); the list in an inset under o.topH (h.inset, h.empty, h.headers from o.cols, h.rows with
+-- o.tooltip, a click opening the item in Buy, Shift-click linking it); the mouse wheel scrolls (o.scroll(delta)); shown:
+-- the auction house titled o.title, o.show(). S.AuctionListShow fills it.
+function S.AuctionListWindow(o)
+    local titleH, rowH = o.titleH or 22, o.rowH or 30
+    local h = S.AuctionTabFrame(o.name, titleH)
+    if not h then return nil end
+    local last = o.controls(h)
+    h.quick = S.AuctionButton(h, 104, "Quick scan", function()
+        local q = S.AuctionatorQuick()
+        if q then pcall(q.InitiateScan, q) end
+    end, "Auctionator's quick scan: one search for everything, each item's lowest price. Listed here when it's complete - the other Master Options tabs read the same scan.")
+    h.quick:SetPoint("LEFT", last, "RIGHT", 16, 0)
+    h.status = h:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    h.status:SetPoint("LEFT", h.quick, "RIGHT", 12, 0)
+    h.status:SetPoint("RIGHT", h, "RIGHT", -10, 0)
+    h.status:SetJustifyH("RIGHT")
+    h.status:SetWordWrap(false)
+    local inset = S.AuctionInset(h)
+    inset:SetPoint("TOPLEFT", 4, -(titleH + o.topH))
+    inset:SetPoint("BOTTOMRIGHT", -4, o.footH or 22)
+    h.inset, h.rowH = inset, rowH
+    h.empty = inset:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    h.empty:SetWidth(560)
+    h.empty:SetJustifyH("CENTER")
+    h.empty:SetPoint("CENTER", inset, "CENTER", 0, 10)
+    h.headers = S.AuctionHeaders(inset, o.cols)
+    h.rows = S.AuctionRows(inset, h.headers.name, 24, rowH, o.tooltip, function(self)
+        local e = self.entry
+        if e and not S.AuctionRowLink(e.link) then S.AuctionSearch(e.name) end
+    end)
+    h:EnableMouseWheel(true)
+    h:SetScript("OnMouseWheel", function(_, delta) o.scroll(delta) end)
+    h:SetScript("OnShow", function()
+        local a = _G.AuctionHouseFrame
+        if a and a.SetTitle then pcall(a.SetTitle, a, o.title) end
+        o.show()
+    end)
+    h:Hide()
+    return h
+end
+-- the list shown from offset on (fill(row, entry) the module's cells), the empty list's text (empty: when the list is
+-- empty and there are prices - with none, what to scan with, unless keep), Quick scan when Auctionator has it, where
+-- the prices are from, "1-24 of 80". Returns the offset kept inside the list
+function S.AuctionListShow(h, results, offset, fill, empty, keep)
+    if S.AuctionatorQuick() then h.quick:Show() else h.quick:Hide() end
+    local shown
+    offset, shown = S.AuctionShowRows(h.rows, h.inset, h.rowH, results, offset, fill)
+    if #results > 0 then empty = nil
+    elseif not keep and not S.AuctionNow.Source() then
+        empty = "No auction house scan yet: press Quick scan (Auctionator), or scan with Crafter's Journal or Cheap Disenchants - the prices are read from those scans."
+    end
+    h.empty:SetText(empty or "")
+    if empty then h.empty:Show() else h.empty:Hide() end
+    h.status:SetText(S.AuctionNow.Text())
+    h.count:SetText(#results > 0 and ("%d-%d of %d"):format(offset + 1, offset + shown, #results) or "")
+    return offset
+end
+
 -- The auction house's look for a Master Options tab: its background in an inset, its column header buttons; and its
 -- own Buy view searching for an item by its exact name (bought there with Buy Now - nothing is bought by us)
 function S.AuctionInset(parent)

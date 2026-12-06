@@ -130,6 +130,9 @@ lua.execute("function PanelTemplates_TabResize() end; function PanelTemplates_De
 for lib in ("LibStub.lua", "LibAHTab.lua"):
     lua.eval("function(s, n) return load(s, '=' .. n) end")(open(_os.path.join(libs, lib), encoding="utf-8").read(), lib)()
 lua.eval("function(s) return load(s, '=p') end")(src)("MasterOptions_CraftersJournal_CheapConsumables")
+# Pattern Market (its sibling: the same fake game, the same scans)
+pm = _os.path.join(_os.path.dirname(_os.path.abspath(_sys.argv[1])), "CraftersJournal_PatternMarket.lua")
+lua.eval("function(s) return load(s, '=pm') end")(module_source(pm))("MasterOptions_CraftersJournal_PatternMarket")
 E, X = lua.eval, lua.execute
 
 check("Food, Best: the most health first, the cheaper of two the same; what needs a higher level, drinks, buff food left out",
@@ -178,10 +181,11 @@ check("without Cooking: none, and why", E("select(2, MasterOptions_CheapConsumab
 X('COOK = 150')
 
 # Patterns: recipe items on the auction house one of your characters is missing (Crafter's Journal's word)
-check("Patterns, Best: yours to learn now first, then your alts'; one a vendor sells for less last; known ones not listed",
-      E('L("patterns", "best")'), "5001,5002,5005")
-check("Patterns, Best value: the cheapest first (a vendor's cheaper one still last)", E('L("patterns", "value")'), "5002,5001,5005")
-X('P = MasterOptions_CheapConsumables.Lists("patterns", "best")')
+check("Pattern Market, Best: yours to learn now first, then your alts'; one a vendor sells for less last; known ones not listed",
+      E('Ids(MasterOptions_PatternMarket.List("best"))'), "5001,5002,5005")
+check("Pattern Market, Best value: the cheapest first (a vendor's cheaper one still last)", E('Ids(MasterOptions_PatternMarket.List("value"))'), "5002,5001,5005")
+check("...Alts too off: only yours", E('Ids(MasterOptions_PatternMarket.List("best", true))'), "5001")
+X('P = MasterOptions_PatternMarket.List("best")')
 check("...yours: learnable now, where else it comes from",
       E("(function() local e = Find(P, 5001); return e.you and e.learnNow and #e.alts == 0 and e.where:find('Ally Vendor') ~= nil end)()"), True)
 check("...your alt's: named, and the drop it otherwise comes from",
@@ -197,10 +201,14 @@ check("...where the prices come from", "Auctionator's full scan" in (E("MasterOp
 X('MasterOptionsCheapConsumables.sections.cook.scripts.OnClick()')
 check("...Cooking: the recipes, a learnable one says where to learn it",
       any("Cooking trainer" in (E("MasterOptionsCheapConsumables.rows[%d].stat.text" % i) or "") for i in range(1, 4)), True)
-X('MasterOptionsCheapConsumables.sections.patterns.scripts.OnClick(); MasterOptionsCheapConsumables.best.scripts.OnClick()')
-check("...Patterns: yours first, said so", "learn now" in (E("MasterOptionsCheapConsumables.rows[1].stat.text") or "")
-      and E("MasterOptionsCheapConsumables.headers.stat.text") == "Missing for", True)
 X('MasterOptionsCheapConsumables.rows[1].scripts.OnClick(MasterOptionsCheapConsumables.rows[1])')
 check("...a row's click: searched in Buy by its name", (E("SEARCHED") or "").startswith('"Item '), True)
+check("Cheap Consumables has no Patterns section any more", E("MasterOptionsCheapConsumables.sections.patterns"), None)
+X('MasterOptions_PatternMarket.Open(); MasterOptionsPatternMarket.best.scripts.OnClick()')
+check("a Pattern Market tab of its own, with its title", E("MasterOptionsPatternMarket.shown and TITLE"), "Pattern Market")
+check("...yours first, said so", "learn now" in (E("MasterOptionsPatternMarket.rows[1].who.text") or ""), True)
+check("...the vendor's cheaper price shown in red", "vendor" in (E("MasterOptionsPatternMarket.rows[3].where.text") or ""), True)
+X('MasterOptionsPatternMarket.alts.scripts.OnClick()')
+check("...Alts too off: only yours left", E("MasterOptionsPatternMarket.rows[2].shown"), False)
 check("no errors", E("ERRS"), 0)
 check.done()

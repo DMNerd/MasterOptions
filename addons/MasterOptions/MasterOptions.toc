@@ -34,6 +34,7 @@ Modules\Gear\DialogKey_Pawn.lua
 Modules\AuctionHouse\AuctionHouse_TabOverflow.lua
 Modules\AuctionHouse\CraftersJournal_CheapDisenchants.lua
 Modules\AuctionHouse\CraftersJournal_CheapConsumables.lua
+Modules\AuctionHouse\CraftersJournal_PatternMarket.lua
 Modules\Chat\Chat_AddonWhispers.lua
 Modules\Chat\Questie_Chattynator.lua
 Modules\Maps\OpenMap_QuestieTownsfolk.lua
