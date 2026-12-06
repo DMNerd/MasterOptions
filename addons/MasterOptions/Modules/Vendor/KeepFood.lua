@@ -211,6 +211,9 @@ MasterOptions_KeepFood = {
     end,
     Amount = Amount,
     UsesMana = UsesMana,
+    AmmoKinds = AmmoKinds, -- { arrow = true } ... the kinds this character keeps (ExtendedVendor_AmmoRestock too)
+    AmmoDps = AmmoDps,     -- the damage per second an ammo adds
+    MinLevel = MinLevel,
     Refresh = function() at = nil end,
 }
 end)

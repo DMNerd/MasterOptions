@@ -1,0 +1,71 @@
+# ExtendedVendor_AmmoRestock: one entry on Extended Vendor's Restock list for your best ammo - the best ammo the vendor
+# sells for your weapon and level (when at least as good as what you carry), up to Keep your best ammo's number less
+# the ammo as good you carry; a vendor with none leaves it; a better one replaces it; Off takes it away; your own
+# entries stay yours.
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # (the tests' folder, for -I)
+import shared_lua
+lua = shared_lua.module_test(sys.argv[1])
+shared_lua.fake_frames(lua)
+check = shared_lua.Checks()
+lua.execute(r'''
+  UnitName = function() return "Ana Tester" end
+  GetRealmName = function() return "" end
+  UnitLevel = function() return LEVEL end
+  LEVEL = 30
+  -- id -> { kind subclass (2 arrow, 3 bullet), required level, dps }
+  AMMO = { [2512] = { 2, 1, 1.5 }, [2515] = { 2, 10, 3.5 }, [3030] = { 2, 25, 7.5 }, [9399] = { 2, 40, 11.5 },
+           [2519] = { 3, 10, 3.5 }, [7777] = { 2, 20, 9.0 } }
+  C_Item = {
+    GetItemInfoInstant = function(id) local a = AMMO[id]; return id, "", "", "", 0, a and 6 or 0, a and a[1] or 0 end,
+    GetItemInfo = function(id) local a = AMMO[id]; if not a then return nil end; return "x", "", 1, 1, a[2] end,
+  }
+  BAG = {}
+  C_Container = { GetContainerNumSlots = function(b) return b == 0 and #BAG or 0 end,
+    GetContainerItemInfo = function(b, s) return b == 0 and BAG[s] or nil end }
+  SALE = {}
+  GetMerchantNumItems = function() return #SALE end
+  GetMerchantItemID = function(i) return SALE[i] end
+  KINDS = { arrow = true }
+  MasterOptions_KeepFood = {
+    Amount = function(k) if k == "keepAmmo" then return KEEP end end,
+    AmmoKinds = function() return KINDS end,
+    AmmoDps = function(id) return AMMO[id] and AMMO[id][3] or 0 end,
+  }
+  KEEP = 1000
+  EVF = { charDB = {} }
+  function EVF:GetRestockEntries() self.charDB.restock = self.charDB.restock or {}; return self.charDB.restock end
+  function List() local o = {} for _, e in ipairs(EVF:GetRestockEntries()) do o[#o + 1] = e.itemID .. "x" .. e.quantity end
+    return table.concat(o, " ") end
+  MasterOptionsDB = {}
+''')
+lua.eval("function(s) return load(s, '=ammorestock') end")(shared_lua.module_source(sys.argv[1]))("MasterOptions_ExtendedVendor_AmmoRestock")
+E, L = lua.eval, lua.execute
+U = lambda: L("MasterOptions_AmmoRestock.Update()")
+L('SALE = { 2512, 2515, 3030, 9399, 2519 }'); U()
+check("a vendor: its best arrows for your level (razor, not the level-40 ones, not bullets), 1000", E("List()"), "3030x1000")
+L('BAG = { { itemID = 3030, stackCount = 400 } }'); U()
+check("what you carry of it counts toward the 1000 (Extended Vendor's own count): the entry unchanged", E("List()"), "3030x1000")
+L('BAG = { { itemID = 3030, stackCount = 400 }, { itemID = 7777, stackCount = 300 } }'); U()
+check("better arrows from a drop (300): the razor entry asks 700", E("List()"), "3030x700")
+L('SALE = { 4540 }'); U()
+check("a vendor with no ammo: the entry stays", E("List()"), "3030x700")
+L('SALE = { 2512, 2515, 3030 }; BAG = { { itemID = 7777, stackCount = 1200 } }'); U()
+check("better arrows you carry cover the 1000: no entry", E("List()"), "")
+L('BAG = {}'); U()
+L('LEVEL = 40; SALE = { 3030, 9399 }'); U()
+check("a better one for sale now: it replaces the old entry", E("List()"), "9399x1000")
+L('KINDS = { bullet = true }; SALE = { 2519, 9399 }'); U()
+check("a gun now: bullets", E("List()"), "2519x1000")
+L('table.insert(EVF:GetRestockEntries(), { itemID = 2515, quantity = 50 }); KINDS = { arrow = true }; LEVEL = 12; SALE = { 2515 }'); U()
+check("your own entry for that ammo: yours (quantity kept), ours removed", E("List()"), "2515x50")
+L('EVF.charDB.restock = {}; MasterOptionsDB.ammoRestockItem = {}; SALE = { 2515 }'); U()
+L('KEEP = 0'); U()
+check("Keep your best ammo Off: the entry goes", E("List()"), "")
+L('KEEP = 1000'); U()
+L('MasterOptionsDB.ammoRestock = false'); U()
+check("this row off: the entry goes", E("List()"), "")
+L('MasterOptionsDB.ammoRestock = nil'); U()
+L('EVF.restockRun = {}; KEEP = 0'); U()
+check("never touched while Extended Vendor is buying", E("List()"), "2515x1000")
+check.done()

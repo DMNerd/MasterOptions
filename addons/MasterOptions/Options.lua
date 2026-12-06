@@ -212,7 +212,20 @@ local OPTIONS = {
             MasterOptionsDB = MasterOptionsDB or {}
             MasterOptionsDB.keepAmmo = (v == "Off") and 0 or (tonumber(v) or 1000)
             if _G.MasterOptions_KeepFood then MasterOptions_KeepFood.Refresh() end
+            if v == "Off" and _G.MasterOptions_AmmoRestock then pcall(MasterOptions_AmmoRestock.Changed) end
             if MasterOptions_Shared.CraftersJournalBagsChanged then MasterOptions_Shared.CraftersJournalBagsChanged() end
+        end,
+    },
+    {
+        -- (MasterOptionsDB.ammoRestock: false = off; Modules\Vendor\ExtendedVendor_AmmoRestock.lua)
+        kind = "toggle", label = "Restock your best ammo (Extended Vendor)", rec = true, since = 58,
+        needs = { "MasterOptions_ExtendedVendor_AmmoRestock", "MasterOptions_KeepFood" },
+        tip = "Keeps your ammo on Extended Vendor's Restock list, so its Restock button at a vendor tops you up to Keep your best ammo's number. As a vendor opens: the best ammo it sells for your ranged weapon and level, and how many - the number, less what you carry of ammo as good (better arrows from a drop count). A vendor with no ammo for you leaves the entry alone. Nothing is bought until you click Restock. An entry of your own on the list stays yours.",
+        get = function() return not (MasterOptionsDB and MasterOptionsDB.ammoRestock == false) end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB.ammoRestock = v and true or false
+            if not v and _G.MasterOptions_AmmoRestock then pcall(MasterOptions_AmmoRestock.Changed) end
         end,
     },
     {
@@ -964,6 +977,8 @@ local MODULES = {
       tip = "One never-sell list, kept the same in GearMatic (never auto-sold), Crafter's Journal (never offered for selling) and DeleteCheapestItem (never offered for deletion): add or remove an item in any of them, or with /mo never <item>, and it changes in all. /mo never lists it." },
     { "KeepFood", "Your best food (and drink, if you use mana) is kept from selling and deleting", {}, since = 48,
       tip = "Your best food (how much: Vendor and bank > Keep your best food) isn't sold by GearMatic (with GearMatic_SellGuard) or by Crafter's Journal's vendor selling, isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and shows as kept in Crafter's Journal's bag icons and tooltips. A worse food you carry more of than of every better one is kept too." },
+    { "ExtendedVendor_AmmoRestock", "Your best ammo on Extended Vendor's Restock list", { "ExtendedVendorForever" }, since = 58,
+      tip = "Extended Vendor Forever's Restock list keeps an entry for your ammo (Vendor and bank > Restock your best ammo): the best ammo the vendor you're at sells for your ranged weapon and level, up to Keep your best ammo's number. Its Restock button buys it; nothing is bought without that click." },
     { "ExtendedVendor_SellGuard", "Extended Vendor's selling keeps what's protected", { "ExtendedVendorForever" }, since = 52,
       tip = "Extended Vendor Forever's sell buttons (Sell Poor ... Epic+) and its auto-sell keep what Master Options protects, as GearMatic's selling does: the never-sell list, what your Crafter's Journal plans need, your best food and drink, a recipe one of your characters doesn't know, gear Pawn or GearMatic says to keep, GearMatic's set and loadout pieces. Its preview counts them as skipped (\"kept by Master Options\"). Its blacklist is one of the never-sell lists kept in sync." },
     { "KeepRecipes", "A recipe your characters don't know is kept", { "CraftersJournal" }, since = 50,

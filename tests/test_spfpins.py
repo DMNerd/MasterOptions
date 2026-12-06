@@ -27,6 +27,9 @@ lua.execute(r'''
     Journey = function() if JOURNEY == "loading" then return nil, "loading" end; if JOURNEY then return JOURNEY end; return nil, "none" end,
     Ended = function(owner) local e = ENDED[owner]; if e then return e.reason, e.at end end,
     CurrentStop = function(owner) return JOURNEY and JOURNEY ~= "loading" and JOURNEY.owner == owner and 1 or nil end,
+    Cancel = function(owner)
+      if REFUSE or not (JOURNEY and JOURNEY ~= "loading" and JOURNEY.owner == owner) then return false end
+      CANCELLED = owner; Stop(owner, "cancelled"); return true end,
   } }
   function Notify() for _, fn in ipairs(SUBS) do fn({}) end end
   function Go(owner, map, x, y, title) JOURNEY = { owner = owner, goal = { map = map, x = x, y = y, title = title }, legs = {} }; Notify() end
@@ -197,7 +200,7 @@ L(r'''
   FCELL.kids[1] = FP
   function EnumerateFrames(f) if f == nil then return FP end end
   OpenMapAPI = { MapAt = function(u, v) return 1429 end, MapFromWorld = function(m, u, v) return u / 2, v / 2 end }
-  OpenMap = { MapFlights = { nodes = { [12] = { "Goldshire, Elwynn" } } } }
+  OpenMap.MapFlights = { nodes = { [12] = { "Goldshire, Elwynn" } } }
   for _, fn in ipairs(MAPSHOW) do fn(WorldMapFrame) end
 ''')
 res["flight master found and wrapped as the map opens"] = E("FP.OnClick ~= NodeClick") and E("#FP.hooks") == 1
@@ -208,6 +211,32 @@ L('NAV = nil; SHIFT = false; FP:OnClick()')
 res["a plain click: OpenMap's pick for a route"] = E("NAV == nil") and E("PICKED") == 1
 L('for _, fn in ipairs(MAPSHOW) do fn(WorldMapFrame) end')
 res["the map opened again: wrapped once"] = E("#FP.hooks") == 1
+# Shortest Path's journey key set to Alt: Alt-click on a flight master journeys; on OpenMap's pins Alt stays its delete
+L('ShortestPathForeverDB = { journeyKey = "alt" }; NAV = nil; SHIFT = false; ALT = true; FP:OnClick()')
+res["journey key Alt: Alt-click on a flight master journeys there"] = E('NAV ~= nil and NAV.title == "Goldshire, Elwynn"') and E("PICKED") == 1
+L('NAV = nil; ALT = false; SHIFT = true; FP:OnClick()')
+res["journey key Alt: Shift-click on a flight master is OpenMap's pick"] = E("NAV == nil") and E("PICKED") == 2
+L('NAV = nil; DELETED = nil; SHIFT = false; ALT = true; WM.RefreshPins(); BTN:OnClick()')
+res["journey key Alt: Alt-click on an OpenMap pin is still OpenMap's delete"] = E("NAV == nil") and E("DELETED == DJ")
+L(r'''
+  ALT = false; ShortestPathForeverDB = nil
+  LINES = { { t = "Goldshire" } }; _G.GameTooltipTextLeft1 = nil
+  TIP = {}; GameTooltip = { GetOwner = function() return FP end, AddLine = function(_, s) TIP[#TIP + 1] = s end, Show = function() end }
+  FP.hooks[1](FP)
+''')
+res["flight master tooltip: the journey key's line"] = E("TIP[1]").startswith("|cffffd100Shift-click:|r journey there")
+# the trip's pin deleted in OpenMap: the journey ends with it
+L('CANCELLED = nil; Go("TomTom", 1434, 0.61, 0.5, "Quest Z")')
+res["a journey: its pin placed"] = E("PinAtSpot(0.61) ~= nil")
+L('for i, p in ipairs(WM.db.pins.list) do if p == PinAtSpot(0.61) then table.remove(WM.db.pins.list, i) break end end; WM.RefreshPins()')
+res["its pin deleted in OpenMap: the journey cancelled, no pin put back"] = E('CANCELLED == "TomTom"') and E("JOURNEY == nil") and E("PinAtSpot(0.61) == nil")
+L('REFUSE = true; Go("Guide", 1434, 0.62, 0.5, "Step 4")')
+L('for i, p in ipairs(WM.db.pins.list) do if p == PinAtSpot(0.62) then table.remove(WM.db.pins.list, i) break end end; WM.RefreshPins(); Notify()')
+res["Shortest Path refuses to cancel: the deleted pin doesn't come back for that journey"] = E("JOURNEY ~= nil") and E("PinAtSpot(0.62) == nil")
+L('REFUSE = false; Go("Guide", 1434, 0.63, 0.5, "Step 5")')
+res["...the next destination gets its pin again"] = E("PinAtSpot(0.63) ~= nil")
+L('Stop("Guide", "arrived"); C = Count(); WM.RefreshPins()')
+res["a journey ending the usual way: nothing cancelled twice"] = E("PinAtSpot(0.63) == nil") and E('CANCELLED == "TomTom"')
 res["no errors"] = E("ERRS") == 0
 for k, v in res.items():
     print(("ok   " if v else "FAIL ") + k)

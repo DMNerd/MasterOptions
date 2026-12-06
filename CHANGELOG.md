@@ -7,6 +7,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Restock your best ammo** (Vendor and bank, with Extended Vendor Forever; module ExtendedVendor_AmmoRestock).
+  Extended Vendor's Restock list keeps an entry for your ammo: as a vendor opens, the best ammo it sells for your
+  ranged weapon and level, up to Keep your best ammo's number (better ammo you carry counts toward it). Its Restock
+  button buys it - nothing is bought without that click. An entry of your own stays yours.
+- **Deleting a journey's pin in OpenMap ends the journey.** Alt-click it, or delete it in the pin list: Shortest
+  Path's journey stops with it, instead of going on with its own goal marker back in the pin's place.
+- **Shortest Path's journey key** (Shift or Alt, in its Guidance settings) is the one that journeys from OpenMap's
+  flight masters. On OpenMap's own pins it stays Shift, since Alt-click deletes them there.
+
 ### Fixed
 
 - **Shift-click on a flight master on the world map starts a Shortest Path journey there.** OpenMap's flight master

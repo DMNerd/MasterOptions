@@ -51,6 +51,7 @@ end
 -- The trip under way: { key, owner, map, x, y, pin, multi }
 ---------------------------------------------------------------------------
 local trip
+local dismissed -- the key of a journey whose pin you deleted and that couldn't be ended (PinGone): no pin again
 
 local RemovePin = Pins.Remove -- (out of OpenMap's list and every module's record - Dungeon Journal's too)
 
@@ -109,7 +110,8 @@ local function Changed()
         trip = nil
         EndTrip(t)
     end
-    if now and not trip then
+    if dismissed and (not now or now.key ~= dismissed) then dismissed = nil end
+    if now and not trip and now.key ~= dismissed then
         trip = now
         StartTrip(trip, goal.title)
     end
@@ -223,9 +225,20 @@ local function ChatOpen()
     return active and active() and true or false
 end
 
-local function Journey(p)
-    if not (IsShiftKeyDown and IsShiftKeyDown()) then return false end
-    if (IsAltKeyDown and IsAltKeyDown()) or (IsControlKeyDown and IsControlKeyDown()) then return false end
+-- Shortest Path's journey key (its Guidance setting, ShortestPathForeverDB.journeyKey: Shift, or Alt). On OpenMap's
+-- own pins and in its pin list Alt-click is OpenMap's delete, so there it stays Shift whatever the setting;
+-- elsewhere (flight masters) the key you chose, as on the map around them.
+local function JourneyKeyDown(onPin)
+    local db = _G.ShortestPathForeverDB
+    local alt = not onPin and type(db) == "table" and db.journeyKey == "alt"
+    local shift, altDown = IsShiftKeyDown and IsShiftKeyDown(), IsAltKeyDown and IsAltKeyDown()
+    if IsControlKeyDown and IsControlKeyDown() then return false end
+    if alt then return altDown and not shift end
+    return shift and not altDown
+end
+
+local function Journey(p, anyKey)
+    if not JourneyKeyDown(not anyKey) then return false end
     if ChatOpen() then return false end
     local spf = _G.ShortestPathForever
     local api = type(spf) == "table" and spf.API
@@ -327,14 +340,16 @@ end
 
 local flightTheirs = setmetatable({}, { __mode = "k" }) -- flight pin -> OpenMap's click
 local function FlightClick(self, ...)
-    local spot = IsShiftKeyDown and IsShiftKeyDown() and FlightSpot(self)
-    if spot and Journey(spot) then return end
+    local spot = JourneyKeyDown(false) and FlightSpot(self)
+    if spot and Journey(spot, true) then return end
     local own = flightTheirs[self]
     if own then return own(self, ...) end
 end
 local function FlightTip(self)
     if not (GameTooltip and GameTooltip.GetOwner) or GameTooltip:GetOwner() ~= self then return end
-    GameTooltip:AddLine("|cffffd100Shift-click:|r journey there (Shortest Path)", 0.6, 0.6, 0.6)
+    local db = _G.ShortestPathForeverDB
+    local key = type(db) == "table" and db.journeyKey == "alt" and "Alt" or "Shift"
+    GameTooltip:AddLine("|cffffd100" .. key .. "-click:|r journey there (Shortest Path)", 0.6, 0.6, 0.6)
     GameTooltip:Show()
 end
 local function IsFlightPin(f)
@@ -390,9 +405,32 @@ local function WrapList()
     return true
 end
 
+-- The trip's pin deleted in OpenMap (Alt-click, its pin list): the journey ends with it (ShortestPathForever.API
+-- Cancel, for the journey's owner) - one trip, one pin, either way round. Before, the journey went on and Shortest
+-- Path's own goal marker came back in the pin's place. (Looked for by id: a pin list OpenMap rebuilds keeps its ids.)
+local function PinGone()
+    local t = trip
+    if not (t and t.pin and t.owner) then return end
+    local mod = WorldMap()
+    if not mod then return end
+    for _, p in ipairs(mod.db.pins.list) do
+        if p == t.pin or (p.id ~= nil and p.id == t.pin.id) then return end
+    end
+    trip = nil -- (gone already: nothing for EndTrip to take away)
+    local spf = _G.ShortestPathForever
+    local api = type(spf) == "table" and spf.API
+    local ok, cancelled = false, false
+    if type(api) == "table" and type(api.Cancel) == "function" then ok, cancelled = pcall(api.Cancel, t.owner) end
+    -- (not cancelled - not that owner's any more, or Shortest Path said no: that journey gets no new pin, so the
+    -- one you deleted doesn't come back)
+    if not (ok and cancelled) then dismissed = t.key end
+    HideGoals()
+end
+
 local function WatchPinClicks()
     local mod = WorldMap()
     if not mod or type(mod.RefreshPins) ~= "function" or not hooksecurefunc then return false end
+    hooksecurefunc(mod, "RefreshPins", function() Check("ending the journey with its pin", pcall(PinGone)) end)
     hooksecurefunc(mod, "RefreshPins", function() Check("Shift-click on OpenMap's pins", pcall(WrapPins)) end)
     Check("Shift-click on OpenMap's pins", pcall(WrapPins))
     -- (the map opened: its pins there now - found then if they weren't yet)

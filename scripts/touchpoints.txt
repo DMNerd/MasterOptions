@@ -18,6 +18,15 @@
 # CraftersJournal 0.76.0, BetterBlizzFrames 2.2.5, BetterBlizzPlates 2.2.7.
 
 
+# --- ExtendedVendorForever (1.8): Restock
+ExtendedVendorForever|function|function E:GetRestockEntries()|ExtendedVendor_AmmoRestock.lua (entries { itemID, quantity })
+ExtendedVendorForever|text|self.restockRun|ExtendedVendor_AmmoRestock.lua (not while it buys)
+ExtendedVendorForever|function|function E:QueueRestockRefresh()|ExtendedVendor_AmmoRestock.lua
+
+# --- ShortestPathForever (1.54.0): journey key, Cancel
+ShortestPathForever|config-key|journeyKey|ShortestPathForever_OpenMapPins.lua (ShortestPathForeverDB.journeyKey)
+ShortestPathForever|function|function API.Cancel(owner)|ShortestPathForever_OpenMapPins.lua (the trip's pin deleted)
+
 # --- ForeverFishing (0.9.300)
 ForeverFishing|function|_G.ForeverFishing = FF|Shared.lua (FishingKeep)
 ForeverFishing|config-key|gearItems|Shared.lua (FishingKeep: db.gearItems[slot].id)
