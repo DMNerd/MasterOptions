@@ -20,6 +20,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Cheap Consumables: Per stack.** Prices for a whole stack (20 bread, 200 arrows) instead of one. On Cooking it
   applies to both costs and the saving. A row's tooltip always shows both prices.
 
+- **What's Training: everything left to train** (module WhatsTraining_TotalCost). Beside "Available total" on What's
+  Training's What can I train? page: "Everything left: X", the cost of every spell still to learn, now and at the
+  levels to come. It uses What's Training's own prices, with its reputation discount. Hover it for the split: now,
+  next level, later levels. Ranks of talents you don't have are listed but not counted. Ignored spells and weapon
+  skills aren't counted.
+
 ### Changed
 
 - **Cheap Consumables rates buff food for your spec.** A buff's stats are scored at your spec's stat weights, the

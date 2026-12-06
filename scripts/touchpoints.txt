@@ -495,3 +495,7 @@ ExtendedVendorForever|function|function EVF:Print(msg)|ExtendedVendor_SellGuard.
 ExtendedVendorForever|literal|"sold %d stacks / %d items for %s"|ExtendedVendor_SellGuard.lua (the sale line left out)CheapUpgrades|function|function CU:GetWeights(spec)|CraftersJournal_CheapConsumables.lua (buff food by your spec's weights)
 GearMatic|function|function ns.BagOverlay.MarkerVerdict(link|CraftersJournal_PatternMarket.lua (Upgrades: .upgrade for you, .alt, .skull)
 CheapUpgrades|function|function CU:WatchedInfo(link)|Shared.lua CheapUpgradesBest (Pattern Market's upgrade percent)
+WhatsTraining|function|WT_API = readOnly(api)|WhatsTraining_TotalCost.lua (GetSpells, Status, Event, RegisterCallback, IsReady)
+WhatsTraining|function|GetSpells = function()|WhatsTraining_TotalCost.lua (each spell's status and cost)
+WhatsTraining|function|"WhatsTrainingFrame"|WhatsTraining_TotalCost.lua (its page)
+WhatsTraining|function|mainFrame.total = label(|WhatsTraining_TotalCost.lua (Available total: beside it, redrawn with its SetText)

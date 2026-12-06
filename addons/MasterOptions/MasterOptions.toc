@@ -4,7 +4,7 @@
 ## Author: DMNerd
 ## Version: 2.29.0
 ## IconTexture: Interface\AddOns\MasterOptions\Icon
-## OptionalDeps: Questie, BetterBlizzPlates, BetterBlizzFrames, GearMatic, OpenMap, OpenMap_Tweaks, OpenMap_MiniMap, Pawn, Pawn_Forever, CheapUpgrades, Baganator, Chattynator, Details, DeleteCheapestItem, Auctionator, CraftersJournal, DialogKey_Numy, ForeverDungeonJournal, Sparkles_Forever, ShortestPathForever, Spoken_Bosses, ExtendedVendorForever
+## OptionalDeps: Questie, BetterBlizzPlates, BetterBlizzFrames, GearMatic, OpenMap, OpenMap_Tweaks, OpenMap_MiniMap, Pawn, Pawn_Forever, CheapUpgrades, Baganator, Chattynator, Details, DeleteCheapestItem, Auctionator, CraftersJournal, DialogKey_Numy, ForeverDungeonJournal, Sparkles_Forever, ShortestPathForever, Spoken_Bosses, ExtendedVendorForever, WhatsTraining
 ## SavedVariables: MasterOptionsDB, MasterOptions_DialogKeyPawnDB, MasterOptions_DJOpenMapDB, MasterOptions_GearMaticForeverDB, MasterOptions_MinimapBorderDB, MasterOptions_CheapDisenchantsDB
 
 ErrorLog.lua
@@ -52,6 +52,7 @@ Modules\Vendor\KeepFood.lua
 Modules\Vendor\KeepRecipes.lua
 Modules\Vendor\ExtendedVendor_SellGuard.lua
 Modules\Vendor\ExtendedVendor_AmmoRestock.lua
+Modules\Vendor\WhatsTraining_TotalCost.lua
 Modules\Gear\GearMatic_SpecKeep.lua
 Modules\Vendor\GearMatic_SellGuard.lua
 Modules\Vendor\GearMatic_RepairGuard.lua

@@ -21,6 +21,10 @@ Unreleased:
 - [ ] **Per stack**: Cheap Consumables > Per stack: prices are for a stack ("stack of 20" under the name), and the
       header says "Price per stack". Click it again: per item.
 
+- [ ] **Everything left to train** (needs a game restart, a new file): open the spellbook's What can I train? page.
+      Left of "Available total: X" it says "Everything left: Y", in the same font, with no overlap with the title.
+      Hover it: now / next level / later levels add up to Y, and "now" matches Available total. Train a spell: Y drops.
+
 Released, not confirmed yet:
 
 2.29.0:

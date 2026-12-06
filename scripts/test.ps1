@@ -42,6 +42,7 @@ $tests = @(
     @("DungeonJournal_Upgrades (loot marks)", "test_djupgrades.py", @((F "MasterOptions_DungeonJournal_Upgrades"))),
     @("DungeonJournal_SpokenBosses (stories)", "test_djspoken.py", @((F "MasterOptions_DungeonJournal_SpokenBosses"))),
     @("ExtendedVendor_AmmoRestock (best ammo on the Restock list)", "test_ammorestock.py", @((F "MasterOptions_ExtendedVendor_AmmoRestock"))),
+    @("WhatsTraining_TotalCost (everything left to train)", "test_whatstraining.py", @((F "MasterOptions_WhatsTraining_TotalCost"))),
     @("ShortestPathForever_OpenMapPins (one trip, one pin)", "test_spfpins.py", @((F "MasterOptions_ShortestPathForever_OpenMapPins"))),
     @("ShortestPathForever_OpenMapMiniMap", "test_spfgoal.py", @((F "MasterOptions_ShortestPathForever_OpenMapMiniMap"))),
     @("NeverSell (shared never-sell list)", "test_neversell.py", @((F "MasterOptions_NeverSell"))),

@@ -181,7 +181,7 @@ was found.
 | Details | [CurseForge](https://www.curseforge.com/wow/addons/details) · [GitHub](https://github.com/Tercioo/Details-Damage-Meter) | Chat-tab clash check with Chattynator |
 | Sparkles_Forever | [CurseForge](https://www.curseforge.com/wow/addons/sparkles) · — | Problems flags its corpse enemy plates clashing with BetterBlizzPlates' nameplate toggles |
 | STBU_OpenMapFlightmap ("OpenMap Flightmap \| Forever") | [CurseForge search](https://www.curseforge.com/wow/search?search=OpenMap%20Flightmap) · — | Works alongside: flight master window only, no overlap with OpenMap's or Questie's map icons |
-| WhatsTraining ("What's Training?") | [CurseForge](https://www.curseforge.com/wow/addons/whats-training) · [GitHub](https://github.com/fusionpit/WhatsTraining) | Works alongside; no shared settings |
+| WhatsTraining ("What's Training?") | [CurseForge](https://www.curseforge.com/wow/addons/whats-training) · [GitHub](https://github.com/fusionpit/WhatsTraining) | Module WhatsTraining_TotalCost: "Everything left" beside its Available total |
 | ShortestPathForever | [CurseForge](https://www.curseforge.com/wow/addons/shortest-path-forever) · [GitHub](https://github.com/cjber/shortest-path-forever) | Draws on OpenMap's stitched map itself (OpenMapAPI); its minimap goal kept visible by a module. While TomTom isn't installed it answers TomTom calls, so waypoints from Questie and OpenMap's Ctrl-click start a journey (its own setting) |
 
 ## Client facts worth knowing
