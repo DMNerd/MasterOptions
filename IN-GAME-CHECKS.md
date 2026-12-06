@@ -25,6 +25,14 @@ Unreleased:
       Left of "Available total: X" it says "Everything left: Y", in the same font, with no overlap with the title.
       Hover it: now / next level / later levels add up to Y, and "now" matches Available total. Train a spell: Y drops.
 
+- [ ] **Loot rolls say what the item is** (needs a game restart, a new file): in a group, on a Need / Greed roll,
+      one small line under the item's name, above the timer bar, clear of the name and of ForeverLootRollMover's
+      vote counts: "Upgrade +N%" (green) / "Upgrade for an alt" (yellow) / "Not an upgrade - sells for X" (grey).
+      It matches the item's tooltip (GearMatic's arrow). Two rolls at once: each has its own line. A long two-line
+      item name: does the line still fit?
+- [ ] **Greed on gear none of your characters wants** (Upgrade markers, off by default): turn it on; a roll for
+      gear nobody wants that doesn't bind on pickup is rolled Greed at once and chat says so. Upgrades still wait.
+
 Released, not confirmed yet:
 
 2.29.0:

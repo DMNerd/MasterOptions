@@ -111,6 +111,7 @@ purpose (no `.pkgmeta`).
 | CheapUpgrades / Baganator | CheapUpgrades, Baganator | "+23%" badges on bag slots |
 | CheapUpgrades / GearMatic | CheapUpgrades, GearMatic | CheapUpgrades values items with GearMatic's stat weights: a "GearMatic" weights profile per spec (ratings converted to CheapUpgrades' per-1% units), kept up to date and used unless you picked a profile of your own |
 | DungeonJournal / Upgrades | ForeverDungeonJournal | Dungeon Journal's loot marked: an upgrade arrow and its size (Pawn with Pawn Forever, else GearMatic + CheapUpgrades' size) GearMatic's best-in-slot skull, and a scroll on recipes you (or an alt) don't know yet (Crafter's Journal) |
+| GearMatic / Loot rolls | GearMatic | A line under each Need / Greed roll's item: upgrade +N% for you, for an alt, not an upgrade and its vendor price; opt-in Greed on gear none of your characters wants |
 | DialogKey / Pawn | DialogKey | Pre-selects the best quest reward (Pawn / GearMatic) |
 | DeleteCheapestItem / Protect | DeleteCheapestItem | Never offers upgrades, sets, tools or needed materials |
 | OpenMapMiniMap / Border | OpenMap_MiniMap | Square minimap framed with the action bar buttons' border (rounded corners), and a coordinates plate on its edge that moves clear of minimap buttons |

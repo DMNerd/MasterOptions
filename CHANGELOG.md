@@ -26,6 +26,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   next level, later levels. Ranks of talents you don't have are listed but not counted. Ignored spells and weapon
   skills aren't counted.
 
+- **Loot rolls say what the item is to you** (module GearMatic_LootRolls). On every Need / Greed roll, a line under
+  the item's name: "Upgrade +12%" (and "best in slot") for you, by the same judge as the rest of Master Options;
+  "Upgrade for an alt" (greyed when it binds on pickup, so no alt can have it); a recipe you or an alt don't know;
+  what your Crafter's Journal plans need; else "Not an upgrade - sells for X". No more hovering while the timer
+  runs. It works wherever ForeverLootRollMover puts the rolls.
+- **Greed on gear none of your characters wants** (Upgrade markers, off by default). Rolls Greed for you on gear that
+  is no upgrade for you or an alt, isn't best in slot, a recipe or a plan's material, and doesn't bind on pickup.
+  Chat says what it rolled on.
+
 ### Changed
 
 - **Cheap Consumables rates buff food for your spec.** A buff's stats are scored at your spec's stat weights, the

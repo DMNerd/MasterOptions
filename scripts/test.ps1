@@ -50,6 +50,7 @@ $tests = @(
     @("ExtendedVendor_SellGuard (its selling keeps what's protected)", "test_evfguard.py", @((F "MasterOptions_ExtendedVendor_SellGuard"))),
     @("KeepRecipes (a recipe your characters miss kept)", "test_keeprecipes.py", @((F "MasterOptions_KeepRecipes"))),
     @("GearMatic_SellGuard",          "test_sellguard.py", @((F "MasterOptions_GearMatic_SellGuard"))),
+    @("GearMatic_LootRolls (what a loot roll's item is to you)", "test_lootrolls.py", @((F "MasterOptions_GearMatic_LootRolls"))),
     @("GearMatic_SpecKeep (off-spec gear kept)", "test_speckeep.py", @((F "MasterOptions_GearMatic_SpecKeep"))),
     @("CheapUpgrades_GearMatic (weights profile)", "test_cugm.py", @((F "MasterOptions_CheapUpgrades_GearMatic"))),
     @("Questie_Chattynator (re-linked quest links)", "test_questiechatty.py", @((F "MasterOptions_Questie_Chattynator"))),

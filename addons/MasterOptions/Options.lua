@@ -637,6 +637,14 @@ local OPTIONS = {
         set = function(v) local g = GM(); if g then g.autoEquipUpgrades = v end end,
     },
     {
+        -- (MasterOptionsDB.lootRollAutoGreed: true = on; Modules\Gear\GearMatic_LootRolls.lua)
+        kind = "toggle", label = "Greed on gear none of your characters wants", rec = false, since = 62,
+        needs = "MasterOptions_GearMatic_LootRolls",
+        tip = "Rolls Greed for you on a group loot roll for gear that is no upgrade for you or any of your other characters (GearMatic; Pawn with Pawn Forever), isn't best in slot, isn't a recipe or something your Crafter's Journal plans need, and doesn't bind on pickup. Chat says what it rolled on. Everything else waits for your click. Off by default.",
+        get = function() return MasterOptionsDB and MasterOptionsDB.lootRollAutoGreed == true or false end,
+        set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.lootRollAutoGreed = v and true or nil end,
+    },
+    {
         -- (GearMatic 6.15's charPaneExtras: on unless false; its Paperdoll redraws the character pane's marks)
         kind = "toggle", label = "GearMatic: missing enchants and gems", needs = "GearMatic", rec = true, since = 53,
         tip = "GearMatic marks each slot of your character pane whose item is missing an enchant or a gem (a small icon in the slot's top-left corner; its tooltip names Icy Veins' picks for your spec), and a worn item's tooltip names the enchant Icy Veins recommends for it. The same as GearMatic's own \"Show missing enchants and gems\".",
@@ -982,6 +990,8 @@ local MODULES = {
       tip = "Gear that is your best or 2nd best for any of your specs in GearMatic is kept from selling (Master Options' and GearMatic's own) and from DeleteCheapestItem - off-spec pieces too. GearMatic itself only looks at the spec you play now. Works with or without Pawn." },
     { "GearMatic_Forever", "Separate GearMatic data per character", { "GearMatic" }, since = 7,
       tip = "Keeps GearMatic's data apart for characters that share a first name (Forever reports no realm, so GearMatic saved them as one). Turning it off later makes GearMatic go back to the shared record." },
+    { "GearMatic_LootRolls", "Loot rolls say what the item is to you", { "GearMatic" }, since = 62,
+      tip = "A line under the item's name on every Need / Greed roll: \"Upgrade +12%\" (and best in slot) for you - Pawn with Pawn Forever, else GearMatic with CheapUpgrades' size - \"Upgrade for an alt\" (greyed when it binds on pickup), a recipe you or an alt don't know, what your Crafter's Journal plans need, else \"Not an upgrade - sells for X\". No more hovering while the timer runs. Works wherever ForeverLootRollMover puts the rolls. Opt-in: Upgrade markers > Greed on gear none of your characters wants." },
     { "DialogKey_Pawn", "Best quest reward pre-selected", { "DialogKey_Numy" }, since = 7,
       tip = "Pre-selects the best quest reward so DialogKey's key takes it (pick whose choice under Quests)." },
     { header = "Modules: selling (on / off after a reload)" },

@@ -499,3 +499,4 @@ WhatsTraining|function|WT_API = readOnly(api)|WhatsTraining_TotalCost.lua (GetSp
 WhatsTraining|function|GetSpells = function()|WhatsTraining_TotalCost.lua (each spell's status and cost)
 WhatsTraining|function|"WhatsTrainingFrame"|WhatsTraining_TotalCost.lua (its page)
 WhatsTraining|function|mainFrame.total = label(|WhatsTraining_TotalCost.lua (Available total: beside it, redrawn with its SetText)
+GearMatic|function|function ns.BagOverlay.MarkerVerdict(link|GearMatic_LootRolls.lua (loot rolls: .upgrade for you, .alt, .skull)
