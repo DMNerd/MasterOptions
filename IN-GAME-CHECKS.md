@@ -10,7 +10,8 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
-- [ ] **Library books: next reward**: hover a book on the map or in your bags: the reward named fits how many you've handed in.
+- [ ] **Library books: next reward**: hover a book on the map or in your bags: the reward named fits how many you've handed in,
+      and the marks (upgrade, off-spec, level) agree with the item's own tooltip. `/mo books` twice if they're missing at first.
 - [ ] **Ammo for the weapon in your bags**: wear a bow and carry a gun GearMatic marks as an upgrade (or the reverse). At a
       vendor with both kinds, Extended Vendor's Restock list has an entry for each.
 - [ ] **Ammo after a weapon swap**: swap a bow for a gun and open a vendor that sells arrows only: the arrows are off

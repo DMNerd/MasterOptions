@@ -38,7 +38,7 @@ read_globals = {
     "CreateFrame", "DisableAddOn", "EnableAddOn", "GetAddOnDependencies", "GetAddOnEnableState", "GetAddOnInfo",
     "GetAddOnMetadata", "GetBuildInfo", "GetCVar", "GetCoinTextureString", "GetInventoryItemDurability", "GetInventoryItemID","GetItemInfo", "GetItemInfoInstant", "GetMoney", "GetNumAddOns",
     "GetNumQuestChoices", "GetNumSkillLines", "GetProfessionInfo", "GetProfessions", "GetQuestItemInfo",
-    "GetQuestItemLink", "GetRealmName", "GetSkillLineInfo", "GetSpellInfo", "GetTime", "IsShiftKeyDown", "strsplit", "ChatEdit_GetActiveWindow", "ChatFrameMixin","IsAltKeyDown", "IsControlKeyDown", "EnumerateFrames","GetTrackingTexture",
+    "GetQuestItemLink", "GetLocale", "GetRealmName", "GetSkillLineInfo", "GetSpellInfo", "GetTime", "IsShiftKeyDown", "strsplit", "ChatEdit_GetActiveWindow", "ChatFrameMixin","IsAltKeyDown", "IsControlKeyDown", "EnumerateFrames","GetTrackingTexture",
     "HideUIPanel", "InCombatLockdown", "IsAddOnLoadOnDemand", "IsAddOnLoaded", "IsEquippableItem", "IsInInstance",
     "IsModifierKeyDown", "IsResting", "ReloadUI", "UnitClass", "UnitFactionGroup", "UnitLevel", "UnitPowerMax", "UnitGUID", "UnitName", "UseContainerItem",
     "GameTooltip_Hide", "QuestInfoItem_OnClick", "QuestInfo_GetRewardButton",

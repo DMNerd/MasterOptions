@@ -89,17 +89,55 @@ local function HandInTo(book)
     local to = Librarian(book)
     return "Hand in to: " .. to.title .. ", " .. to.where
 end
--- what the librarian gives for so many books: one of each
+-- what the librarian gives for so many books, one of each: { how many, { item, name } ... } (item IDs: Warcraft Tavern's
+-- and Method's library book guides, 2026-12-07)
 local REWARDS = {
-    { 10, "Scholarly Pendant or Erudite's Amulet" },
-    { 20, "Field Researcher's Loop or Philanthropist's Ring" },
-    { 25, "Truthseeker's Bow, Crest of Elucidation or Researcher's Night Light" },
-    { 35, "Antique Bulwark, Museum Keeper's Chain or Artifact Seeker's Pendant" },
+    { 10, { 277203, "Scholarly Pendant" }, { 277204, "Erudite's Amulet" } },
+    { 20, { 281634, "Field Researcher's Loop" }, { 281635, "Philanthropist's Ring" } },
+    { 25, { 277254, "Truthseeker's Bow" }, { 277258, "Crest of Elucidation" }, { 277260, "Researcher's Night Light" } },
+    { 35, { 281637, "Antique Bulwark" }, { 281636, "Museum Keeper's Chain" }, { 277202, "Artifact Seeker's Pendant" } },
 }
+
+-- what a reward is to you, by whoever judges upgrades: " (upgrade +12%)" green, " (+8% Resto)" blue for your off-spec, " (from
+-- level 30)" grey; "" for none of these, or not known yet (worked out in the background: there at the next look)
+local function RewardMark(item, name)
+    local info = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+    local real, link = info(item)
+    if not link then
+        S.LoadItem(item, function() end)
+        return ""
+    end
+    local locale = GetLocale and GetLocale() or ""
+    if locale:find("^en") and real ~= name then return "" end -- (not the item we take it for: nothing said)
+    local later = S.GearForLater(link)
+    if later then return (" |cff9d9d9d(from level %d)|r"):format(later) end
+    local pawn = _G.MasterOptions_Pawn
+    local judge = type(pawn) == "table" and type(pawn.Judge) == "function" and pawn.Judge() or nil
+    local v = S.GearVerdictSoon(link)
+    local up, pct = v and v.upgrade, nil
+    if judge == "Pawn" then
+        pct = pawn.UpgradePercent(link)
+        up, pct = pct and true or false, pct and pct * 100 or nil
+    elseif up then
+        local best = S.CheapUpgradesBest(link)
+        pct = type(best) == "table" and tonumber(best.pct) or nil
+    end
+    if up then return (" |cff1eff00(upgrade%s)|r"):format(pct and (" +%.0f%%"):format(pct) or "") end
+    if v and v.off then return (" |cff66ccff(+%.0f%% %s)|r"):format(v.off.pct, S.OffSpecShort() or v.off.spec) end
+    return ""
+end
 local function Progress(done) return ("Handed in: %d of %d"):format(done, #BOOKS) end
 local function NextReward(done)
     for _, r in ipairs(REWARDS) do
-        if done < r[1] then return ("Next reward at %d: %s"):format(r[1], r[2]) end
+        if done < r[1] then
+            local names = {}
+            for i = 2, #r do
+                local ok, mark = pcall(RewardMark, r[i][1], r[i][2])
+                names[#names + 1] = r[i][2] .. (Check("a library book reward", ok, mark) and mark or "")
+            end
+            local last = table.remove(names)
+            return ("Next reward at %d: %s or %s"):format(r[1], table.concat(names, ", "), last)
+        end
     end
     return "No more rewards: you've handed in enough for all of them"
 end
@@ -241,6 +279,7 @@ local function Draw()
     if not Shown() then return end
     local missing, carried, done = Sort()
     handed, drawn = done, State(missing, carried)
+    NextReward(done) -- (its rewards judged by the time you hover one)
     local function Add(spot, icon, size, color)
         local u, v = api.WorldFromMap(spot.map, spot.x, spot.y)
         if not u then return end

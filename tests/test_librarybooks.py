@@ -103,6 +103,25 @@ check("the switch off: no pins, saved", E("SET.on == false and #SET.pins == 0 an
 L('Cmd("show")')
 check("/mo books show: back, OpenMap's button told", E("SET.on and #SET.pins == 40 and REFRESHED and MasterOptionsDB.booksHidden == nil"), True)
 
+# which of the next rewards is an upgrade for you
+L('''
+  LINKS = { [281634] = "Field Researcher's Loop", [281635] = "Philanthropist's Ring", [277254] = "Truthseeker's Bow", [277258] = "Something Else", [277260] = "Researcher's Night Light" }
+  local info = GetItemInfo
+  function GetItemInfo(id) if LINKS[id] then return LINKS[id], "item:" .. id, 2, 30, NEEDS and NEEDS[id] or 1 end return info(id) end
+  function GetLocale() return "enUS" end
+  local S = MasterOptions_Shared
+  REALS = { S.GearVerdictSoon, S.CheapUpgradesBest, S.OffSpecShort, S.GearForLater }
+  S.GearVerdictSoon = function(link) return ({ ["item:281634"] = { upgrade = true }, ["item:281635"] = { upgrade = false, off = { spec = "Restoration", pct = 8 } }, ["item:277258"] = { upgrade = true } })[link] end
+  S.CheapUpgradesBest = function() return { pct = 12 } end
+  S.OffSpecShort = function() return "Resto" end
+  S.GearForLater = function(link) return link == "item:277254" and 30 or nil end
+''')
+check("the next reward: an upgrade for you in green, for your off-spec in blue", E("M.NextReward(12)"),
+      "Next reward at 20: Field Researcher's Loop |cff1eff00(upgrade +12%)|r or Philanthropist's Ring |cff66ccff(+8% Resto)|r")
+check("...for a later level said; an item that isn't the one we take it for, or not judged yet: just the name", E("M.NextReward(20)"),
+      "Next reward at 25: Truthseeker's Bow |cff9d9d9d(from level 30)|r, Crest of Elucidation or Researcher's Night Light")
+L("local S = MasterOptions_Shared; S.GearVerdictSoon, S.CheapUpgradesBest, S.OffSpecShort, S.GearForLater = table.unpack(REALS); LINKS = {}")
+
 # the minimap: HereBeDragons' pins, by where they are in the world
 check("no pin library: nothing on the minimap, no error", E("ERRS"), 0)
 L('''

@@ -10,7 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 ### Added
 
 - **Library books: your next reward.** A book's and a librarian's tooltip say what you're working towards: "Next reward at
-  20: Field Researcher's Loop or Philanthropist's Ring". So does `/mo books`.
+  20: Field Researcher's Loop or Philanthropist's Ring". So does `/mo books`. One that's an upgrade says so: "(upgrade
+  +12%)" in green for you, "(+8% Resto)" in blue for your off-spec, "(from level 30)" when you can't wear it yet.
 - **Ammo for a better ranged weapon in your bags.** With a gun in your bags that's an upgrade for the bow you wear (or the
   other way round), its ammo is on Extended Vendor's Restock list too, isn't sold or offered for deletion, and is listed
   in Cheap Consumables. Wear it, and the old kind goes.
