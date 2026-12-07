@@ -141,20 +141,22 @@ local function Lines(itemID)
     return out
 end
 
-local function ItemID(tooltip, data)
-    if type(data) == "table" and type(data.id) == "number" then return data.id end
-    local link
-    if tooltip.GetItem then link = select(2, tooltip:GetItem()) end
-    if not link then return nil end
-    local instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
-    return instant and instant(link) or tonumber(link:match("item:(%d+)"))
+-- the game fills a hovered bag item's tooltip again five times a second: the same item's lines kept for a second
+-- (your bags or a scan changing: worked out at once)
+local KEEP_FOR = 1
+local lastID, lastLines, lastAt
+S.OnCraftersJournalBagsChanged(function() lastID = nil end)
+local function LinesKept(id)
+    local now = GetTime and GetTime() or 0
+    if id == lastID and now > 0 and now - lastAt < KEEP_FOR then return lastLines end
+    lastID = nil -- (an error below: nothing kept)
+    local lines = Lines(id)
+    lastID, lastLines, lastAt = id, lines, now
+    return lines
 end
 
-local function OnItem(tooltip, data)
-    if InCombatLockdown and InCombatLockdown() then return end
-    local id = ItemID(tooltip, data)
-    if not id then return end
-    local ok, lines = pcall(Lines, id)
+local function OnItem(tooltip, id)
+    local ok, lines = pcall(LinesKept, id)
     if not ok then return Check("Crafter's Journal's tooltip lines", false, lines) end
     if #lines == 0 then return end
     tooltip:AddLine(HEAD)
@@ -162,15 +164,7 @@ local function OnItem(tooltip, data)
     tooltip:Show()
 end
 
-if TooltipDataProcessor and Enum and Enum.TooltipDataType and Enum.TooltipDataType.Item then
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
-        if tooltip == GameTooltip or tooltip == ItemRefTooltip then OnItem(tooltip, data) end
-    end)
-else
-    for _, tt in ipairs({ GameTooltip, ItemRefTooltip }) do
-        if tt and tt.HookScript then tt:HookScript("OnTooltipSetItem", function(self) OnItem(self) end) end
-    end
-end
+S.OnItemTooltip(OnItem)
 
 MasterOptions_CraftersJournalTooltip = { Lines = Lines } -- (for the tests)
 end)

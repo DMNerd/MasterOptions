@@ -48,6 +48,8 @@ lua.execute(r'''
   ITEMS = {
     [2001] = { 0, 5, 1 }, [2002] = { 0, 5, 25 }, [2003] = { 0, 5, 25 }, [2004] = { 0, 5, 15 }, [2005] = { 0, 5, 45 },
     [2101] = { 0, 5, 25 }, [2102] = { 0, 5, 20 }, [2201] = { 0, 5, 25 }, [2202] = { 0, 5, 25 },
+    [4001] = { 0, 1, 12 }, [4002] = { 0, 1, 21 }, [4003] = { 0, 1, 35 }, [4004] = { 0, 1, 22 }, [4005] = { 0, 1, 5 },
+    [4006] = { 0, 1, 5 }, [4007] = { 0, 1, 20 }, [4008] = { 0, 2, 5 },
     [3001] = { 6, 2, 25 }, [3002] = { 6, 3, 25 }, [3003] = { 6, 2, 10 }, [9001] = { 7, 5, 0 },
     [7001] = { 7, 8, 0 }, [7002] = { 7, 8, 0 }, [2678] = { 7, 8, 0 }, [5001] = { 9, 5, 0 },
     [5002] = { 9, 2, 0 }, [5003] = { 9, 2, 0 }, [5004] = { 9, 5, 0 }, [5005] = { 9, 2, 0 },
@@ -55,6 +57,11 @@ lua.execute(r'''
   FOOD = { [2001] = { 61, 0 }, [2002] = { 874, 0 }, [2003] = { 874, 0 }, [2004] = { 552, 0 }, [2005] = { 2148, 0 },
     [2101] = { 0, 1344 }, [2102] = { 500, 500 }, [2201] = { 874, 0 }, [2202] = { 0, 0 } }
   TIPS = {
+    [4001] = { "Use: Restores 280 to 360 health. (2 Min Cooldown)" }, [4002] = { "Use: Restores 455 to 585 health." },
+    [4003] = { "Use: Restores 700 to 900 health." }, [4004] = { "Use: Restores 1,100 to 1,300 mana. (2 Min Cooldown)" },
+    [4005] = { "Use: Restores 90 to 150 mana and 70 to 130 health." },
+    [4006] = { "Use: Increases run speed by 50% for 15 sec. (2 Min Cooldown)" },
+    [4007] = { "Use: Restores 12 mana every 5 sec for 1 hour." }, [4008] = { "Use: Increases Agility by 4." },
     [2201] = { "Use: Restores 874 health over 27 sec. If you spend at least 10 seconds eating you will become well fed and gain 8 Stamina and Spirit for 15 min." },
     [2202] = { "Use: Occasionally belch fire at your enemies." },
   }
@@ -76,6 +83,8 @@ lua.execute(r'''
   SCAN = { time = 1000, items = {
     [2001] = { minUnit = 5 }, [2002] = { minUnit = 400 }, [2003] = { minUnit = 300 }, [2004] = { minUnit = 50 }, [2005] = { minUnit = 10 },
     [2101] = { minUnit = 400 }, [2102] = { minUnit = 100 }, [2201] = { minUnit = 600 }, [2202] = { minUnit = 800 },
+    [4001] = { minUnit = 100 }, [4002] = { minUnit = 500 }, [4003] = { minUnit = 1 }, [4004] = { minUnit = 700 },
+    [4005] = { minUnit = 50 }, [4006] = { minUnit = 90 }, [4007] = { minUnit = 400 }, [4008] = { minUnit = 5 },
     [3001] = { minUnit = 1 }, [3002] = { minUnit = 1 }, [3003] = { minUnit = 1 }, [9001] = { minUnit = 99 },
     [7001] = { minUnit = 100 }, [2678] = { minUnit = 50 },
     -- recipe items: 5001 (Buff Fish, you can learn it), 5002 (Tailoring: your alt lacks it), 5003 (Tailoring: your alt
@@ -167,6 +176,15 @@ check("Buff food, Best value: worth per gold, among what's at least half as good
 X('CheapUpgrades = nil; MasterOptions_CheapConsumables.Stale()')
 check("...without CheapUpgrades: by the level it needs (the same level: the cheapest first), as before", E('L("buff", "best")'), "2204,2201,2202,2206,2203,2205")
 X('for _, id in ipairs({ 2203, 2204, 2205, 2206 }) do SCAN.items[id] = nil end; MasterOptions_CheapConsumables.Stale()')
+check("Health potions: the most health first (the middle of the range); none above your level, no elixirs", E('L("health", "best")'), "4002,4001,4005")
+check("...Best value: health per gold, among those at least half as good", E('L("health", "value")'), "4001,4002")
+check("...the middle of its range", E('Find(MasterOptions_CheapConsumables.Lists("health", "best"), 4001).stat'), 320)
+check("Mana potions: 1,200 read whole; one that restores both is in both", E('L("mana", "best") .. ":" .. Find(MasterOptions_CheapConsumables.Lists("mana", "best"), 4004).stat // 1 .. ":" .. Find(MasterOptions_CheapConsumables.Lists("mana", "best"), 4005).stat // 1'), "4004,4005:1200.0:120.0")
+check("Other potions: what neither heals nor gives mana at once, by level; Best value: the cheapest", (E('L("potion", "best")'), E('L("potion", "value")')), ("4007,4006", "4006,4007"))
+check("...what it does, without its cooldown", E('Find(MasterOptions_CheapConsumables.Lists("potion", "best"), 4006).buff'), "Increases run speed by 50% for 15 sec.")
+X('MANA = false; MasterOptions_CheapConsumables.Stale()')
+check("...a character without mana: no mana potions, health potions still", (E('L("mana", "best")'), E('L("health", "best")')), ("", "4002,4001,4005"))
+X('MANA = true; MasterOptions_CheapConsumables.Stale()')
 check("Ammo: only the kind your ranged weapon fires (a bow: arrows), the most damage first", E('L("ammo", "best")'), "3001,3003")
 check("...nothing that isn't food, drink or ammo", E('Find(MasterOptions_CheapConsumables.Lists("food", "best"), 9001)'), None)
 
@@ -235,6 +253,10 @@ check("at the auction house: a Cheap Consumables tab, opened with its title", E(
 X('MasterOptionsCheapConsumables.sections.food.scripts.OnClick()')
 check("...Food: its rows, the best first, health per gold", E("MasterOptionsCheapConsumables.rows[1].entry.itemID"), 2002)
 check("...where the prices come from", "Auctionator's full scan" in (E("MasterOptionsCheapConsumables.status.text") or ""), True)
+X('MasterOptionsCheapConsumables.sections.mana.scripts.OnClick()')
+check("...Mana potions: what it restores", E("MasterOptionsCheapConsumables.rows[1].stat.text"), "1200 mana")
+X('MasterOptionsCheapConsumables.sections.potion.scripts.OnClick()')
+check("...Other potions: its effect", "12 mana every 5 sec" in (E("MasterOptionsCheapConsumables.rows[1].stat.text") or ""), True)
 X('MasterOptionsCheapConsumables.sections.cook.scripts.OnClick()')
 check("...Cooking: the recipes, a learnable one says where to learn it",
       any("Cooking trainer" in (E("MasterOptionsCheapConsumables.rows[%d].stat.text" % i) or "") for i in range(1, 4)), True)

@@ -56,6 +56,24 @@ Unreleased:
       settings then have exactly those two specs ticked, and its spec is the one you play. Pick a spec in the row:
       that one is ticked instead.
 
+- [ ] **Library books on the map** (needs a game restart, a new file): open the world map: book icons where the books
+      you miss lie, and your two librarians. Hover one: zone and levels, what it looks like, who takes it, how many
+      you've handed in. Click one: Shortest Path's journey there. Pick a book up: its icon goes, and the librarian's
+      tooltip lists it. OpenMap's menu > Show > Library books turns them off and on.
+- [ ] **Secrets of the Dreamers' spot**: its icon is at the cave outside Wailing Caverns (its place there was converted
+      from the cave's own map to The Barrens').
+- [ ] **The library book route**: /mo books route: chat says it's working it out, then (about 15 seconds at most) how
+      many books and how long; Shortest Path shows numbered stops, the librarian last. The game doesn't hitch
+      meanwhile. Reaching a book moves on to the next. /mo books stop ends it.
+- [ ] **Library books in your bags**: carry a book you haven't handed in (after /reload, twice if /mo asks for one): a
+      yellow question mark in its slot's bottom-right corner. Hover it: "Library book", who takes it and where, how many
+      you've handed in, each once. /mo > Bags > Library book mark in bags turns the mark off (reload).
+- [ ] **Potions in Cheap Consumables**: at the auction house, the tab's top row has Health, Mana and Other potions, all
+      eight buttons inside the window and their names not cut off. Health potions: the strongest you can use first, the
+      number in the middle of its tooltip's range. Other potions: what each does. Mana potions: empty on a warrior or rogue.
+- [ ] **The optimisation pass changed nothing you see**: with the bags open, loot or sell an item: Crafter's Journal's
+      icons follow. The minimap's coordinates plate still moves clear of a button on its edge, and doesn't twitch.
+
 Released, not confirmed yet:
 
 2.29.0:

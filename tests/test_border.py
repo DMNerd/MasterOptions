@@ -166,6 +166,23 @@ L(r'''
 ''')
 check("coordinates tab: a minimap button where it sits - moved along the edge clear of it", E("X1 ~= X0 and (X1 > X0 + 30 or X1 < X0 - 30)"), True)
 check("...the button gone: back where asked", E("X2 == X0"), True)
+# its once-a-second look, with a tab whose place on screen follows its anchor: moved once, then left alone
+L(r'''
+  local base, get, set = TAB:GetLeft() - X0, TAB.GetLeft, TAB.SetPoint
+  TAB.GetLeft = function(self) return base + self.points[1][4] end
+  TAB.GetRight = function(self) return self:GetLeft() + self.w end
+  PLACED = 0
+  TAB.SetPoint = function(...) PLACED = PLACED + 1; return set(...) end
+  local function Seconds(n) for _ = 1, n * 5 do TAB.scripts.OnUpdate(TAB, 0.25) end end
+  Seconds(3); P0 = PLACED
+  Minimap.children = { Btn }; Seconds(1); P1, S1 = PLACED, TAB.points[1][4]
+  Seconds(5); P2, S2 = PLACED, TAB.points[1][4]
+  Minimap.children = {}; Seconds(3); P3, S3 = PLACED, TAB.points[1][4]
+  TAB.GetLeft, TAB.SetPoint, TAB.GetRight = get, set, nil
+  TAB.GetRight = function(self) return (self.left or 100) + (self.w or 0) end
+''')
+check("looked at every second: nothing laid out again while nothing changes", E("P0 == 0 and P1 == 1 and P2 == 1 and P3 == 2"), True)
+check("...moved clear, kept there, and back", E("S1 == X1 and S2 == S1 and S3 == X0"), True)
 
 # OpenMap_MiniMap's "Snap to the screen's edge": the map flush against the screen's right and top edges - the map is
 # moved in from the edge (its anchors' offsets) so the whole rim is on the screen, the rim as it always is

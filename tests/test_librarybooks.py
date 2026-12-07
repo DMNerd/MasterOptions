@@ -1,0 +1,148 @@
+# OpenMap_LibraryBooks: a pin for every book you miss (not one carried or handed in) and the librarians; its click;
+# the route: the order by Shortest Path's times (checked against every order there is), what's left out, the librarian
+# at the end, fights waited out, nothing to reach, stopping it.
+import itertools, random, sys
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # (run with -I)
+from shared_lua import module_test, module_source, fake_frames, Checks
+lua = module_test(sys.argv[1])
+fake_frames(lua)
+lua.execute(r'''
+  MasterOptionsDB = {}
+  FACTION, LEVEL, DONE, BAG, SAID, COMBAT = "Alliance", 60, {}, {}, {}, false
+  function print(s) SAID[#SAID + 1] = s end
+  function Said(s) for _, l in ipairs(SAID) do if l:find(s, 1, true) then return true end end return false end
+  function UnitFactionGroup() return FACTION end
+  function UnitLevel() return LEVEL end
+  function InCombatLockdown() return COMBAT end
+  NUM_BAG_SLOTS = 0
+  C_QuestLog = { IsQuestFlaggedCompleted = function(q) return DONE[q] or false end }
+  C_Container = { GetContainerNumSlots = function() return #BAG end,
+                  GetContainerItemLink = function(_, s) return "|cffffffff|Hitem:1|h[" .. BAG[s] .. "]|h|r" end }
+  C_Map = { GetMapInfo = function(m) return { name = "Zone " .. m } end }
+  TIP = {}
+  GameTooltip = { SetOwner = function() TIP = {} end, AddLine = function(_, l) TIP[#TIP + 1] = l end,
+                  Show = function() end, Hide = function() end }
+  function Tip(s) for _, l in ipairs(TIP) do if l:find(s, 1, true) then return true end end return false end
+  ItemRefTooltip = {}
+  Enum = { TooltipDataType = { Item = 0 } }
+  TooltipDataProcessor = { AddTooltipPostCall = function(_, fn) ITEMTIP = fn end }
+  NAMES = { [209848] = "Goaz Scrolls", [2589] = "Linen Cloth", [215815] = "Defensive Magics 101" }
+  function GetItemInfo(id) return NAMES[id] end
+  Baganator = { API = { RegisterCornerWidget = function(_, id, update, init) MARK_ID, UPDATE, INIT = id, update, init end } }
+  function Marked(id, link)
+    MasterOptions_Shared.CornerIcon = function() return { tex = { SetTexture = function(_, t) TEXTURE = t end } } end
+    return UPDATE(INIT({}), { itemID = id, itemLink = link })
+  end
+  function Hover(id) TIP = {}; ITEMTIP(GameTooltip, { id = id }) end
+  WorldMapFrame = { IsShown = function() return true end, HookScript = function(_, _, fn) MAPSHOW = fn end }
+
+  SET = { pins = {}, on = true }
+  OpenMap = { MapLevels = { [1422] = { 51, 58 }, [1423] = { 53, 60 } }, GetModule = function() end,
+    MapStitch = { IsBuilt = function() return true end, PinSet = function() return SET end,
+      ClearPinSet = function(s) s.pins = {} end, SetPinSetOn = function(s, on) s.on = on end,
+      AddPin = function(s, u, v, look, data)
+        local p = { u = u, v = v, look = look, data = data, SetScript = function(self, k, fn) self[k] = fn end }
+        s.pins[#s.pins + 1] = p; return p end } }
+  OpenMapAPI = { WorldFromMap = function(m, x, y) return x, y end, RegisterMenuToggle = function(_, spec) TOGGLE = spec end,
+                 RefreshMenuToggles = function() REFRESHED = true end, RegisterCallback = function() end }
+  function Pin(title) for _, p in ipairs(SET.pins) do if p.data.title == title then return p end end end
+
+  -- Shortest Path: a minute for each hundredth of a map and five for each map between (a plain distance)
+  ASKED, ROUTE, OWNER, NOWAY = 0, nil, nil, {}
+  local function Where(m, x, y) if m == "player" then return 1453, 0.5, 0.5 end return m, x, y end
+  function Seconds(m1, x1, y1, m2, x2, y2)
+    m1, x1, y1 = Where(m1, x1, y1)
+    return 60 * (math.abs(x1 - x2) + math.abs(y1 - y2)) * 100 + 300 * math.abs(m1 - m2) end
+  ShortestPathForever = { API = {
+    Estimate = function(m1, x1, y1, m2, x2, y2)
+      if COMBAT then return nil, "combat" end
+      ASKED = ASKED + 1
+      if ALLBLOCKED or NOWAY[m2] then return nil, "unreachable" end
+      return Seconds(m1, x1, y1, m2, x2, y2) end,
+    NavigateRoute = function(owner, stops) if COMBAT then return false end OWNER, ROUTE = owner, stops; return true end,
+    Cancel = function(owner) local had = ROUTE ~= nil and owner == OWNER; ROUTE = nil; return had end } }
+  local registered = {}
+  MasterOptions_Modules = { RegisterCommand = function(w, fn) registered[w] = fn end }
+  function Cmd(rest) SAID = {}; registered.books(rest) end
+''')
+lua.eval("function(s) return load(s, '=librarybooks') end")(module_source(sys.argv[1]))("MasterOptions_OpenMap_LibraryBooks")
+E, L, check = lua.eval, lua.execute, Checks()
+L('M = MasterOptions_LibraryBooks; Fire("PLAYER_LOGIN"); MAPSHOW(); Run(3)')
+
+check("40 books, each quest and title once", E('''(function() local q, t, n = {}, {}, 0
+  for _, b in ipairs(M.BOOKS) do if not q[b.quest] and not t[b.title] and b.x > 0 and b.x < 1 and b.y > 0 and b.y < 1 then n = n + 1 end
+    q[b.quest], t[b.title] = true, true end return n end)()'''), 40)
+check("a pin for each book and the two librarians", E("#SET.pins"), 42)
+L('Pin("Undead Potatoes"):OnEnter()')
+check("its tooltip: zone, levels, the later books' librarian", E('Tip("Zone 1422 (level 51-58)") and Tip("Jennea Cannon")'), True)
+L('DONE[79948] = true; BAG = { "Goaz Scrolls", "Hearthstone" }; Fire("BAG_UPDATE_DELAYED"); Run(2)')
+check("handed in and carried: gone from the map", E('#SET.pins == 40 and not Pin("Defensive Magics 101") and not Pin("Goaz Scrolls")'), True)
+L('Pin("Garion Wendell"):OnEnter()')
+check("the librarian's tooltip lists what you carry, and the count", E('Tip("Goaz Scrolls") and Tip("Handed in: 1 of 40")'), True)
+check("in the bags: marked when it's a book still to hand in", E('MARK_ID == "masteroptions_library_book" and Marked(209848) and not Marked(2589) and not Marked(215815)'), True)
+check("...by the link's name; a name not loaded yet is asked again", E('''(function() local before = Marked(1)
+  NAMES[1] = "Demons and You"; return before == nil and Marked(1) and Marked(2, "|Hitem:2|h[Ka-Boom!]|h") end)()'''), True)
+L("Hover(209848)")
+check("its item tooltip: who takes it, the count", E('#TIP == 3 and Tip("Hand in to: Garion Wendell, Mage Quarter") and Tip("Handed in: 1 of 40")'), True)
+L("Hover(215815)")
+check("...one handed in says so", E('Tip("handed this one in already") and not Tip("Hand in to")'), True)
+L("Hover(2589)")
+check("...nothing on other items, nor in a fight", E("#TIP == 0 and (function() COMBAT = true; Hover(209848); COMBAT = false; return #TIP == 0 end)()"), True)
+L('LEVEL = 20; Fire("PLAYER_LEVEL_UP"); Run(2)')
+check("above your level and the enemy's city: red", E('''Pin("Undead Potatoes").look.color ~= nil and Pin("The Lessons of Ta'zo").look.color ~= nil and Pin("Conjurer's Codex").look.color == nil'''), True)
+L('MARK = SET.pins[1]; BAG[#BAG + 1] = "Linen Cloth"; Fire("BAG_UPDATE_DELAYED"); Run(2)')
+check("loot that's no book: the icons left as they are", E("SET.pins[1] == MARK"), True)
+L('''Pin("Conjurer's Codex"):OnClick()''')
+check("a click: a journey there", E("#ROUTE == 1 and ROUTE[1].map == 1419"), True)
+L("TOGGLE.set(false)")
+check("the switch off: no pins, saved", E("SET.on == false and #SET.pins == 0 and MasterOptionsDB.booksHidden == true and TOGGLE.get() == false"), True)
+L('Cmd("show")')
+check("/mo books show: back, OpenMap's button told", E("SET.on and #SET.pins == 40 and REFRESHED and MasterOptionsDB.booksHidden == nil"), True)
+
+# the route
+L('ROUTE = nil; Cmd("route"); Run(2000)')
+check("the route: without those above your level (5) and Orgrimmar", E('#ROUTE'), 40 - 2 - 5 - 1 + 2)
+check("...said, with the librarian it ends at", E('Said("5 above your level") and Said("1 in an enemy city") and Said("ending at Garion Wendell")'), True)
+check("...the librarians last", E("ROUTE[#ROUTE - 1].npc == 211033 and ROUTE[#ROUTE].npc == 5497"), True)
+L('ROUTE = nil; Cmd("route all"); Run(2000)')
+check("route all: every book you miss, once", E('''(function() local t, n = {}, 0 for _, s in ipairs(ROUTE) do if not t[s.title] then n = n + 1 end t[s.title] = true end
+  return n == #ROUTE and n end)()'''), 40)
+
+L('ROUTE = nil; COMBAT = true; Cmd("route"); Run(20); IDLE = ROUTE == nil; COMBAT = false; Run(2000)')
+check("a fight: waited out", E("IDLE and ROUTE ~= nil"), True)
+L('NOWAY[1419] = true; Cmd("route"); Run(2000); NOWAY = {}')
+check("no way to one: left out and said", E('#ROUTE == 33 and Said("1 with no way there")'), True)
+L('ROUTE = nil; BAG = {}; ALLBLOCKED = true; Cmd("route"); Run(2000)')
+check("no way to any: no journey", E('ROUTE == nil and Said("finds no way")'), True)
+L('ALLBLOCKED = false; for _, b in ipairs(M.BOOKS) do NOWAY[b.map] = true end; Cmd("route"); Run(2000)')
+check("...nor one to the librarian with nothing to hand in", E("ROUTE == nil"), True)
+L('BAG = { "Goaz Scrolls" }; Cmd("route"); Run(2000); NOWAY = {}')
+check("...but with a book in the bags: to the one who takes it", E("#ROUTE == 1 and ROUTE[1].npc == 211033"), True)
+L('ROUTE = nil; Cmd("route"); Run(5); Cmd("stop"); Run(2000)')
+check("stopped while it's worked out: no journey", E('ROUTE == nil and Said("route stopped")'), True)
+L('for _, b in ipairs(M.BOOKS) do DONE[b.quest] = true end; BAG = {}; Cmd("route"); M.Draw()')
+check("all handed in: said, no pins at all", E('Said("every library book is handed in") and #SET.pins == 0'), True)
+L('FACTION = "Horde"; DONE = {}; M.Draw()')
+check("Horde: the Undercity's librarians, Ironforge red", E('''Pin("Owen Thadd") ~= nil and Pin("Garion Wendell") == nil
+  and Pin("Archmage Antonidas: The Unabridged Autobiography").look.color ~= nil and Pin("The Lessons of Ta'zo").look.color == nil'''), True)
+
+# the order: against the best of all orders, on random maps of 7 (local search: close to it, never longer than it began)
+random.seed(4)
+improve, worst = E('''function(order, cost, last) local t = {} for i = 1, 7 do t[i] = order[i] end
+  M.Improve(t, function(a, b) return cost[a][b] end, last) return t end'''), 1
+kept = True
+for _ in range(40):
+    p = [(random.random() * 3600, random.random() * 3600) for _ in range(9)]
+    d = [[abs(a[0] - b[0]) + abs(a[1] - b[1]) for b in p] for a in p]
+    trip = lambda o: sum(d[a][b] for a, b in zip((0,) + tuple(o), tuple(o) + (8,)))
+    cost = lua.table_from({a: lua.table_from({b: d[a][b] for b in range(9)}) for a in range(9)})
+    out = list(improve(lua.table_from(range(1, 8)), cost, 8).values())
+    kept = kept and sorted(out) == list(range(1, 8)) and trip(out) <= trip(range(1, 8)) + 1e-6
+    worst = max(worst, trip(out) / min(trip(o) for o in itertools.permutations(range(1, 8))))
+L('''PAUSES = 0; local t = {} for i = 1, 30 do t[i] = (i * 7) % 31 end
+  M.Improve(t, function(a, b) return math.abs(a - b) * 60 end, nil, function() PAUSES = PAUSES + 1 end)''')
+check("...worked out over many frames, not in one", E("PAUSES > 3"), True)
+check("the order: every stop kept, never longer than before", kept, True)
+check("...within 15%% of the shortest there is (worst %.3f)" % worst, worst < 1.15, True)
+check("no errors", E("ERRS"), 0)
+check.done()

@@ -28,6 +28,21 @@ ExtendedVendorForever|function|function E:QueueRestockRefresh()|ExtendedVendor_A
 ShortestPathForever|config-key|journeyKey|ShortestPathForever_OpenMapPins.lua (ShortestPathForeverDB.journeyKey)
 ShortestPathForever|function|function API.Cancel(owner)|ShortestPathForever_OpenMapPins.lua (the trip's pin deleted)
 
+# --- OpenMap (0.8.17) / ShortestPathForever (1.54.1) / QuestieDB: library books
+OpenMap|function|function API.WorldFromMap(|OpenMap_LibraryBooks.lua
+OpenMap|function|function API.RegisterMenuToggle(|OpenMap_LibraryBooks.lua
+OpenMap|function|function API.RefreshMenuToggles(|OpenMap_LibraryBooks.lua
+OpenMap|event|"OpenMap_StitchedChanged"|OpenMap_LibraryBooks.lua
+OpenMap|config-key|ns.MapLevels = {|OpenMap_LibraryBooks.lua (zone levels)
+Baganator|function|function Baganator.API.RegisterCornerWidget(|OpenMap_LibraryBooks.lua (question mark)
+OpenMap|function|function S.PinSet(|OpenMap_LibraryBooks.lua
+OpenMap|function|function S.AddPin(|OpenMap_LibraryBooks.lua
+OpenMap|function|function S.ClearPinSet(|OpenMap_LibraryBooks.lua
+OpenMap|function|function S.SetPinSetOn(|OpenMap_LibraryBooks.lua
+OpenMap|function|function S.IsBuilt(|OpenMap_LibraryBooks.lua
+ShortestPathForever|function|function API.Estimate(|OpenMap_LibraryBooks.lua (travel times)
+ShortestPathForever|function|function API.NavigateRoute(|OpenMap_LibraryBooks.lua (the route)
+
 # --- ForeverFishing (0.9.300)
 ForeverFishing|function|_G.ForeverFishing = FF|Shared.lua (FishingKeep)
 ForeverFishing|config-key|gearItems|Shared.lua (FishingKeep: db.gearItems[slot].id)

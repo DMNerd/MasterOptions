@@ -21,7 +21,7 @@ globals = {
     "MasterOptions_Module", "MasterOptions_Modules", "MasterOptions_KeepFood", "MasterOptions_KeepCooking", "MasterOptions_AmmoRestock", "IsPlayerSpell", "IsSpellKnown","GetMerchantNumItems", "GetMerchantItemLink", "GetMerchantItemID","MasterOptions_KeepRecipes", "MasterOptions_ExtendedVendorSellGuard", "MasterOptions_CheapUpgradesGearMatic","MasterOptions_ErrorLog", "MasterOptions_ReportError",
     "MasterOptions_MinimapBorder",
     "MasterOptions_NeverSell", "MasterOptions_AddonWhispers", "MasterOptions_GMRefreshBagIcons",
-    "MasterOptions_Pawn", "MasterOptions_QuestieChattynator", "MasterOptions_OpenMapTownsfolk", "MasterOptions_PawnKeeps", "MasterOptions_PawnKeepsMany",
+    "MasterOptions_Pawn", "MasterOptions_QuestieChattynator", "MasterOptions_OpenMapTownsfolk", "MasterOptions_LibraryBooks", "MasterOptions_PawnKeeps", "MasterOptions_PawnKeepsMany",
     "MasterOptions_GearKeeps", "MasterOptions_GearKeepsMany", "MasterOptions_GearMaticSpecKeeps", "MasterOptions_Shared", "MasterOptions_DJSpoken",
     "SLASH_MASTEROPTIONS1", "SLASH_MASTEROPTIONS2",
     -- Blizzard tables we add entries to

@@ -63,6 +63,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   third one unticked, and loot rolls name only your off-spec. By default it's your other talent set's spec (dual
   spec), known once you have used both sets, so switching sets swaps the two; or pick one, or None.
 
+- **Library books on the map** (with OpenMap; module OpenMap_LibraryBooks). The 40 library books show as book icons on
+  OpenMap's world map, each with its zone and levels, what it looks like and which librarian takes it. A book you
+  carry or have handed in is gone from the map. One above your level or in an enemy city is red. Click an icon and
+  Shortest Path takes you there. Turn the icons off in OpenMap's menu, under Show.
+- **The shortest way through the books you're missing** (with Shortest Path Forever). `/mo books route` works it out
+  from Shortest Path's own travel times (walks, flights, boats, zeppelins) and starts it as one journey with numbered
+  stops, ending at your librarian. Books above your level and in enemy cities are left out; `/mo books route all`
+  takes them too. `/mo books stop` ends it, and `/mo books` says how many are left.
+- **Library books in your bags.** A book you haven't handed in yet has a yellow question mark on its slot in Baganator's
+  bags and bank (Bags > Library book mark in bags, on by default). Its tooltip says which librarian takes it, where
+  they are, and how many books you've handed in.
+- **Potions in Cheap Consumables.** Three new sections: **Health potions** and **Mana potions**, by how much they
+  restore, and **Other potions** (Swiftness, Free Action, protection and the like) with what each does. Best and Best
+  value work as for food; for other potions, Best value is the cheapest first. A character without mana gets no mana
+  potions.
+
 ### Changed
 
 - **Cheap Consumables rates buff food for your spec.** A buff's stats are scored at your spec's stat weights, the
@@ -71,6 +87,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   CheapUpgrades, buff food is ranked by the level it needs, as before.
 - **Bag icon size** (tooltip): since GearMatic 6.16, GearMatic's upgrade arrow and best-in-slot skull are always
   Medium, and its Bag icon size, which this row sets, sizes only its corner badge. Left as GearMatic chose.
+- **Less work while you play:**
+  - Looting coins no longer has Crafter's Journal's whole bag list worked out again and your open bags redrawn.
+  - An item tooltip you keep open reads Crafter's Journal once a second, not five times.
+  - The minimap's coordinates plate is laid out again only when a button gets in its way, not every second.
+  - Loot is checked faster for what DeleteCheapestItem must not offer when you carry several stacks of an item.
 
 ## [2.29.0] - 2026-12-06
 

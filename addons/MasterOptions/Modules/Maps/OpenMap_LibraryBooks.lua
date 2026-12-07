@@ -1,0 +1,545 @@
+-- Master Options module: runs when OpenMap is loaded.
+MasterOptions_Module("OpenMap_LibraryBooks", { "OpenMap" }, function(ADDON)
+
+-- The library books (40, each handed in once to your faction's librarian) on OpenMap's world map, and the shortest
+-- trip through the ones you're missing.
+--   * a book icon where each one lies, gone once you carry the book or have handed it in (each is a quest of its own);
+--     and the librarians. Questie knows these quests but keeps them off its map, so nothing shows twice.
+--   * click one: Shortest Path's journey there (without it: OpenMap follows the spot)
+--   * the route (right-click on the Library books button on OpenMap's map, or /mo books route): Shortest Path's own
+--     travel times between the books (walks, flights, boats, zeppelins), the order worked out here - its own stop
+--     ordering isn't in its API - and handed to it as one journey with numbered stops, ending at the librarian.
+--   * a book you carry: the hand-in question mark on its slot in Baganator's bags, and who takes it in its tooltip
+-- The switch is in OpenMap's menu (Show > Master Options), saved in MasterOptionsDB.booksHidden.
+
+local S = MasterOptions_Shared
+local _, Check = S.ErrorReporters(ADDON)
+
+local OWNER = "Master Options: library books" -- (Shortest Path's name for whose journey it is)
+local ICON = "Interface\\Icons\\INV_Misc_Book_09"
+local NPC_ICON = "Interface\\Icons\\INV_Misc_Book_11"
+local CROP = { 0.08, 0.92, 0.08, 0.92 }
+
+-- quest, book, what it looks like, map, x, y, where exactly. Places: Wowhead's "Collecting Library Books" (2026-12-01);
+-- quests: QuestieDB. The last eight (LATE) go to another NPC than the rest.
+local BOOKS = {
+    { 79948, "Defensive Magics 101", "Manual", 1416, 48.4, 57.6 },
+    { 79949, "A Web of Lies: Debunking Myths and Legends", "Scrolls", 1417, 73.6, 65.2 },
+    { 81952, "Everyday Etiquette", "Book", 1447, 20.7, 62.0 },
+    { 79951, "Mummies: A Guide to the Unsavory Undead", "Scrolls", 1418, 56.7, 39.9 },
+    { 78145, "Arcanic Systems Manual", "Manual", 1413, 56.3, 8.8 },
+    { 79097, "Baxtan: On Destructive Magics", "Goblin Tome", 1413, 62.7, 36.3 },
+    -- (52.8, 54.7 on the map of the cave outside the dungeon, uiMap 11: here as a point of The Barrens, the map
+    -- OpenMap and Shortest Path both know)
+    { 78143, "Secrets of the Dreamers", "Scrolls", 1413, 47.6, 34.2, "Wailing Caverns: in the cave, outside the dungeon" },
+    { 81956, "Conjurer's Codex", "Book", 1419, 55.4, 32.2 },
+    { 81953, "Stonewrought Design", "Book", 1428, 29.0, 28.9 },
+    { 78124, "Nar'thalas Almanac, Vol. 74", "Scrolls", 1439, 59.6, 22.2 },
+    { 79950, "Demons and You", "Mysterious Book", 1443, 55.1, 26.2 },
+    { 78147, "Crimes Against Anatomy", "Spellbook", 1431, 16.6, 28.5 },
+    { 79952, "RwlRwlRwlRwl!", "Waterlogged Book", 1445, 57.2, 20.8 },
+    { 79092, "Archmage Theocritus' Research Journal", "Library Book", 1429, 65.4, 70.1, "Tower of Azora" },
+    { 81951, "The Liminal and the Arcane", "Book", 1444, 50.6, 15.7 },
+    { 81954, "Venomous Journeys", "Book", 1425, 36.0, 72.8 },
+    { 79091, "Archmage Antonidas: The Unabridged Autobiography", "Library Book", 1455, 75.7, 10.5 },
+    { 78148, "Runes of the Sorcerer-Kings", "Scrolls", 1432, 77.4, 14.0 },
+    { 79094, "The Lessons of Ta'zo", nil, 1454, 38.7, 78.4 },
+    { 81955, "A Mind of Metal", "Book", 1427, 37.8, 49.3 },
+    { 79096, "Ataeric: On Arcane Curiosities", nil, 1421, 43.4, 41.2 },
+    { 78127, "The Dalaran Digest, Vol. 23", "Dalaran Digest", 1421, 63.5, 63.1 },
+    { 78149, "Fury of the Land", "Scrolls", 1442, 74.4, 85.7 },
+    { 79535, "Basilisks: Should Petrification be Feared?", "Research Notes", 1434, 41.4, 50.9 },
+    { 79953, "A Luddite's Guide to Caring for Your Demonic Pet", nil, 1435, 61.4, 22.4 },
+    { 81947, "Sanguine Sorcery", "Book", 1435, 70.0, 51.0 },
+    { 81949, "Legends of the Tidesages", "Book", 1446, 72.7, 47.8 },
+    { 79947, "Geomancy: The Stone-Cold Truth", "Scrolls", 1441, 34.4, 40.1 },
+    { 79095, "The Apothecary's Metaphysical Primer", "Apothecary Society Primer", 1420, 59.4, 52.3 },
+    { 78142, "Bewitchments and Glamours", "Spellbook", 1436, 45.4, 70.5 },
+    { 79093, "Rumi of Gnomeregan: The Collected Works", "Gnomish Tome", 1436, 52.7, 53.8 },
+    { 78146, "Goaz Scrolls", "Scrolls", 1437, 33.6, 47.9 },
+    { 84396, "Magma or Lava?", nil, 1428, 29.6, 28.2, "Blackrock Mountain" },
+    { 84398, "A Study of the Light", nil, 1423, 71.8, 48.2 },
+    { 84401, "Scourge: Undead Menace or Misunderstood?", nil, 1423, 31.3, 21.0 },
+    { 84400, "The Knight and the Lady", nil, 1423, 47.3, 42.3 },
+    { 84397, "Northern Kalimdor - A Comprehensive Guide", nil, 1448, 65.2, 3.3, "Inside Timbermaw Hold" },
+    { 84402, "Necromancy 101", nil, 1422, 69.4, 72.8 },
+    { 84395, "Undead Potatoes", nil, 1422, 38.3, 54.6 },
+    { 84399, "Ka-Boom!", nil, 1452, 60.7, 37.7, "Everlook: the shelf behind the alchemy vendor" },
+}
+for i, b in ipairs(BOOKS) do
+    BOOKS[i] = { quest = b[1], title = b[2], look = b[3], map = b[4], x = b[5] / 100, y = b[6] / 100, where = b[7],
+                 late = b[1] >= 84395 }
+end
+-- who takes them: [faction] = { the first 32, the last eight } (QuestieDB's traces: finishedBy, per faction)
+local NPCS = {
+    Alliance = { { npc = 211033, title = "Garion Wendell", map = 1453, x = 0.488, y = 0.866, where = "Mage Quarter, Stormwind" },
+                 { npc = 5497, title = "Jennea Cannon", map = 1453, x = 0.376, y = 0.808, where = "Mage Quarter, Stormwind" } },
+    Horde = { { npc = 211022, title = "Owen Thadd", map = 1458, x = 0.736, y = 0.330, where = "Magic Quarter, Undercity" },
+              { npc = 7825, title = "Oran Snakewrithe", map = 1458, x = 0.733, y = 0.326, where = "Magic Quarter, Undercity" } },
+}
+-- the other side's cities: guards all the way, so not on a route unless you ask for all
+local CITY = { [1455] = "Alliance", [1454] = "Horde" }
+
+local function Say(text) print("|cffffd200Master Options:|r " .. text) end
+local function Faction() return UnitFactionGroup("player") == "Horde" and "Horde" or "Alliance" end
+local function Librarian(book) return NPCS[Faction()][book.late and 2 or 1] end
+local function HandInTo(book)
+    local to = Librarian(book)
+    return "Hand in to: " .. to.title .. ", " .. to.where
+end
+local function Progress(done) return ("Handed in: %d of %d (rewards at 10, 20 and 25)"):format(done, #BOOKS) end
+
+---------------------------------------------------------------------------
+-- What you have: handed in (its quest done), carried (its name on an item in your bags)
+---------------------------------------------------------------------------
+local function HandedIn(book)
+    local q = _G.C_QuestLog
+    local done = q and q.IsQuestFlaggedCompleted or _G.IsQuestFlaggedCompleted
+    return done and done(book.quest) and true or false
+end
+
+local function Carried()
+    local names = {}
+    for bag = 0, NUM_BAG_SLOTS or 4 do
+        for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
+            local link = C_Container.GetContainerItemLink(bag, slot)
+            local name = type(link) == "string" and link:match("%[(.-)%]")
+            if name then names[name] = true end
+        end
+    end
+    return names
+end
+
+-- the books still to find, those you carry, and how many are handed in
+local function Sort()
+    local missing, carried, done, bags = {}, {}, 0, Carried()
+    for _, b in ipairs(BOOKS) do
+        if HandedIn(b) then done = done + 1
+        elseif bags[b.title] then carried[#carried + 1] = b
+        else missing[#missing + 1] = b end
+    end
+    return missing, carried, done
+end
+
+local function ZoneLevels(map)
+    local om = _G.OpenMap
+    local lv = type(om) == "table" and type(om.MapLevels) == "table" and om.MapLevels[map]
+    if type(lv) == "table" then return lv[1], lv[2] end
+end
+local function TooHigh(book)
+    local low = ZoneLevels(book.map)
+    return low ~= nil and low > (UnitLevel("player") or 1)
+end
+local function EnemyCity(book) return CITY[book.map] ~= nil and CITY[book.map] ~= Faction() end
+
+local function ZoneName(map)
+    local info = C_Map.GetMapInfo(map)
+    return info and info.name or "?"
+end
+
+---------------------------------------------------------------------------
+-- Shortest Path
+---------------------------------------------------------------------------
+local function PathAPI()
+    local spf = _G.ShortestPathForever
+    local api = type(spf) == "table" and spf.API
+    if type(api) == "table" and type(api.Estimate) == "function" and type(api.NavigateRoute) == "function" then return api end
+end
+
+local function GoTo(spot)
+    local api = PathAPI()
+    if api and api.NavigateRoute(OWNER, { { map = spot.map, x = spot.x, y = spot.y, title = spot.title } }) then return end
+    local mod = S.OpenMapWorldMap() -- (no Shortest Path, or it said no: OpenMap follows the spot)
+    if mod and type(mod.TrackPoint) == "function" then mod.TrackPoint(spot.map, spot.x, spot.y, spot.title) end
+end
+
+---------------------------------------------------------------------------
+-- The icons on OpenMap's map (its pin sets: Stitch.lua's S.PinSet / S.AddPin)
+---------------------------------------------------------------------------
+local function Shown() return not (MasterOptionsDB and MasterOptionsDB.booksHidden) end
+
+local handed = 0 -- (as last drawn: every tooltip's count)
+local drawn      -- what the icons showed as last drawn (State), nil: draw them whatever it is
+
+local function Enter(pin)
+    local spot = pin.data
+    local lines = {}
+    if spot.npc then
+        lines[1] = spot.where
+        lines[2] = spot.carried and #spot.carried > 0 and "You carry for them:" or "Takes library books"
+        for _, b in ipairs(spot.carried or {}) do lines[#lines + 1] = "  " .. b.title end
+    else
+        local low, high = ZoneLevels(spot.map)
+        lines[1] = ZoneName(spot.map) .. (low and (" (level %d-%d)"):format(low, high) or "")
+            .. (" - %.1f, %.1f"):format(spot.x * 100, spot.y * 100)
+        if spot.where then lines[#lines + 1] = spot.where end
+        if spot.look then lines[#lines + 1] = "Looks like: " .. spot.look end
+        lines[#lines + 1] = HandInTo(spot)
+        if EnemyCity(spot) then lines[#lines + 1] = "|cffff5555In an enemy city|r"
+        elseif TooHigh(spot) then lines[#lines + 1] = "|cffff5555The zone is above your level|r" end
+    end
+    lines[#lines + 1] = Progress(handed)
+    S.MarkerTooltip(pin, spot.title, lines, PathAPI() and "Click: journey there (Shortest Path)" or "Click: follow it", "Library books")
+end
+local function Leave() GameTooltip:Hide() end
+local function Click(pin) Check("going to a library book", pcall(GoTo, pin.data)) end
+
+-- what the icons depend on: which books are missing and carried, and your level
+local function State(missing, carried)
+    local t = { UnitLevel("player") or 0 }
+    for _, b in ipairs(missing) do t[#t + 1] = b.quest end
+    t[#t + 1] = "carried"
+    for _, b in ipairs(carried) do t[#t + 1] = b.quest end
+    return table.concat(t, " ")
+end
+
+local function Draw()
+    local api, om = _G.OpenMapAPI, _G.OpenMap
+    local stitch = type(om) == "table" and om.MapStitch
+    if not (type(api) == "table" and type(stitch) == "table" and stitch.IsBuilt and stitch.IsBuilt()) then return end
+    local set = stitch.PinSet("mo_books", 1, 3)
+    stitch.ClearPinSet(set)
+    stitch.SetPinSetOn(set, Shown())
+    if not Shown() then return end
+    local missing, carried, done = Sort()
+    handed, drawn = done, State(missing, carried)
+    local function Add(spot, icon, size, color)
+        local u, v = api.WorldFromMap(spot.map, spot.x, spot.y)
+        if not u then return end
+        local pin = stitch.AddPin(set, u, v, { texture = icon, coords = CROP, size = size, color = color }, spot)
+        pin:SetScript("OnEnter", Enter)
+        pin:SetScript("OnLeave", Leave)
+        pin.OnClick = Click
+    end
+    for _, b in ipairs(missing) do
+        Add(b, ICON, 16, (TooHigh(b) or EnemyCity(b)) and { 1, 0.45, 0.45 } or nil)
+    end
+    if #missing + #carried == 0 then return end -- (all handed in: no librarians either)
+    for _, npc in ipairs(NPCS[Faction()]) do
+        npc.carried = {}
+        for _, b in ipairs(carried) do if Librarian(b) == npc then table.insert(npc.carried, b) end end
+        Add(npc, NPC_ICON, 18)
+    end
+end
+local function DrawNow() Check("the library books on OpenMap's map", pcall(Draw)) end
+local DrawSoon = S.Debounce(function()
+    if not (Shown() and WorldMapFrame and WorldMapFrame:IsShown()) then return end -- (closed: drawn as it opens)
+    local missing, carried = Sort()
+    if State(missing, carried) ~= drawn then DrawNow() end -- (most loot is no book: the icons stay as they are)
+end, 0.3)
+
+---------------------------------------------------------------------------
+-- The route. An open trip: from you, through every book, to the librarian.
+-- Times: Shortest Path's Estimate, one a frame (its advice: an uncached one can take a millisecond or more). Going to
+-- the nearest next asks, at each book, for the time to every book left: each pair once. Taken as the same both ways,
+-- that is every time there is, so the order is then improved (stretches turned round, up to three books moved
+-- elsewhere) without asking for more.
+---------------------------------------------------------------------------
+local FAR = 1e7 -- seconds: no way there
+
+-- order: stops' numbers; cost(a, b), 0 being you and `last` (or nil) where it ends. Improved in place. pause(), if
+-- given, after each bit of work: all of it in one frame is a stutter (40 books: 20 ms and more)
+local function Improve(order, cost, last, pause)
+    local n = #order
+    local function At(t, i)
+        if i == 0 then return 0 end
+        return t[i] or last
+    end
+    local function Leg(a, b) return b and cost(a, b) or 0 end -- (no fixed end: the last leg costs nothing)
+    local function Turn()
+        for i = 1, n - 1 do
+            for j = i + 1, n do
+                local a, b, c, d = At(order, i - 1), order[i], order[j], At(order, j + 1)
+                if Leg(a, c) + Leg(b, d) < Leg(a, b) + Leg(c, d) - 0.5 then
+                    for k = 0, (j - i - 1) / 2 do
+                        order[i + k], order[j - k] = order[j - k], order[i + k]
+                    end
+                    return true
+                end
+            end
+        end
+    end
+    local function Move()
+        for len = 1, math.min(3, n - 1) do
+            for i = 1, n - len + 1 do
+                local first, final = order[i], order[i + len - 1]
+                local before, after = At(order, i - 1), At(order, i + len)
+                local saved = Leg(before, first) + Leg(final, after) - Leg(before, after)
+                local rest = {}
+                for k = 1, n do if k < i or k >= i + len then rest[#rest + 1] = order[k] end end
+                if pause and i % 10 == 0 then pause() end
+                for k = 0, #rest do
+                    local a, b = At(rest, k), At(rest, k + 1)
+                    if Leg(a, first) + Leg(final, b) - Leg(a, b) < saved - 0.5 then
+                        local moved = {}
+                        for m = i, i + len - 1 do moved[#moved + 1] = order[m] end
+                        for m = len, 1, -1 do table.insert(rest, k + 1, moved[m]) end
+                        for m = 1, n do order[m] = rest[m] end
+                        return true
+                    end
+                end
+            end
+        end
+    end
+    for _ = 1, 500 do -- (each pass shortens the trip: it ends by itself long before)
+        if not (Turn() or Move()) then break end
+        if pause then pause() end
+    end
+end
+
+local job -- the route being worked out: a coroutine, or nil
+
+local function Duration(seconds)
+    local m = math.floor(seconds / 60 + 0.5)
+    if m < 60 then return ("%d min"):format(m) end
+    return ("%d h %02d min"):format(math.floor(m / 60), m % 60)
+end
+
+-- in the job: the time from one spot to another (nil from: you), FAR when there's no way; waits for a fight to end
+local function Time(api, from, to)
+    local tries = 0
+    while true do
+        local seconds, why
+        if from then seconds, why = api.Estimate(from.map, from.x, from.y, to.map, to.x, to.y)
+        else seconds, why = api.Estimate("player", nil, nil, to.map, to.x, to.y) end
+        if seconds then coroutine.yield(0) return seconds end
+        if why ~= "combat" and why ~= "loading" then
+            coroutine.yield(0)
+            return FAR, why
+        end
+        if why == "loading" then tries = tries + 1 end
+        if tries > 30 then return FAR, why end
+        coroutine.yield(1)
+    end
+end
+
+local function Plan(api, stops, carried, note)
+    local times = {}
+    local function Cost(a, b) return times[a] and times[a][b] or times[b] and times[b][a] or FAR end
+    local function Ask(a, b, to)
+        times[a] = times[a] or {}
+        local why
+        times[a][b], why = Time(api, stops[a], to)
+        return times[a][b], why
+    end
+    -- the nearest next
+    local order, left, at = {}, {}, 0
+    for i = 1, #stops do left[i] = i end
+    while #left > 0 do
+        local best, bestTime, reason = nil, FAR, nil
+        for k, i in ipairs(left) do
+            local t, why = Ask(at, i, stops[i])
+            reason = reason or why
+            if t < bestTime then best, bestTime = k, t end
+        end
+        if not best then
+            if #order == 0 and reason ~= "unreachable" then
+                Say("no library book route from here (Shortest Path: " .. tostring(reason) .. "). Try again outside, on foot.")
+                return
+            end
+            break -- (no way to the ones left)
+        end
+        at = table.remove(left, best)
+        order[#order + 1] = at
+    end
+    -- the librarians who take what you'll have by then (a book there's no way to doesn't count)
+    local wanted, ends = {}, {}
+    for _, i in ipairs(order) do wanted[Librarian(stops[i])] = true end
+    for _, b in ipairs(carried) do wanted[Librarian(b)] = true end
+    for _, npc in ipairs(NPCS[Faction()]) do if wanted[npc] then ends[#ends + 1] = npc end end
+    local last = ends[1] and "end" or nil
+    if last then
+        local reach = false
+        for _, i in ipairs(order) do reach = Ask(i, last, ends[1]) < FAR or reach end
+        if #order == 0 then reach = Ask(0, last, ends[1]) < FAR end
+        if not reach then last, ends = nil, {} end
+    end
+    Improve(order, Cost, last, function() coroutine.yield(0) end)
+
+    local route, total, from = {}, 0, 0
+    for _, i in ipairs(order) do
+        local b = stops[i]
+        total, from = total + Cost(from, i), i
+        route[#route + 1] = { map = b.map, x = b.x, y = b.y, title = b.title, tooltip = b.where or b.look }
+    end
+    if last then total = total + Cost(from, last) end
+    for _, npc in ipairs(ends) do
+        route[#route + 1] = { map = npc.map, x = npc.x, y = npc.y, title = npc.title .. " (hand in)", npc = npc.npc }
+    end
+    if #route == 0 then Say("Shortest Path finds no way to any of the library books left.") return end
+    while InCombatLockdown() do coroutine.yield(1) end
+    if not api.NavigateRoute(OWNER, route) then
+        Say("Shortest Path didn't take the library book route (are its journeys turned off?).")
+        return
+    end
+    if #left > 0 then note[#note + 1] = ("%d with no way there"):format(#left) end
+    Say(("library book route: %d book%s%s%s.%s"):format(#order, #order == 1 and "" or "s",
+        total < FAR and (", about " .. Duration(total) .. " of travel") or "",
+        ends[1] and (", ending at " .. ends[1].title) or "",
+        #note > 0 and (" Left out: " .. table.concat(note, ", ") .. (note.all and "" or " (/mo books route all takes them too)") .. ".") or ""))
+end
+
+local function Step(co)
+    if job ~= co then return end -- (stopped, or a newer one)
+    local ok, wait = coroutine.resume(co)
+    if not ok then
+        job = nil
+        Check("working out the library book route", false, wait)
+    elseif coroutine.status(co) == "dead" then job = nil
+    else C_Timer.After(wait or 0, function() Step(co) end) end
+end
+
+local function Route(all)
+    local api = PathAPI()
+    if not api then Say("the library book route needs Shortest Path Forever.") return end
+    local missing, carried, done = Sort()
+    if done == #BOOKS then Say("every library book is handed in.") return end
+    local stops, note, high, city = {}, { all = all }, 0, 0
+    for _, b in ipairs(missing) do
+        if not all and EnemyCity(b) then city = city + 1
+        elseif not all and TooHigh(b) then high = high + 1
+        else stops[#stops + 1] = b end
+    end
+    if high > 0 then note[#note + 1] = ("%d above your level"):format(high) end
+    if city > 0 then note[#note + 1] = ("%d in an enemy city"):format(city) end
+    if #stops + #carried == 0 then
+        Say("no library book left at your level: " .. table.concat(note, ", ") .. " (/mo books route all takes them too).")
+        return
+    end
+    Say(("working out the shortest way through %d library book%s ..."):format(#stops, #stops == 1 and "" or "s"))
+    local co = coroutine.create(function() Plan(api, stops, carried, note) end)
+    job = co
+    Step(co)
+end
+
+local function Stop()
+    local was = job ~= nil
+    job = nil
+    local api = PathAPI()
+    if api and type(api.Cancel) == "function" and api.Cancel(OWNER) then was = true end
+    Say(was and "library book route stopped." or "no library book route under way.")
+end
+
+---------------------------------------------------------------------------
+-- The books you carry: their slots in Baganator's bags (Bags > Library book mark in bags), their tooltips
+---------------------------------------------------------------------------
+local BY_TITLE = {}
+for _, b in ipairs(BOOKS) do BY_TITLE[b.title] = b end
+
+local bookOf = {} -- [itemID] = its book, or false (the items are named as their books)
+local function BookOf(id, link)
+    if bookOf[id] == nil then
+        local name = type(link) == "string" and link:match("%[(.-)%]")
+            or ((C_Item and C_Item.GetItemInfo) or GetItemInfo)(id)
+        if not name or name == "" then return nil end -- (not loaded yet: asked again)
+        bookOf[id] = BY_TITLE[name] or false
+    end
+    return bookOf[id] or nil
+end
+
+local bags = _G.Baganator and _G.Baganator.API
+if type(bags) == "table" and bags.RegisterCornerWidget then
+    Check("adding the library book mark to Baganator", pcall(bags.RegisterCornerWidget,
+        "Library book to hand in (Master Options)", "masteroptions_library_book",
+        function(icon, details)
+            local id = type(details) == "table" and details.itemID
+            local book = id and BookOf(id, details.itemLink)
+            if id and bookOf[id] == nil then return nil end -- (its name isn't in yet: Baganator asks again)
+            if not book or HandedIn(book) then return false end
+            S.RaiseCornerIcon(icon) -- (above the item's cooldown sweep)
+            return true
+        end,
+        function(button)
+            local icon = S.CornerIcon(button, 16)
+            icon.tex:SetTexture("Interface\\GossipFrame\\ActiveQuestIcon")
+            return icon
+        end, { corner = "bottom_right", priority = 3 }))
+end
+
+local function AddToTooltip(tooltip, id)
+    local book = BookOf(id)
+    if not book then return end
+    local done = 0
+    for _, b in ipairs(BOOKS) do if HandedIn(b) then done = done + 1 end end
+    tooltip:AddLine("Library book", 1, 0.82, 0)
+    if HandedIn(book) then tooltip:AddLine("You've handed this one in already", 0.7, 0.7, 0.7, true)
+    else tooltip:AddLine(HandInTo(book), 1, 1, 1, true) end
+    tooltip:AddLine(Progress(done), 0.7, 0.7, 0.7, true)
+    tooltip:Show()
+end
+S.OnItemTooltip(function(tooltip, id) Check("a library book's tooltip", pcall(AddToTooltip, tooltip, id)) end)
+
+---------------------------------------------------------------------------
+-- The switch, the command, and when to draw
+---------------------------------------------------------------------------
+local function SetShown(on)
+    MasterOptionsDB = MasterOptionsDB or {}
+    MasterOptionsDB.booksHidden = (not on) or nil
+    DrawNow()
+end
+
+local function Command(rest)
+    local word, more = (rest or ""):lower():match("^%s*(%S*)%s*(%S*)")
+    if word == "route" then Check("the library book route", pcall(Route, more == "all"))
+    elseif word == "stop" then Check("stopping the library book route", pcall(Stop))
+    elseif word == "show" or word == "hide" then
+        SetShown(word == "show")
+        local api = _G.OpenMapAPI
+        if type(api) == "table" and api.RefreshMenuToggles then api.RefreshMenuToggles() end
+    else
+        local missing, carried, done = Sort()
+        Say(("library books: %d of %d handed in, %d in your bags, %d to find."):format(done, #BOOKS, #carried, #missing))
+        print("  /mo books route - the shortest way through the ones at your level (route all: every one), /mo books stop, show, hide")
+    end
+end
+S.Command("books", Command, "books [route | route all | stop | show | hide] - library books: what's left, and the shortest way through them")
+
+-- where the librarians stand, by QuestieDB (they moved, or our spot is off): ours when it doesn't know
+local function Librarians()
+    local db, zones = S.QuestieModule("QuestieDB"), S.QuestieModule("ZoneDB")
+    if not (db and zones and type(db.QueryNPCSingle) == "function" and type(zones.GetUiMapIdByAreaId) == "function") then return end
+    for _, npc in ipairs(NPCS[Faction()]) do
+        local ok, spawns = pcall(db.QueryNPCSingle, npc.npc, "spawns")
+        for area, spots in pairs(ok and type(spawns) == "table" and spawns or {}) do
+            local p = type(spots) == "table" and spots[1]
+            if type(p) == "table" and zones:GetUiMapIdByAreaId(area) == npc.map and (p[1] or -1) > 0 and (p[2] or -1) > 0 then
+                npc.x, npc.y = p[1] / 100, p[2] / 100
+            end
+        end
+    end
+end
+
+local f = CreateFrame("Frame")
+f:RegisterEvent("PLAYER_LOGIN")
+f:RegisterEvent("QUEST_TURNED_IN")
+f:RegisterEvent("BAG_UPDATE_DELAYED")
+f:RegisterEvent("PLAYER_LEVEL_UP")
+f:SetScript("OnEvent", function(_, event)
+    if event ~= "PLAYER_LOGIN" then DrawSoon() return end
+    local api = _G.OpenMapAPI
+    if type(api) == "table" and type(api.RegisterMenuToggle) == "function" then
+        Check("the Library books switch in OpenMap's menu", pcall(api.RegisterMenuToggle, "MasterOptions", {
+            id = "books", label = "Library books", icon = ICON, tab = "show", section = "Master Options",
+            get = Shown, set = SetShown,
+            onRightClick = function() Check("the library book route", pcall(Route, false)) end,
+            rightClickTip = "the shortest way through the ones you're missing" }))
+        if type(api.RegisterCallback) == "function" then
+            api.RegisterCallback("MasterOptions_LibraryBooks", "OpenMap_StitchedChanged", function() drawn = nil; DrawSoon() end)
+        end
+    end
+    if WorldMapFrame and WorldMapFrame.HookScript then
+        local asked = false
+        WorldMapFrame:HookScript("OnShow", function()
+            C_Timer.After(0, function() -- (OpenMap builds its map as it first opens: after it)
+                if not asked then -- (Questie's database is in by now)
+                    asked = true
+                    Check("where the librarians stand", pcall(Librarians))
+                end
+                DrawNow()
+            end)
+        end)
+    end
+end)
+
+MasterOptions_LibraryBooks = { BOOKS = BOOKS, NPCS = NPCS, Improve = Improve, Route = Route, Stop = Stop, Draw = DrawNow }
+end)

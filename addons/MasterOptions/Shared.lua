@@ -76,6 +76,33 @@ function S.RefreshBagButtons()
     end)
 end
 
+-- fn(tooltip, itemID) as an item's tooltip is filled (the mouse's and a clicked link's), out of combat
+local function TooltipItemID(tooltip, data)
+    if type(data) == "table" and type(data.id) == "number" then return data.id end
+    local link
+    if tooltip.GetItem then link = select(2, tooltip:GetItem()) end
+    if not link then return nil end
+    local instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    return instant and instant(link) or tonumber(link:match("item:(%d+)"))
+end
+
+function S.OnItemTooltip(fn)
+    local function OnItem(tooltip, data)
+        if InCombatLockdown and InCombatLockdown() then return end
+        local id = TooltipItemID(tooltip, data)
+        if id then fn(tooltip, id) end
+    end
+    if TooltipDataProcessor and Enum and Enum.TooltipDataType and Enum.TooltipDataType.Item then
+        TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
+            if tooltip == GameTooltip or tooltip == ItemRefTooltip then OnItem(tooltip, data) end
+        end)
+    else
+        for _, tt in ipairs({ GameTooltip, ItemRefTooltip }) do
+            if tt and tt.HookScript then tt:HookScript("OnTooltipSetItem", function(self) OnItem(self) end) end
+        end
+    end
+end
+
 -- fn once, a moment after the first of any number of calls: soon = Debounce(fn, 1); soon() / soon(0.2)
 function S.Debounce(fn, defaultDelay)
     local pending = false
@@ -1035,12 +1062,13 @@ local function CJWatch(cj)
     if cjWatch then return end
     cjWatch = CreateFrame("Frame")
     cjWatch:RegisterEvent("BAG_UPDATE_DELAYED")
-    cjWatch:RegisterEvent("PLAYER_MONEY") -- (a sale at a vendor or the auction house)
+    -- (not PLAYER_MONEY: its list doesn't weigh your gold, and a sale changes the bags too - every coin looted had the
+    -- whole list worked out again and the open bags redrawn)
     cjWatch:SetScript("OnEvent", CJStale)
     -- (its scan done: new prices, new verdicts)
     if hooksecurefunc and type(cj.OnScanComplete) == "function" then pcall(hooksecurefunc, cj, "OnScanComplete", CJStale) end
 end
--- fn() when the verdicts change (bags, a sale, a scan)
+-- fn() when the verdicts change (bags, a scan)
 function S.OnCraftersJournalBagsChanged(fn) cjListeners[#cjListeners + 1] = fn end
 S.CraftersJournalBagsChanged = CJStale -- (a keep setting changed: worked out again, the bag icons too)
 
