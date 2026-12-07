@@ -3,6 +3,41 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-12-07 - Master Options 2.29.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 359 | **updated** (was 358) | ok |
+| Baganator | 872 | **updated** (was 871) | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
+| CraftersJournal | 0.77.0 | **updated** (was 0.76.0) | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261206.15465.172 | **updated** (was #Details.20261124.15450.172) | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| ForeverDungeonJournal | 3.0.3 | same | ok |
+| ForeverFishing | 0.9.300 | same | ok |
+| GearMatic | 6.16.0 | same | ok |
+| Chattynator | 246 | same | ok |
+| CheapUpgrades | 0.18.21 | **updated** (was 0.18.20) | ok |
+| LFGForever | 2.12.0 | - | ok |
+| OpenMap | v0.8.17 | same | ok |
+| OpenMap_MiniMap | 1.5.0 | **updated** (was 1.4.1) | ok |
+| Questie | 12.18.0 | same | ok |
+| QuestieDB | 1.1.11 | same | ok |
+| ShortestPathForever | 1.54.2 | **updated** (was 1.54.0) | ok |
+| Sparkles_Forever | 0.6.2-beta | same | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 294 | same | ok |
+| WhatsTraining | 11.4.11 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, OpenMap_Tweaks, Pawn, Pawn_Forever.
+
+**Notes:** Crafter's Journal 0.77.0: it works from `ES:CurrentScan()` now, your scan or the community's when that's an hour newer (its members' app); Master Options' auction tabs and disenchant values read the same one. Earn money has Start batch: its materials are worked out live, not in the saved shopping lists, so CraftersJournal_Keep reads the batch too (they could have been sold or deleted). CheapUpgrades 0.18.21 (no notes; read from its code): a spec for the bag slots and alerts per talent set. With an off-spec, Master Options sets it to the spec you play, and its own "+N%" follows it. OpenMap_MiniMap 1.5.0 (no notes; names and settings checked): its townsfolk pins stand aside for Questie's and the game's tracking. Auctionator 359, Baganator 872 (its global locales table gone: not used), Details and ShortestPathForever 1.54.2 (TomTom and RestedXP fixes): nothing Master Options uses. LFGForever 2.12.0: logged for the first time.
+
 ## 2026-12-06 - Master Options 2.29.0
 
 | Addon | Version | Since the last check | Names |

@@ -9,6 +9,9 @@ MasterOptions_Module("CraftersJournal_Keep", { "CraftersJournal" }, function(ADD
 --   * not started, the route you have open in a profession you have (its route view: prof[key].lastRoute), as
 --     Crafter's Journal has it worked out (ES:CachedPlan) - what you're levelling by without pressing Start
 --   * your shopping lists (ES.Shopping.Lists(): what you added from a route, Earn money or the calculator)
+--   * the Earn money batch you started (0.77.0, Earn.ActiveBatch): what its crafts still to do take, what you had
+--     already too - its list is worked out live, not among the shopping lists, and Crafter's Journal's own Inventory
+--     doesn't count it
 -- Crafter's Journal has no API for other addons: its addon table (the global CraftersJournal) is read, every call
 -- guarded, nothing of it changed. Working a route out is costly, so the answer is kept for a while and worked out
 -- again at a vendor or the bank.
@@ -82,6 +85,46 @@ local function FromShopping(cj)
     end
 end
 
+-- The started batch: each line's recipe for the crafts it has left; what it makes on the way (line.made: bolts) that
+-- you don't carry yet, with its own materials; and whatever else it buys (line.buy).
+local function FromBatch(cj)
+    local earn = cj.Earn
+    if type(earn) ~= "table" or type(earn.ActiveBatch) ~= "function" then return end
+    local ok, batch = pcall(earn.ActiveBatch)
+    if not ok or type(batch) ~= "table" or type(batch.lines) ~= "table" then return end
+    local wants, made, bought = {}, {}, {}
+    local function Recipe(id)
+        if type(cj.RecipeByID) ~= "function" then return nil end
+        local okR, r = pcall(cj.RecipeByID, cj, id)
+        return okR and type(r) == "table" and type(r.r) == "table" and r or nil
+    end
+    local function Take(r, crafts)
+        for _, rg in ipairs(r and r.r or {}) do wants[rg[1]] = (wants[rg[1]] or 0) + (tonumber(rg[2]) or 1) * crafts end
+    end
+    for _, line in ipairs(batch.lines) do
+        local left = math.max(0, (tonumber(line.crafts) or 0) - (tonumber(line.done) or 0))
+        if left > 0 then
+            Take(Recipe(line.recipeID), left)
+            for _, m in ipairs(type(line.made) == "table" and line.made or {}) do
+                local e = made[m.itemID] or { recipeID = m.recipeID, n = 0 }
+                made[m.itemID], e.n = e, e.n + (tonumber(m.per) or 0) * left
+            end
+            for _, b in ipairs(type(line.buy) == "table" and line.buy or {}) do
+                bought[b.itemID] = (bought[b.itemID] or 0) + (tonumber(b.per) or 0) * left
+            end
+        end
+    end
+    local count = (C_Item and C_Item.GetItemCount) or _G.GetItemCount
+    for id, e in pairs(made) do
+        local short = math.min(e.n, math.max(0, (wants[id] or e.n) - (count and count(id, false) or 0)))
+        local r = short > 0 and Recipe(e.recipeID)
+        if r then Take(r, math.ceil(short / math.max(1, type(r.out) == "table" and tonumber(r.out[2]) or 1) - 0.001)) end
+        wants[id] = wants[id] or e.n
+    end
+    for id, n in pairs(bought) do wants[id] = wants[id] or n end
+    for id, n in pairs(wants) do Add(id, math.ceil(n - 0.001), "your Earn money batch in Crafter's Journal") end
+end
+
 local function Refresh()
     need, why = {}, {}
     at = GetTime and GetTime() or 0
@@ -89,6 +132,7 @@ local function Refresh()
     if type(cj) ~= "table" then return end
     Check("reading Crafter's Journal's routes", pcall(FromRoutes, cj))
     Check("reading Crafter's Journal's shopping lists", pcall(FromShopping, cj))
+    Check("reading Crafter's Journal's started batch", pcall(FromBatch, cj))
 end
 
 local function Fresh()

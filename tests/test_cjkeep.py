@@ -47,9 +47,32 @@ L('NOW = NOW + 31; ' + K + '.IsNeeded(2589)')
 check("after a while: worked out again", E("ROUTES"), 2)
 L('Fire("MERCHANT_SHOW"); ' + K + '.IsNeeded(2589)')
 check("at a vendor: worked out again at once", E("ROUTES"), 3)
+# the Earn money batch you started (0.77.0): 4 of 10 robes left, each 3 bolts (2 made on the way, 1 had already) and a
+# thread; a bolt takes 4 cloth. 2 bolts carried
+L('''
+  RECIPES = { [900] = { r = { { 14048, 3 }, { 14341, 1 } }, out = { 13868, 1 } }, [901] = { r = { { 14047, 4 } }, out = { 14048, 1 } } }
+  function CraftersJournal:RecipeByID(id) return RECIPES[id] end
+  C_Item = { GetItemCount = function(id) return id == 14048 and 2 or 0 end }
+  BATCH = { lines = { { recipeID = 900, itemID = 13868, crafts = 10, done = 6, made = { { itemID = 14048, recipeID = 901, per = 2 } },
+    buy = { { itemID = 14047, per = 8 }, { itemID = 14341, per = 1 }, { itemID = 7000, per = 0.5 } } } } }
+  CraftersJournal.Earn = { ActiveBatch = function() return BATCH end }
+''')
+L(K + ".Refresh()")
+check("a started batch: what the crafts left take, had already or bought", (E(K + ".Need(14048)"), E(K + ".Need(14341)"), E(K + ".Need(7000)")), (12, 4, 2))
+check("...the cloth for the bolts still to make (8, not the 2 carried twice)", E(K + ".Need(14047)"), 32)
+check("...why; what it makes to sell isn't kept", (E(K + ".Why(14047)"), E(K + ".IsNeeded(13868)")), ("your Earn money batch in Crafter's Journal", False))
+L("BATCH.lines[1].done = 10; " + K + ".Refresh()")
+check("...all crafted: nothing needed for it", (E(K + ".IsNeeded(14048)"), E(K + ".IsNeeded(14047)")), (False, False))
+L("BATCH = nil; " + K + ".Refresh()")
+check("no batch: the routes and lists as before", E(K + ".Need(2589)"), 42)
 L('CraftersJournal.Planner.RouteNeed = function() error("boom") end; ' + K + '.Refresh()')
 check("Crafter's Journal's route failing: left out (its own error, not Master Options'), its shopping lists still read",
       (E("ERRS"), E(K + ".IsNeeded(2592)"), E(K + ".Need(2589)")), (0, True, 2))
 L('CraftersJournal = nil; ' + K + '.Refresh()')
 check("Crafter's Journal gone: nothing needed, no error", (E(K + ".IsNeeded(2592)"), E("ERRS")), (False, 0))
+# the scan Crafter's Journal works with (0.77.0: the community's when it's newer), else your saved one
+L('CraftersJournal = { RealmKey = function() return "r" end, db = { scans = { r = { time = 5, items = { [1] = { minUnit = 10 } } } } } }')
+check("before 0.77.0: your saved scan", E('(function() local i, at, n = MasterOptions_Shared.AuctionScan(); return i[1].minUnit .. ":" .. at .. ":" .. n end)()'), "10:5:Crafter's Journal's scan")
+L('function CraftersJournal:CurrentScan() return { time = 9, community = true, items = { [1] = { minUnit = 8 } } } end')
+check("since: the one it works with, named as the community's", E('(function() local i, at, n = MasterOptions_Shared.AuctionScan(); return i[1].minUnit .. ":" .. at .. ":" .. n end)()'), "8:9:Crafter's Journal's community prices")
 check.done()

@@ -110,6 +110,16 @@ L('CheapUpgrades.chardb.watchSpecs.RESTO = true; SET = 1; CUR = "Feral_DPS"; Fir
 res["...switching back swaps them, a third spec unticked"] = E("CheapUpgrades.chardb.spec") == "CAT" and W() == "BALANCE,CAT"
 L('MasterOptions_Shared.SetOffSpec("RESTO"); Fire("PLAYER_TALENT_UPDATE"); RunTimers()')
 res["an off-spec picked in /mo: that one instead"] = W() == "CAT,RESTO"
+# CheapUpgrades' own spec for the bag slots, per talent set (0.18.21): the one you play; one you chose there stays
+L('function CheapUpgrades:BagSpecKey() end; Fire("PLAYER_TALENT_UPDATE"); RunTimers()')
+res["bag slots show the spec you play, in this talent set only"] = E("CheapUpgrades.chardb.bagSpec[1]") == "CAT" and E("CheapUpgrades.chardb.bagSpec[2]") is None
+L('CheapUpgrades.chardb.bagSpec[1] = nil; Fire("PLAYER_TALENT_UPDATE"); RunTimers()')
+res["...Every ticked spec chosen in CheapUpgrades: left"] = E("CheapUpgrades.chardb.bagSpec[1]") is None
+L('''CheapUpgrades.ctx = {}
+  function CheapUpgrades:WatchedInfo() return { { info = { state = "upgrade", pct = 99 } }, { info = { state = "upgrade", pct = 5 } } } end''')
+res["before 0.18.21: the biggest over the ticked specs"] = E('MasterOptions_Shared.CheapUpgradesBest("item:1").pct') == 99
+L('function CheapUpgrades:BagInfo() return { { info = { state = "upgrade", pct = 5 } } } end')
+res["...since: the bag spec's, not the off-spec's bigger one"] = E('MasterOptions_Shared.CheapUpgradesBest("item:1").pct') == 5
 L('MasterOptions_Shared.SetOffSpec(nil)')
 L('MasterOptionsDB.cuFollowSpec = false; CheapUpgrades.chardb.specAsked = nil; CheapUpgrades.Options:MaybeAskSpec()')
 res["row off: CheapUpgrades asks itself"] = E("ASKED") == 1

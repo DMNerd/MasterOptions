@@ -54,7 +54,9 @@ Unreleased:
       says "Upgrade for your X spec +N%" in blue - the same as GearMatic's tooltip for that spec. Auto-Greed skips it.
 - [ ] **Your off-spec** (/mo > Upgrades): with dual spec, switch to your other talent set and back. CheapUpgrades'
       settings then have exactly those two specs ticked, and its spec is the one you play. Pick a spec in the row:
-      that one is ticked instead.
+      that one is ticked instead. CheapUpgrades' Display page has the spec you play for this talent set's bag slots.
+- [ ] **Earn money batch kept**: in Crafter's Journal > Earn money, Start batch. A material it uses says in its tooltip
+      that your Earn money batch needs N, and isn't sold at a vendor. Stop the batch: it's free again.
 
 - [ ] **Library books on the map** (needs a game restart, a new file): open the world map: book icons where the books
       you miss lie, and your two librarians. Hover one: zone and levels, what it looks like, who takes it, how many

@@ -61,7 +61,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   spec. Greed on gear none of your characters wants leaves those alone.
 - **Your off-spec** (Upgrades, per character). CheapUpgrades watches exactly the spec you play and your off-spec, a
   third one unticked, and loot rolls name only your off-spec. By default it's your other talent set's spec (dual
-  spec), known once you have used both sets, so switching sets swaps the two; or pick one, or None.
+  spec), known once you have used both sets, so switching sets swaps the two; or pick one, or None. Bag badges and
+  every "+N%" show the spec you play (CheapUpgrades 0.18.21's bag slot spec, set for each talent set).
+- **Your Earn money batch's materials are kept.** Crafter's Journal 0.77's Start batch: what the crafts still to do
+  take isn't sold or offered for deletion, and Take mats brings it from the bank.
 
 - **Library books on the map** (with OpenMap; module OpenMap_LibraryBooks). The 40 library books show as book icons on
   OpenMap's world map, each with its zone and levels, what it looks like and which librarian takes it. A book you
@@ -81,6 +84,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Changed
 
+- **Auction prices follow Crafter's Journal 0.77.** Where it uses the community's newer prices instead of your own
+  scan, so do Cheap Consumables, Pattern Market and the disenchant values, and the tabs say so.
 - **Cheap Consumables rates buff food for your spec.** A buff's stats are scored at your spec's stat weights, the
   ones CheapUpgrades rates gear with (GearMatic's). So 20 Agility beats 20 Spirit on a rogue. Stamina always counts
   for a little. Best puts the most useful first, and Best value ranks by what it's worth per gold. Without

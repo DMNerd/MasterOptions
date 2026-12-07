@@ -20,13 +20,6 @@ local _, Check = S.ErrorReporters(ADDON) -- (caught errors to /mo > Problems)
 local HEAD = "|cffd9a066Crafter's Journal|r"
 local function Money(c) return S.Money(c or 0) end
 
-local function Scan(cj)
-    local scans = type(cj.db) == "table" and cj.db.scans
-    if type(scans) ~= "table" or type(cj.RealmKey) ~= "function" then return nil end
-    local ok, key = pcall(cj.RealmKey, cj)
-    return ok and scans[key] or nil
-end
-
 local function Carried(itemID)
     local count = (C_Item and C_Item.GetItemCount) or GetItemCount
     return count and count(itemID, false) or 0
@@ -128,7 +121,7 @@ local function Lines(itemID)
     -- what it disenchants into
     local de = cj.Disenchant
     if not shownDE and type(de) == "table" and type(de.Value) == "function" then
-        local ok, v = pcall(de.Value, de, itemID, Scan(cj))
+        local ok, v = pcall(de.Value, de, itemID, S.CraftersJournalScan())
         if ok and type(v) == "table" and (v.value or 0) > 0 then
             local line = ("Disenchants into about %s"):format(Money(v.value))
             if v.partial then line = line .. " (some materials unpriced)" end

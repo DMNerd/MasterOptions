@@ -217,18 +217,37 @@ function S.SetOffSpec(pick)
     MasterOptionsDB.offSpec = type(MasterOptionsDB.offSpec) == "table" and MasterOptionsDB.offSpec or {}
     MasterOptionsDB.offSpec[S.CharacterKey()] = pick or nil
 end
--- CheapUpgrades' ticked specs set to exactly `main` and your off-spec (a third one unticked); `main` remembered for
--- this talent set. True when they changed.
+-- The spec CheapUpgrades' bag slots and new-gear alerts show in this talent set (its Display page, 0.18.21:
+-- chardb.bagSpec[set]): the one you play, or "+N%" could be the off-spec's. One you chose there ("Every ticked spec"
+-- too) stays: only what Master Options set is moved. True when it changed.
+local function BagSpecFollows(chardb, main)
+    local cu = _G.CheapUpgrades
+    if type(cu) ~= "table" or type(cu.BagSpecKey) ~= "function" then return false end
+    local all = type(MasterOptionsDB.cuBagSpec) == "table" and MasterOptionsDB.cuBagSpec or {}
+    MasterOptionsDB.cuBagSpec = all
+    local k, set = S.CharacterKey(), ActiveTalentSet()
+    all[k] = type(all[k]) == "table" and all[k] or {}
+    local map = type(chardb.bagSpec) == "table" and chardb.bagSpec or {}
+    if map[set] ~= all[k][set] then return false end -- (nil, nil: never set by either)
+    if map[set] == main then return false end
+    map[set], all[k][set] = main, main
+    chardb.bagSpec = map
+    return true
+end
+
+-- CheapUpgrades' ticked specs set to exactly `main` and your off-spec (a third one unticked), its bag slots to `main`;
+-- `main` remembered for this talent set. True when something changed.
 function S.WatchMainAndOffSpec(chardb, main)
     S.RecordSetSpec(main)
     local want = { [main] = true }
     local off = S.OffSpec()
     if off then want[off] = true end
+    local bags = off ~= nil and off ~= main and BagSpecFollows(chardb, main)
     local cur = type(chardb.watchSpecs) == "table" and chardb.watchSpecs or {}
     local same = true
     for k, v in pairs(cur) do if v and not want[k] then same = false end end
     for k in pairs(want) do if not cur[k] then same = false end end
-    if same then return false end
+    if same then return bags end
     chardb.watchSpecs = want
     return true
 end
@@ -339,14 +358,16 @@ function S.CheapUpgradesBadge(link)
     return text
 end
 
--- CheapUpgrades' biggest upgrade for an item over the specs you watch: its info ({ pct = 0.23 } - pct nil for an
+-- CheapUpgrades' biggest upgrade for an item over the specs its bag slots show - since 0.18.21 one can be chosen per
+-- talent set (CU:BagInfo; with an off-spec Master Options chooses the one you play: S.WatchMainAndOffSpec), else every
+-- spec you watch: its info ({ pct = 0.23 } - pct nil for an
 -- empty slot), false: no upgrade, nil while CheapUpgrades isn't ready
 function S.CheapUpgradesBest(link)
     local cu = _G.CheapUpgrades
     if type(cu) ~= "table" or type(cu.WatchedInfo) ~= "function" then return false end
     if not cu.ctx then return nil end
     if type(link) ~= "string" or link == "" then return false end
-    local ok, list = pcall(cu.WatchedInfo, cu, link)
+    local ok, list = pcall(type(cu.BagInfo) == "function" and cu.BagInfo or cu.WatchedInfo, cu, link)
     if not ok or type(list) ~= "table" then return nil end
     local best
     for _, e in ipairs(list) do
@@ -587,16 +608,23 @@ do
     S.AuctionFeed = Feed
 end
 
--- Crafter's Journal's last saved scan of this realm's auction house: its items ({ [itemID] = { minUnit, ... } }) and
--- when it was taken (time()), or nil
-function S.AuctionScan()
+-- The scan of this realm's auction house Crafter's Journal works with: yours, or (since 0.77.0, its members' app) the
+-- community's when that's an hour newer - ES:CurrentScan decides; before 0.77.0 your saved one. nil: none
+function S.CraftersJournalScan()
     local cj = _G.CraftersJournal
     if type(cj) ~= "table" then return nil end
-    local ok, key = pcall(function() return type(cj.RealmKey) == "function" and cj:RealmKey() end)
-    local scans = type(cj.db) == "table" and type(cj.db.scans) == "table" and cj.db.scans
-    local s = ok and key and scans and scans[key]
-    if type(s) ~= "table" or type(s.items) ~= "table" then return nil end
-    return s.items, tonumber(s.time)
+    local ok, s = pcall(function()
+        if type(cj.CurrentScan) == "function" then return cj:CurrentScan() end
+        return type(cj.RealmKey) == "function" and type(cj.db) == "table" and type(cj.db.scans) == "table"
+            and cj.db.scans[cj:RealmKey()]
+    end)
+    return ok and type(s) == "table" and type(s.items) == "table" and s or nil
+end
+-- ...its items ({ [itemID] = { minUnit, ... } }), when it was taken (time()) and what to call it; or nil
+function S.AuctionScan()
+    local s = S.CraftersJournalScan()
+    if not s then return nil end
+    return s.items, tonumber(s.time), s.community and "Crafter's Journal's community prices" or "Crafter's Journal's scan"
 end
 
 -- an item's lowest auction price per item (copper): Crafter's Journal's last scan, else Auctionator's price; nil: neither
@@ -669,7 +697,9 @@ do
     function Now.Price(id, items, at, anyPrice)
         if liveAt and live[id] and liveAt >= (at or 0) then return live[id], liveName end
         local own = items and items[id]
-        if type(own) == "table" and type(own.minUnit) == "number" then return own.minUnit, "Crafter's Journal's scan" end
+        if type(own) == "table" and type(own.minUnit) == "number" then
+            return own.minUnit, select(3, S.AuctionScan()) or "Crafter's Journal's scan"
+        end
         if liveAt and live[id] then return live[id], liveName end
         if anyPrice then
             local p = S.AuctionPrice(id, nil, items)
@@ -677,9 +707,9 @@ do
         end
     end
     function Now.Source()
-        local _, at = S.AuctionScan()
+        local _, at, name = S.AuctionScan()
         if liveAt and liveAt >= (at or 0) then return liveName, liveAt end
-        if at then return "Crafter's Journal's scan", at end
+        if at then return name, at end
     end
     -- "Prices: Auctionator's quick scan, 5 min ago" ("" without any)
     function Now.Text()

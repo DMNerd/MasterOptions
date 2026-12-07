@@ -1,6 +1,6 @@
 # Names Master Options relies on in other addons, checked by scripts\check-addons.ps1 against the installed copies.
 # Addon folder | kind | literal text that would disappear if the addon renamed or removed it | our file using it
-# Verified against the installed versions on 2026-11-27 (GearMatic 6.11.0, CheapUpgrades 0.18.13, Baganator 870, ShortestPathForever 1.49.3, OpenMap_Tweaks 1.5.5,
+# Verified against the installed versions on 2026-12-07 (GearMatic 6.16.0, CheapUpgrades 0.18.21, Baganator 872, ShortestPathForever 1.54.2, OpenMap_Tweaks 1.5.5,
 # Questie 12.15.0, BetterBlizzFrames 2.2.4, ForeverDungeonJournal 2.1.7 and the rest as audited); 2026-11-28: OpenMap_MiniMap 1.4.1,
 # DeleteCheapestItem 1.11.0, ShortestPathForever 1.50.0; later 2026-11-28: Questie 12.16.0, QuestieDB 1.1.7, CheapUpgrades 0.18.14,
 # ForeverDungeonJournal 2.1.8, ShortestPathForever 1.50.1; 2026-11-29: Auctionator 357, ShortestPathForever 1.50.4,
@@ -24,7 +24,7 @@ ExtendedVendorForever|function|function E:GetRestockEntries()|ExtendedVendor_Amm
 ExtendedVendorForever|text|self.restockRun|ExtendedVendor_AmmoRestock.lua (not while it buys)
 ExtendedVendorForever|function|function E:QueueRestockRefresh()|ExtendedVendor_AmmoRestock.lua
 
-# --- ShortestPathForever (1.54.0): journey key, Cancel
+# --- ShortestPathForever (1.54.2): journey key, Cancel
 ShortestPathForever|config-key|journeyKey|ShortestPathForever_OpenMapPins.lua (ShortestPathForeverDB.journeyKey)
 ShortestPathForever|function|function API.Cancel(owner)|ShortestPathForever_OpenMapPins.lua (the trip's pin deleted)
 
@@ -53,7 +53,7 @@ OpenMap_Tweaks|global|OpenMapTweaksDB|MasterOptions.lua
 OpenMap_Tweaks|config-key|gatherMinimap|MasterOptions.lua
 OpenMap_Tweaks|function|OPENMAPTWEAKS|MasterOptions.lua (/omt gather)
 
-# --- CheapUpgrades (0.18.18)
+# --- CheapUpgrades (0.18.21)
 CheapUpgrades|global|CheapUpgradesDB|MasterOptions.lua, CheapUpgrades_Baganator.lua
 CheapUpgrades|config-key|tooltipPrice|MasterOptions.lua
 CheapUpgrades|config-key|tooltipUpgrades|MasterOptions.lua
@@ -82,7 +82,7 @@ Pawn_Forever|text|"forever"|MasterOptions.lua
 Pawn_Forever|text|"stock"|MasterOptions.lua
 Pawn_Forever|event|PLAYER_LEVEL_UP|MasterOptions.lua
 
-# --- Baganator (871) / Syndicator (294)
+# --- Baganator (872) / Syndicator (294)
 Baganator|global|BAGANATOR_CONFIG|MasterOptions.lua
 Baganator|global|BAGANATOR_CURRENT_PROFILE|MasterOptions.lua
 Baganator|config-key|"current_skin"|MasterOptions.lua (UI style)
@@ -152,7 +152,7 @@ GearMatic|config-value|pawnScale.Hidden|MasterOptions.lua (Pawn scales)
 GearMatic|config-value|"gearmatic_upgrade_corner"|MasterOptions.lua
 GearMatic|config-value|"gearmatic_upgrade"|MasterOptions.lua
 
-# --- OpenMap (0.8.15) / OpenMap_MiniMap (1.4.1) / ForeverDungeonJournal (3.0.0) / Questie (12.17.1)
+# --- OpenMap (0.8.15) / OpenMap_MiniMap (1.5.0) / ForeverDungeonJournal (3.0.0) / Questie (12.17.1)
 OpenMap|method|function ns:GetModule|DungeonJournal_OpenMap.lua
 OpenMap|function|function API.MapAt(u, v)|ShortestPathForever_OpenMapPins.lua (flight masters)
 OpenMap|function|function API.MapFromWorld(uiMapID, u, v)|ShortestPathForever_OpenMapPins.lua (flight masters)
@@ -204,7 +204,7 @@ Questie|method|function QuestieMenu:OnLogin(|MasterOptions.lua
 Questie|config-key|nameplateEnabled|MasterOptions.lua
 Questie|config-key|nameplateTargetFrameEnabled|MasterOptions.lua
 
-# --- DialogKey_Numy (1.2.63) / Chattynator (244) / Auctionator (358) / BetterBlizzPlates (2.2.6d) / BetterBlizzFrames (2.2.4c) / Details / DeleteCheapestItem (1.14.0) / Sparkles (0.6.1-beta) / ShortestPathForever
+# --- DialogKey_Numy (1.2.63) / Chattynator (244) / Auctionator (359) / BetterBlizzPlates (2.2.6d) / BetterBlizzFrames (2.2.4c) / Details / DeleteCheapestItem (1.14.0) / Sparkles (0.6.1-beta) / ShortestPathForever
 DialogKey_Numy|config-key|itemChoice|DialogKey_Pawn.lua
 DialogKey_Numy|event|QUEST_COMPLETE|DialogKey_Pawn.lua
 DialogKey_Numy|function|QuestInfoItem_OnClick|DialogKey_Pawn.lua
@@ -427,14 +427,21 @@ ShortestPathForever|literal|"destinationPin",|AddonSettings.lua (its Settings en
 ShortestPathForever|literal|"ShortestPathForever_" .. key,|AddonSettings.lua SetSPF (its settings registered by key)
 
 
-# --- Crafter's Journal (0.74.0; no API for other addons - its addon table is read)
+# --- Crafter's Journal (0.77.0; no API for other addons - its addon table is read)
 CraftersJournal|global|_G.CraftersJournal = ES|CraftersJournal_CheapDisenchants.lua, CraftersJournal_Keep.lua
 CraftersJournal|function|function Disenchant:Value(itemID, scan)|CraftersJournal_CheapDisenchants.lua
 CraftersJournal|function|function Disenchant:CanDisenchant(skill)|CraftersJournal_CheapDisenchants.lua (needs an enchanter)
 CraftersJournal|literal|local entry = scan and scan.items[itemID]|CraftersJournal_CheapDisenchants.lua (the prices it's handed)
 CraftersJournal|literal|if entry and entry.minUnit then|CraftersJournal_CheapDisenchants.lua
 CraftersJournal|function|function ES:RealmKey()|CraftersJournal_CheapDisenchants.lua (its scan for this realm: db.scans[key])
-CraftersJournal|literal|ES.db.scans and ES.db.scans[ES:RealmKey()]|CraftersJournal_CheapDisenchants.lua
+CraftersJournal|function|function ES:CurrentScan(key)|Shared.lua (S.CraftersJournalScan: the scan it works with, yours or the community's)
+CraftersJournal|literal|items = items, community = true }|Shared.lua (S.AuctionScan: named as the community's)
+CraftersJournal|function|function Earn.ActiveBatch()|CraftersJournal_Keep.lua (the Earn money batch you started: lines { recipeID, crafts, done, buy, made })
+CraftersJournal|literal|made = { { itemID, recipeID, per } }|CraftersJournal_Keep.lua (a batch line's fields)
+CraftersJournal|function|function ES:RecipeByID(id)|CraftersJournal_Keep.lua (a batch's recipes: r, out)
+CheapUpgrades|function|function CU:BagInfo(link)|Shared.lua (S.CheapUpgradesBest: the bag spec's upgrade)
+CheapUpgrades|function|function CU:BagSpecKey(group)|Shared.lua (the bag slots' spec per talent set: chardb.bagSpec)
+CheapUpgrades|literal|self.chardb.bagSpec[group] = key|Shared.lua (S.WatchMainAndOffSpec)
 CraftersJournal|function|function ES:RouteLock(profKey)|CraftersJournal_Keep.lua (a started route)
 CraftersJournal|function|function ES:LockedPlan(profKey)|CraftersJournal_Keep.lua
 CraftersJournal|function|function Planner.RouteNeed(profKey, plan, level, opts)|CraftersJournal_Keep.lua ({ keep = true }: the whole route)
