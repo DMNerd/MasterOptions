@@ -17,6 +17,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   from Shortest Path's own travel times (walks, flights, boats, zeppelins) and starts it as one journey with numbered
   stops, ending at your librarian. Books above your level and in enemy cities are left out; `/mo books route all`
   takes them too. `/mo books stop` ends it, and `/mo books` says how many are left.
+- **Potions in Cheap Consumables.** Three new sections: **Health potions** and **Mana potions**, by how much they
+  restore, and **Other potions** (Swiftness, Free Action, protection and the like) with what each does. Best and Best
+  value work as for food; for other potions, Best value is the cheapest first. A character without mana gets no mana
+  potions.
 
 ### Changed
 
