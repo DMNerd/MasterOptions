@@ -23,6 +23,17 @@ lua.execute(r'''
   GameTooltip = { SetOwner = function() TIP = {} end, AddLine = function(_, l) TIP[#TIP + 1] = l end,
                   Show = function() end, Hide = function() end }
   function Tip(s) for _, l in ipairs(TIP) do if l:find(s, 1, true) then return true end end return false end
+  ItemRefTooltip = {}
+  Enum = { TooltipDataType = { Item = 0 } }
+  TooltipDataProcessor = { AddTooltipPostCall = function(_, fn) ITEMTIP = fn end }
+  NAMES = { [209848] = "Goaz Scrolls", [2589] = "Linen Cloth", [215815] = "Defensive Magics 101" }
+  function GetItemInfo(id) return NAMES[id] end
+  Baganator = { API = { RegisterCornerWidget = function(_, id, update, init) MARK_ID, UPDATE, INIT = id, update, init end } }
+  function Marked(id, link)
+    MasterOptions_Shared.CornerIcon = function() return { tex = { SetTexture = function(_, t) TEXTURE = t end } } end
+    return UPDATE(INIT({}), { itemID = id, itemLink = link })
+  end
+  function Hover(id) TIP = {}; ITEMTIP(GameTooltip, { id = id }) end
   WorldMapFrame = { IsShown = function() return true end, HookScript = function(_, _, fn) MAPSHOW = fn end }
 
   SET = { pins = {}, on = true }
@@ -68,6 +79,15 @@ L('DONE[79948] = true; BAG = { "Goaz Scrolls", "Hearthstone" }; Fire("BAG_UPDATE
 check("handed in and carried: gone from the map", E('#SET.pins == 40 and not Pin("Defensive Magics 101") and not Pin("Goaz Scrolls")'), True)
 L('Pin("Garion Wendell"):OnEnter()')
 check("the librarian's tooltip lists what you carry, and the count", E('Tip("Goaz Scrolls") and Tip("Handed in: 1 of 40")'), True)
+check("in the bags: marked when it's a book still to hand in", E('MARK_ID == "masteroptions_library_book" and Marked(209848) and not Marked(2589) and not Marked(215815)'), True)
+check("...by the link's name; a name not loaded yet is asked again", E('''(function() local before = Marked(1)
+  NAMES[1] = "Demons and You"; return before == nil and Marked(1) and Marked(2, "|Hitem:2|h[Ka-Boom!]|h") end)()'''), True)
+L("Hover(209848)")
+check("its item tooltip: who takes it, the count", E('#TIP == 3 and Tip("Hand in to: Garion Wendell, Mage Quarter") and Tip("Handed in: 1 of 40")'), True)
+L("Hover(215815)")
+check("...one handed in says so", E('Tip("handed this one in already") and not Tip("Hand in to")'), True)
+L("Hover(2589)")
+check("...nothing on other items, nor in a fight", E("#TIP == 0 and (function() COMBAT = true; Hover(209848); COMBAT = false; return #TIP == 0 end)()"), True)
 L('LEVEL = 20; Fire("PLAYER_LEVEL_UP"); Run(2)')
 check("above your level and the enemy's city: red", E('''Pin("Undead Potatoes").look.color ~= nil and Pin("The Lessons of Ta'zo").look.color ~= nil and Pin("Conjurer's Codex").look.color == nil'''), True)
 L('MARK = SET.pins[1]; BAG[#BAG + 1] = "Linen Cloth"; Fire("BAG_UPDATE_DELAYED"); Run(2)')

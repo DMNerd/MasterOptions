@@ -33,6 +33,7 @@ OpenMap|function|function API.RegisterMenuToggle(|OpenMap_LibraryBooks.lua
 OpenMap|function|function API.RefreshMenuToggles(|OpenMap_LibraryBooks.lua
 OpenMap|event|"OpenMap_StitchedChanged"|OpenMap_LibraryBooks.lua
 OpenMap|config-key|ns.MapLevels = {|OpenMap_LibraryBooks.lua (zone levels)
+Baganator|function|function Baganator.API.RegisterCornerWidget(|OpenMap_LibraryBooks.lua (question mark)
 OpenMap|function|function S.PinSet(|OpenMap_LibraryBooks.lua
 OpenMap|function|function S.AddPin(|OpenMap_LibraryBooks.lua
 OpenMap|function|function S.ClearPinSet(|OpenMap_LibraryBooks.lua

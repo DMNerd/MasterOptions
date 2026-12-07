@@ -9,6 +9,7 @@ MasterOptions_Module("OpenMap_LibraryBooks", { "OpenMap" }, function(ADDON)
 --   * the route (right-click on the Library books button on OpenMap's map, or /mo books route): Shortest Path's own
 --     travel times between the books (walks, flights, boats, zeppelins), the order worked out here - its own stop
 --     ordering isn't in its API - and handed to it as one journey with numbered stops, ending at the librarian.
+--   * a book you carry: the hand-in question mark on its slot in Baganator's bags, and who takes it in its tooltip
 -- The switch is in OpenMap's menu (Show > Master Options), saved in MasterOptionsDB.booksHidden.
 
 local S = MasterOptions_Shared
@@ -82,6 +83,11 @@ local CITY = { [1455] = "Alliance", [1454] = "Horde" }
 local function Say(text) print("|cffffd200Master Options:|r " .. text) end
 local function Faction() return UnitFactionGroup("player") == "Horde" and "Horde" or "Alliance" end
 local function Librarian(book) return NPCS[Faction()][book.late and 2 or 1] end
+local function HandInTo(book)
+    local to = Librarian(book)
+    return "Hand in to: " .. to.title .. ", " .. to.where
+end
+local function Progress(done) return ("Handed in: %d of %d (rewards at 10, 20 and 25)"):format(done, #BOOKS) end
 
 ---------------------------------------------------------------------------
 -- What you have: handed in (its quest done), carried (its name on an item in your bags)
@@ -168,12 +174,11 @@ local function Enter(pin)
             .. (" - %.1f, %.1f"):format(spot.x * 100, spot.y * 100)
         if spot.where then lines[#lines + 1] = spot.where end
         if spot.look then lines[#lines + 1] = "Looks like: " .. spot.look end
-        local to = Librarian(spot)
-        lines[#lines + 1] = "Hand in to: " .. to.title .. ", " .. to.where
+        lines[#lines + 1] = HandInTo(spot)
         if EnemyCity(spot) then lines[#lines + 1] = "|cffff5555In an enemy city|r"
         elseif TooHigh(spot) then lines[#lines + 1] = "|cffff5555The zone is above your level|r" end
     end
-    lines[#lines + 1] = ("Handed in: %d of %d (rewards at 10, 20 and 25)"):format(handed, #BOOKS)
+    lines[#lines + 1] = Progress(handed)
     S.MarkerTooltip(pin, spot.title, lines, PathAPI() and "Click: journey there (Shortest Path)" or "Click: follow it", "Library books")
 end
 local function Leave() GameTooltip:Hide() end
@@ -414,6 +419,55 @@ local function Stop()
     if api and type(api.Cancel) == "function" and api.Cancel(OWNER) then was = true end
     Say(was and "library book route stopped." or "no library book route under way.")
 end
+
+---------------------------------------------------------------------------
+-- The books you carry: their slots in Baganator's bags (Bags > Library book mark in bags), their tooltips
+---------------------------------------------------------------------------
+local BY_TITLE = {}
+for _, b in ipairs(BOOKS) do BY_TITLE[b.title] = b end
+
+local bookOf = {} -- [itemID] = its book, or false (the items are named as their books)
+local function BookOf(id, link)
+    if bookOf[id] == nil then
+        local name = type(link) == "string" and link:match("%[(.-)%]")
+            or ((C_Item and C_Item.GetItemInfo) or GetItemInfo)(id)
+        if not name or name == "" then return nil end -- (not loaded yet: asked again)
+        bookOf[id] = BY_TITLE[name] or false
+    end
+    return bookOf[id] or nil
+end
+
+local bags = _G.Baganator and _G.Baganator.API
+if type(bags) == "table" and bags.RegisterCornerWidget then
+    Check("adding the library book mark to Baganator", pcall(bags.RegisterCornerWidget,
+        "Library book to hand in (Master Options)", "masteroptions_library_book",
+        function(icon, details)
+            local id = type(details) == "table" and details.itemID
+            local book = id and BookOf(id, details.itemLink)
+            if id and bookOf[id] == nil then return nil end -- (its name isn't in yet: Baganator asks again)
+            if not book or HandedIn(book) then return false end
+            S.RaiseCornerIcon(icon) -- (above the item's cooldown sweep)
+            return true
+        end,
+        function(button)
+            local icon = S.CornerIcon(button, 16)
+            icon.tex:SetTexture("Interface\\GossipFrame\\ActiveQuestIcon")
+            return icon
+        end, { corner = "bottom_right", priority = 3 }))
+end
+
+local function AddToTooltip(tooltip, id)
+    local book = BookOf(id)
+    if not book then return end
+    local done = 0
+    for _, b in ipairs(BOOKS) do if HandedIn(b) then done = done + 1 end end
+    tooltip:AddLine("Library book", 1, 0.82, 0)
+    if HandedIn(book) then tooltip:AddLine("You've handed this one in already", 0.7, 0.7, 0.7, true)
+    else tooltip:AddLine(HandInTo(book), 1, 1, 1, true) end
+    tooltip:AddLine(Progress(done), 0.7, 0.7, 0.7, true)
+    tooltip:Show()
+end
+S.OnItemTooltip(function(tooltip, id) Check("a library book's tooltip", pcall(AddToTooltip, tooltip, id)) end)
 
 ---------------------------------------------------------------------------
 -- The switch, the command, and when to draw

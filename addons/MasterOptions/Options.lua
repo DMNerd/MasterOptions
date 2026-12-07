@@ -738,6 +738,23 @@ local OPTIONS = {
         scope = "Baganator profile",
     },
     {
+        -- (Baganator corner widget "masteroptions_library_book", Modules\Maps\OpenMap_LibraryBooks.lua; last in the bottom
+        -- right: you carry one of each, so no stack count there)
+        kind = "toggle", label = "Library book mark in bags", rec = true, since = 62, reload = true,
+        needs = { "Baganator", "MasterOptions_OpenMap_LibraryBooks" },
+        tip = "The yellow question mark of a quest to hand in, in the bottom-right corner of Baganator's bag and bank slots, on a library book you haven't handed in yet. The book's tooltip says who takes it and how many you've handed in, with this on or off.",
+        get = function() local p = BAG(); return p ~= nil and CornerHas(p, "masteroptions_library_book") end,
+        set = function(v)
+            local p = BAG(); if not p then return end
+            CornerRemove(p, "masteroptions_library_book")
+            if v then
+                p[CORNERS[4]] = type(p[CORNERS[4]]) == "table" and p[CORNERS[4]] or {}
+                table.insert(p[CORNERS[4]], "masteroptions_library_book")
+            end
+        end,
+        scope = "Baganator profile",
+    },
+    {
         kind = "choice", label = "GearMatic vendor badge", needs = "GearMatic",
         choices = { "Gold $", "Gold coin", "Off" }, off = "Off",
         tip = "GearMatic's badge in the bottom-left corner of gear you don't need, when a vendor pays the most for it. Gold coin looks like Baganator's junk coin, which means \"will be sold\" - Gold $ keeps the two apart.",
@@ -1029,7 +1046,7 @@ local MODULES = {
     { "OpenMap_QuestieTownsfolk", "One townsfolk menu: Questie's kinds out of OpenMap's", { "OpenMap", "Questie" }, since = 43,
       tip = "Repair, innkeepers, bankers, mailboxes, auctioneers, stable masters, class trainers and spirit healers are in Questie's townsfolk menu and in OpenMap's Townsfolk menu, so a kind ticked in both showed twice on the world map. They're taken out of OpenMap's menu (and its Find a place search): pick them in Questie's, which draws them on the world map and the minimap. OpenMap keeps its vendors, profession trainers and rare mobs. A kind you had on in OpenMap is turned on in Questie's menu instead. With Town NPC icons on OpenMap + game's tracking, OpenMap's are all there again." },
     { "OpenMap_LibraryBooks", "Library books on OpenMap's map, and the shortest way through them", { "OpenMap" }, since = 61,
-      tip = "The 40 library books as book icons on OpenMap's world map: where each lies, what it looks like, the zone's levels and who takes it. One you carry or have handed in is gone from the map; one above your level or in an enemy city is red. Click one for Shortest Path's journey there. /mo books route (or a right-click on the Library books button starred onto OpenMap's map) works out the shortest way through the ones you're missing with Shortest Path's travel times, and starts it as one journey that ends at your librarian. The icons' switch: OpenMap's menu > Show > Library books." },
+      tip = "The 40 library books as book icons on OpenMap's world map: where each lies, what it looks like, the zone's levels and who takes it. One you carry or have handed in is gone from the map; one above your level or in an enemy city is red. Click one for Shortest Path's journey there. /mo books route (or a right-click on the Library books button starred onto OpenMap's map) works out the shortest way through the ones you're missing with Shortest Path's travel times, and starts it as one journey that ends at your librarian. The icons' switch: OpenMap's menu > Show > Library books. A book you carry has a question mark on its slot in Baganator's bags (Bags > Library book mark in bags) and who takes it in its tooltip." },
     { "AuctionHouse_TabOverflow", "Auction house tabs fit the window: a More tab", {}, since = 44,
       tip = "The auction house's tab row - the game's Buy, Sell and Auctions and every addon's (Auctionator, CheapUpgrades, Cheap Disenchants) - kept to the window's width: the tabs that would reach past its right edge go into a last tab, More, which lists them. Click one there to open it; while it's open, the More tab bears its name." },
     { "Chat_AddonWhispers","Hide not-online lines from addons' whispers", {}, since = 33,

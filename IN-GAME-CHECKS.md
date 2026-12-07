@@ -19,6 +19,9 @@ Unreleased:
 - [ ] **The library book route**: /mo books route: chat says it's working it out, then (about 15 seconds at most) how
       many books and how long; Shortest Path shows numbered stops, the librarian last. The game doesn't hitch
       meanwhile. Reaching a book moves on to the next. /mo books stop ends it.
+- [ ] **Library books in your bags**: carry a book you haven't handed in (after /reload, twice if /mo asks for one): a
+      yellow question mark in its slot's bottom-right corner. Hover it: "Library book", who takes it and where, how many
+      you've handed in, each once. /mo > Bags > Library book mark in bags turns the mark off (reload).
 - [ ] **Potions in Cheap Consumables**: at the auction house, the tab's top row has Health, Mana and Other potions, all
       eight buttons inside the window and their names not cut off. Health potions: the strongest you can use first, the
       number in the middle of its tooltip's range. Other potions: what each does. Mana potions: empty on a warrior or rogue.
