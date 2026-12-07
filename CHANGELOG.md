@@ -9,6 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Fixed
 
+- **Library books: the reward at 35** was missing from the tooltips, which named only those at 10, 20 and 25.
 - **Restock your best ammo after changing weapon type.** With a bow swapped for a gun, a vendor that sells arrows but no
   bullets left the arrows on Extended Vendor's Restock list. They're taken off now.
 

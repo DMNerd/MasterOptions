@@ -89,7 +89,7 @@ local function HandInTo(book)
     local to = Librarian(book)
     return "Hand in to: " .. to.title .. ", " .. to.where
 end
-local function Progress(done) return ("Handed in: %d of %d (rewards at 10, 20 and 25)"):format(done, #BOOKS) end
+local function Progress(done) return ("Handed in: %d of %d (rewards at 10, 20, 25 and 35)"):format(done, #BOOKS) end
 
 ---------------------------------------------------------------------------
 -- What you have: handed in (its quest done), carried (its name on an item in your bags)

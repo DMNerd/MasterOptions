@@ -84,6 +84,7 @@ check("...by the link's name; a name not loaded yet is asked again", E('''(funct
   NAMES[1] = "Demons and You"; return before == nil and Marked(1) and Marked(2, "|Hitem:2|h[Ka-Boom!]|h") end)()'''), True)
 L("Hover(209848)")
 check("its item tooltip: who takes it, the count", E('#TIP == 3 and Tip("Hand in to: Garion Wendell, Mage Quarter") and Tip("Handed in: 1 of 40")'), True)
+check("...every reward's count named", E('Tip("rewards at 10, 20, 25 and 35")'), True)
 L("Hover(215815)")
 check("...one handed in says so", E('Tip("handed this one in already") and not Tip("Hand in to")'), True)
 L("Hover(2589)")
