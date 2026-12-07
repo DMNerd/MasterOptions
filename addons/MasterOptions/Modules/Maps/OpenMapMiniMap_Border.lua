@@ -396,6 +396,7 @@ local tab
 -- moves instead: along its edge, the least it can, to the first place no button overlaps - within the frame's
 -- corners. No such place: where it was asked to be.
 local placed -- { point, anchor, relPoint, x, y }: where PlaceCoords put it, before moving it clear
+local shift = 0 -- how far along it's moved from there now
 local function Rect(r)
     local l, rr, b, t = r:GetLeft(), r:GetRight(), r:GetBottom(), r:GetTop()
     if not (l and rr and b and t) then return nil end
@@ -414,10 +415,18 @@ local function MinimapButtons()
 end
 local function ClearOfButtons()
     if not (placed and tab and tab:IsShown()) then return end
-    tab:ClearAllPoints()
-    tab:SetPoint(placed[1], placed[2], placed[3], placed[4], placed[5])
     local L, R, B, T = Rect(tab)
     if not L then return end
+    local scale = tab:GetEffectiveScale() or 1
+    L, R = L - shift * scale, R - shift * scale -- (where it was asked to be)
+    -- (looked at once a second: put somewhere else only when that changes, not laid out anew every time)
+    local function MoveTo(dx)
+        dx = dx / scale
+        if math.abs(dx - shift) < 0.05 then return end
+        shift = dx
+        tab:ClearAllPoints()
+        tab:SetPoint(placed[1], placed[2], placed[3], placed[4] + dx, placed[5])
+    end
     local hits = {}
     for _, btn in ipairs(MinimapButtons()) do
         if btn[3] < T - 1 and btn[4] > B + 1 then hits[#hits + 1] = btn end -- (level with the tab)
@@ -428,11 +437,11 @@ local function ClearOfButtons()
         end
         return true
     end
-    if Free(0) then return end
+    if Free(0) then return MoveTo(0) end
     -- the room along the edge: within the frame (the map without it), clear of its rounded corners
     local ring = frame and frame:IsShown()
     local fl, fr = Rect(ring and frame or body)
-    if not fl then return end
+    if not fl then return MoveTo(0) end
     local inset = ring and BUTTON * CUT * Scale() * (frame:GetEffectiveScale() or 1) or 0
     local best
     for _, btn in ipairs(hits) do
@@ -441,9 +450,7 @@ local function ClearOfButtons()
                 and (not best or math.abs(dx) < math.abs(best)) then best = dx end
         end
     end
-    if not best then return end
-    tab:ClearAllPoints()
-    tab:SetPoint(placed[1], placed[2], placed[3], placed[4] + best / (tab:GetEffectiveScale() or 1), placed[5])
+    MoveTo(best or 0)
 end
 
 local function Coords()
@@ -607,6 +614,7 @@ PlaceCoords = function()
         tab.text:SetPoint("CENTER", 0, tuck / 2)
     end
     tab:SetPoint(placed[1], placed[2], placed[3], placed[4], placed[5])
+    shift = 0
     local bgInset = RIM * s * 0.5
     tab.bg:ClearAllPoints()
     -- (to the rim's lines: theirs at the outer edge on the left and top, further in on the right and bottom -

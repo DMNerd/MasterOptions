@@ -70,6 +70,8 @@ L('Pin("Garion Wendell"):OnEnter()')
 check("the librarian's tooltip lists what you carry, and the count", E('Tip("Goaz Scrolls") and Tip("Handed in: 1 of 40")'), True)
 L('LEVEL = 20; Fire("PLAYER_LEVEL_UP"); Run(2)')
 check("above your level and the enemy's city: red", E('''Pin("Undead Potatoes").look.color ~= nil and Pin("The Lessons of Ta'zo").look.color ~= nil and Pin("Conjurer's Codex").look.color == nil'''), True)
+L('MARK = SET.pins[1]; BAG[#BAG + 1] = "Linen Cloth"; Fire("BAG_UPDATE_DELAYED"); Run(2)')
+check("loot that's no book: the icons left as they are", E("SET.pins[1] == MARK"), True)
 L('''Pin("Conjurer's Codex"):OnClick()''')
 check("a click: a journey there", E("#ROUTE == 1 and ROUTE[1].map == 1419"), True)
 L("TOGGLE.set(false)")
@@ -117,6 +119,9 @@ for _ in range(40):
     out = list(improve(lua.table_from(range(1, 8)), cost, 8).values())
     kept = kept and sorted(out) == list(range(1, 8)) and trip(out) <= trip(range(1, 8)) + 1e-6
     worst = max(worst, trip(out) / min(trip(o) for o in itertools.permutations(range(1, 8))))
+L('''PAUSES = 0; local t = {} for i = 1, 30 do t[i] = (i * 7) % 31 end
+  M.Improve(t, function(a, b) return math.abs(a - b) * 60 end, nil, function() PAUSES = PAUSES + 1 end)''')
+check("...worked out over many frames, not in one", E("PAUSES > 3"), True)
 check("the order: every stop kept, never longer than before", kept, True)
 check("...within 15%% of the shortest there is (worst %.3f)" % worst, worst < 1.15, True)
 check("no errors", E("ERRS"), 0)

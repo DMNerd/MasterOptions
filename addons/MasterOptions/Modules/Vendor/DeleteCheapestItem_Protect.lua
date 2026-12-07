@@ -57,6 +57,7 @@ local function Protected()
     local numSlots = C_Container.GetContainerNumSlots
     -- 1. what's protected by itself; gear goes on a list for Pawn and GearMatic
     local gear, gearLinks = {}, {}
+    local free = {} -- (asked about already, not kept by itself: several stacks of one item ask once)
     for bag = 0, (NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4) do
         for slot = 1, (numSlots(bag) or 0) do
             local info = C_Container.GetContainerItemInfo(bag, slot)
@@ -65,9 +66,10 @@ local function Protected()
                 local link = info.hyperlink
                 if TOOLS[id] or loadouts[id] then
                     want[id] = true
-                elseif Shared.KeptForYou(id) then
+                elseif not free[id] and Shared.KeptForYou(id) then
                     want[id] = true
                 elseif link and (info.quality or 1) > 0 and IsEquippable(link) then
+                    free[id] = true
                     local known = gearVerdict[link]
                     if known ~= nil then
                         if known then want[id] = true end
@@ -75,6 +77,8 @@ local function Protected()
                         gear[#gear + 1] = { link = link, bag = bag, slot = slot, id = id }
                         gearLinks[#gearLinks + 1] = link
                     end
+                else
+                    free[id] = true
                 end
             end
         end

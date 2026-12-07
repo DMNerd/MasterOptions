@@ -153,6 +153,7 @@ end
 local function Shown() return not (MasterOptionsDB and MasterOptionsDB.booksHidden) end
 
 local handed = 0 -- (as last drawn: every tooltip's count)
+local drawn      -- what the icons showed as last drawn (State), nil: draw them whatever it is
 
 local function Enter(pin)
     local spot = pin.data
@@ -178,6 +179,15 @@ end
 local function Leave() GameTooltip:Hide() end
 local function Click(pin) Check("going to a library book", pcall(GoTo, pin.data)) end
 
+-- what the icons depend on: which books are missing and carried, and your level
+local function State(missing, carried)
+    local t = { UnitLevel("player") or 0 }
+    for _, b in ipairs(missing) do t[#t + 1] = b.quest end
+    t[#t + 1] = "carried"
+    for _, b in ipairs(carried) do t[#t + 1] = b.quest end
+    return table.concat(t, " ")
+end
+
 local function Draw()
     local api, om = _G.OpenMapAPI, _G.OpenMap
     local stitch = type(om) == "table" and om.MapStitch
@@ -187,7 +197,7 @@ local function Draw()
     stitch.SetPinSetOn(set, Shown())
     if not Shown() then return end
     local missing, carried, done = Sort()
-    handed = done
+    handed, drawn = done, State(missing, carried)
     local function Add(spot, icon, size, color)
         local u, v = api.WorldFromMap(spot.map, spot.x, spot.y)
         if not u then return end
@@ -208,7 +218,9 @@ local function Draw()
 end
 local function DrawNow() Check("the library books on OpenMap's map", pcall(Draw)) end
 local DrawSoon = S.Debounce(function()
-    if WorldMapFrame and WorldMapFrame:IsShown() then DrawNow() end -- (closed: drawn as it opens)
+    if not (Shown() and WorldMapFrame and WorldMapFrame:IsShown()) then return end -- (closed: drawn as it opens)
+    local missing, carried = Sort()
+    if State(missing, carried) ~= drawn then DrawNow() end -- (most loot is no book: the icons stay as they are)
 end, 0.3)
 
 ---------------------------------------------------------------------------
@@ -220,8 +232,9 @@ end, 0.3)
 ---------------------------------------------------------------------------
 local FAR = 1e7 -- seconds: no way there
 
--- order: stops' numbers; cost(a, b), 0 being you and `last` (or nil) where it ends. Improved in place
-local function Improve(order, cost, last)
+-- order: stops' numbers; cost(a, b), 0 being you and `last` (or nil) where it ends. Improved in place. pause(), if
+-- given, after each bit of work: all of it in one frame is a stutter (40 books: 20 ms and more)
+local function Improve(order, cost, last, pause)
     local n = #order
     local function At(t, i)
         if i == 0 then return 0 end
@@ -249,6 +262,7 @@ local function Improve(order, cost, last)
                 local saved = Leg(before, first) + Leg(final, after) - Leg(before, after)
                 local rest = {}
                 for k = 1, n do if k < i or k >= i + len then rest[#rest + 1] = order[k] end end
+                if pause and i % 10 == 0 then pause() end
                 for k = 0, #rest do
                     local a, b = At(rest, k), At(rest, k + 1)
                     if Leg(a, first) + Leg(final, b) - Leg(a, b) < saved - 0.5 then
@@ -264,6 +278,7 @@ local function Improve(order, cost, last)
     end
     for _ = 1, 500 do -- (each pass shortens the trip: it ends by itself long before)
         if not (Turn() or Move()) then break end
+        if pause then pause() end
     end
 end
 
@@ -334,7 +349,7 @@ local function Plan(api, stops, carried, note)
         if #order == 0 then reach = Ask(0, last, ends[1]) < FAR end
         if not reach then last, ends = nil, {} end
     end
-    Improve(order, Cost, last)
+    Improve(order, Cost, last, function() coroutine.yield(0) end)
 
     local route, total, from = {}, 0, 0
     for _, i in ipairs(order) do
@@ -455,7 +470,7 @@ f:SetScript("OnEvent", function(_, event)
             onRightClick = function() Check("the library book route", pcall(Route, false)) end,
             rightClickTip = "the shortest way through the ones you're missing" }))
         if type(api.RegisterCallback) == "function" then
-            api.RegisterCallback("MasterOptions_LibraryBooks", "OpenMap_StitchedChanged", function() DrawSoon() end)
+            api.RegisterCallback("MasterOptions_LibraryBooks", "OpenMap_StitchedChanged", function() drawn = nil; DrawSoon() end)
         end
     end
     if WorldMapFrame and WorldMapFrame.HookScript then

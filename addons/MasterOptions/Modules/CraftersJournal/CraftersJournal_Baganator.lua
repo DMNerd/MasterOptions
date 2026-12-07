@@ -39,10 +39,11 @@ if api.RegisterCornerWidget then
     local ok, err = pcall(api.RegisterCornerWidget, "Crafter's Journal (Master Options)", WIDGET,
         function(icon, details)
             local id = type(details) == "table" and details.itemID
-            local path = id and ICONS[Verdict(id) or ""]
+            local verdict = id and Verdict(id)
+            local path = verdict and ICONS[verdict]
             if not path then return false end
             -- (the junk coin already says it goes at the next vendor)
-            if details.isJunk == true and Verdict(id) == "vendor" then return false end
+            if details.isJunk == true and verdict == "vendor" then return false end
             icon.tex:SetTexture(path)
             S.RaiseCornerIcon(icon) -- (above the item's cooldown sweep)
             return true

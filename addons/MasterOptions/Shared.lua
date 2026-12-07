@@ -900,12 +900,13 @@ local function CJWatch(cj)
     if cjWatch then return end
     cjWatch = CreateFrame("Frame")
     cjWatch:RegisterEvent("BAG_UPDATE_DELAYED")
-    cjWatch:RegisterEvent("PLAYER_MONEY") -- (a sale at a vendor or the auction house)
+    -- (not PLAYER_MONEY: its list doesn't weigh your gold, and a sale changes the bags too - every coin looted had the
+    -- whole list worked out again and the open bags redrawn)
     cjWatch:SetScript("OnEvent", CJStale)
     -- (its scan done: new prices, new verdicts)
     if hooksecurefunc and type(cj.OnScanComplete) == "function" then pcall(hooksecurefunc, cj, "OnScanComplete", CJStale) end
 end
--- fn() when the verdicts change (bags, a sale, a scan)
+-- fn() when the verdicts change (bags, a scan)
 function S.OnCraftersJournalBagsChanged(fn) cjListeners[#cjListeners + 1] = fn end
 S.CraftersJournalBagsChanged = CJStale -- (a keep setting changed: worked out again, the bag icons too)
 

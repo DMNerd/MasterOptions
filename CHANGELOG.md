@@ -18,6 +18,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   stops, ending at your librarian. Books above your level and in enemy cities are left out; `/mo books route all`
   takes them too. `/mo books stop` ends it, and `/mo books` says how many are left.
 
+### Changed
+
+- **Less work while you play:**
+  - Looting coins no longer has Crafter's Journal's whole bag list worked out again and your open bags redrawn.
+  - An item tooltip you keep open reads Crafter's Journal once a second, not five times.
+  - The minimap's coordinates plate is laid out again only when a button gets in its way, not every second.
+  - Loot is checked faster for what DeleteCheapestItem must not offer when you carry several stacks of an item.
+
 ## [2.29.0] - 2026-12-06
 
 ### Added

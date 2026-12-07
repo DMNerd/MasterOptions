@@ -50,5 +50,9 @@ L('table.remove(BAG, 1); RunTimers(); Fire("BAG_UPDATE_DELAYED"); RunTimers()')
 check("the pole gone from the bags: taken off again, your entry stays", E("arr(DCI_CharDB.IgnoredItems)"), "3333")
 L('MasterOptions_CraftersJournalKeep = { IsNeeded = function(id) return id == 2589 end }; Fire("BAG_UPDATE_DELAYED"); RunTimers()')
 check("Linen Cloth needed by a Crafter's Journal route: protected too", E("arr(DCI_CharDB.IgnoredItems)"), "2589,3333")
+L('''ASKS = 0; MasterOptions_CraftersJournalKeep = { IsNeeded = function(id) if id == 9999 then ASKS = ASKS + 1 end return id == 2589 end }
+  for _ = 1, 3 do BAG[#BAG + 1] = { itemID = 9999, hyperlink = "item:9999", quality = 1, stackCount = 20 } end
+  Fire("BAG_UPDATE_DELAYED"); RunTimers()''')
+check("three stacks of one item: asked about once", E("ASKS"), 1)
 check("GearMatic's never-sell list untouched", E("list(GearMaticDB.sellIgnore)"), "4444")
 check.done()

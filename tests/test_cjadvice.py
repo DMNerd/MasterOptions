@@ -125,6 +125,19 @@ L(r'''function Scroll(id) local w = WIDGETS.masteroptions_cj_recipe
     return tex.grey and "grey" or "scroll" end''')
 check("bags: the scroll on a recipe you don't know, greyed on one only your alt doesn't, none otherwise",
       (E("Scroll(300)"), E("Scroll(302)"), E("Scroll(303)"), E("Scroll(2589)")), ("scroll", "grey", "-", "-"))
+# the tooltip filled again five times a second: the lines worked out once a second, or when the bags change
+L(r'''NOW, ASKED = 100, 0
+  local old, value = GetTime, CraftersJournal.Disenchant.Value
+  function GetTime() return NOW end
+  CraftersJournal.Disenchant.Value = function(...) ASKED = ASKED + 1; return value(...) end
+  Fire("BAG_UPDATE_DELAYED"); H1 = Hover(2589); H2 = Hover(2589); A1 = ASKED
+  NOW = 101.5; Hover(2589); A2 = ASKED
+  Fire("BAG_UPDATE_DELAYED"); Hover(2589); A3 = ASKED
+  LISTED = LISTS; Fire("PLAYER_MONEY"); Hover(2589); Icon(2589); L1 = LISTS
+  GetTime, CraftersJournal.Disenchant.Value = old, value''')
+check("a tooltip filled again: the same lines, worked out once", E("H1 == H2 and H1 ~= '' and A1"), 1)
+check("...again after a second, and at once when the bags change", (E("A2"), E("A3")), (2, 3))
+check("coins looted: Crafter's Journal's list not worked out again", E("L1 == LISTED"), True)
 L('function InCombatLockdown() return true end')
 check("in a fight: nothing added", E("Hover(2589)"), "")
 L('function InCombatLockdown() return false end; CraftersJournal.Inventory.List = function() error("boom") end; Fire("BAG_UPDATE_DELAYED")')
