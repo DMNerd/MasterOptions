@@ -19,7 +19,7 @@ lua.execute(r'''
   -- GearMatic: 100 upgrade, 101 an alt's upgrade, 102 best in slot (not an upgrade), 103 nothing
   VERDICTS = 0
   GearMatic = { BagOverlay = { MarkerVerdict = function(link) VERDICTS = VERDICTS + 1; local id = ID(link)
-      return { upgrade = id == 100 or id == 101 or id == 104 or id == 107, alt = id == 101, skull = id == 102 or id == 107 } end },
+      return { upgrade = id == 100 or id == 104 or id == 107, alt = id == 101, skull = id == 102 or id == 107 } end },
     ApplyUpgradeArrow = function(tex, kind) tex.kind = "gm-" .. kind end,
     ApplyBiSSkull = function(tex) tex.kind = "skull" end }
   CheapUpgrades = { ctx = {}, Bags = { BadgeText = function(info) return "+" .. info.pct .. "%" end } }
@@ -123,6 +123,41 @@ res["your gear changing: judged again"] = E("VERDICTS") > 0 and E("ERRS") == 0
 res["LFG Forever's count: two dungeons together, an item in both once, the skull"] = E(
     "(function(n, s) return n .. tostring(s) end)(MasterOptions_DungeonJournalUpgrades.Count({ 'Mines', 'Keep' }))") == "3true"
 res["...a dungeon not out yet, or unknown: nil"] = E("MasterOptions_DungeonJournalUpgrades.Count({ 'Soon', 'Nowhere' })") is None
+# your off-spec (Upgrades > Your off-spec), and GearMatic's verdict without its budget per frame: a few items a frame
+L(r'''
+  function UnitName() return "Me" end; function GetRealmName() return "" end; function UnitClass() return "Druid", "DRUID" end
+  MasterOptionsDB = { offSpec = { ["Me-"] = "RESTO" } }
+  MasterOptions_GearMaticSpecKeeps = { BestFor = function(link) if link:find("item:103") or link:find("item:100") then return { { spec = "Restoration", pct = 8 } } end return {} end }
+  MasterOptions_CraftersJournalKeep = nil
+  R11, R12 = NewRow(), NewRow()
+  Fire("PLAYER_EQUIPMENT_CHANGED"); RunTimers()
+''')
+res["an upgrade for your off-spec only: its percent and name in blue, no arrow"] = E("Desc(Show(R11, 103))") == "-|\124cff66ccff+8% Resto\124r|-".replace("\\124", "|").replace("\124", "|")
+res["...an upgrade for the spec you play: that, not the off-spec's"] = E("Desc(Show(R12, 100))") == "gm-up|+23%|-"
+res["dungeon card: the off-spec's number and name beside yours"] = E("Count(Card('Keep'))") == "gm-up|1  |cff66ccff1 Resto|r|skull"
+res["...the boss list: its number alone, without an arrow when there's none for you"] = E("Count(BossButton({ loot = { { 103 } } }))") == "-||cff66ccff1|r|-"
+res["LFG Forever's count: the off-spec's fourth"] = E("select(4, MasterOptions_DungeonJournalUpgrades.Count({ 'Keep' }))") == 1
+L(r'''
+  GearMatic.UPGRADE_COLOR_GREEN, GearMatic.UPGRADE_COLOR_YELLOW = { 1 }, { 2 }
+  FRESH = 0
+  GearMatic.BagOverlay.MarkerVerdict = function() return { upgrade = false, alt = false, skull = false } end -- (its budget spent)
+  GearMatic.BagOverlay.DebugFreshColor = function(link) FRESH = FRESH + 1
+    if link:find("item:100") or link:find("item:107") then return GearMatic.UPGRADE_COLOR_GREEN, false end
+    if link:find("item:101") then return GearMatic.UPGRADE_COLOR_YELLOW, false end return nil, false end
+  TIMERS = {}; Fire("PLAYER_EQUIPMENT_CHANGED"); MasterOptions_Shared.GearVerdictsChanged(); C9 = Card("Mines")
+''')
+res["GearMatic's budget spent: not counted as no upgrade, worked out on the next frames"] = E("FRESH") == 0 and E("Count(C9)") == "-|-|-"
+L("Run(6)")
+res["...then counted, each item once"] = E("Count(C9)") == "gm-up|1  |cff66ccff1 Resto|r|-"
+L("N = FRESH; Count(Card('Mines')); Run(3)")
+res["...and kept"] = E("FRESH == N") is True and E("ERRS") == 0
+L("local after = C_Timer.After; C_Timer.After = function(d, fn) DELAYS_OK = DELAYS_OK ~= false and type(d) == 'number'; after(d, fn) end")
+L("Fire('PLAYER_EQUIPMENT_CHANGED'); Run(8)")
+res["your gear changing: worked out again (timers given a number)"] = E("FRESH > N") is True and E("DELAYS_OK") is True
+L("InCombatLockdown = function() return true end; MasterOptions_Shared.GearVerdictsChanged(); N = FRESH; Card('Keep'); Run(3)")
+res["not worked out in a fight"] = E("FRESH == N") is True
+L("InCombatLockdown = function() return false end; Run(3)")
+res["...after it"] = E("FRESH > N") is True and E("ERRS") == 0
 for k, v in res.items():
     print(("ok   " if v else "FAIL ") + k)
 print("ERRORS:", sum(1 for v in res.values() if not v))

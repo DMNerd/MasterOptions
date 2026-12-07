@@ -48,6 +48,7 @@ local LoadoutIDs = Shared.GearMaticLoadoutIDs  -- (GearMatic loadouts: every ite
 -- change (Forget, below), and after 30 s anyway; a new item is asked at once.
 local gearVerdict, gearAt = {}, 0
 local function Forget() gearVerdict = {} end
+local waiting = false -- (GearMatic still working a piece out)
 
 local function Protected()
     local want = {}
@@ -90,8 +91,10 @@ local function Protected()
     for _, g in ipairs(gear) do
         local up
         if pawnKeeps then up = pawnKeeps[g.link] == true else up = PawnUpgrade(g.link) end
-        local keeps = (up or GearMaticKeeps(g.link, g.bag, g.slot, g.id, true)) and true or false
-        gearVerdict[g.link] = keeps
+        local keeps, _, pending = up, nil, nil
+        if not up then keeps, _, pending = GearMaticKeeps(g.link, g.bag, g.slot, g.id, true, true) end
+        keeps = keeps and true or false
+        if pending then waiting = true else gearVerdict[g.link] = keeps end -- (protected until GearMatic has worked it out)
         if keeps then want[g.id] = true end
     end
     return want
@@ -122,6 +125,8 @@ local function Sync()
 end
 
 local Queue = MasterOptions_Shared.Debounce(function() Sync() end, 1)
+
+Shared.OnGearVerdicts(function() if waiting then waiting = false; Queue(0.2) end end)
 
 local f = CreateFrame("Frame")
 f:RegisterEvent("PLAYER_LOGIN")

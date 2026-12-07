@@ -7,7 +7,8 @@ MasterOptions_Module("LFGForever_Upgrades", { "LFGForever", "ForeverDungeonJourn
 -- slot" when one is) at the end of the dungeon's line - after LFG Forever's own zone and playstyle - counted as on
 -- Dungeon Journal's dungeon cards (DungeonJournal_Upgrades: an upgrade for you, by the same judge as the rest of
 -- Master Options; a dungeon Dungeon Journal's RPG mode still locks isn't counted). A group for several dungeons
--- counts them together. Nothing when there's no upgrade, or for raids (Dungeon Journal has their dungeon loot, not
+-- counts them together. With an off-spec (Upgrades > Your off-spec), "2 for Resto" in blue: what's an upgrade for that
+-- spec only. Nothing when there's no upgrade, or for raids (Dungeon Journal has their dungeon loot, not
 -- the raid versions').
 -- The group finder's dungeons, by activity ID (MasterOptions_Shared.DJ_ACTIVITY_NAMES), to Dungeon Journal's names;
 -- one it doesn't know is matched by name. Each row's dungeon line is LFG Forever's
@@ -49,9 +50,13 @@ local function Text(resultID)
         if n and not seen[n] then seen[n] = true; names[#names + 1] = n end
     end
     if #names == 0 then return "" end
-    local n, skull, pending = api.Count(names)
-    if not n or n == 0 then return "", pending end
-    return ("|cff1eff00%d upgrade%s%s|r"):format(n, n == 1 and "" or "s", skull and ", best in slot" or ""), pending
+    local n, skull, pending, off = api.Count(names)
+    local parts = {}
+    if n and n > 0 then parts[1] = ("|cff1eff00%d upgrade%s%s|r"):format(n, n == 1 and "" or "s", skull and ", best in slot" or "") end
+    if n and (off or 0) > 0 then
+        parts[#parts + 1] = ("|cff66ccff%d for %s|r"):format(off, MasterOptions_Shared.OffSpecShort() or "your off-spec")
+    end
+    return table.concat(parts, ", "), pending
 end
 
 local labels = setmetatable({}, { __mode = "k" }) -- row -> its count
@@ -118,6 +123,8 @@ local function RefreshSoon()
     soon = true
     C_Timer.After(0, function() soon = false; Refresh() end)
 end
+
+MasterOptions_Shared.OnGearVerdicts(RefreshSoon) -- (GearMatic's verdicts come in a few items a frame)
 
 local windowHooked = false
 local function HookWindow()

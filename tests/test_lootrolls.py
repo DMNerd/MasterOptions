@@ -92,5 +92,15 @@ run("Open(GroupLootFrame1, 4)")
 check("Greed on: only the gear nobody wants that doesn't bind on pickup, once",
       ev("table.concat(ROLLED, ',')"), "4:2")
 check("...and chat says so", "Greed on" in (ev("SAID[1]") or ""), True)
+# GearMatic's budget per frame spent: MarkerVerdict says no, its verdict without the budget is asked
+run("""GearMatic.UPGRADE_COLOR_GREEN, GearMatic.UPGRADE_COLOR_YELLOW = { 1 }, { 2 }; ROLLED = {}
+  GearMatic.BagOverlay.MarkerVerdict = function() return { upgrade = false, alt = false, skull = false } end
+  GearMatic.BagOverlay.DebugFreshColor = function(link) if NOTREADY then return nil, true end return GearMatic.UPGRADE_COLOR_GREEN, false end
+  ROLLS[9] = { item = 104, bop = false, greed = true }; NOTREADY = true; Open(GroupLootFrame1, 9)""")
+check("GearMatic not ready: nothing said, no Greed", (ev("MasterOptions_LootRolls.Label(GroupLootFrame1)"), ev("#ROLLED")), ("", 0))
+run("NOTREADY = false; RunTimers()")
+check("its budget spent: still an upgrade, no Greed", (ev("MasterOptions_LootRolls.Label(GroupLootFrame1)"), ev("#ROLLED")), ("|cff1eff00Upgrade +12%|r", 0))
+run("GearMatic.db = { profile = { autoDetect = false } }; ROLLS[10] = { item = 104, bop = false, greed = true }; Open(GroupLootFrame1, 10)")
+check("GearMatic's marks turned off: it can't say, so no Greed", ev("#ROLLED"), 0)
 check("no errors", ev("ERRS"), 0)
 check.done()

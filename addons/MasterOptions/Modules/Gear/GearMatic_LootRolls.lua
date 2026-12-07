@@ -49,17 +49,16 @@ local function Verdict(rollID)
     out.needed = itemID and type(keep) == "table" and type(keep.IsNeeded) == "function" and keep.IsNeeded(itemID) == true or false
     local recipe = itemID and S.CraftersJournalRecipe and S.CraftersJournalRecipe(itemID)
     out.recipe = recipe and (recipe.you and "you" or "alt") or nil
-    local gm = _G.GearMatic
-    local bo = type(gm) == "table" and gm.BagOverlay
-    local ok, v = false, nil
-    if bo and type(bo.MarkerVerdict) == "function" then ok, v = pcall(bo.MarkerVerdict, link) end
-    if ok and type(v) == "table" then out.skull = v.skull == true end
+    local v = S.GearVerdict(link) -- (false: GearMatic can't say)
+    if v == nil then return nil end
+    if v then out.skull = v.skull end
+    out.judged = v ~= false
     local pawn = _G.MasterOptions_Pawn -- (Master Options' Pawn.lua: who judges upgrades, and Pawn's word)
     if type(pawn) == "table" and type(pawn.Judge) == "function" and pawn.Judge() == "Pawn" then
         local pct = pawn.UpgradePercent(link)
         if pct == false then return nil end
         if pct then out.who, out.pct = "you", pct * 100 end
-    elseif ok and type(v) == "table" then
+    elseif v then
         if v.upgrade then
             local best = S.CheapUpgradesBest(link)
             if best == nil then return nil end -- (CheapUpgrades not ready yet)
@@ -104,9 +103,10 @@ local function Text(v)
     return table.concat(parts, ", ")
 end
 
--- Greed for you: gear none of your characters wants, which doesn't bind on pickup (opt-in)
+-- Greed for you: gear none of your characters wants, which doesn't bind on pickup (opt-in); never when GearMatic
+-- couldn't say (its marks turned off)
 local function WantsGreed(v)
-    return v ~= nil and v.gear and not v.who and not v.skull and not v.offspec and not v.recipe and not v.needed
+    return v ~= nil and v.judged and v.gear and not v.who and not v.skull and not v.offspec and not v.recipe and not v.needed
         and not v.bop and v.canGreed
 end
 

@@ -199,6 +199,21 @@ local OPTIONS = {
         end,
     },
     {
+        -- (MasterOptionsDB.keepPotion: how many of each; nil = 10; Modules\Vendor\KeepFood.lua)
+        kind = "choice", label = "Keep your best potions", rec = "10", since = 64,
+        needs = "MasterOptions_KeepFood", choices = { "Off", "5", "10", "20", "40" },
+        tip = "How many health potions - and, for a character that uses mana, how many mana potions - are kept from selling and deleting, as for your best food. The strongest you can use at your level first (what it restores at once) until this many are covered; a weaker one you carry more of than of every stronger one is kept too. Other potions (Swiftness, Free Action, protection ...) aren't counted.",
+        get = function()
+            local n = MasterOptionsDB and tonumber(MasterOptionsDB.keepPotion) or 10
+            return n <= 0 and "Off" or tostring(n)
+        end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB.keepPotion = tonumber(v) or 0 -- ("Off": 0)
+            if _G.MasterOptions_KeepFood then MasterOptions_KeepFood.Refresh() end
+        end,
+    },
+    {
         -- (MasterOptionsDB.keepAmmo: how many; nil = 1000; Modules\Vendor\KeepFood.lua)
         kind = "choice", label = "Keep your best ammo", rec = "1000", since = 57,
         needs = "MasterOptions_KeepFood", choices = { "Off", "200", "500", "1000", "2000", "4000" },
@@ -648,7 +663,7 @@ local OPTIONS = {
         return {
             kind = "choice", label = "Your off-spec", rec = AUTO, since = 62, -- (no scope: a spec is this class's, never copied to your other characters)
             needs = { "CheapUpgrades", "GearMatic" }, choices = choices, off = "None",
-            tip = "The other spec you gear for, besides the one GearMatic says you play. CheapUpgrades then watches exactly those two specs - upgrades in drops, quest rewards, bags and tooltips for your spec and your off-spec, a third spec unticked - when it follows GearMatic's spec (CheapUpgrades follows GearMatic's spec, or Spec for Pawn and CheapUpgrades: Follow GearMatic). Loot rolls say \"Upgrade for your <off-spec> spec\" only for this one.\n\nYour other talent set's (dual spec): the spec GearMatic found in your other talent set the last time you used it - so switching sets swaps the two. Until you have used both sets, or without dual spec, there's none. None: CheapUpgrades watches your spec (and what you tick there), loot rolls name any other spec. Per character.",
+            tip = "The other spec you gear for, besides the one GearMatic says you play. CheapUpgrades then watches exactly those two specs - upgrades in drops, quest rewards, bags and tooltips for your spec and your off-spec, a third spec unticked - when it follows GearMatic's spec (CheapUpgrades follows GearMatic's spec, or Spec for Pawn and CheapUpgrades: Follow GearMatic). Loot rolls say \"Upgrade for your <off-spec> spec\" only for this one, and Dungeon Journal's loot and dungeons, LFG Forever's groups and Pattern Market mark its upgrades in blue.\n\nYour other talent set's (dual spec): the spec GearMatic found in your other talent set the last time you used it - so switching sets swaps the two. Until you have used both sets, or without dual spec, there's none. None: CheapUpgrades watches your spec (and what you tick there), loot rolls name any other spec. Per character.",
             get = function()
                 local pick = MasterOptions_Shared.OffSpecPick()
                 if pick == nil then return AUTO end
@@ -1049,11 +1064,11 @@ local MODULES = {
       tip = "OpenMap's square minimap framed with the action bar buttons' border (Look > Minimap border)." },
     { header = "Modules: gear (on / off after a reload)" },
     { "DungeonJournal_Upgrades", "Upgrade marks in Dungeon Journal's loot", { "ForeverDungeonJournal" }, since = 29,
-      tip = "Dungeon Journal's loot marked: an upgrade arrow and how big (+23%) by whoever judges upgrades - Pawn with Pawn Forever, else GearMatic with CheapUpgrades' size - GearMatic's skull on what's best in slot for you, a cog on what your Crafter's Journal routes and shopping lists need, and a scroll on a recipe you don't know yet (greyed when only one of your other characters is missing it). Its dungeon cards and boss list show the arrow and how many upgrades for you their loot holds (with the skull when one is best in slot) - which runs and rolls are worth it. No more hovering every item." },
+      tip = "Dungeon Journal's loot marked: an upgrade arrow and how big (+23%) by whoever judges upgrades - Pawn with Pawn Forever, else GearMatic with CheapUpgrades' size - GearMatic's skull on what's best in slot for you, a cog on what your Crafter's Journal routes and shopping lists need, and a scroll on a recipe you don't know yet (greyed when only one of your other characters is missing it). Its dungeon cards and boss list show the arrow and how many upgrades for you their loot holds (with the skull when one is best in slot) - which runs and rolls are worth it. What's an upgrade for your off-spec only (Upgrades > Your off-spec) is in blue. No more hovering every item." },
     { "WhatsTraining_SpecIgnore", "What's Training keeps an ignore list for each spec", { "WhatsTraining", "GearMatic" }, since = 62,
       tip = "The spells you ignore in What's Training (right-click a spell: Ignore) are kept per spec: when your spec changes (GearMatic's, from your talents - the one Pawn and CheapUpgrades follow), the ignored class spells are saved for the spec you left and the new spec's list comes back. What's Training's lists, its Available total, Everything left and the something-to-train chat line then follow your spec. The first time in a spec it starts from what you have. Ignored recipes aren't switched." },
     { "LFGForever_Upgrades", "LFG Forever's groups say how many upgrades their dungeon drops", { "LFGForever", "ForeverDungeonJournal" }, since = 62,
-      tip = "Each group in LFG Forever's list gets \"3 upgrades\" (\", best in slot\" when one is) after its dungeon: the upgrades for you in that dungeon's loot, counted as on Dungeon Journal's dungeon cards (with DungeonJournal_Upgrades on). A group for several dungeons counts them together. Raids aren't counted." },
+      tip = "Each group in LFG Forever's list gets \"3 upgrades\" (\", best in slot\" when one is) after its dungeon: the upgrades for you in that dungeon's loot, counted as on Dungeon Journal's dungeon cards (with DungeonJournal_Upgrades on). With an off-spec, \"2 for Resto\" in blue too. A group for several dungeons counts them together. Raids aren't counted." },
     { "LFGForever_FindGroup", "Shift-click Dungeon Journal's eye to find a group in LFG Forever", { "LFGForever", "ForeverDungeonJournal" }, since = 62,
       tip = "The eye on a Dungeon Journal dungeon page opens Blizzard's group finder; shift-click it and LFG Forever opens instead, with that dungeon picked and searched. A plain click is Dungeon Journal's as before. Not in combat (Dungeon Journal's eye isn't either)." },
     { "CheapUpgrades_GearMatic", "CheapUpgrades uses GearMatic's stat weights", { "CheapUpgrades", "GearMatic" }, since = 27,
@@ -1069,7 +1084,7 @@ local MODULES = {
     { header = "Modules: selling (on / off after a reload)" },
     { "NeverSell", "One never-sell list for every addon", {}, since = 24,
       tip = "One never-sell list, kept the same in GearMatic (never auto-sold), Crafter's Journal (never offered for selling) and DeleteCheapestItem (never offered for deletion): add or remove an item in any of them, or with /mo never <item>, and it changes in all. /mo never lists it." },
-    { "KeepFood", "Your best food (and drink, if you use mana) is kept from selling and deleting", {}, since = 48,
+    { "KeepFood", "Your best food, drink, ammo and potions are kept from selling and deleting", {}, since = 48,
       tip = "Your best food (how much: Vendor and bank > Keep your best food) isn't sold by GearMatic (with GearMatic_SellGuard) or by Crafter's Journal's vendor selling, isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and shows as kept in Crafter's Journal's bag icons and tooltips. A worse food you carry more of than of every better one is kept too." },
     { "ExtendedVendor_AmmoRestock", "Your best ammo and class reagents on Extended Vendor's Restock list", { "ExtendedVendorForever" }, since = 58,
       tip = "Extended Vendor Forever's Restock list keeps an entry for your ammo (Vendor and bank > Restock your best ammo): the best ammo the vendor you're at sells for your ranged weapon and level, up to Keep your best ammo's number. And one for each reagent your spells use (Restock your class reagents): Flash Powder for Vanish, Blinding Powder for Blind, Arcane Powder, runes, candles, symbols, seeds, an Ankh. Its Restock button buys them; nothing is bought without that click." },

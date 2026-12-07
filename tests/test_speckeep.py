@@ -91,7 +91,9 @@ L(r'''
   MasterOptionsDB = { offSpec = { ["Me-"] = "SUB" } }
 ''')
 res["off-spec picked: only it (Subtlety), not Beast Mastery"] = E("(function() local l = MasterOptions_GearMaticSpecKeeps.BestFor(Link(800)); return #l .. l[1].spec end)()") == "1Subtlety"
-L("MasterOptionsDB = nil")
+L("MasterOptionsDB = nil; GearMatic.Compat.CanWearItem = function(link) return false end")
+res["gear you can't wear (plate for a rogue): no upgrade for any spec"] = E("#MasterOptions_GearMaticSpecKeeps.BestFor(Link(800))") == 0
+L("GearMatic.Compat.CanWearItem = nil")
 L("GearMatic.Scoring2 = nil")
 res["GearMatic without BestItems: nothing kept, no error"] = (E("next(MasterOptions_GearMaticSpecKeeps.KeepsMany({ Link(300) })) == nil")
     and E("ERRS") == 0)

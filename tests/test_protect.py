@@ -54,5 +54,16 @@ L('''ASKS = 0; MasterOptions_CraftersJournalKeep = { IsNeeded = function(id) if 
   for _ = 1, 3 do BAG[#BAG + 1] = { itemID = 9999, hyperlink = "item:9999", quality = 1, stackCount = 20 } end
   Fire("BAG_UPDATE_DELAYED"); RunTimers()''')
 check("three stacks of one item: asked about once", E("ASKS"), 1)
+# GearMatic's budget per frame spent (it redraws the bags as you loot): its "no" isn't taken for one
+L('''
+  GearMatic.UPGRADE_COLOR_GREEN, GearMatic.UPGRADE_COLOR_YELLOW = { 1 }, { 2 }
+  GearMatic.BagOverlay = { MarkerVerdict = function() return { upgrade = false, alt = false, skull = false } end,
+    DebugFreshColor = function(link) if link == "item:1111" then return GearMatic.UPGRADE_COLOR_GREEN, false end return nil, false end }
+  TIMERS = {}; Fire("PLAYER_EQUIPMENT_CHANGED"); Fire("BAG_UPDATE_DELAYED")
+''')
+check("gear GearMatic hasn't worked out: protected meanwhile", E("arr(DCI_CharDB.IgnoredItems)"), "1111,2589,3333,5555")
+L("for _ = 1, 4 do RunTimers() end")
+check("...worked out: the upgrade stays protected, the other piece not", E("arr(DCI_CharDB.IgnoredItems)"), "1111,2589,3333")
+check("asked to sell (at once): the upgrade kept, the other not", (E("(MasterOptions_Shared.GearMaticKeeps('item:1111', 0, 1, 1111))"), E("(MasterOptions_Shared.GearMaticKeeps('item:5555', 0, 2, 7002, true))")), (True, False))
 check("GearMatic's never-sell list untouched", E("list(GearMaticDB.sellIgnore)"), "4444")
 check.done()

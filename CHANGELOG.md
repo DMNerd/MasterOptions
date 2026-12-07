@@ -7,6 +7,26 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Your off-spec's upgrades, in blue, in more places.** With an off-spec (Upgrades > Your off-spec):
+  - Dungeon Journal's loot says "+8% Resto" on what's an upgrade for that spec only, and its dungeon cards and boss
+    list have a second number for it.
+  - LFG Forever's groups say "3 upgrades, 2 for Resto".
+  - Pattern Market's Upgrades order puts them after your own and before your alts'.
+- **Keep your best potions** (Vendor and bank, 10 by default). Your strongest health potions, and mana potions if you
+  use mana, aren't sold or offered for deletion, as for your best food. Other potions aren't counted.
+
+### Fixed
+
+- **Upgrades missed while GearMatic was busy.** GearMatic works on gear for only a moment per frame and answered "not an
+  upgrade" for the rest, which Master Options took as its verdict. So Dungeon Journal's and LFG Forever's counts could
+  be too low, a loot roll could say "Not an upgrade" (and Greed on gear none of your characters wants could roll on it),
+  and an upgrade you had just looted could go unprotected from selling or deletion. They now wait for the real
+  verdict, so the counts fill in over a few seconds the first time.
+- **"Upgrade for your other spec" on gear you can't wear.** Loot rolls only say it for gear you can wear now.
+- **Dungeon Journal's yellow arrow** on what's an upgrade for one of your alts never showed.
+
 ## [2.30.0] - 2026-12-07
 
 ### Added

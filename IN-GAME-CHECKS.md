@@ -8,7 +8,19 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased: nothing yet.
+Unreleased:
+
+- [ ] **Off-spec upgrades in Dungeon Journal**: with an off-spec, open a dungeon: loot that's an upgrade for it only says
+      "+N% Resto" in blue, clear of the item's name. Its card has a blue number and the spec's name, the boss list the
+      number alone. None of it is gear you can't wear.
+- [ ] **The counts fill in**: open Dungeon Journal's dungeon list after logging in: the numbers appear over a few seconds,
+      the game doesn't stutter, and they don't change when you open it again.
+- [ ] **LFG Forever and Pattern Market, off-spec**: a group says "N upgrades, N for Resto"; Pattern Market > Upgrades has
+      "upgrade for your X spec +N%" after your own upgrades.
+- [ ] **Keep your best potions**: carry health potions: their tooltip says they're your best health potions, and they
+      aren't sold or offered for deletion. Vendor and bank > Keep your best potions: Off frees them.
+- [ ] **New gear protected at once**: loot a green that's no upgrade: a few seconds later DeleteCheapestItem can offer it
+      again (it's protected until GearMatic has judged it).
 
 Released, not confirmed yet:
 

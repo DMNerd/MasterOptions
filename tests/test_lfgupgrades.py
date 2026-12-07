@@ -69,6 +69,14 @@ do("UPGRADES['The Deadmines'] = 1; Fill(ROW1, 1, 'The Deadmines')")
 check("one upgrade: singular", Label("ROW1"), "|cff1eff001 upgrade|r")
 do("UPGRADES['The Deadmines'] = 0; Fill(ROW1, 1, 'The Deadmines')")
 check("none: nothing said", Label("ROW1"), "")
+# your off-spec's, in blue
+do("""UnitName = function() return 'Me' end; GetRealmName = function() return '' end
+  MasterOptionsDB = { offSpec = { ['Me-'] = 'RESTO' } }; COUNT = MasterOptions_DungeonJournalUpgrades.Count
+  MasterOptions_DungeonJournalUpgrades.Count = function(names) local n, s, p = COUNT(names); return n, s, p, 2 end; Fill(ROW1, 1, 'The Deadmines')""")
+check("only for your off-spec: how many, its name", Label("ROW1"), "|cff66ccff2 for Resto|r")
+do("UPGRADES['The Deadmines'] = 3; Fill(ROW1, 1, 'The Deadmines')")
+check("...beside yours", Label("ROW1"), "|cff1eff003 upgrades|r, |cff66ccff2 for Resto|r")
+do("MasterOptions_DungeonJournalUpgrades.Count = COUNT")
 # after LFG Forever's zone and playstyle labels, when they're there
 do("UPGRADES['The Deadmines'] = 2; ROW1.LFGFZone.shown = true; ROW1.LFGFZone.text = 'Westfall'; ROW1.LFGFPlaystyle.shown = true; ROW1.LFGFPlaystyle.text = 'Fun'; Fill(ROW1, 1, 'The Deadmines')")
 check("after LFG Forever's zone and playstyle", val("MasterOptions_LFGForeverUpgrades.Region(ROW1).after == ROW1.LFGFPlaystyle"), True)

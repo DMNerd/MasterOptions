@@ -87,7 +87,7 @@ end
 -- the specs other than the one you play that an item (one you don't own yet too: a loot roll's) is an upgrade for,
 -- biggest first: { { spec = "Holy", pct = 12 }, ... } (empty: none). GearMatic's own evaluation per spec scale
 -- (Scoring2.EvaluateAgainstScale against what you own, as its alt rows ask it), counted as they count: at least +1%,
--- not an armor-only difference. With an off-spec picked (/mo > Upgrades > Your off-spec) only that spec is asked.
+-- not an armor-only difference, gear you can wear now. With an off-spec picked (/mo > Upgrades > Your off-spec) only that spec is asked.
 local function BestFor(link)
     local out = {}
     local gm = _G.GearMatic
@@ -95,6 +95,11 @@ local function BestFor(link)
     local s2 = si and gm.Scoring2
     if not (s2 and type(s2.EvaluateAgainstScale) == "function" and type(gm.DisplayUpgradePct) == "function")
         or type(link) ~= "string" then return out end
+    -- (EvaluateAgainstScale scores whatever it's given: plate for a rogue, a weapon type not learned, too high a level)
+    if type(c.CanWearItem) == "function" then
+        local okW, wear = pcall(c.CanWearItem, link)
+        if not (okW and wear) then return out end
+    end
     local scales = Scales(si, c)
     local equipLoc = InstantInfo and select(4, InstantInfo(link))
     if not scales or type(equipLoc) ~= "string" or equipLoc == "" or equipLoc == "INVTYPE_NON_EQUIP_IGNORE" then return out end

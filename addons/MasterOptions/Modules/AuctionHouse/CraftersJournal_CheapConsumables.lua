@@ -55,7 +55,7 @@ S.AuctionFeed.Hook() -- (Auctionator and Crafter's Journal, if they weren't ther
 ---------------------------------------------------------------------------
 -- What an item is: food and drink, potions, arrows, bullets; what it restores, whether it makes you Well Fed
 ---------------------------------------------------------------------------
-local kindCache, fedCache, fedLine, potionCache = {}, {}, {}, {}
+local kindCache, fedCache, fedLine = {}, {}, {}
 local function Kind(id) -- "food" | "potion" | "arrow" | "bullet" | false
     local k = kindCache[id]
     if k ~= nil then return k end
@@ -154,39 +154,6 @@ local function Score(stats, w)
     return math.floor(total * 100 + 0.5) / 100
 end
 
--- a potion: { hp, mp, use = its Use: line }. "Restores 70 to 90 health" counts as 80; what restores bit by bit ("every 5
--- sec") or otherwise helps is told by its Use: line (hp and mp 0). nil: its tooltip can't be read yet
-local function Amount(text, what)
-    local from, to = text:match("([%d,%.]+) to ([%d,%.]+) " .. what)
-    if not from then from = text:match("([%d,%.]+) " .. what) end
-    local function N(s) return tonumber((s:gsub("[,%.]", ""))) or 0 end
-    return from and (N(from) + N(to or from)) / 2 or 0
-end
-local function Potion(id)
-    local c = potionCache[id]
-    if c then return c end
-    local ti = _G.C_TooltipInfo
-    if not (ti and ti.GetItemByID) then return nil end
-    local ok, data = pcall(ti.GetItemByID, id)
-    if not ok or type(data) ~= "table" or type(data.lines) ~= "table" then return nil end
-    for _, line in ipairs(data.lines) do
-        local text = type(line) == "table" and line.leftText
-        local use = type(text) == "string" and text:match("^Use: (.+)")
-        if use then
-            c = { hp = 0, mp = 0, use = (use:gsub("%s*%([^%)]*[Cc]ooldown%)", "")) }
-            local restores = use:lower():match("restores (.+)")
-            if restores and not restores:find("every %d") and not restores:find("per %d") then
-                c.hp, c.mp = Amount(restores, "health"), Amount(restores, "mana")
-                if restores:find("mana and health") then c.hp = c.mp -- ("90 to 150 mana and health")
-                elseif restores:find("health and mana") then c.mp = c.hp end
-            end
-            potionCache[id] = c
-            return c
-        end
-    end
-    return nil
-end
-
 -- items whose data the client hasn't got yet: loaded, then the lists worked out again (once, a moment later)
 local Later = S.Debounce(function() dirty = true; if Refresh then Refresh() end end, 0.5)
 local function Load(id) S.LoadItem(id, Later) end
@@ -222,7 +189,7 @@ local function Collect()
             return e
         end
         if k == "potion" then
-            local p = Potion(id)
+            local p = S.Potion(id)
             if not p then return Load(id) end
             if p.hp > 0 then out.health[#out.health + 1] = Entry(p.hp) end
             if p.mp > 0 and mana then out.mana[#out.mana + 1] = Entry(p.mp) end

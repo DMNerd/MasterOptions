@@ -98,6 +98,27 @@ check("GearMatic's ammo table beats the tooltip: the rough arrows first", ammo()
 L('MasterOptionsDB.keepAmmo = 0; MasterOptions_KeepFood.Refresh()')
 check("Off: no ammo kept", ammo(), "3030=0 2515=0 2512=0 9399=0 2516=0")
 L('MasterOptionsDB.keepAmmo = nil; GearMatic = nil; WORN = nil; UnitClass = function() return "Warrior", "WARRIOR" end; MasterOptions_KeepFood.Refresh()')
+# potions: health for everyone, mana for who uses it, the strongest first; other potions not
+L('''
+  for id, i in pairs({ [929] = { 12, "Restores 280 to 360 health." }, [1710] = { 21, "Restores 455 to 585 health." },
+    [3928] = { 45, "Restores 700 to 900 health." }, [3827] = { 22, "Restores 455 to 585 mana." }, [2459] = { 5, "Increases run speed by 50% for 15 sec." } }) do
+    ITEMS[id] = { nil, i[1], 0, 1 }; BAG[#BAG + 1] = { itemID = id, stackCount = id == 929 and 4 or 8 }; POTION = POTION or {}; POTION[id] = i[2]
+  end
+  local tip = C_TooltipInfo.GetItemByID
+  C_TooltipInfo.GetItemByID = function(id) if POTION[id] then return { lines = { { leftText = "Use: " .. POTION[id] } } } end return tip(id) end
+  MasterOptions_KeepFood.Refresh()
+''')
+def potions():
+    return E("(function() local o = {} for _, id in ipairs({1710, 929, 3928, 3827, 2459}) do "
+             "o[#o + 1] = id .. '=' .. MasterOptions_KeepFood.Need(id) end return table.concat(o, ' ') end)()")
+check("10 (the default): the strongest health potion (8), 2 of the next; none above your level, no mana on a warrior, no swiftness",
+      potions(), "1710=8 929=2 3928=0 3827=0 2459=0")
+check("the reason given", E("MasterOptions_Shared.KeptForYou(1710)"), "your best health potions (keep 10)")
+L('UnitClass = function() return "Mage", "MAGE" end; MasterOptionsDB.keepPotion = 5; MasterOptions_KeepFood.Refresh()')
+check("a mage, 5: mana potions too, 5 of each", potions(), "1710=5 929=0 3928=0 3827=5 2459=0")
+L('MasterOptionsDB.keepPotion = 0; MasterOptions_KeepFood.Refresh()')
+check("Off: no potion kept", potions(), "1710=0 929=0 3928=0 3827=0 2459=0")
+L('MasterOptionsDB.keepPotion = nil; UnitClass = function() return "Warrior", "WARRIOR" end; MasterOptions_KeepFood.Refresh()')
 # Crafter's Journal says to vendor all the bread: Master Options keeps 20 of it, the other 20 can still go
 L('''
   CraftersJournal = { db = {}, Inventory = { List = function()

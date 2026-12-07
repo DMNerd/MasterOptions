@@ -40,12 +40,9 @@ end
 
 -- GearMatic: is it an upgrade for this character (not only for an alt)?
 local function GearMaticUpgrade(link)
-    local gm = _G.GearMatic
-    local bo = type(gm) == "table" and gm.BagOverlay
-    if not (bo and bo.MarkerVerdict) then return nil end
-    local ok, v = pcall(bo.MarkerVerdict, link)
-    if not ok then return nil end
-    return type(v) == "table" and v.upgrade == true and not v.alt
+    local v = MasterOptions_Shared.GearVerdict(link)
+    if not v then return nil end
+    return v.upgrade and not v.alt
 end
 
 local function MostValuable(choices)

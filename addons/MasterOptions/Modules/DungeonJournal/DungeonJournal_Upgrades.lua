@@ -9,7 +9,8 @@ MasterOptions_Module("DungeonJournal_Upgrades", { "ForeverDungeonJournal" }, fun
 --   arrow, top left of the icon   an upgrade: Pawn's arrow, or GearMatic's chevron (its alt colour when it's an
 --                                 upgrade for one of your other characters only)
 --   "+23%", left of the star      how big: Pawn's percent, or CheapUpgrades' badge (which follows GearMatic's
---                                 weights with CheapUpgrades_GearMatic)
+--                                 weights with CheapUpgrades_GearMatic); blue "+8% Resto": not for the spec you play,
+--                                 for your off-spec (Upgrades > Your off-spec)
 --   skull, top right of the icon  GearMatic: best in slot for you
 --   cog, bottom left of the icon  Crafter's Journal: a route you started or a shopping list needs it
 --                                 (CraftersJournal_Keep's MasterOptions_CraftersJournalKeep.IsNeeded)
@@ -19,6 +20,7 @@ MasterOptions_Module("DungeonJournal_Upgrades", { "ForeverDungeonJournal" }, fun
 -- favourite star at the row's right): hooked there. An item the game hasn't sent yet is marked when it arrives;
 -- your gear or talents changing marks the rows again. Dungeon Journal itself is only read.
 -- Its dungeon cards and boss list also say how many upgrades for you their loot holds (below).
+-- GearMatic's verdicts are worked out a few items a frame (Shared.GearVerdictSoon): the arrows and counts fill in.
 
 local FDJ = _G.ForeverDungeonJournal_NS
 if type(FDJ) ~= "table" or type(FDJ.UpdateFavouriteIndicator) ~= "function" then return end
@@ -30,22 +32,24 @@ local PAWN_ARROW = "Interface\\AddOns\\Pawn\\Textures\\UpgradeArrow"
 local NEEDED_ICON = "Interface\\Icons\\INV_Misc_Gear_01" -- (the crafting mark)
 local RECIPE_ICON = "Interface\\Icons\\INV_Scroll_03" -- (a recipe you're missing)
 
+local OFF = "|cff66ccff" -- (your off-spec's blue, as on loot rolls)
+
 local rows = setmetatable({}, { __mode = "k" }) -- rows marked (weak: they go with Dungeon Journal's frames)
 
 -- what to show for an item: { arrow = "pawn" | "up" | "alt" | nil, text = "+23%" | nil, skull = bool,
--- needed = bool, recipe = "you" | "alt" | nil }, or nil while the item (or CheapUpgrades) isn't ready
-local function Marks(itemID)
+-- needed = bool, recipe = "you" | "alt" | nil, off = an upgrade for your off-spec, pending = GearMatic's verdict still to
+-- come (Shared.OnGearVerdicts) }, or nil while the item (or CheapUpgrades) isn't ready. count: only what's counted
+local function Marks(itemID, count)
     local _, link = GetInfo(itemID)
     if not link then return nil end
     local keep = _G.MasterOptions_CraftersJournalKeep
-    local out = { skull = false, needed = type(keep) == "table" and type(keep.IsNeeded) == "function"
+    local out = { skull = false, needed = not count and type(keep) == "table" and type(keep.IsNeeded) == "function"
         and keep.IsNeeded(itemID) == true or false }
-    local recipe = Shared.CraftersJournalRecipe(itemID)
+    local recipe = not count and Shared.CraftersJournalRecipe(itemID)
     out.recipe = recipe and (recipe.you and "you" or "alt") or nil
-    local gm = _G.GearMatic
-    local bo = type(gm) == "table" and gm.BagOverlay
-    local verdict = bo and type(bo.MarkerVerdict) == "function" and bo.MarkerVerdict(link) or nil
-    if type(verdict) == "table" then out.skull = verdict.skull == true end
+    local verdict = Shared.GearVerdictSoon(link)
+    out.pending = verdict == nil
+    if verdict then out.skull = verdict.skull end
     local pawn = _G.MasterOptions_Pawn -- (Master Options' Pawn.lua: who judges, and Pawn's word)
     if pawn and pawn.Judge() == "Pawn" then
         local pct = pawn.UpgradePercent(link)
@@ -55,10 +59,17 @@ local function Marks(itemID)
             out.text = ("|cff00ff00+%.0f%%|r"):format(pct * 100)
         end
     else
-        if type(verdict) == "table" and verdict.upgrade then out.arrow = verdict.alt and "alt" or "up" end
-        local badge = Shared.CheapUpgradesBadge(link)
-        if badge == nil then return nil end
-        if badge then out.text = badge end
+        if verdict then out.arrow = verdict.upgrade and "up" or (verdict.alt and "alt") or nil end
+        if not count then
+            local badge = Shared.CheapUpgradesBadge(link)
+            if badge == nil then return nil end
+            if badge then out.text = badge end
+        end
+    end
+    local off = verdict and verdict.off
+    if off and out.arrow ~= "up" and out.arrow ~= "pawn" then
+        out.off = true
+        out.text = out.text or ("%s+%.0f%% %s|r"):format(OFF, off.pct, Shared.OffSpecShort() or off.spec)
     end
     return out
 end
@@ -158,23 +169,24 @@ end
 --                                   slot for you - FDJ.StyleHomeCard(card, ...), the last call for each card
 --   boss list                       the same on the boss's portrait - FDJ.ApplyResultQuestMark(button, boss)
 -- Counted with Marks above (so the loot rows' arrows and these agree): an upgrade for you (not an alt only). A
--- dungeon Dungeon Journal's RPG mode still locks isn't counted (no spoilers). Each item judged once, until your
+-- dungeon Dungeon Journal's RPG mode still locks isn't counted (no spoilers). Upgrades for your off-spec only are a
+-- second number, blue ("3  2 Resto"; the boss list: the number alone). Each item judged once, until your
 -- gear, talents or level change; an item the game hasn't sent yet is counted when it arrives.
 --------------------------------------------------------------------------------
-local verdicts = {} -- itemID -> { up = bool, skull = bool } (nil: not judged yet)
+local verdicts = {} -- itemID -> { up = bool, skull = bool, off = bool } (nil: not judged yet)
 local function Verdict(itemID)
     local v = verdicts[itemID]
     if v then return v end
-    local m = Marks(itemID)
-    if not m then return nil end
-    v = { up = m.arrow == "up" or m.arrow == "pawn", skull = m.skull == true }
+    local m = Marks(itemID, true)
+    if not m or m.pending then return nil end
+    v = { up = m.arrow == "up" or m.arrow == "pawn", skull = m.skull == true, off = m.off == true }
     verdicts[itemID] = v
     return v
 end
 
--- upgrades in some bosses' loot: count, any best in slot, any item not judged yet
+-- upgrades in some bosses' loot: count, any best in slot, any item not judged yet, how many for your off-spec only
 local function CountBosses(bosses)
-    local n, skull, pending, seen = 0, false, false, {}
+    local n, skull, pending, off, seen = 0, false, false, 0, {}
     for _, boss in ipairs(bosses or {}) do
         for _, e in ipairs(type(boss) == "table" and boss.loot or {}) do
             local id = tonumber(type(e) == "table" and (e[1] or e.itemID))
@@ -185,11 +197,13 @@ local function CountBosses(bosses)
                 elseif v.up then
                     n = n + 1
                     skull = skull or v.skull
+                elseif v.off then
+                    off = off + 1
                 end
             end
         end
     end
-    return n, skull, pending
+    return n, skull, pending, off
 end
 
 local holders = setmetatable({}, { __mode = "k" }) -- cards and boss buttons marked: frame -> function painting it
@@ -215,13 +229,21 @@ local function Badge(frame, anchor)
     return b
 end
 
--- returns true while some of the loot isn't judged yet (asked again when it arrives)
-local function PaintCount(frame, anchor, bosses)
+-- returns true while some of the loot isn't judged yet (asked again when it arrives). named: the off-spec's name too
+local function PaintCount(frame, anchor, bosses, named)
     local b = Badge(frame, anchor)
     b.arrow:Hide(); b.text:Hide(); b.skull:Hide()
     if not bosses then return false end
-    local n, skull, pending = CountBosses(bosses)
-    if n == 0 then return pending end
+    local n, skull, pending, off = CountBosses(bosses)
+    local offText = off > 0 and (OFF .. off .. (named and (" " .. (Shared.OffSpecShort() or "off-spec")) or "") .. "|r") or nil
+    if n == 0 then
+        if offText then -- (only for your off-spec: its number where the arrow would be)
+            b.text:ClearAllPoints()
+            b.text:SetPoint("TOPLEFT", anchor, "TOPLEFT", 3, -3)
+            b.text:SetText(offText); b.text:Show()
+        end
+        return pending
+    end
     local gm = _G.GearMatic
     local pawn = _G.MasterOptions_Pawn
     local size = 16
@@ -232,7 +254,7 @@ local function PaintCount(frame, anchor, bosses)
         gm.ApplyUpgradeArrow(b.arrow, "up")
         b.arrow:SetSize(size, size); b.arrow:Show()
     end
-    b.text:SetText(n); b.text:Show()
+    b.text:SetText(offText and (n .. "  " .. offText) or n); b.text:Show()
     if skull and type(gm) == "table" and type(gm.ApplyBiSSkull) == "function" then
         gm.ApplyBiSSkull(b.skull)
         b.skull:SetSize(size * 1.2, size * 1.2); b.skull:Show()
@@ -243,7 +265,7 @@ end
 local function Locked(name) return type(FDJ.IsDungeonLocked) == "function" and FDJ.IsDungeonLocked(name) == true end
 
 -- for LFGForever_Upgrades: upgrades for you in some dungeons' loot (Dungeon Journal's names), counted as on its
--- cards: count, any best in slot, any item not judged yet; nil when none of them has loot to count (or is locked)
+-- cards: count, any best in slot, any item not judged yet, how many for your off-spec only; nil when none of them has loot to count (or is locked)
 MasterOptions_DungeonJournalUpgrades = {
     Count = function(names)
         local bosses = {}
@@ -262,7 +284,7 @@ local function PaintCard(card)
     local name = card.dungeonName
     local d = type(FDJ.DB) == "table" and name and FDJ.DB[name]
     local bosses = type(d) == "table" and not d.previewOnly and not Locked(name) and d.bosses or nil
-    return PaintCount(card, card.art or card, bosses)
+    return PaintCount(card, card.art or card, bosses, true)
 end
 
 local function PaintBoss(button)
@@ -301,6 +323,12 @@ if type(FDJ.ApplyResultQuestMark) == "function" then
         if PaintHolder(button) then MarkLater(true) end
     end)
 end
+
+-- GearMatic's verdicts coming in (or all out of date): what's on screen again
+Shared.OnGearVerdicts(function(cleared)
+    if cleared then verdicts = {} end
+    if next(rows) or next(holders) then MarkLater(false, true) end
+end)
 
 local function AnyWaitingOnScreen()
     for row in pairs(rows) do if row.moWaiting and Visible(row) then return true end end

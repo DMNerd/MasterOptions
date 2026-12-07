@@ -216,6 +216,14 @@ function S.SetOffSpec(pick)
     MasterOptionsDB = MasterOptionsDB or {}
     MasterOptionsDB.offSpec = type(MasterOptionsDB.offSpec) == "table" and MasterOptionsDB.offSpec or {}
     MasterOptionsDB.offSpec[S.CharacterKey()] = pick or nil
+    if S.GearVerdictsChanged then S.GearVerdictsChanged() end
+end
+-- its name in a word, for a narrow place ("Resto", "Prot", "BM"), or nil without an off-spec
+function S.OffSpecShort()
+    local key = S.OffSpec()
+    if not key then return nil end
+    if key == "SVMELEE" then key = "SV" end
+    return #key <= 2 and key or (key:sub(1, 1) .. key:sub(2):lower())
 end
 -- The spec CheapUpgrades' bag slots and new-gear alerts show in this talent set (its Display page, 0.18.21:
 -- chardb.bagSpec[set]): the one you play, or "+N%" could be the off-spec's. One you chose there ("Every ticked spec"
@@ -300,12 +308,21 @@ end
 -- GearMatic's own verdict on a bag slot: an upgrade (for you or an alt), best in slot, or in an equipment set.
 -- An upgrade only for an alt doesn't keep a soulbound piece: it can't be sent to them. true, and why (for /mo vendor)
 -- (noSets: equipment sets left to the asker's addon - DeleteCheapestItem hides them itself since 1.14.0)
-function S.GearMaticKeeps(link, bag, slot, itemID, noSets)
+-- Its "no" can be its budget per frame spent (S.GearVerdict - likely right after looting, when it redraws the bags): then
+-- the verdict itself is asked, now (S.GearVerdictNow) or, wait = true, in the background - meanwhile it's kept, third
+-- return true (asked again: S.OnGearVerdicts).
+function S.GearMaticKeeps(link, bag, slot, itemID, noSets, wait)
     local gm = GM()
     if not gm then return false end
     local bo = gm.BagOverlay
     if bo and bo.MarkerVerdict then
         local ok, v = pcall(bo.MarkerVerdict, link, bag, slot)
+        if ok and type(v) == "table" and not (v.upgrade or v.skull or v.alt) then
+            local real
+            if wait then real = S.GearVerdictSoon(link) else real = S.GearVerdictNow(link) end
+            if real == nil then return true, "GearMatic: not worked out yet", true end
+            v = real or v
+        end
         if ok and type(v) == "table" then
             if v.upgrade then return true, "GearMatic: an upgrade for you" end
             if v.skull then return true, "GearMatic: best in slot" end
@@ -374,6 +391,127 @@ function S.CheapUpgradesBest(link)
         if e.info and e.info.state == "upgrade" and Bigger(e.info, best) then best = e.info end
     end
     return best or false
+end
+
+-- GearMatic's verdict on a piece of gear, worked out now: { upgrade = for you, alt = for one of your other characters
+-- only, skull = best in slot }; nil: the item's data isn't here yet; false: GearMatic can't say (not there, its marks
+-- turned off, an error).
+-- Not just BagOverlay.MarkerVerdict: that shares a budget per frame with GearMatic's bags (10 ms), and once it's spent
+-- answers "no upgrade" for what it hasn't worked out. DebugFreshColor is the same verdict without budget or cache - so
+-- for one item (a loot roll), or a few a frame (S.GearVerdictSoon), never a whole list at once.
+local function FreshJudge()
+    local gm = _G.GearMatic
+    local bo = type(gm) == "table" and gm.BagOverlay
+    return type(bo) == "table" and type(bo.DebugFreshColor) == "function" and gm.UPGRADE_COLOR_GREEN ~= nil and bo.DebugFreshColor or nil
+end
+function S.GearVerdict(link)
+    local gm = _G.GearMatic
+    local bo = type(gm) == "table" and gm.BagOverlay
+    if type(bo) ~= "table" or type(bo.MarkerVerdict) ~= "function" or type(link) ~= "string" then return false end
+    local profile = type(gm.db) == "table" and gm.db.profile
+    if type(profile) == "table" and (not profile.autoDetect or profile.autoDetectOtherContexts == false) then return false end
+    local fresh = FreshJudge()
+    if not fresh then
+        local ok, v = pcall(bo.MarkerVerdict, link)
+        if not ok or type(v) ~= "table" then return false end
+        return { upgrade = v.upgrade == true, alt = v.alt == true, skull = v.skull == true }
+    end
+    local ok, color, notReady = pcall(fresh, link)
+    if not ok then return false end
+    if notReady then return nil end
+    local out = { upgrade = color == gm.UPGRADE_COLOR_GREEN, alt = color ~= nil and color == gm.UPGRADE_COLOR_YELLOW, skull = false }
+    local rank = gm.BiSRank
+    local okB, bis = false, nil
+    if type(rank) == "table" and type(rank.IsPlayerBiS) == "function" then okB, bis = pcall(rank.IsPlayerBiS, link) end
+    if okB and bis then
+        local okV, v = pcall(bo.MarkerVerdict, link)
+        out.skull = okV and type(v) == "table" and v.skull == true
+    end
+    return out
+end
+
+-- The same for lists (Dungeon Journal's loot, Pattern Market), with .off = { spec, pct } when it's no upgrade for the
+-- spec you play but is for your off-spec (S.OffSpec; GearMatic_SpecKeep's BestFor). Worked out a few items a frame and
+-- kept until your gear, level or talents change: nil while it isn't (asked again when S.OnGearVerdicts' functions are
+-- called: fn(cleared), cleared = every verdict is out of date), false when GearMatic can't say.
+do
+    local STEP_MS, STEP_ITEMS, TELL_EVERY = 4, 20, 0.5
+    local known, queued, queue, head = {}, {}, {}, 1
+    local listeners, running, told, watching = {}, false, 0, false
+    local function Judge(link)
+        local v = S.GearVerdict(link)
+        local specs = _G.MasterOptions_GearMaticSpecKeeps
+        if v and not v.upgrade and S.OffSpec() and type(specs) == "table" and type(specs.BestFor) == "function" then
+            v.off = specs.BestFor(link)[1]
+        end
+        return v
+    end
+    local function Tell(cleared)
+        told = GetTime and GetTime() or 0
+        for _, fn in ipairs(listeners) do pcall(fn, cleared) end -- (each reports its own errors)
+    end
+    local function Step()
+        if InCombatLockdown and InCombatLockdown() then C_Timer.After(1, Step); return end -- (not in a fight)
+        local clock = _G.debugprofilestop
+        local from, n = clock and clock() or 0, 0
+        while queue[head] do
+            local link = queue[head]
+            queue[head], head = nil, head + 1
+            queued[link] = nil
+            local v = Judge(link)
+            if v ~= nil then known[link] = v end -- (nil: its data isn't here - asked again by whoever shows it)
+            n = n + 1
+            if n >= STEP_ITEMS or (clock and clock() - from >= STEP_MS) then break end
+        end
+        if queue[head] then
+            if (GetTime and GetTime() or 0) - told >= TELL_EVERY then Tell(false) end
+            C_Timer.After(0, Step)
+        else
+            queue, head, running = {}, 1, false
+            Tell(false)
+        end
+    end
+    function S.GearVerdictsChanged()
+        known, queued, queue, head = {}, {}, {}, 1
+        Tell(true)
+    end
+    local function Watch()
+        if watching then return end
+        watching = true
+        local f = CreateFrame("Frame")
+        for _, e in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "PLAYER_TALENT_UPDATE", "CHARACTER_POINTS_CHANGED",
+            "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_LEVEL_UP" }) do pcall(f.RegisterEvent, f, e) end
+        -- (a moment later, once for several: GearMatic reads your new gear or talents first)
+        local soon = S.Debounce(function() S.GearVerdictsChanged() end, 1)
+        f:SetScript("OnEvent", function() soon() end)
+    end
+    function S.OnGearVerdicts(fn) listeners[#listeners + 1] = fn end
+    -- one item's, at once (kept too): nil only while its data isn't here
+    function S.GearVerdictNow(link)
+        if not FreshJudge() then return S.GearVerdict(link) end
+        Watch()
+        local v = known[link]
+        if v == nil then
+            v = Judge(link)
+            if v ~= nil then known[link] = v end
+        end
+        return v
+    end
+    function S.GearVerdictSoon(link)
+        if not FreshJudge() then return Judge(link) end -- (a GearMatic without it: its budgeted answer, at once)
+        Watch()
+        local v = known[link]
+        if v ~= nil then return v end
+        if not queued[link] then
+            queued[link] = true
+            queue[#queue + 1] = link
+            if not running then
+                running, told = true, GetTime and GetTime() or 0
+                C_Timer.After(0, Step)
+            end
+        end
+        return nil
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -720,6 +858,40 @@ do
     end
     function Now.OnChange(fn) listeners[#listeners + 1] = fn end
     S.AuctionNow = Now
+end
+
+-- a potion: { hp, mp, use = its Use: line }. "Restores 70 to 90 health" counts as 80; what restores bit by bit ("every 5
+-- sec") or otherwise helps is told by its Use: line (hp and mp 0). nil: its tooltip can't be read yet
+local potionCache = {}
+local function PotionAmount(text, what)
+    local from, to = text:match("([%d,%.]+) to ([%d,%.]+) " .. what)
+    if not from then from = text:match("([%d,%.]+) " .. what) end
+    local function N(s) return tonumber((s:gsub("[,%.]", ""))) or 0 end
+    return from and (N(from) + N(to or from)) / 2 or 0
+end
+function S.Potion(id)
+    local c = potionCache[id]
+    if c then return c end
+    local ti = _G.C_TooltipInfo
+    if not (ti and ti.GetItemByID) then return nil end
+    local ok, data = pcall(ti.GetItemByID, id)
+    if not ok or type(data) ~= "table" or type(data.lines) ~= "table" then return nil end
+    for _, line in ipairs(data.lines) do
+        local text = type(line) == "table" and line.leftText
+        local use = type(text) == "string" and text:match("^Use: (.+)")
+        if use then
+            c = { hp = 0, mp = 0, use = (use:gsub("%s*%([^%)]*[Cc]ooldown%)", "")) }
+            local restores = use:lower():match("restores (.+)")
+            if restores and not restores:find("every %d") and not restores:find("per %d") then
+                c.hp, c.mp = PotionAmount(restores, "health"), PotionAmount(restores, "mana")
+                if restores:find("mana and health") then c.hp = c.mp -- ("90 to 150 mana and health")
+                elseif restores:find("health and mana") then c.mp = c.hp end
+            end
+            potionCache[id] = c
+            return c
+        end
+    end
+    return nil
 end
 
 -- an item's name, link, quality, required level, icon, how many make a stack (nil: the client hasn't its data yet -

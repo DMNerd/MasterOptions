@@ -10,7 +10,7 @@ MasterOptions_Module("CraftersJournal_PatternMarket", { "CraftersJournal" }, fun
 -- the same answer as its tooltip line and KeepRecipes). Two lists: Best - yours to learn now first, then yours that
 -- need more skill, then your alts'; Best value - the cheapest first. Either way what a vendor sells for less goes last,
 -- marked. Upgrades: what the recipe makes is an upgrade for you first (GearMatic's verdict on the item it makes; how big:
--- CheapUpgrades' percent, on GearMatic's weights), then for your alts, then Best's order. Each row: who's missing it,
+-- CheapUpgrades' percent, on GearMatic's weights), then for your off-spec (Upgrades > Your off-spec), then for your alts, then Best's order. Each row: who's missing it,
 -- its price, where else it comes from (a vendor of your faction and its price, a quest, a drop), an upgrade note.
 -- "Alts too" off: only yours.
 -- No scan of its own: the auction house as Master Options last saw it (S.AuctionNow - Crafter's Journal's last scan,
@@ -35,9 +35,10 @@ local function Stale() dirty = true; if Refresh then Check("listing patterns", p
 Now.OnChange(Stale)
 S.AuctionFeed.Hook() -- (Auctionator and Crafter's Journal, if they weren't there yet when Shared.lua was read)
 local Later = S.Debounce(Stale, 0.5)
+S.OnGearVerdicts(function() Later() end) -- (GearMatic's verdicts come in a few items a frame)
 
--- what the recipe makes, as gear: GearMatic's verdict on it ("you": an upgrade for you, "alt": for one of your other
--- characters only), how big for you (CheapUpgrades' percent, which follows GearMatic's weights with
+-- what the recipe makes, as gear: GearMatic's verdict on it ("you": an upgrade for you, "off": for your off-spec only -
+-- its name fourth, GearMatic's percent - "alt": for one of your other characters only), how big for you (CheapUpgrades' percent, which follows GearMatic's weights with
 -- CheapUpgrades_GearMatic; nil: an empty slot, or unknown) and GearMatic's best in slot. nil: not an upgrade (or not
 -- known yet - asked again when the item arrives). Bound when made: an upgrade for you only counts if you're the one
 -- missing the recipe.
@@ -47,13 +48,12 @@ local function Upgrade(rec)
     if not made then return nil end
     local _, link = S.ItemInfo(made)
     if not link then S.LoadItem(made, Later); return nil end
-    local gm = _G.GearMatic
-    local bo = type(gm) == "table" and gm.BagOverlay
-    local ok, v = false, nil
-    if bo and type(bo.MarkerVerdict) == "function" then ok, v = pcall(bo.MarkerVerdict, link) end
-    if not ok or type(v) ~= "table" then return nil end
+    local v = S.GearVerdictSoon(link)
+    if not v then return nil end
+    local mine = rec.you or not r.bop
+    if v.off and not v.upgrade and mine then return "off", v.off.pct, v.skull, v.off.spec end
     local who = v.upgrade and "you" or (v.alt and "alt") or nil
-    if who == "you" and r.bop and not rec.you then who = nil end
+    if who == "you" and not mine then who = nil end
     if not who then return nil end
     local best = who == "you" and S.CheapUpgradesBest(link) or nil
     return who, type(best) == "table" and tonumber(best.pct) or nil, v.skull == true
@@ -61,7 +61,7 @@ end
 
 -- every recipe item on the auction house one of your characters is missing:
 -- { itemID, link, name, quality, texture, price, src, prof, you, learnNow, alts, where, vendorPrice, cheaperAtVendor,
---   upgrade = "you" | "alt" | nil, pct, bis }
+--   upgrade = "you" | "off" | "alt" | nil, pct, bis, spec }
 local function Collect()
     local items, at, live = Now.Snapshot()
     local out, seen = {}, {}
@@ -75,13 +75,13 @@ local function Collect()
         local name, link, quality, _, texture = S.ItemInfo(id)
         if not name then S.LoadItem(id, Later) end
         local where, vendorPrice = S.CraftersJournalScrollSource(rec.recipe)
-        local upgrade, pct, bis = Upgrade(rec)
+        local upgrade, pct, bis, spec = Upgrade(rec)
         out[#out + 1] = {
             itemID = id, link = link, name = name or rec.name or ("item " .. id), quality = quality, texture = texture,
             price = price, src = src, prof = rec.prof, you = rec.you == true, learnNow = rec.learnNow == true,
             alts = rec.alts or {}, where = where, vendorPrice = vendorPrice,
             cheaperAtVendor = vendorPrice and vendorPrice <= price or nil,
-            upgrade = upgrade, pct = pct, bis = bis,
+            upgrade = upgrade, pct = pct, bis = bis, spec = spec,
         }
     end
     for id in pairs(items) do if type(id) == "number" then Consider(id) end end
@@ -90,7 +90,7 @@ local function Collect()
 end
 
 -- Best: yours to learn now, yours at more skill, your alts'; Best value: the cheapest first; Upgrades: what makes an
--- upgrade for you (the biggest first - an empty slot before any percent), then for your alts, then Best's order. What
+-- upgrade for you (the biggest first - an empty slot before any percent), then for your off-spec, then for your alts, then Best's order. What
 -- a vendor sells for less last (in Upgrades, within each). Alts too off: only yours
 local function Ranked()
     if dirty or not list then list, dirty = Collect(), false end
@@ -98,11 +98,12 @@ local function Ranked()
     local out = {}
     for _, e in ipairs(list) do if e.you or alts then out[#out + 1] = e end end
     local function Group(e) return e.learnNow and 0 or (e.you and 1 or 2) end
-    local function Up(e) return e.upgrade == "you" and 0 or (e.upgrade == "alt" and 1 or 2) end
+    local UP = { you = 0, off = 1, alt = 2 }
+    local function Up(e) return UP[e.upgrade or ""] or 3 end
     table.sort(out, function(a, b)
         if mode == "upgrades" then
             if Up(a) ~= Up(b) then return Up(a) < Up(b) end
-            if a.upgrade == "you" and a.pct ~= b.pct then
+            if Up(a) < UP.alt and a.pct ~= b.pct then
                 if not a.pct or not b.pct then return not a.pct end
                 return a.pct > b.pct
             end
@@ -128,6 +129,8 @@ local Money = S.Money
 local function UpgradeText(e)
     if e.upgrade == "you" then
         return "|cff1eff00upgrade" .. (e.pct and (" +%.0f%%"):format(e.pct) or "") .. (e.bis and ", best in slot" or "") .. "|r"
+    elseif e.upgrade == "off" then
+        return ("|cff66ccffupgrade for your %s spec +%.0f%%|r"):format(e.spec, e.pct)
     elseif e.upgrade == "alt" then
         return "|cffffd100upgrade for an alt|r"
     end
@@ -146,7 +149,7 @@ local function RowTooltip(self)
     if e.where then GameTooltip:AddLine("Elsewhere: " .. e.where, 0.7, 0.7, 0.7, true) end
     if e.cheaperAtVendor then GameTooltip:AddLine("A vendor sells it for less.", 1, 0.4, 0.4, true) end
     if e.upgrade then
-        GameTooltip:AddLine("What it makes: " .. UpgradeText(e) .. " |cffb3b3b3(GearMatic" .. (e.pct and "; how big: CheapUpgrades" or "") .. ")|r", 1, 1, 1, true)
+        GameTooltip:AddLine("What it makes: " .. UpgradeText(e) .. " |cffb3b3b3(GearMatic" .. (e.pct and e.upgrade == "you" and "; how big: CheapUpgrades" or "") .. ")|r", 1, 1, 1, true)
     end
     GameTooltip:AddLine("From " .. (e.src or "the last scan") .. ". Who knows what: Crafter's Journal, saved when a character opens its profession window.", 0.5, 0.5, 0.5, true)
     GameTooltip:AddLine("Click: open it in Buy, where you buy it.  Shift-click: link in chat.", 0.7, 0.7, 0.7, true)
@@ -164,7 +167,7 @@ local function Controls(h)
         "The cheapest first. What a vendor sells for less last.")
     h.value:SetPoint("LEFT", h.best, "RIGHT", 2, 0)
     h.upgrades = S.AuctionButton(h, 96, "Upgrades", function() DB().mode = "upgrades"; Changed() end,
-        "What the recipe makes is an upgrade for you first - GearMatic's word, the biggest first (CheapUpgrades' percent, on GearMatic's weights) - then for your other characters, then the rest as in Best.")
+        "What the recipe makes is an upgrade for you first - GearMatic's word, the biggest first (CheapUpgrades' percent, on GearMatic's weights) - then for your off-spec, then for your other characters, then the rest as in Best.")
     h.upgrades:SetPoint("LEFT", h.value, "RIGHT", 2, 0)
     h.alts = S.AuctionButton(h, 96, "Alts too", function() DB().noAlts = not DB().noAlts or nil; Changed() end,
         "Also what your other characters with the profession are missing (Crafter's Journal knows a character's recipes once it has opened its profession window). Off: only yours.")
@@ -182,7 +185,7 @@ local function Build()
         changed = Changed,
         searchText = function(e) -- (a profession, an alt's name, "you", "upgrade", where else it comes from)
             return table.concat({ e.prof or "", e.you and "you" or "", table.concat(e.alts, " "), e.where or "",
-                e.upgrade and ("upgrade " .. e.upgrade) or "" }, "\n")
+                e.upgrade and ("upgrade " .. e.upgrade .. " " .. (e.spec or "")) or "" }, "\n")
         end,
     })
     if not h then return nil end

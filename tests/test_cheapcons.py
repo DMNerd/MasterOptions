@@ -237,6 +237,11 @@ check("Pattern Market, Upgrades: an upgrade for you first (even one a vendor sel
       E('Ids(MasterOptions_PatternMarket.List("upgrades"))'), "5005,5002,5001")
 check("...how big: CheapUpgrades' percent; GearMatic's best in slot",
       E('(function(e) return e.upgrade .. " " .. e.pct .. " " .. tostring(e.bis) end)(Find(MasterOptions_PatternMarket.List("upgrades"), 5005))'), "you 12 true")
+X("""GetRealmName = function() return "" end; MasterOptionsDB.offSpec = { [MasterOptions_Shared.CharacterKey()] = "SV" }
+  MasterOptions_GearMaticSpecKeeps = { BestFor = function(link) return link:find("item:9001") and { { spec = "Survival", pct = 8 } } or {} end }""")
+check("...an upgrade for your off-spec: said with its name and GearMatic's percent, before an alt's",
+      E('(function(e) return e.upgrade .. " " .. tostring(e.spec) .. " " .. tostring(e.pct) end)(MasterOptions_PatternMarket.List("upgrades")[2])'), "off Survival 8")
+X("MasterOptionsDB.offSpec, MasterOptions_GearMaticSpecKeeps = nil, nil")
 X('CraftersJournal.Data.Tailoring.recipes[202].bop = true')
 check("...bound when made, and only an alt missing the recipe: not your upgrade", E('Ids(MasterOptions_PatternMarket.List("upgrades"))'), "5002,5001,5005")
 X('CraftersJournal.Data.Tailoring.recipes[202].bop = nil; CraftersJournal.Data.Tailoring.recipes[202].out = { 9001, 1 }; GearMatic, CheapUpgrades = nil, nil')
