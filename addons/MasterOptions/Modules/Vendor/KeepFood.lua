@@ -16,7 +16,8 @@ MasterOptions_Module("KeepFood", {}, function(ADDON)
 -- One that restores both counts as both: the larger of the two numbers is kept.
 -- Ammo the same (Keep your best ammo), by the damage per second it adds (GearMatic's Forever ammo table, else its
 -- tooltip's "Adds N damage per second"; else the higher required level) - only the kind your ranged weapon fires (a bow
--- or crossbow: arrows, a gun: bullets); a hunter with neither worn keeps both kinds, anyone else none.
+-- or crossbow: arrows, a gun: bullets) and the kind a better one in your bags will, not worn yet; a hunter with neither
+-- keeps both kinds, anyone else none.
 -- Potions the same (Keep your best potions: that many health potions, and that many mana potions when the character uses
 -- mana), by what they restore at once (the middle of "455 to 585"). Other potions (Swiftness, protection ...) aren't kept.
 -- Selling and deleting go by item, not by stack: a food that's kept is kept whole.
@@ -84,16 +85,36 @@ local function Restores(id)
     return hp, mana
 end
 
--- the ammo kinds this character keeps: { arrow = true } for the kind the worn ranged weapon fires; both for a hunter
--- without a bow, crossbow or gun worn; none for anyone else
+-- an upgrade for you, by whoever judges upgrades (Pawn with Pawn Forever, else GearMatic)
+local function IsUpgrade(link)
+    local pawn = _G.MasterOptions_Pawn
+    if type(pawn) == "table" and type(pawn.Judge) == "function" and pawn.Judge() == "Pawn" then return pawn.UpgradePercent(link) and true or false end
+    local v = MasterOptions_Shared.GearVerdictNow(link)
+    return v and v.upgrade or false
+end
+
+-- the ammo kinds this character keeps: { arrow = true } for the kind the worn ranged weapon fires, and the kind of an
+-- upgrade in your bags you don't wear yet (a gun beside your bow: bullets too); without either, both for a hunter
+-- (second: true - a guess, not both needed), none for anyone else
 local function AmmoKinds()
     local id = GetInventoryItemID and GetInventoryItemID("player", RANGED_SLOT)
     local classID, subclassID = nil, nil
     if id then classID, subclassID = Instant(id) end
     local fires = classID == WEAPON_CLASS and FIRES[subclassID]
-    if fires then return { [fires] = true } end
-    if UnitClass and select(2, UnitClass("player")) == "HUNTER" then return { arrow = true, bullet = true } end
-    return {}
+    local kinds = fires and { [fires] = true } or {}
+    for item, slots in pairs(MasterOptions_Shared.BagSlots()) do
+        local class, subclass = Instant(item)
+        local kind = class == WEAPON_CLASS and FIRES[subclass]
+        if kind and not kinds[kind] then -- (only a weapon of the other kind is judged)
+            for _, s in ipairs(slots) do
+                local link = s[3].hyperlink
+                if link and IsUpgrade(link) then kinds[kind] = true end
+            end
+        end
+    end
+    if next(kinds) then return kinds end
+    if UnitClass and select(2, UnitClass("player")) == "HUNTER" then return { arrow = true, bullet = true }, true end
+    return kinds
 end
 
 -- the damage per second it adds: GearMatic's Forever ammo table, else its tooltip (0: neither says)

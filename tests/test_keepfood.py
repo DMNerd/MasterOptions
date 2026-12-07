@@ -90,6 +90,12 @@ check("a bow worn, 1000 (the default): the razor arrows (400), the sharp (200), 
 check("the reason given", E("MasterOptions_KeepFood.Why(3030)"), "your best ammo (keep 1000)")
 L('WORN = 2508; Fire("PLAYER_EQUIPMENT_CHANGED")')
 check("a gun instead: the bullets, no arrows", ammo(), "3030=0 2515=0 2512=0 9399=0 2516=400")
+L("""UPGRADE = true; BAG[#BAG + 1] = { itemID = 2504, hyperlink = "item:2504", stackCount = 1 }
+  GearMatic = { BagOverlay = { MarkerVerdict = function(link) return { upgrade = UPGRADE } end } }; Fire("BAG_UPDATE_DELAYED")""")
+check("a gun worn, a better bow in the bags: arrows kept too", ammo(), "3030=400 2515=200 2512=1000 9399=0 2516=400")
+L('UPGRADE = false; Fire("BAG_UPDATE_DELAYED")')
+check("...a bow that's no upgrade: bullets only", ammo(), "3030=0 2515=0 2512=0 9399=0 2516=400")
+L('table.remove(BAG); GearMatic = nil; Fire("BAG_UPDATE_DELAYED")')
 L('WORN = nil; UnitClass = function() return "Hunter", "HUNTER" end; MasterOptionsDB.keepAmmo = 200; MasterOptions_KeepFood.Refresh()')
 check("a hunter with neither worn, 200: both kinds, the best of each (and the bigger stacks up to 200)",
       ammo(), "3030=200 2515=0 2512=200 9399=0 2516=200")

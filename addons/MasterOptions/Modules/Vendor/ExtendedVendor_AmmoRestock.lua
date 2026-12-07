@@ -6,15 +6,16 @@ MasterOptions_Module("ExtendedVendor_AmmoRestock", { "ExtendedVendorForever" }, 
 --
 -- Extended Vendor restocks what its Restock list names (an item and how many to have in your bags; its window's
 -- Restock button buys the difference at a vendor that sells it - nothing is bought without that click). This keeps
--- one entry on that list for ammo, from Keep your best ammo (KeepFood):
---   * as a vendor opens: the best ammo it sells that you can use - the kind your ranged weapon fires, your level,
+-- one entry on that list for each kind of ammo you need, from Keep your best ammo (KeepFood): the kind your ranged weapon
+-- fires, and the kind a better one waiting in your bags will (KeepFood's AmmoKinds):
+--   * as a vendor opens: the best ammo it sells that you can use - of that kind, your level,
 --     the most damage per second (GearMatic's Forever ammo table, else the tooltip)
 --   * how many: Keep your best ammo's number, less what you carry of ammo at least as good (a stack of better arrows
 --     from a drop counts); covered already: no entry
---   * a vendor with no ammo for you leaves the entry as it is (one your weapon no longer fires - a bow swapped for a gun -
---     goes); a better ammo replaces it; Keep your best ammo Off, or
+--   * a vendor with none of that kind leaves its entry as it is; a kind you no longer need (a bow swapped for a gun)
+--     loses its entry; a better ammo replaces it; Keep your best ammo Off, or
 --     this row off: the entry goes
--- Only the entry Master Options made is touched (MasterOptionsDB.ammoRestockItem[character] = its item): an entry
+-- Only the entry Master Options made is touched (MasterOptionsDB.ammoRestockItem[character] = { arrow = its item, bullet = its item }): an entry
 -- of your own on the list, for any ammo, stays yours.
 --
 -- Your class reagents too (Vendor and bank > Restock your class reagents: MasterOptionsDB.reagentRestock ~= false):
@@ -35,14 +36,6 @@ local LAST_BAG = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
 
 local function On() return not (MasterOptionsDB and MasterOptionsDB.ammoRestock == false) end
 
-local function Mine(value)
-    MasterOptionsDB = MasterOptionsDB or {}
-    MasterOptionsDB.ammoRestockItem = type(MasterOptionsDB.ammoRestockItem) == "table" and MasterOptionsDB.ammoRestockItem or {}
-    local key = S.CharacterKey()
-    if value ~= nil then MasterOptionsDB.ammoRestockItem[key] = value or nil end
-    return MasterOptionsDB.ammoRestockItem[key]
-end
-
 local function EVF()
     local e = _G.EVF
     if type(e) == "table" and type(e.GetRestockEntries) == "function" and type(e.charDB) == "table" then return e end
@@ -53,6 +46,21 @@ local function Kind(id)
     if not f then return nil end
     local _, _, _, _, _, classID, subclassID = f(id)
     return classID == PROJECTILE_CLASS and AMMO_KIND[subclassID] or nil
+end
+
+-- the entries Master Options made: { arrow = item, bullet = item } (before 2.32.2: one item)
+local function Mine()
+    MasterOptionsDB = MasterOptionsDB or {}
+    local all = type(MasterOptionsDB.ammoRestockItem) == "table" and MasterOptionsDB.ammoRestockItem or {}
+    MasterOptionsDB.ammoRestockItem = all
+    local key = S.CharacterKey()
+    local was = all[key]
+    if type(was) ~= "table" then
+        all[key] = {}
+        local kind = type(was) == "number" and Kind(was)
+        if kind then all[key][kind] = was end
+    end
+    return all[key]
 end
 
 -- the level an item needs (nil: the game hasn't got it yet - not chosen until it has)
@@ -103,44 +111,56 @@ local function Find(entries, id)
     for i, e in ipairs(entries) do if e.itemID == id then return e, i end end
 end
 
-local function DropMine(entries)
-    local id = Mine()
+local function DropMine(entries, kind)
+    local mine = Mine()
+    local id = mine[kind]
     if not id then return false end
     local _, i = Find(entries, id)
     if i then table.remove(entries, i) end
-    Mine(false)
+    mine[kind] = nil
     return i ~= nil
 end
 
--- The ammo entry, at an open vendor (or taken away). True when the list changed.
-local function UpdateAmmo(entries)
-    local kf = _G.MasterOptions_KeepFood
-    local keep = kf and type(kf.Amount) == "function" and kf.Amount("keepAmmo") or 0
-    if not On() or keep <= 0 or not (kf and type(kf.AmmoKinds) == "function" and type(kf.AmmoDps) == "function") then
-        return DropMine(entries)
-    end
-    local level = UnitLevel and UnitLevel("player") or 0
-    local kinds = kf.AmmoKinds()
-    local best, dps = BestOnSale(kinds, level, kf.AmmoDps)
-    if not best then -- (no ammo for you here: the entry stays as it is - unless your weapon no longer fires it)
-        local kind = Mine() and Kind(Mine())
-        return kind ~= nil and kind ~= false and not kinds[kind] and DropMine(entries)
-    end
-    local have = Carried(Kind(best), best, dps, level, kf.AmmoDps)
-    local want = math.min(MAX, keep - have)
-    local changed = false
-    if Mine() and Mine() ~= best then changed = DropMine(entries) end
-    if want <= 0 then return DropMine(entries) or changed end
+-- One kind's entry, at an open vendor. True when the list changed.
+local function UpdateKind(entries, kind, keep, level, dpsOf)
+    local best, dps = BestOnSale({ [kind] = true }, level, dpsOf)
+    if not best then return false end -- (none of it here: the entry stays as it is)
+    local mine, changed = Mine(), false
+    local want = math.min(MAX, keep - Carried(kind, best, dps, level, dpsOf))
+    if mine[kind] and mine[kind] ~= best then changed = DropMine(entries, kind) end
+    if want <= 0 then return DropMine(entries, kind) or changed end
     local entry = Find(entries, best)
-    if entry and Mine() ~= best then return changed end -- (an entry of your own for it: yours)
+    if entry and mine[kind] ~= best then return changed end -- (an entry of your own for it: yours)
     if entry then
         if entry.quantity == want then return changed end
         entry.quantity = want
     else
         entries[#entries + 1] = { itemID = best, quantity = want }
-        Mine(best)
+        mine[kind] = best
     end
     return true
+end
+
+-- The ammo entries, at an open vendor (or taken away). True when the list changed.
+local function UpdateAmmo(entries)
+    local kf = _G.MasterOptions_KeepFood
+    local keep = kf and type(kf.Amount) == "function" and kf.Amount("keepAmmo") or 0
+    local on = On() and keep > 0 and kf and type(kf.AmmoKinds) == "function" and type(kf.AmmoDps) == "function"
+    local kinds, guess = {}, false
+    if on then kinds, guess = kf.AmmoKinds() end
+    local level = UnitLevel and UnitLevel("player") or 0
+    if guess then -- (a hunter with no ranged weapon: the best of either kind here, not both)
+        local best = BestOnSale(kinds, level, kf.AmmoDps)
+        if not best then return false end
+        kinds = { [Kind(best)] = true }
+    end
+    local changed = false
+    for _, kind in ipairs({ "arrow", "bullet" }) do
+        local now
+        if kinds[kind] then now = UpdateKind(entries, kind, keep, level, kf.AmmoDps) else now = DropMine(entries, kind) end
+        changed = now or changed
+    end
+    return changed
 end
 
 -- [class] = { { how many to carry, { { spell IDs (its ranks) }, reagent }, { { a higher spell's IDs }, its reagent } } }
@@ -262,6 +282,7 @@ f:RegisterEvent("MERCHANT_SHOW")
 f:RegisterEvent("MERCHANT_UPDATE")           -- (its items' details arriving)
 f:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")  -- (a bow for a gun at the vendor)
 f:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+f:RegisterEvent("BAG_UPDATE_DELAYED")        -- (a better gun bought here)
 local open = false
 f:SetScript("OnEvent", function(_, event)
     if event == "MERCHANT_SHOW" then open = true

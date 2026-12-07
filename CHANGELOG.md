@@ -7,9 +7,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Library books: your next reward.** A book's and a librarian's tooltip say what you're working towards: "Next reward at
+  20: Field Researcher's Loop or Philanthropist's Ring". So does `/mo books`.
+- **Ammo for a better ranged weapon in your bags.** With a gun in your bags that's an upgrade for the bow you wear (or the
+  other way round), its ammo is on Extended Vendor's Restock list too, isn't sold or offered for deletion, and is listed
+  in Cheap Consumables. Wear it, and the old kind goes.
+
 ### Fixed
 
-- **Library books: the reward at 35** was missing from the tooltips, which named only those at 10, 20 and 25.
+- **Library books: the reward at 35** was missing from the tooltips.
 - **Restock your best ammo after changing weapon type.** With a bow swapped for a gun, a vendor that sells arrows but no
   bullets left the arrows on Extended Vendor's Restock list. They're taken off now.
 

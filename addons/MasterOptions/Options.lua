@@ -217,7 +217,7 @@ local OPTIONS = {
         -- (MasterOptionsDB.keepAmmo: how many; nil = 1000; Modules\Vendor\KeepFood.lua)
         kind = "choice", label = "Keep your best ammo", rec = "1000", since = 57,
         needs = "MasterOptions_KeepFood", choices = { "Off", "200", "500", "1000", "2000", "4000" },
-        tip = "How many arrows or bullets are kept from selling and deleting, as for your best food: only the kind your ranged weapon fires (a bow or crossbow: arrows, a gun: bullets; a hunter with neither worn keeps both). Your best ammo first (the most damage per second it adds - GearMatic's Forever ammo table, else its tooltip - and ammo you can use at your level) until this many are covered; a worse ammo you carry more of than of every better one is kept too.",
+        tip = "How many arrows or bullets are kept from selling and deleting, as for your best food: only the kind your ranged weapon fires (a bow or crossbow: arrows, a gun: bullets), and the kind a better one in your bags will, not worn yet; a hunter with neither keeps both. Your best ammo first (the most damage per second it adds - GearMatic's Forever ammo table, else its tooltip - and ammo you can use at your level) until this many are covered; a worse ammo you carry more of than of every better one is kept too.",
         get = function()
             local n = MasterOptionsDB and MasterOptionsDB.keepAmmo
             if n == nil then return "1000" end
@@ -235,7 +235,7 @@ local OPTIONS = {
         -- (MasterOptionsDB.ammoRestock: false = off; Modules\Vendor\ExtendedVendor_AmmoRestock.lua)
         kind = "toggle", label = "Restock your best ammo (Extended Vendor)", rec = true, since = 58,
         needs = { "MasterOptions_ExtendedVendor_AmmoRestock", "MasterOptions_KeepFood" },
-        tip = "Keeps your ammo on Extended Vendor's Restock list, so its Restock button at a vendor tops you up to Keep your best ammo's number. As a vendor opens: the best ammo it sells for your ranged weapon and level, and how many - the number, less what you carry of ammo as good (better arrows from a drop count). A vendor with no ammo for you leaves the entry alone. Nothing is bought until you click Restock. An entry of your own on the list stays yours.",
+        tip = "Keeps your ammo on Extended Vendor's Restock list, so its Restock button at a vendor tops you up to Keep your best ammo's number. As a vendor opens: the best ammo it sells for your ranged weapon and level, and how many - the number, less what you carry of ammo as good (better arrows from a drop count). With a better ranged weapon of the other kind in your bags, not worn yet, its ammo too, as many. A vendor with no ammo for you leaves the entry alone. Nothing is bought until you click Restock. An entry of your own on the list stays yours.",
         get = function() return not (MasterOptionsDB and MasterOptionsDB.ammoRestock == false) end,
         set = function(v)
             MasterOptionsDB = MasterOptionsDB or {}

@@ -83,8 +83,11 @@ check("in the bags: marked when it's a book still to hand in", E('MARK_ID == "ma
 check("...by the link's name; a name not loaded yet is asked again", E('''(function() local before = Marked(1)
   NAMES[1] = "Demons and You"; return before == nil and Marked(1) and Marked(2, "|Hitem:2|h[Ka-Boom!]|h") end)()'''), True)
 L("Hover(209848)")
-check("its item tooltip: who takes it, the count", E('#TIP == 3 and Tip("Hand in to: Garion Wendell, Mage Quarter") and Tip("Handed in: 1 of 40")'), True)
-check("...every reward's count named", E('Tip("rewards at 10, 20, 25 and 35")'), True)
+check("its item tooltip: who takes it, the count", E('#TIP == 4 and Tip("Hand in to: Garion Wendell, Mage Quarter") and Tip("Handed in: 1 of 40")'), True)
+check("...and the next reward", E("Tip('Next reward at 10: Scholarly Pendant or')"), True)
+check("the next reward by how many you've handed in, none after 35",
+      [E("M.NextReward(%d)" % n)[:17] for n in (9, 10, 24, 25, 34, 35, 40)],
+      ["Next reward at 10", "Next reward at 20", "Next reward at 25", "Next reward at 35", "Next reward at 35", "No more rewards: ", "No more rewards: "])
 L("Hover(215815)")
 check("...one handed in says so", E('Tip("handed this one in already") and not Tip("Hand in to")'), True)
 L("Hover(2589)")

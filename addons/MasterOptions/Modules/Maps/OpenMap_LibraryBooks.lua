@@ -89,7 +89,20 @@ local function HandInTo(book)
     local to = Librarian(book)
     return "Hand in to: " .. to.title .. ", " .. to.where
 end
-local function Progress(done) return ("Handed in: %d of %d (rewards at 10, 20, 25 and 35)"):format(done, #BOOKS) end
+-- what the librarian gives for so many books: one of each
+local REWARDS = {
+    { 10, "Scholarly Pendant or Erudite's Amulet" },
+    { 20, "Field Researcher's Loop or Philanthropist's Ring" },
+    { 25, "Truthseeker's Bow, Crest of Elucidation or Researcher's Night Light" },
+    { 35, "Antique Bulwark, Museum Keeper's Chain or Artifact Seeker's Pendant" },
+}
+local function Progress(done) return ("Handed in: %d of %d"):format(done, #BOOKS) end
+local function NextReward(done)
+    for _, r in ipairs(REWARDS) do
+        if done < r[1] then return ("Next reward at %d: %s"):format(r[1], r[2]) end
+    end
+    return "No more rewards: you've handed in enough for all of them"
+end
 
 ---------------------------------------------------------------------------
 -- What you have: handed in (its quest done), carried (its name on an item in your bags)
@@ -203,6 +216,7 @@ local function Enter(pin)
         elseif TooHigh(spot) then lines[#lines + 1] = "|cffff5555The zone is above your level|r" end
     end
     lines[#lines + 1] = Progress(handed)
+    lines[#lines + 1] = NextReward(handed)
     S.MarkerTooltip(pin, spot.title, lines, PathAPI() and "Click: journey there (Shortest Path)" or "Click: follow it", "Library books")
 end
 local function Leave() GameTooltip:Hide() end
@@ -548,6 +562,7 @@ local function AddToTooltip(tooltip, id)
     if HandedIn(book) then tooltip:AddLine("You've handed this one in already", 0.7, 0.7, 0.7, true)
     else tooltip:AddLine(HandInTo(book), 1, 1, 1, true) end
     tooltip:AddLine(Progress(done), 0.7, 0.7, 0.7, true)
+    tooltip:AddLine(NextReward(done), 0.7, 0.7, 0.7, true)
     tooltip:Show()
 end
 S.OnItemTooltip(function(tooltip, id) Check("a library book's tooltip", pcall(AddToTooltip, tooltip, id)) end)
@@ -582,7 +597,7 @@ local function Command(rest)
         if type(api) == "table" and api.RefreshMenuToggles then api.RefreshMenuToggles() end
     else
         local missing, carried, done = Sort()
-        Say(("library books: %d of %d handed in, %d in your bags, %d to find."):format(done, #BOOKS, #carried, #missing))
+        Say(("library books: %d of %d handed in, %d in your bags, %d to find. %s."):format(done, #BOOKS, #carried, #missing, NextReward(done)))
         print("  /mo books route - the shortest way through the ones at your level (route all: every one), /mo books stop, show, hide, minimap")
     end
 end
@@ -654,5 +669,5 @@ f:SetScript("OnEvent", function(_, event)
     end
 end)
 
-MasterOptions_LibraryBooks = { BOOKS = BOOKS, NPCS = NPCS, Improve = Improve, Route = Route, Stop = Stop, Draw = DrawNow }
+MasterOptions_LibraryBooks = { NextReward = NextReward, BOOKS = BOOKS, NPCS = NPCS, Improve = Improve, Route = Route, Stop = Stop, Draw = DrawNow }
 end)
