@@ -8,7 +8,10 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased: nothing yet.
+Unreleased:
+
+- [ ] **Ammo after a weapon swap**: swap a bow for a gun and open a vendor that sells arrows only: the arrows are off
+      Extended Vendor's Restock list.
 
 Released, not confirmed yet:
 

@@ -7,6 +7,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Fixed
+
+- **Restock your best ammo after changing weapon type.** With a bow swapped for a gun, a vendor that sells arrows but no
+  bullets left the arrows on Extended Vendor's Restock list. They're taken off now.
+
 ## [2.32.1] - 2026-12-07
 
 ### Fixed

@@ -11,7 +11,8 @@ MasterOptions_Module("ExtendedVendor_AmmoRestock", { "ExtendedVendorForever" }, 
 --     the most damage per second (GearMatic's Forever ammo table, else the tooltip)
 --   * how many: Keep your best ammo's number, less what you carry of ammo at least as good (a stack of better arrows
 --     from a drop counts); covered already: no entry
---   * a vendor with no ammo for you leaves the entry as it is; a better ammo replaces it; Keep your best ammo Off, or
+--   * a vendor with no ammo for you leaves the entry as it is (one your weapon no longer fires - a bow swapped for a gun -
+--     goes); a better ammo replaces it; Keep your best ammo Off, or
 --     this row off: the entry goes
 -- Only the entry Master Options made is touched (MasterOptionsDB.ammoRestockItem[character] = its item): an entry
 -- of your own on the list, for any ammo, stays yours.
@@ -119,8 +120,12 @@ local function UpdateAmmo(entries)
         return DropMine(entries)
     end
     local level = UnitLevel and UnitLevel("player") or 0
-    local best, dps = BestOnSale(kf.AmmoKinds(), level, kf.AmmoDps)
-    if not best then return false end -- (no ammo for you here: the entry stays as it is)
+    local kinds = kf.AmmoKinds()
+    local best, dps = BestOnSale(kinds, level, kf.AmmoDps)
+    if not best then -- (no ammo for you here: the entry stays as it is - unless your weapon no longer fires it)
+        local kind = Mine() and Kind(Mine())
+        return kind ~= nil and kind ~= false and not kinds[kind] and DropMine(entries)
+    end
     local have = Carried(Kind(best), best, dps, level, kf.AmmoDps)
     local want = math.min(MAX, keep - have)
     local changed = false
