@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased:
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.30.0:
 
 - [ ] **Buff food for your spec**: on the rogue, Cheap Consumables > Buff food: the last column is "Worth to your
       spec". Agility and attack power foods come first, Spirit-only food at the bottom ("nothing"). Hover one: its
@@ -75,8 +79,6 @@ Unreleased:
       number in the middle of its tooltip's range. Other potions: what each does. Mana potions: empty on a warrior or rogue.
 - [ ] **The optimisation pass changed nothing you see**: with the bags open, loot or sell an item: Crafter's Journal's
       icons follow. The minimap's coordinates plate still moves clear of a button on its edge, and doesn't twitch.
-
-Released, not confirmed yet:
 
 2.29.0:
 
