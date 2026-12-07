@@ -473,6 +473,13 @@ CraftersJournal|function|function ES:ProfLabel(key)|Shared.lua (CraftersJournalR
 CraftersJournal|function|function ES:CharKey()|Shared.lua (CraftersJournalRecipe: you, not an alt, in db.known)
 CraftersJournal|literal|ES.db.known[char][profKey] = list|Shared.lua (CraftersJournalRecipe: what each character knows)
 CraftersJournal|literal|scroll = |Shared.lua (CraftersJournalRecipe: Data[prof].recipes[spell].scroll, the recipe item)
+CraftersJournal|literal|A.BANK = false|CraftersJournal_BankMats.lua (its bank step, switched off: once it's on, ours stands aside - retire it)
+CraftersJournal|function|function A.BankCount(itemID)|CraftersJournal_BankMats.lua (how many are in the bank: Syndicator's record)
+CraftersJournal|function|function A.BankOpen()|CraftersJournal_BankMats.lua
+CraftersJournal|function|function A.TakeFromBank(items)|CraftersJournal_BankMats.lua (items { itemID, quantity })
+CraftersJournal|literal|local bankCount = ES.Assistant and ES.Assistant.BankCount|CraftersJournal_BankMats.lua (its buy steps ask it as they're made)
+CraftersJournal|literal|WP.Nearest(ES.Data.Bankers or {})|CraftersJournal_BankMats.lua (NPC IDs: Questie's, it ships none)
+Questie|literal|Townsfolk.townsfolk = townfolk|CraftersJournal_BankMats.lua (its bankers: townsfolk["Banker"])
 CraftersJournal|function|function Shopping.Status()|CraftersJournal_Auctionator.lua (what's left: lists[].items[] { it = { itemID, source, max }, left })
 CraftersJournal|literal|s.items[#s.items + 1] = { it = it, bought = have[i], left = missing,|CraftersJournal_Auctionator.lua
 CraftersJournal|literal|ES.ahListButton = listButton|CraftersJournal_Auctionator.lua (the button beside it)

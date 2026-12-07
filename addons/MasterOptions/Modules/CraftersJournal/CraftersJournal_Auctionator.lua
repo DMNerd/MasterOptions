@@ -5,7 +5,8 @@ MasterOptions_Module("CraftersJournal_Auctionator", { "CraftersJournal", "Auctio
 -- (with Crafter's Journal's own Scan and Shopping list buttons, moved there from over the window), and /mo cjlist. What's still to buy on the auction
 -- house of every list Crafter's Journal shows (its started routes' and the ones you saved), how many each, and its
 -- max price where it has one (its bulk deals), go into Auctionator's list "Crafter's Journal" - replaced each time -
--- so its Shopping tab searches them all at once and you buy there. What's bought at a vendor isn't in it.
+-- so its Shopping tab searches them all at once and you buy there. What's bought at a vendor isn't in it,
+-- nor what's in your bank (with Crafter's Journal counts your bank: Syndicator's record) - chat says how many.
 -- Crafter's Journal has no API for other addons: its addon table is read (its Shopping.Status, as its own Shopping
 -- list tab counts what's left), every call guarded; Auctionator's own API v1 makes the list.
 
@@ -35,7 +36,8 @@ local function ItemName(cj, id)
 end
 
 -- what's left to buy on the auction house: { { itemID, name, quantity, max } } (one per item, in Crafter's Journal's
--- order), and how many items were left out because the game hasn't their name yet
+-- order), how many items were left out because the game hasn't their name yet, and how many are in your bank (all or part
+-- of what's needed)
 local function Wanted()
     local cj = S.CraftersJournal()
     local shopping = cj and cj.Shopping
@@ -55,20 +57,34 @@ local function Wanted()
             end
         end
     end
-    local out, unnamed = {}, 0
+    local out, unnamed, banked = {}, 0, 0
+    local bank = S.CraftersJournalCountsBank()
     for _, e in ipairs(order) do
-        e.name = ItemName(cj, e.itemID)
-        if e.name then out[#out + 1] = e else unnamed = unnamed + 1 end
+        local stored = bank and S.BankCount(e.itemID) or 0
+        if stored > 0 then banked, e.quantity = banked + 1, e.quantity - stored end
+        if e.quantity > 0 then
+            e.name = ItemName(cj, e.itemID)
+            if e.name then out[#out + 1] = e else unnamed = unnamed + 1 end
+        end
     end
-    return out, unnamed
+    return out, unnamed, banked
 end
 
 local function ToAuctionator()
     local api = API()
     if not api then Say("Auctionator's shopping lists aren't there.") return end
-    local list, unnamed = Wanted()
+    local list, unnamed, banked = Wanted()
     if not list then Say("Crafter's Journal's shopping list couldn't be read.") return end
-    if #list == 0 then Say("nothing left to buy on the auction house in Crafter's Journal's shopping list.") return end
+    local function InBank()
+        if (banked or 0) == 0 then return end
+        local seen = S.BankSeenText()
+        Say(("%d material%s in your bank%s: not bought again. Take mats at the bank takes them out."):format(banked,
+            banked == 1 and " is" or "s are", seen and (" (last opened here " .. seen .. ")") or ""))
+    end
+    if #list == 0 and (unnamed or 0) == 0 then
+        Say("nothing left to buy on the auction house in Crafter's Journal's shopping list.")
+        return InBank()
+    end
     local strings = {}
     for _, e in ipairs(list) do
         strings[#strings + 1] = api.ConvertToSearchString(CALLER, {
@@ -79,6 +95,7 @@ local function ToAuctionator()
     Say(("%d item%s from Crafter's Journal in Auctionator's shopping list \"%s\"%s - its Shopping tab searches them."):format(
         #list, #list == 1 and "" or "s", LIST,
         (unnamed or 0) > 0 and (" (%d not yet: the game hasn't sent their names - again in a moment)"):format(unnamed) or ""))
+    InBank()
 end
 
 ---------------------------------------------------------------------------

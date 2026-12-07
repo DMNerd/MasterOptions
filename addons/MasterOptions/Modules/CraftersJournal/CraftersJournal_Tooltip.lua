@@ -25,32 +25,13 @@ local function Carried(itemID)
     return count and count(itemID, false) or 0
 end
 
--- how many are in this character's bank (and the account bank): Syndicator's record (Baganator's own data, kept
--- between sessions, so it's known away from the bank too); without it, the game's count with the bank
-local function InBank(itemID)
-    local api = _G.Syndicator and _G.Syndicator.API
-    if type(api) == "table" and type(api.GetInventoryInfoByItemID) == "function" and type(api.GetCurrentCharacter) == "function" then
-        local ok, info = pcall(api.GetInventoryInfoByItemID, itemID, true, false)
-        local okC, me = pcall(api.GetCurrentCharacter)
-        if ok and okC and type(info) == "table" and me then
-            local n = 0
-            for _, c in ipairs(type(info.characters) == "table" and info.characters or {}) do
-                local full = tostring(c.character) .. ((c.realmNormalized or "") ~= "" and ("-" .. c.realmNormalized) or "")
-                if full == me then n = n + (tonumber(c.bank) or 0) end
-            end
-            return n + (type(info.warband) == "table" and tonumber(info.warband[1]) or 0)
-        end
-    end
-    local count = (C_Item and C_Item.GetItemCount) or GetItemCount
-    if not count then return 0 end
-    local ok, all = pcall(count, itemID, true, false, true, true)
-    return ok and math.max(0, (all or 0) - Carried(itemID)) or 0
-end
-
 -- "(you carry 5)", "(you carry 5, 20 in the bank)"
 local function Have(itemID)
-    local bank = InBank(itemID)
-    if bank > 0 then return ("(you carry %d, %d in the bank)"):format(Carried(itemID), bank) end
+    local bank = S.BankCount(itemID)
+    if bank > 0 then
+        local days = math.floor((S.BankSeenAgo() or 0) / 86400) -- (said when it's a day or more: it may have changed since)
+        return ("(you carry %d, %d in the bank%s)"):format(Carried(itemID), bank, days >= 1 and (" " .. S.BankSeenText()) or "")
+    end
     return ("(you carry %d)"):format(Carried(itemID))
 end
 

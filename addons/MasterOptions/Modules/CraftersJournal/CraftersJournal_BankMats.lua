@@ -2,8 +2,8 @@
 MasterOptions_Module("CraftersJournal_BankMats", { "CraftersJournal" }, function(ADDON)
 
 -- Crafter's Journal's materials out of the bank: a Take mats button in the bank window while the bank is open -
--- beside Baganator's Deposit Reagents (in its bottom bar), else under the window (the game's). Crafter's Journal itself
--- does nothing at the bank (it reads your bags only). Putting materials away is Deposit Reagents' job.
+-- beside Baganator's Deposit Reagents (in its bottom bar), else under the window (the game's). Putting materials away is
+-- Deposit Reagents' job. And Crafter's Journal counts your bank (further below): its routes ask you to take from it first.
 --
 -- How many of each item: what your Crafter's Journal plans still need (CraftersJournal_Keep's reading: the routes you
 -- started or have open, the shopping lists, the whole route from your skill) less what you carry. A stack at a time
@@ -87,9 +87,9 @@ local function Keep() return _G.MasterOptions_CraftersJournalKeep end
 -- out of the bank, of `inBank`: what's needed and not carried
 local function HowManyOut(need, inBank, inBags) return math.max(0, math.min(inBank, need - inBags)) end
 
--- the bank's items with how many to take: { { itemID, count, want, slots = { { bag, slot } } } }
-local function TakeList(bankType)
-    local k = Keep()
+-- the bank's items with how many to take: { { itemID, count, want, slots = { { bag, slot } } } }. Wanted(itemID, count in
+-- the bank): how many
+local function TakeList(bankType, Wanted)
     local byID, order = {}, {}
     for _, bag in ipairs(BankBags(bankType)) do
         for slot = 1, (numSlots(bag) or 0) do
@@ -105,8 +105,7 @@ local function TakeList(bankType)
     end
     local out = {}
     for _, e in ipairs(order) do
-        local need = k.Need(e.itemID)
-        e.want = need > 0 and HowManyOut(need, e.count, BagCount(e.itemID)) or 0
+        e.want = Wanted(e.itemID, e.count)
         if e.want > 0 then out[#out + 1] = e end
     end
     return out
@@ -139,7 +138,8 @@ end
 local bankOpen, run = false, 0
 local function Say(text) print("|cff4da6ffMaster Options|r: " .. text) end
 
-local function Move(list)
+-- elsewhere: how many more were asked for than this bank tab has
+local function Move(list, elsewhere)
     run = run + 1 -- (one move at a time: a running one stops)
     local me, moved, full = run, 0, false
     local into = BagIDs()
@@ -151,6 +151,9 @@ local function Move(list)
             Say("your bags are full - nothing taken.")
         else
             Say("nothing your Crafter's Journal plans need is in your bank (or you carry it already).")
+        end
+        if (elsewhere or 0) > 0 and not full then
+            Say(("%d more should be in your other bank (yours or the account's): open it and click again."):format(elsewhere))
         end
     end
     local function Step()
@@ -179,14 +182,83 @@ local function Move(list)
 end
 
 -- not in a fight, not with something on the cursor (it would be put down somewhere)
+local function CanMove()
+    if not bankOpen then return false end
+    if InCombatLockdown and InCombatLockdown() then Say("not in a fight.") return false end
+    if CursorHasItem and CursorHasItem() then Say("put down what you're holding first.") return false end
+    return true
+end
 local function Take()
-    if not bankOpen then return end
-    if InCombatLockdown and InCombatLockdown() then Say("not in a fight.") return end
-    if CursorHasItem and CursorHasItem() then Say("put down what you're holding first.") return end
+    if not CanMove() then return end
     local k = Keep()
     if not k then Say("turn on the module CraftersJournal_Keep (/mo > Modules) - it reads what your plans need.") return end
     if k.Refresh then k.Refresh() end
-    Move(TakeList(BankType()))
+    Move(TakeList(BankType(), function(id, inBank)
+        local need = k.Need(id)
+        return need > 0 and HowManyOut(need, inBank, BagCount(id)) or 0
+    end))
+end
+
+---------------------------------------------------------------------------
+-- Crafter's Journal counts your bank (Vendor and bank > Crafter's Journal counts your bank)
+-- It has the step itself - "Take 20x Linen Cloth from the bank", before what's left to buy (ES.Assistant: BankCount,
+-- BankOpen, TakeFromBank) - but switched off (A.BANK = false): its own record of the bank, a snapshot of your last visit,
+-- could be out of date. Syndicator's (Baganator's) follows every change, so it's switched on with that one; the click at
+-- the bank takes them as Take mats does, and away from it leads to the nearest banker (Questie's list: it ships none).
+-- What you can craft now still counts your bags only. Once Crafter's Journal switches its own on, this stands aside.
+---------------------------------------------------------------------------
+local S = MasterOptions_Shared
+local assistant -- (ES.Assistant, once its functions are ours)
+
+local function TakeItems(items)
+    if not CanMove() then return end
+    local asked, total = {}, 0
+    for _, it in ipairs(items or {}) do
+        local n = tonumber(it.quantity) or 0
+        if it.itemID and n > 0 then asked[it.itemID] = (asked[it.itemID] or 0) + n; total = total + n end
+    end
+    local list = TakeList(BankType(), function(id, inBank) return math.min(asked[id] or 0, inBank) end)
+    for _, e in ipairs(list) do total = total - e.want end
+    Move(list, total)
+end
+
+-- the bankers Crafter's Journal finds the nearest of (NPC IDs), when it has none
+local function FillBankers(cj)
+    if type(cj.Data) ~= "table" or (type(cj.Data.Bankers) == "table" and #cj.Data.Bankers > 0) then return end
+    local m = S.QuestieModule("Townsfolk")
+    local ids = m and type(m.townsfolk) == "table" and m.townsfolk["Banker"]
+    if type(ids) == "table" and #ids > 0 then cj.Data.Bankers = ids end
+end
+
+local function RefreshCJ()
+    local cj = S.CraftersJournal()
+    if not (assistant and cj) then return end
+    if type(cj.RefreshAfterBags) == "function" then pcall(cj.RefreshAfterBags, cj) end
+    if type(assistant.Refresh) == "function" then pcall(assistant.Refresh) end
+end
+local RefreshSoon = S.Debounce(RefreshCJ, 1) -- (after Syndicator has taken the change in)
+
+local function CountBank()
+    local cj = S.CraftersJournal()
+    local a = cj and cj.Assistant
+    if not assistant then
+        if type(a) ~= "table" or a.BANK ~= false or type(a.BankCount) ~= "function" or type(a.BankOpen) ~= "function"
+            or type(a.TakeFromBank) ~= "function" then return end -- (its own is on, or it has none)
+        assistant = a
+        local count, open, take = a.BankCount, a.BankOpen, a.TakeFromBank
+        a.BankCount = function(itemID)
+            if not S.CraftersJournalCountsBank() then return count(itemID) end
+            FillBankers(cj)
+            local ok, n = pcall(S.BankCount, itemID)
+            return ok and n or 0
+        end
+        a.BankOpen = function() if S.CraftersJournalCountsBank() then return bankOpen end return open() end
+        a.TakeFromBank = function(items)
+            if not S.CraftersJournalCountsBank() then return take(items) end
+            Check("taking materials out of the bank", pcall(TakeItems, items))
+        end
+    end
+    assistant.BANK = S.CraftersJournalCountsBank()
 end
 
 ---------------------------------------------------------------------------
@@ -247,12 +319,21 @@ local function ShowButton(tries)
     button:Show()
 end
 
-MasterOptions_CraftersJournalBank = { Take = Take, HowManyOut = HowManyOut } -- (for the tests)
+MasterOptions_CraftersJournalBank = { Take = Take, HowManyOut = HowManyOut, -- (for the tests)
+    Refresh = function() Check("Crafter's Journal's bank count", pcall(CountBank)); RefreshCJ() end } -- (the row changed)
+Check("Crafter's Journal's bank count", pcall(CountBank))
 
 local f = CreateFrame("Frame")
 f:RegisterEvent("BANKFRAME_OPENED")
 f:RegisterEvent("BANKFRAME_CLOSED")
+f:RegisterEvent("BAG_UPDATE_DELAYED")
+pcall(f.RegisterEvent, f, "PLAYERBANKSLOTS_CHANGED")
 f:SetScript("OnEvent", function(_, event)
+    if bankOpen or event == "BANKFRAME_OPENED" then
+        if S.CraftersJournalCountsBank() then RefreshSoon() end
+    end
+    if event == "BAG_UPDATE_DELAYED" or event == "PLAYERBANKSLOTS_CHANGED" then return end
+    Check("when the bank was open", pcall(S.BankSeen))
     if event == "BANKFRAME_OPENED" then
         bankOpen = true
         -- (after the bank window - Baganator's too - is up)

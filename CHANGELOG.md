@@ -16,6 +16,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   - Pattern Market's Upgrades order puts them after your own and before your alts'.
 - **Keep your best potions** (Vendor and bank, 10 by default). Your strongest health potions, and mana potions if you
   use mana, aren't sold or offered for deletion, as for your best food. Other potions aren't counted.
+- **Crafter's Journal counts your bank** (Vendor and bank, on by default; with Baganator's Syndicator). Its routes,
+  batches and assistant say "Take 20x Linen Cloth from the bank" first and have you buy only the rest. At the bank a
+  click on that step takes them out; elsewhere it leads to the nearest banker (with Questie). To Auctionator leaves out
+  what's in your bank and says so. Your bank and the account bank count, as this computer last saw them: an item's
+  tooltip says how long ago when it's a day or more. What you can craft now still counts your bags only.
 
 ### Fixed
 

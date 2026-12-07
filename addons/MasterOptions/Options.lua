@@ -264,6 +264,18 @@ local OPTIONS = {
         set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.trainReminder = v and true or false end,
     },
     {
+        -- (MasterOptionsDB.cjBank: false = off; Modules\CraftersJournal\CraftersJournal_BankMats.lua)
+        kind = "toggle", label = "Crafter's Journal counts your bank", rec = true, since = 64,
+        needs = { "CraftersJournal", "Syndicator", "MasterOptions_CraftersJournal_BankMats" },
+        tip = "Crafter's Journal counts your bags only, so it has you buy what's in your bank. With this its routes, batches and assistant say \"Take 20x Linen Cloth from the bank\" first and have you buy the rest, and To Auctionator leaves out what's in the bank. Your bank and the account bank, as Syndicator (Baganator's) recorded them. A click on the step takes them out at the bank, and leads you to the nearest banker elsewhere (with Questie). What you can craft now still counts your bags only.\n\nThe record is this computer's: if you play on two, open the bank after changing it on the other one.",
+        get = function() return not (MasterOptionsDB and MasterOptionsDB.cjBank == false) end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.cjBank = v and true or false
+            local m = _G.MasterOptions_CraftersJournalBank
+            if m and m.Refresh then m.Refresh() end
+        end,
+    },
+    {
         -- (MasterOptionsDB.keepCooking: false = off; Modules\Vendor\KeepCooking.lua)
         kind = "toggle", label = "Keep what your Cooking still levels from", rec = true, since = 62,
         needs = "MasterOptions_KeepCooking",
@@ -1105,7 +1117,7 @@ local MODULES = {
     { "DeleteCheapestItem_Protect", "Keep gear and materials from being deleted", { "DeleteCheapestItem" }, since = 10,
       tip = "DeleteCheapestItem never offers upgrades (Pawn, GearMatic), best-in-slot items, set or loadout pieces, profession tools or materials your Crafter's Journal plans need. Kept as entries in its ignore list; only those it added are removed again." },
     { "CraftersJournal_BankMats", "Take Crafter's Journal materials out of the bank", { "CraftersJournal" }, since = 46,
-      tip = "A Take mats button while the bank is open - beside Baganator's Deposit Reagents, else under the bank window: what your Crafter's Journal plans still need (the routes you started or have open, your shopping lists) and you don't carry comes out of the bank. A stack is split when only part of it goes. Putting materials away is Deposit Reagents' job. Crafter's Journal itself does nothing at the bank. Reads the plans through CraftersJournal_Keep." },
+      tip = "A Take mats button while the bank is open - beside Baganator's Deposit Reagents, else under the bank window: what your Crafter's Journal plans still need (the routes you started or have open, your shopping lists) and you don't carry comes out of the bank. A stack is split when only part of it goes. Putting materials away is Deposit Reagents' job. Reads the plans through CraftersJournal_Keep. With Syndicator (Baganator's), Crafter's Journal also counts what's in your bank before it has you buy (Vendor and bank > Crafter's Journal counts your bank)." },
     { "CraftersJournal_Baganator", "Crafter's Journal's advice icons in bags", { "Baganator", "CraftersJournal" }, since = 46,
       tip = "What Crafter's Journal's Inventory tab says to do with each item you carry, as an icon in the top-right corner of Baganator's bag slots: a green tick for kept for a route, the disenchant icon when disenchanting is worth more than selling, the auctioneer for the auction house, the vendor's bag for a vendor. Crafter's Journal marks nothing in the bags itself. Shown with Bags > Crafter's Journal advice in bags." },
     { "CraftersJournal_Tooltip", "Crafter's Journal's advice in item tooltips", { "CraftersJournal" }, since = 46,

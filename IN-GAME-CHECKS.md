@@ -19,6 +19,11 @@ Unreleased:
       "upgrade for your X spec +N%" after your own upgrades.
 - [ ] **Keep your best potions**: carry health potions: their tooltip says they're your best health potions, and they
       aren't sold or offered for deletion. Vendor and bank > Keep your best potions: Off frees them.
+- [ ] **Crafter's Journal counts your bank**: put some of a started route's material in the bank, then open the route or
+      its assistant: "Take Nx ... from the bank" before what's left to buy. Click it away from the bank: the way to a
+      banker. Click it at the bank: they come out, and the step goes a moment later.
+- [ ] **To Auctionator and the bank**: with a material in the bank, click To Auctionator: Auctionator's list asks for the
+      rest only, and chat says how many materials are in your bank.
 - [ ] **New gear protected at once**: loot a green that's no upgrade: a few seconds later DeleteCheapestItem can offer it
       again (it's protected until GearMatic has judged it).
 

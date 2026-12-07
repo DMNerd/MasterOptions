@@ -5,7 +5,7 @@ import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abs
 from shared_lua import module_test, module_source, Checks
 lua = module_test(_sys.argv[1]); check = Checks()
 lua.execute(r'''
-FR, TM, PRINTS, ERRS = {}, {}, {}, 0
+FR, TM, PRINTS, ERRS = {}, {}, {}, 0; function UnitName() return "Me" end; function GetRealmName() return "" end; function time() return 1000000 end
 function MasterOptions_ReportError(_, _, e) ERRS = ERRS + 1; io.write("ERR ", tostring(e), "\n") end
 function CreateFrame(kind, name) local f = { ev = {}, scripts = {} }; if name then _G[name] = f end
   function f:RegisterEvent(e) self.ev[e] = true end function f:SetScript(k, fn) self[k] = fn; self.scripts[k] = fn end
@@ -93,5 +93,34 @@ L('Fire("BANKFRAME_CLOSED"); BankFrame.IsVisible = function() return LATE end; F
 check("a bank window that shows late: the button still comes", E("MasterOptionsTakeMats.shown"), True)
 L('Fire("BANKFRAME_CLOSED")')
 check("bank closed: the button goes", E("MasterOptionsTakeMats.shown"), False)
+check("no errors", E("ERRS"), 0)
+# Crafter's Journal counts your bank: its own step, switched off in it, with Syndicator's record
+L('''
+  UnitName = function() return "Me" end; GetRealmName = function() return "" end; NOW = 1000000; time = function() return NOW end
+  REFRESHES = 0
+  function Assistant(on) return { BANK = on, BankCount = function() return 0 end, BankOpen = function() return "its own" end,
+    TakeFromBank = function() OWN = true end, Refresh = function() REFRESHES = REFRESHES + 1 end } end
+  CraftersJournal = { Data = {}, db = {}, Assistant = Assistant(false) }
+  A = CraftersJournal.Assistant
+  QuestieLoader = { ImportModule = function(_, n) return n == "Townsfolk" and { townsfolk = { Banker = { 2455, 2456 } } } or nil end }
+  MasterOptions_CraftersJournalBank.Refresh()
+''')
+check("without Syndicator: Crafter's Journal's bank step stays off", (E("A.BANK"), E("A.BankCount(2589)")), (False, 0))
+L('''Syndicator = { API = { GetCurrentCharacter = function() return "Me" end, GetInventoryInfoByItemID = function(id)
+    return { warband = { 5 }, characters = { { character = "Me", realmNormalized = "", bank = id == 2589 and 30 or 0 }, { character = "Alt", bank = 99 } } } end } }
+  MasterOptions_CraftersJournalBank.Refresh()''')
+check("with it: on, your bank and the account's counted (not an alt's)", (E("A.BANK"), E("A.BankCount(2589)")), (True, 35))
+check("...the nearest banker from Questie's list", E("CraftersJournal.Data.Bankers[1]"), 2455)
+L('Fire("BANKFRAME_CLOSED"); N = REFRESHES')
+check("away from the bank: not open", E("A.BankOpen()"), False)
+L('World({}, { { 2589, 20 }, { 2589, 20 }, { 2321, 5 } }); Fire("BANKFRAME_OPENED"); Run()')
+check("the bank open: said so, its steps worked out again", (E("A.BankOpen()"), E("REFRESHES > N")), (True, True))
+L("PRINTS = {}; A.TakeFromBank({ { itemID = 2589, quantity = 25 }, { itemID = 4306, quantity = 3 } }); Run()")
+check("its step's click: what it asks for, a stack split, nothing else", (E("Has(0)"), E("Has(-1)")), ("2589x25", "2321x5,2589x15"))
+check("...what this bank tab doesn't have: said", any("3 more should be in your other bank" in (E("PRINTS[%d]" % n) or "") for n in range(1, 4)), True)
+L("NOW = NOW + 3 * 86400 + 10")
+check("when the bank was last open here", E("MasterOptions_Shared.BankSeenText()"), "3 days ago")
+L("MasterOptionsDB.cjBank = false; MasterOptions_CraftersJournalBank.Refresh(); A.TakeFromBank({})")
+check("the row off: as Crafter's Journal has it", (E("A.BANK"), E("A.BankCount(2589)"), E("A.BankOpen()"), E("OWN")), (False, 0, "its own", True))
 check("no errors", E("ERRS"), 0)
 check.done()

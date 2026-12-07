@@ -272,6 +272,53 @@ function S.About()
     return version, author, ("Master Options %s  |cff9d9d9dby %s|r"):format(version, author)
 end
 
+-- How many of an item are in this character's bank and the account bank: Syndicator's record (Baganator's own data, kept
+-- between sessions, so it's known away from the bank too); without it, the game's count with the bank
+function S.BankCount(itemID)
+    local api = _G.Syndicator and _G.Syndicator.API
+    local count = (C_Item and C_Item.GetItemCount) or _G.GetItemCount
+    if type(api) == "table" and type(api.GetInventoryInfoByItemID) == "function" and type(api.GetCurrentCharacter) == "function" then
+        local ok, info = pcall(api.GetInventoryInfoByItemID, itemID, true, false)
+        local okC, me = pcall(api.GetCurrentCharacter)
+        if ok and okC and type(info) == "table" and me then
+            local n = 0
+            for _, c in ipairs(type(info.characters) == "table" and info.characters or {}) do
+                local full = tostring(c.character) .. ((c.realmNormalized or "") ~= "" and ("-" .. c.realmNormalized) or "")
+                if full == me then n = n + (tonumber(c.bank) or 0) end
+            end
+            return n + (type(info.warband) == "table" and tonumber(info.warband[1]) or 0)
+        end
+    end
+    if not count then return 0 end
+    local ok, all = pcall(count, itemID, true, false, true, true)
+    return ok and math.max(0, (all or 0) - (count(itemID, false) or 0)) or 0
+end
+-- When this character last had the bank open on this computer (Syndicator's record is the computer's: a bank changed on
+-- another one isn't known here until you open it): seconds ago, or nil when not seen yet; and in words, "3 days ago"
+function S.BankSeen()
+    MasterOptionsDB = MasterOptionsDB or {}
+    MasterOptionsDB.bankSeen = type(MasterOptionsDB.bankSeen) == "table" and MasterOptionsDB.bankSeen or {}
+    MasterOptionsDB.bankSeen[S.CharacterKey()] = time()
+end
+function S.BankSeenAgo()
+    local t = MasterOptionsDB and MasterOptionsDB.bankSeen
+    local at = type(t) == "table" and tonumber(t[S.CharacterKey()])
+    return at and math.max(0, time() - at) or nil
+end
+function S.BankSeenText()
+    local ago = S.BankSeenAgo()
+    if not ago then return nil end
+    local n, unit = math.floor(ago / 86400), "day"
+    if n < 1 then n, unit = math.floor(ago / 3600), "hour" end
+    if n < 1 then return "just now" end
+    return ("%d %s%s ago"):format(n, unit, n == 1 and "" or "s")
+end
+-- Crafter's Journal counts your bank (Vendor and bank; MasterOptionsDB.cjBank ~= false) - with Syndicator's record only
+function S.CraftersJournalCountsBank()
+    return not (MasterOptionsDB and MasterOptionsDB.cjBank == false) and type(_G.Syndicator) == "table"
+        and type(_G.Syndicator.API) == "table"
+end
+
 -- One of Questie's modules (QuestieLoader:ImportModule), or nil
 function S.QuestieModule(name)
     local ql = _G.QuestieLoader

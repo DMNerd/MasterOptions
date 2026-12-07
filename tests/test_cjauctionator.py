@@ -55,6 +55,18 @@ L('MasterOptionsCJToAuctionator.scripts.OnClick()')
 check("its click: Auctionator's list \"Crafter's Journal\" - exact names, what's left of each (one item's lists added up, its max price), not what's bought at a vendor nor what you have",
       E("LISTS[\"Crafter's Journal\"]"), '"Linen Cloth"!;q30;max30 | "Silk Cloth"!;q8')
 check("...chat says how many, and that one hasn't its name yet", (lambda p: ("2 items" in p, "1 not yet" in p))(E("PRINTS[#PRINTS]") or ""), (True, True))
+# what's in your bank (Syndicator's record) isn't bought again
+L('''UnitName = function() return "Me" end; GetRealmName = function() return "" end; time = function() return 1000000 end
+  MasterOptionsDB = { bankSeen = { ["Me-"] = 1000000 - 2 * 86400 } }
+  BANK = { [2589] = 12, [4306] = 8 }
+  Syndicator = { API = { GetCurrentCharacter = function() return "Me" end, GetInventoryInfoByItemID = function(id)
+    return { characters = { { character = "Me", realmNormalized = "", bank = BANK[id] or 0 } } } end } }
+  MasterOptions_CraftersJournalAuctionator.ToAuctionator()''')
+check("in your bank: only the rest of the linen, no silk", E("LISTS[\"Crafter's Journal\"]"), '"Linen Cloth"!;q18;max30')
+check("...chat says how many, and when the bank was open", "2 materials are in your bank (last opened here 2 days ago)" in (E("PRINTS[#PRINTS]") or ""), True)
+L('MasterOptionsDB.cjBank = false; MasterOptions_CraftersJournalAuctionator.ToAuctionator()')
+check("...the row off: all of it", E("LISTS[\"Crafter's Journal\"]"), '"Linen Cloth"!;q30;max30 | "Silk Cloth"!;q8')
+L("Syndicator, MasterOptionsDB = nil, nil")
 L('STATUS = { lists = { { items = { { it = { itemID = 2589, source = "ah" }, left = 0 } } } } }; LISTS = {}; MasterOptions_CraftersJournalAuctionator.ToAuctionator()')
 check("nothing left to buy: no list made, says so", (E("LISTS[\"Crafter's Journal\"]"), "nothing left to buy" in (E("PRINTS[#PRINTS]") or "")), (None, True))
 L('CraftersJournal.ahListButton.shown = false; Fire("AUCTION_HOUSE_SHOW")')
