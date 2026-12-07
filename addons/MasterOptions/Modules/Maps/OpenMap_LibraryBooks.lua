@@ -5,12 +5,14 @@ MasterOptions_Module("OpenMap_LibraryBooks", { "OpenMap" }, function(ADDON)
 -- trip through the ones you're missing.
 --   * a book icon where each one lies, gone once you carry the book or have handed it in (each is a quest of its own);
 --     and the librarians. Questie knows these quests but keeps them off its map, so nothing shows twice.
+--   * the same icons on the minimap as you come near one (below), and the librarian you carry a book for
 --   * click one: Shortest Path's journey there (without it: OpenMap follows the spot)
 --   * the route (right-click on the Library books button on OpenMap's map, or /mo books route): Shortest Path's own
 --     travel times between the books (walks, flights, boats, zeppelins), the order worked out here - its own stop
 --     ordering isn't in its API - and handed to it as one journey with numbered stops, ending at the librarian.
 --   * a book you carry: the hand-in question mark on its slot in Baganator's bags, and who takes it in its tooltip
--- The switch is in OpenMap's menu (Show > Master Options), saved in MasterOptionsDB.booksHidden.
+-- The switches are in OpenMap's menu (Show > Master Options), saved in MasterOptionsDB.booksHidden (both maps) and
+-- booksMiniHidden (the minimap's).
 
 local S = MasterOptions_Shared
 local _, Check = S.ErrorReporters(ADDON)
@@ -227,6 +229,79 @@ local DrawSoon = S.Debounce(function()
     local missing, carried = Sort()
     if State(missing, carried) ~= drawn then DrawNow() end -- (most loot is no book: the icons stay as they are)
 end, 0.3)
+
+---------------------------------------------------------------------------
+-- On the minimap: HereBeDragons' pins, as Questie's icons are (LibStub's copy - GearMatic brings one - or Questie's own;
+-- without either, none). OpenMap_MiniMap has no way in for other addons' pins on its painted map, but keeps these seen
+-- over it. Put by where they are in the world, not by zone: one over a border, or from inside a cave, shows too.
+---------------------------------------------------------------------------
+local MINI = "MasterOptions_LibraryBooks"
+local miniPins, miniPool, miniDrawn = {}, {}, nil
+
+local function Dragons()
+    local stub = _G.LibStub
+    local function Lib(name)
+        local ok, lib = false, nil
+        if stub then ok, lib = pcall(stub, name, true) end
+        return ok and type(lib) == "table" and lib or nil
+    end
+    local pins, hbd = Lib("HereBeDragons-Pins-2.0"), Lib("HereBeDragons-2.0")
+    if not (pins and hbd) then pins, hbd = S.QuestieModule("HBDPins"), S.QuestieModule("HBD") end
+    if pins and hbd and type(pins.AddMinimapIconWorld) == "function" and type(pins.RemoveMinimapIcon) == "function"
+        and type(hbd.GetWorldCoordinatesFromZone) == "function" then return pins, hbd end
+end
+
+local function MiniPin()
+    local pin = table.remove(miniPool)
+    if not pin then
+        pin = CreateFrame("Button", nil, Minimap)
+        pin.icon = pin:CreateTexture(nil, "ARTWORK")
+        pin.icon:SetAllPoints()
+        pin:SetScript("OnEnter", Enter)
+        pin:SetScript("OnLeave", Leave)
+        pin:SetScript("OnClick", Click)
+    end
+    return pin
+end
+
+local function MiniShown() return Shown() and not (MasterOptionsDB and MasterOptionsDB.booksMiniHidden) end
+
+local function DrawMini()
+    local pins, hbd = Dragons()
+    if not (pins and Minimap) then return end
+    local missing, carried, done = Sort()
+    local state = MiniShown() and State(missing, carried) or "off"
+    if state == miniDrawn then return end
+    miniDrawn, handed = state, done
+    for i = #miniPins, 1, -1 do -- (one by one: OpenMap_MiniMap follows each taken off)
+        local pin = table.remove(miniPins, i)
+        pins:RemoveMinimapIcon(MINI, pin)
+        miniPool[#miniPool + 1] = pin
+    end
+    if state == "off" then return end
+    local function Add(spot, icon, size, color)
+        local x, y, instance = hbd:GetWorldCoordinatesFromZone(spot.x, spot.y, spot.map)
+        if not (x and y and instance) then return end
+        local pin = MiniPin()
+        pin.data = spot
+        pin:SetSize(size, size)
+        pin.icon:SetTexture(icon)
+        pin.icon:SetTexCoord(CROP[1], CROP[2], CROP[3], CROP[4])
+        if color then pin.icon:SetVertexColor(color[1], color[2], color[3]) else pin.icon:SetVertexColor(1, 1, 1) end
+        miniPins[#miniPins + 1] = pin
+        pin:Hide() -- (the library shows it once it's in range)
+        pins:AddMinimapIconWorld(MINI, pin, instance, x, y)
+        pin:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 5)
+    end
+    for _, b in ipairs(missing) do Add(b, ICON, 14, (TooHigh(b) or EnemyCity(b)) and { 1, 0.45, 0.45 } or nil) end
+    for _, npc in ipairs(NPCS[Faction()]) do -- (a librarian only when you carry a book for them)
+        npc.carried = {}
+        for _, b in ipairs(carried) do if Librarian(b) == npc then table.insert(npc.carried, b) end end
+        if #npc.carried > 0 then Add(npc, NPC_ICON, 16) end
+    end
+end
+local function DrawMiniNow() Check("the library books on the minimap", pcall(DrawMini)) end
+local DrawMiniSoon = S.Debounce(DrawMiniNow, 1)
 
 ---------------------------------------------------------------------------
 -- The route. An open trip: from you, through every book, to the librarian.
@@ -476,23 +551,34 @@ local function SetShown(on)
     MasterOptionsDB = MasterOptionsDB or {}
     MasterOptionsDB.booksHidden = (not on) or nil
     DrawNow()
+    DrawMiniNow()
+end
+local function SetMiniShown(on)
+    MasterOptionsDB = MasterOptionsDB or {}
+    MasterOptionsDB.booksMiniHidden = (not on) or nil
+    if on and not Shown() then SetShown(true) else DrawMiniNow() end -- (off with the map's: both on)
 end
 
 local function Command(rest)
     local word, more = (rest or ""):lower():match("^%s*(%S*)%s*(%S*)")
     if word == "route" then Check("the library book route", pcall(Route, more == "all"))
     elseif word == "stop" then Check("stopping the library book route", pcall(Stop))
-    elseif word == "show" or word == "hide" then
-        SetShown(word == "show")
+    elseif word == "minimap" or word == "show" or word == "hide" then
+        if word == "minimap" then
+            SetMiniShown(not MiniShown())
+            Say("library books on the minimap: " .. (MiniShown() and "on" or "off") .. (Dragons() and "." or " (they need GearMatic or Questie, for its pin library)."))
+        else
+            SetShown(word == "show")
+        end
         local api = _G.OpenMapAPI
         if type(api) == "table" and api.RefreshMenuToggles then api.RefreshMenuToggles() end
     else
         local missing, carried, done = Sort()
         Say(("library books: %d of %d handed in, %d in your bags, %d to find."):format(done, #BOOKS, #carried, #missing))
-        print("  /mo books route - the shortest way through the ones at your level (route all: every one), /mo books stop, show, hide")
+        print("  /mo books route - the shortest way through the ones at your level (route all: every one), /mo books stop, show, hide, minimap")
     end
 end
-S.Command("books", Command, "books [route | route all | stop | show | hide] - library books: what's left, and the shortest way through them")
+S.Command("books", Command, "books [route | route all | stop | show | hide | minimap] - library books: what's left, and the shortest way through them")
 
 -- where the librarians stand, by QuestieDB (they moved, or our spot is off): ours when it doesn't know
 local function Librarians()
@@ -515,7 +601,12 @@ f:RegisterEvent("QUEST_TURNED_IN")
 f:RegisterEvent("BAG_UPDATE_DELAYED")
 f:RegisterEvent("PLAYER_LEVEL_UP")
 f:SetScript("OnEvent", function(_, event)
-    if event ~= "PLAYER_LOGIN" then DrawSoon() return end
+    if event ~= "PLAYER_LOGIN" then DrawSoon() DrawMiniSoon() return end
+    C_Timer.After(4, function() -- (the quests done, your bags and Questie's database are in by then)
+        Check("where the librarians stand", pcall(Librarians))
+        miniDrawn = nil
+        DrawMiniNow()
+    end)
     local api = _G.OpenMapAPI
     if type(api) == "table" and type(api.RegisterMenuToggle) == "function" then
         Check("the Library books switch in OpenMap's menu", pcall(api.RegisterMenuToggle, "MasterOptions", {
@@ -523,6 +614,9 @@ f:SetScript("OnEvent", function(_, event)
             get = Shown, set = SetShown,
             onRightClick = function() Check("the library book route", pcall(Route, false)) end,
             rightClickTip = "the shortest way through the ones you're missing" }))
+        Check("the minimap's Library books switch in OpenMap's menu", pcall(api.RegisterMenuToggle, "MasterOptions", {
+            id = "booksMini", label = "Library books on the minimap", icon = ICON, tab = "show", section = "Master Options",
+            get = MiniShown, set = SetMiniShown }))
         if type(api.RegisterCallback) == "function" then
             api.RegisterCallback("MasterOptions_LibraryBooks", "OpenMap_StitchedChanged", function() drawn = nil; DrawSoon() end)
         end

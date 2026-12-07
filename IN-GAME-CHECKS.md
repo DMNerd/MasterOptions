@@ -28,6 +28,9 @@ Unreleased:
       rest and says "N in your bank", in the tab and in the panel at the auction house. Take them out: the note goes.
 - [ ] **Pattern Market, Ctrl-click**: Ctrl-click a recipe: Crafter's Journal says its materials were added, and its Shopping
       list has them. Again: twice as many. A plain click still opens it in Buy.
+- [ ] **Library books on the minimap** (OpenMap MiniMap on): ride to a book you're missing: its icon comes in at the edge
+      of the minimap and sits where the book lies, at every zoom. Hover and click it. Zoom right out and drag the map: it
+      doesn't end up in the wrong place. Pick the book up: gone within a second or two.
 - [ ] **New gear protected at once**: loot a green that's no upgrade: a few seconds later DeleteCheapestItem can offer it
       again (it's protected until GearMatic has judged it).
 

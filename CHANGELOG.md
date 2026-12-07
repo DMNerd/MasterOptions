@@ -24,6 +24,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Pattern Market: a recipe's materials on your shopping list.** Ctrl-click a recipe and what it takes goes on Crafter's
   Journal's shopping list; again for one more. From then on it's kept from selling, and To Auctionator and your bank
   count for it too.
+- **Library books on the minimap.** Come near a book you're missing and its icon is on the minimap, OpenMap MiniMap's or
+  the game's, with the same tooltip and click as on the world map. So is a librarian you carry a book for. It needs
+  GearMatic or Questie, for the pin library they bring. Turn it off in OpenMap's menu, under Show, or with
+  `/mo books minimap`.
 
 ### Fixed
 

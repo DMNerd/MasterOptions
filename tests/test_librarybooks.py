@@ -43,7 +43,7 @@ lua.execute(r'''
       AddPin = function(s, u, v, look, data)
         local p = { u = u, v = v, look = look, data = data, SetScript = function(self, k, fn) self[k] = fn end }
         s.pins[#s.pins + 1] = p; return p end } }
-  OpenMapAPI = { WorldFromMap = function(m, x, y) return x, y end, RegisterMenuToggle = function(_, spec) TOGGLE = spec end,
+  OpenMapAPI = { WorldFromMap = function(m, x, y) return x, y end, RegisterMenuToggle = function(_, spec) if spec.id == "books" then TOGGLE = spec else MINITOGGLE = spec end end,
                  RefreshMenuToggles = function() REFRESHED = true end, RegisterCallback = function() end }
   function Pin(title) for _, p in ipairs(SET.pins) do if p.data.title == title then return p end end end
 
@@ -98,6 +98,42 @@ L("TOGGLE.set(false)")
 check("the switch off: no pins, saved", E("SET.on == false and #SET.pins == 0 and MasterOptionsDB.booksHidden == true and TOGGLE.get() == false"), True)
 L('Cmd("show")')
 check("/mo books show: back, OpenMap's button told", E("SET.on and #SET.pins == 40 and REFRESHED and MasterOptionsDB.booksHidden == nil"), True)
+
+# the minimap: HereBeDragons' pins, by where they are in the world
+check("no pin library: nothing on the minimap, no error", E("ERRS"), 0)
+L('''
+  ONMINI, LEVELS = {}, {}
+  Minimap = { GetFrameLevel = function() return 3 end }
+  local plain = CreateFrame
+  function CreateFrame(kind, ...) if kind ~= "Button" then return plain(kind, ...) end
+    MADE = (MADE or 0) + 1
+    local tex = { red = false, SetAllPoints = function() end, SetTexture = function(s, t) s.tex = t end, SetTexCoord = function() end,
+      SetVertexColor = function(s, r, g) s.red = g < 1 end }
+    return { CreateTexture = function() return tex end, SetSize = function() end, Hide = function() end,
+      SetFrameLevel = function(s, l) s.level = l end, SetScript = function(s, k, fn) s[k] = fn end } end
+  local PINS = { AddMinimapIconWorld = function(_, ref, pin, instance, x, y) ONMINI[pin] = instance .. ":" .. ("%.1f"):format(x) end,
+    RemoveMinimapIcon = function(_, ref, pin) ONMINI[pin] = nil end }
+  local HBD = { GetWorldCoordinatesFromZone = function(_, x, y, map) if map == 1452 then return nil end return x * 1000, y * 1000, map > 1437 and 1 or 0 end }
+  LibStub = function(name) return name == "HereBeDragons-Pins-2.0" and PINS or name == "HereBeDragons-2.0" and HBD or nil end
+  function Mini(title) for p in pairs(ONMINI) do if p.data.title == title then return p end end end
+  function MiniCount() local n = 0 for _ in pairs(ONMINI) do n = n + 1 end return n end
+  Fire("BAG_UPDATE_DELAYED"); Run(3)
+''')
+check("minimap: each book you miss, the librarian you carry one for only; one on a map it doesn't know left out",
+      E('MiniCount() == 38 and Mini("Garion Wendell") ~= nil and Mini("Jennea Cannon") == nil and Mini("Goaz Scrolls") == nil and Mini("Ka-Boom!") == nil'), True)
+check("...where it is in the world, over the minimap, red above your level", E('''ONMINI[Mini("Conjurer's Codex")] == "0:554.0" and Mini("Conjurer's Codex").level == 8 and Mini("Undead Potatoes").icon.red
+  and not Mini("Conjurer's Codex").icon.red'''), True)
+L('''Mini("Conjurer's Codex"):OnEnter(); ROUTE = nil; Mini("Conjurer's Codex"):OnClick()''')
+check("...its tooltip and click as on the map", E('Tip("Zone 1419") and #ROUTE == 1 and ROUTE[1].map == 1419'), True)
+L('WAS = MADE; BAG[#BAG + 1] = "Demons and You"; Fire("BAG_UPDATE_DELAYED"); Run(3)')
+check("...picked up: gone, with the world map closed or not; the pins used again", E('Mini("Demons and You") == nil and MiniCount() == 37 and MADE == WAS'), True)
+L("MINITOGGLE.set(false)")
+check("its own switch off: only the minimap's gone", E("MiniCount() == 0 and #SET.pins > 0 and MasterOptionsDB.booksMiniHidden == true"), True)
+L("TOGGLE.set(false); MINITOGGLE.set(true)")
+check("...on again while the map's are off: both on", E("MiniCount() == 37 and SET.on and MasterOptionsDB.booksHidden == nil"), True)
+L("TOGGLE.set(false)")
+check("the map's switch off: both gone", E("MiniCount() == 0 and SET.on == false"), True)
+L('TOGGLE.set(true); table.remove(BAG); Fire("BAG_UPDATE_DELAYED"); Run(3)')
 
 # the route
 L('ROUTE = nil; Cmd("route"); Run(2000)')
