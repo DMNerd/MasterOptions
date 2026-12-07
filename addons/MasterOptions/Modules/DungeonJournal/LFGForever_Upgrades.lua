@@ -115,13 +115,13 @@ function Refresh()
     end
 end
 
-local soon = false -- (results update in bursts: one look per frame)
+local soon = false -- (results update in bursts: one look for each; a row drawn anew is marked as it is, above)
 local function RefreshSoon()
     retries = 0
     if not (C_Timer and C_Timer.After) then return Refresh() end
     if soon then return end
     soon = true
-    C_Timer.After(0, function() soon = false; Refresh() end)
+    C_Timer.After(0.2, function() soon = false; Refresh() end)
 end
 
 MasterOptions_Shared.OnGearVerdicts(RefreshSoon) -- (GearMatic's verdicts come in a few items a frame)

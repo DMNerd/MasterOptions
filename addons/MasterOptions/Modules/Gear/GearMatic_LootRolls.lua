@@ -113,6 +113,9 @@ end
 local labels = setmetatable({}, { __mode = "k" }) -- roll frame -> its line
 local greeded = {} -- rollIDs rolled Greed for you (once each)
 local waiting = false
+-- each roll judged once while it's up (GearMatic's evaluation is the costly part; an item arriving anywhere asked for it
+-- again): rollID -> its verdict; your gear changing: again
+local judged = {}
 
 local function Label(frame)
     local l = labels[frame]
@@ -141,8 +144,12 @@ local function Paint(frame)
         if labels[frame] then labels[frame]:SetText("") end
         return
     end
-    local v = Verdict(id)
-    if not v then Later() end
+    local v = judged[id]
+    if not v then
+        v = Verdict(id)
+        judged[id] = v
+        if not v then Later() end
+    end
     Label(frame):SetText(Text(v))
     if v and AutoGreedOn() and WantsGreed(v) and not greeded[id] and type(RollOnLoot) == "function" then
         greeded[id] = true
@@ -154,9 +161,11 @@ end
 
 local hooked = setmetatable({}, { __mode = "k" })
 function Refresh()
+    local up = {}
     for i = 1, MAX_FRAMES do
         local frame = _G["GroupLootFrame" .. i]
         if type(frame) == "table" then
+            if frame.rollID and (type(frame.IsShown) ~= "function" or frame:IsShown()) then up[frame.rollID] = true end
             if not hooked[frame] and type(frame.HookScript) == "function" then
                 hooked[frame] = true
                 frame:HookScript("OnShow", function(self) Check("marking a loot roll", pcall(Paint, self)) end)
@@ -164,6 +173,7 @@ function Refresh()
             Check("marking a loot roll", pcall(Paint, frame))
         end
     end
+    for id in pairs(judged) do if not up[id] then judged[id] = nil end end -- (rolls that are over)
 end
 
 if type(_G.GroupLootFrame_OpenNewFrame) == "function" then
@@ -174,6 +184,8 @@ for _, e in ipairs({ "START_LOOT_ROLL", "GET_ITEM_INFO_RECEIVED", "PLAYER_EQUIPM
     f:RegisterEvent(e)
 end
 f:SetScript("OnEvent", function(_, event)
+    if event == "GET_ITEM_INFO_RECEIVED" and not waiting then return end -- (thousands in a scan: only with a roll waiting)
+    if event == "PLAYER_EQUIPMENT_CHANGED" then judged = {} end
     if event == "START_LOOT_ROLL" and C_Timer and C_Timer.After then
         C_Timer.After(0, Refresh) -- (after the game has filled the frame)
     else

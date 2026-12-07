@@ -100,6 +100,11 @@ run("""GearMatic.UPGRADE_COLOR_GREEN, GearMatic.UPGRADE_COLOR_YELLOW = { 1 }, { 
 check("GearMatic not ready: nothing said, no Greed", (ev("MasterOptions_LootRolls.Label(GroupLootFrame1)"), ev("#ROLLED")), ("", 0))
 run("NOTREADY = false; RunTimers()")
 check("its budget spent: still an upgrade, no Greed", (ev("MasterOptions_LootRolls.Label(GroupLootFrame1)"), ev("#ROLLED")), ("|cff1eff00Upgrade +12%|r", 0))
+run("""FRESH = 0; local f = GearMatic.BagOverlay.DebugFreshColor; GearMatic.BagOverlay.DebugFreshColor = function(l) FRESH = FRESH + 1; return f(l) end
+  for _ = 1, 50 do Fire('GET_ITEM_INFO_RECEIVED'); MasterOptions_LootRolls.Refresh() end""")
+check("a roll is judged once, not for every item arriving", ev("FRESH"), 0)
+run("Fire('PLAYER_EQUIPMENT_CHANGED')")
+check("...again when your gear changes", ev("FRESH"), 1)
 run("GearMatic.db = { profile = { autoDetect = false } }; ROLLS[10] = { item = 104, bop = false, greed = true }; Open(GroupLootFrame1, 10)")
 check("GearMatic's marks turned off: it can't say, so no Greed", ev("#ROLLED"), 0)
 check("no errors", ev("ERRS"), 0)

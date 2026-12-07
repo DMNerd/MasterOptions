@@ -18,6 +18,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Changed
 
+- **Less work while you play:**
+  - Looting with your bags open redraws Baganator's corner icons only, without sorting every item into its categories again.
+  - A loot roll is judged once, not again for every item the game loads while it's up.
+  - Crafter's Journal's Shopping list looks up your bank once a second at most, and your other characters only for the
+    rows you see.
+  - Dungeon Journal, LFG Forever and Pattern Market update only what was still waiting while upgrades are worked out, and
+    Dungeon Journal's numbers fill in sooner.
+  - Looting anything that isn't a library book no longer has the books looked at again.
 - **Quest rewards: your off-spec before gold.** When no reward is an upgrade for the spec you play, the biggest upgrade for
   your off-spec is pre-selected instead of the one worth most at a vendor. Chat says which and why.
 

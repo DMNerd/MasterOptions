@@ -66,4 +66,12 @@ L("for _ = 1, 4 do RunTimers() end")
 check("...worked out: the upgrade stays protected, the other piece not", E("arr(DCI_CharDB.IgnoredItems)"), "1111,2589,3333")
 check("asked to sell (at once): the upgrade kept, the other not", (E("(MasterOptions_Shared.GearMaticKeeps('item:1111', 0, 1, 1111))"), E("(MasterOptions_Shared.GearMaticKeeps('item:5555', 0, 2, 7002, true))")), (True, False))
 check("GearMatic's never-sell list untouched", E("list(GearMaticDB.sellIgnore)"), "4444")
+# Baganator's redraw: only its corner icons, unless something asked in the same moment needs its categories too
+L("""REDRAWS = {}; C_Timer = { After = function(_, fn) TIMERS = { fn } end }
+  Baganator = { Constants = { RefreshReason = { ItemWidgets = 3, Searches = 4 } }, API = { RequestItemButtonsRefresh = function(r) REDRAWS[#REDRAWS + 1] = r and r[1] or "all" end } }
+  local S = MasterOptions_Shared
+  S.RefreshBagButtons(true); S.RefreshBagButtons(true); TIMERS[1]()
+  S.RefreshBagButtons(true); S.RefreshBagButtons(); S.RefreshBagButtons(true); TIMERS[1]()
+  S.RefreshBagButtons(true); TIMERS[1]()""")
+check("Baganator redrawn once for each moment: icons only, everything when one asks for it, icons again", E("table.concat(REDRAWS, ' ')"), "3 all 3")
 check.done()

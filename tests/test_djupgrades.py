@@ -154,6 +154,16 @@ res["...and kept"] = E("FRESH == N") is True and E("ERRS") == 0
 L("local after = C_Timer.After; C_Timer.After = function(d, fn) DELAYS_OK = DELAYS_OK ~= false and type(d) == 'number'; after(d, fn) end")
 L("Fire('PLAYER_EQUIPMENT_CHANGED'); Run(8)")
 res["your gear changing: worked out again (timers given a number)"] = E("FRESH > N") is True and E("DELAYS_OK") is True
+L("SEEN = 0; local info = C_Item.GetItemInfo; ROW20 = NewRow(); Show(ROW20, 103); Run(4); MasterOptions_DungeonJournalUpgrades.Count({ 'Mines', 'Keep' }); Run(4)")
+L("ASKED = 0; local l = ForeverDungeonJournal_NS.IsDungeonLocked; A1 = { MasterOptions_DungeonJournalUpgrades.Count({ 'Mines', 'Keep' }) }; A2 = { MasterOptions_DungeonJournalUpgrades.Count({ 'Mines', 'Keep' }) }")
+res["LFG Forever's count kept: the same answer again"] = E("A1[1] == A2[1] and A1[2] == A2[2] and A1[4] == A2[4] and A2[3] == false") is True
+L("LOCKED = 'Keep'")
+res["...not for a dungeon locked since"] = E("(MasterOptions_DungeonJournalUpgrades.Count({ 'Mines', 'Keep' })) < A1[1]") is True
+L("LOCKED = nil")
+L("MasterOptions_Shared.GearVerdictsChanged(); Run(8); MasterOptions_Shared.GearVerdictsChanged(); R21 = NewRow(); Show(R21, 100)")
+res["a loot row whose verdict is still to come: no arrow yet"] = E("Desc(R21.moUpgrade)") == "-|+23%|-"
+L("VISITS = 0; local g = GearMatic.ApplyUpgradeArrow; Run(6)")
+res["...marked when it comes"] = E("Desc(R21.moUpgrade)") == "gm-up|+23%|-" and E("R21.moWaiting") is None
 L("InCombatLockdown = function() return true end; MasterOptions_Shared.GearVerdictsChanged(); N = FRESH; Card('Keep'); Run(3)")
 res["not worked out in a fight"] = E("FRESH == N") is True
 L("InCombatLockdown = function() return false end; Run(3)")

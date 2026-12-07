@@ -123,7 +123,7 @@ local function Paint(row, itemID)
         p.recipe:SetAlpha(m.recipe == "alt" and 0.7 or 1)
         p.recipe:Show()
     end
-    return false
+    return false, m.pending
 end
 
 -- The rows on screen marked again, a moment later (several events in a row: once). Only what's on screen: a row
@@ -131,26 +131,30 @@ end
 -- comes for every item the game sends anywhere (bags, auction scans, tooltips): it marks again only the rows
 -- still waiting for their item (row.moWaiting), and nothing while the journal is closed. Your gear, talents or
 -- level changing: every row on screen. CheapUpgrades still starting up is asked again by a timer, a few times.
+-- GearMatic's verdicts coming in (Shared.OnGearVerdicts): the rows waiting for one, at once - not at the next retry.
 local waiting, retries, everyRow = false, 0, false
+local turn, waitingRetry = 0, false
 local MAX_RETRIES = 5
 local RepaintHolders -- (the dungeon cards and boss buttons, below: true while one still waits for an item)
 local function Visible(row) return type(row.IsVisible) == "function" and row:IsVisible() end
 
 local function PaintRow(row, itemID)
-    local ok, again = Check("marking Dungeon Journal's loot", pcall(Paint, row, itemID))
-    row.moWaiting = ok and again or nil
-    return row.moWaiting
+    local ok, again, pending = Check("marking Dungeon Journal's loot", pcall(Paint, row, itemID))
+    row.moWaiting = ok and (again or pending) or nil
+    return ok and again or nil
 end
 
 local function MarkLater(retry, all)
     if all then everyRow = true end
-    if waiting then return end
+    if waiting and (retry or not waitingRetry) then return end
     if retry then
         if retries >= MAX_RETRIES then return end
         retries = retries + 1
     end
-    waiting = true
+    waiting, waitingRetry, turn = true, retry == true, turn + 1
+    local mine = turn
     C_Timer.After(retry and 2 or 0.3, function()
+        if mine ~= turn then return end -- (an earlier look came in between)
         waiting = false
         local whole = everyRow
         everyRow = false
@@ -264,19 +268,27 @@ end
 
 local function Locked(name) return type(FDJ.IsDungeonLocked) == "function" and FDJ.IsDungeonLocked(name) == true end
 
+local counts = {} -- the dungeons' names -> { count, skull, off }, once all their loot is judged (LFG Forever asks for every row)
+
 -- for LFGForever_Upgrades: upgrades for you in some dungeons' loot (Dungeon Journal's names), counted as on its
 -- cards: count, any best in slot, any item not judged yet, how many for your off-spec only; nil when none of them has loot to count (or is locked)
 MasterOptions_DungeonJournalUpgrades = {
     Count = function(names)
-        local bosses = {}
-        for _, name in ipairs(names or {}) do
+        local bosses, open = {}, {}
+        for _, name in ipairs(names or {}) do if not Locked(name) then open[#open + 1] = name end end
+        local key = table.concat(open, "|")
+        local known = counts[key]
+        if known then return known[1], known[2], false, known[3] end
+        for _, name in ipairs(open) do
             local d = type(FDJ.DB) == "table" and FDJ.DB[name]
-            if type(d) == "table" and not d.previewOnly and not Locked(name) then
+            if type(d) == "table" and not d.previewOnly then
                 for _, b in ipairs(d.bosses or {}) do bosses[#bosses + 1] = b end
             end
         end
         if #bosses == 0 then return nil end
-        return CountBosses(bosses)
+        local n, skull, pending, off = CountBosses(bosses)
+        if not pending then counts[key] = { n, skull, off } end
+        return n, skull, pending, off
     end,
 }
 
@@ -326,8 +338,8 @@ end
 
 -- GearMatic's verdicts coming in (or all out of date): what's on screen again
 Shared.OnGearVerdicts(function(cleared)
-    if cleared then verdicts = {} end
-    if next(rows) or next(holders) then MarkLater(false, true) end
+    if cleared then verdicts, counts = {}, {} end
+    if next(rows) or next(holders) then MarkLater(false, cleared) end
 end)
 
 local function AnyWaitingOnScreen()
@@ -348,7 +360,7 @@ for _, e in ipairs({ "GET_ITEM_INFO_RECEIVED", "PLAYER_EQUIPMENT_CHANGED", "PLAY
     pcall(f.RegisterEvent, f, e)
 end
 f:SetScript("OnEvent", function(_, event)
-    if event ~= "GET_ITEM_INFO_RECEIVED" then verdicts = {} end -- (gear, talents, level, a recipe: judged again)
+    if event:find("^PLAYER_") then verdicts, counts = {}, {} end -- (gear, talents, level: judged again; a recipe or skill isn't in them)
     if not next(rows) and not next(holders) then return end
     if event == "GET_ITEM_INFO_RECEIVED" then
         -- (thousands of these in an auction house scan: nothing to look at while Dungeon Journal's window is closed)

@@ -100,13 +100,35 @@ local function HandedIn(book)
     return done and done(book.quest) and true or false
 end
 
+local BY_TITLE = {}
+for _, b in ipairs(BOOKS) do BY_TITLE[b.title] = b end
+
+local bookOf = {} -- [itemID] = its book, or false (the items are named as their books)
+local function BookOf(id, link)
+    if bookOf[id] == nil then
+        local name = type(link) == "string" and link:match("%[(.-)%]")
+            or ((C_Item and C_Item.GetItemInfo) or GetItemInfo)(id)
+        if not name or name == "" then return nil end -- (not loaded yet: asked again)
+        bookOf[id] = BY_TITLE[name] or false
+    end
+    return bookOf[id] or nil
+end
+
+-- (by item ID: each one's name read once - this is looked at whenever you loot)
 local function Carried()
     local names = {}
+    local idOf = C_Container.GetContainerItemID
     for bag = 0, NUM_BAG_SLOTS or 4 do
         for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
-            local link = C_Container.GetContainerItemLink(bag, slot)
-            local name = type(link) == "string" and link:match("%[(.-)%]")
-            if name then names[name] = true end
+            local id = idOf and idOf(bag, slot)
+            if id then
+                if bookOf[id] == nil then BookOf(id, C_Container.GetContainerItemLink(bag, slot)) end
+                if bookOf[id] then names[bookOf[id].title] = true end
+            elseif not idOf then
+                local link = C_Container.GetContainerItemLink(bag, slot)
+                local name = type(link) == "string" and link:match("%[(.-)%]")
+                if name then names[name] = true end
+            end
         end
     end
     return names
@@ -498,20 +520,6 @@ end
 ---------------------------------------------------------------------------
 -- The books you carry: their slots in Baganator's bags (Bags > Library book mark in bags), their tooltips
 ---------------------------------------------------------------------------
-local BY_TITLE = {}
-for _, b in ipairs(BOOKS) do BY_TITLE[b.title] = b end
-
-local bookOf = {} -- [itemID] = its book, or false (the items are named as their books)
-local function BookOf(id, link)
-    if bookOf[id] == nil then
-        local name = type(link) == "string" and link:match("%[(.-)%]")
-            or ((C_Item and C_Item.GetItemInfo) or GetItemInfo)(id)
-        if not name or name == "" then return nil end -- (not loaded yet: asked again)
-        bookOf[id] = BY_TITLE[name] or false
-    end
-    return bookOf[id] or nil
-end
-
 local bags = _G.Baganator and _G.Baganator.API
 if type(bags) == "table" and bags.RegisterCornerWidget then
     Check("adding the library book mark to Baganator", pcall(bags.RegisterCornerWidget,
@@ -600,7 +608,18 @@ f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("QUEST_TURNED_IN")
 f:RegisterEvent("BAG_UPDATE_DELAYED")
 f:RegisterEvent("PLAYER_LEVEL_UP")
+local carriedWas -- the books in your bags as last looked at: most loot is no book, and nothing is drawn for it
+local LookInBags = S.Debounce(function()
+    local names, t = Carried(), {}
+    for _, b in ipairs(BOOKS) do if names[b.title] then t[#t + 1] = b.quest end end
+    local now = table.concat(t, " ")
+    if now == carriedWas then return end
+    carriedWas = now
+    DrawSoon()
+    DrawMiniSoon()
+end, 0.5)
 f:SetScript("OnEvent", function(_, event)
+    if event == "BAG_UPDATE_DELAYED" then LookInBags() return end
     if event ~= "PLAYER_LOGIN" then DrawSoon() DrawMiniSoon() return end
     C_Timer.After(4, function() -- (the quests done, your bags and Questie's database are in by then)
         Check("where the librarians stand", pcall(Librarians))

@@ -117,7 +117,7 @@ L('''
   LibStub = function(name) return name == "HereBeDragons-Pins-2.0" and PINS or name == "HereBeDragons-2.0" and HBD or nil end
   function Mini(title) for p in pairs(ONMINI) do if p.data.title == title then return p end end end
   function MiniCount() local n = 0 for _ in pairs(ONMINI) do n = n + 1 end return n end
-  Fire("BAG_UPDATE_DELAYED"); Run(3)
+  Fire("PLAYER_LEVEL_UP"); Run(3)
 ''')
 check("minimap: each book you miss, the librarian you carry one for only; one on a map it doesn't know left out",
       E('MiniCount() == 38 and Mini("Garion Wendell") ~= nil and Mini("Jennea Cannon") == nil and Mini("Goaz Scrolls") == nil and Mini("Ka-Boom!") == nil'), True)
@@ -127,6 +127,16 @@ L('''Mini("Conjurer's Codex"):OnEnter(); ROUTE = nil; Mini("Conjurer's Codex"):O
 check("...its tooltip and click as on the map", E('Tip("Zone 1419") and #ROUTE == 1 and ROUTE[1].map == 1419'), True)
 L('WAS = MADE; BAG[#BAG + 1] = "Demons and You"; Fire("BAG_UPDATE_DELAYED"); Run(3)')
 check("...picked up: gone, with the world map closed or not; the pins used again", E('Mini("Demons and You") == nil and MiniCount() == 37 and MADE == WAS'), True)
+L('''READ, SORTED = 0, 0
+  IDS = { ["Linen Cloth"] = 2589, ["Goaz Scrolls"] = 209848, ["Demons and You"] = 77, Hearthstone = 6948 }
+  C_Container.GetContainerItemID = function(_, s) return IDS[BAG[s]] end
+  local link, done = C_Container.GetContainerItemLink, C_QuestLog.IsQuestFlaggedCompleted
+  C_Container.GetContainerItemLink = function(...) READ = READ + 1; return link(...) end
+  C_QuestLog.IsQuestFlaggedCompleted = function(q) SORTED = SORTED + 1; return done(q) end
+  Fire("BAG_UPDATE_DELAYED"); Run(3); READ, SORTED = 0, 0
+  for _ = 1, 5 do Fire("BAG_UPDATE_DELAYED"); Run(3) end''')
+check("looting no book: no name read, no quest asked about, nothing drawn", E("READ + SORTED"), 0)
+check("...the books carried known by item ID", E('Mini("Demons and You") == nil and Mini("Goaz Scrolls") == nil and MiniCount() == 37'), True)
 L("MINITOGGLE.set(false)")
 check("its own switch off: only the minimap's gone", E("MiniCount() == 0 and #SET.pins > 0 and MasterOptionsDB.booksMiniHidden == true"), True)
 L("TOGGLE.set(false); MINITOGGLE.set(true)")

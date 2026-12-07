@@ -78,11 +78,11 @@ local learned = CreateFrame("Frame")
 for _, e in ipairs({ "LEARNED_SPELL_IN_TAB", "TRADE_SKILL_SHOW", "SKILL_LINES_CHANGED" }) do pcall(learned.RegisterEvent, learned, e) end
 learned:SetScript("OnEvent", function(_, event)
     if event ~= "SKILL_LINES_CHANGED" then S.CraftersJournalRecipesChanged() end
-    S.RefreshBagButtons()
+    S.RefreshBagButtons(true)
 end)
 
 -- the verdicts changed (your bags, a sale, Crafter's Journal's scan): the icons again
-S.OnCraftersJournalBagsChanged(function() S.RefreshBagButtons() end)
+S.OnCraftersJournalBagsChanged(function(bagsOnly) S.RefreshBagButtons(bagsOnly) end)
 
 ---------------------------------------------------------------------------
 -- One verdict per slot

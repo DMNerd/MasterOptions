@@ -64,15 +64,22 @@ function S.RaiseCornerIcon(f)
 end
 
 -- Baganator: redraw its item buttons (junk coins, corner icons). One for every caller, a moment after the first
--- ask, so several changes at once redraw once.
-local bagRefreshPending = false
-function S.RefreshBagButtons()
+-- ask, so several changes at once redraw once. iconsOnly: just the corner icons - else it also sorts every item into its
+-- categories again (the costly part), for what changes junk or a category (the never-sell list, loadouts, a new scan).
+local bagRefreshPending, bagRefreshAll = false, false
+function S.RefreshBagButtons(iconsOnly)
+    if not iconsOnly then bagRefreshAll = true end
     if bagRefreshPending then return end
     bagRefreshPending = true
     C_Timer.After(0.2, function()
-        bagRefreshPending = false
-        local api = _G.Baganator and _G.Baganator.API
-        if api and type(api.RequestItemButtonsRefresh) == "function" then pcall(api.RequestItemButtonsRefresh) end
+        local all = bagRefreshAll
+        bagRefreshPending, bagRefreshAll = false, false
+        local b = _G.Baganator
+        local api = b and b.API
+        if not (api and type(api.RequestItemButtonsRefresh) == "function") then return end
+        local reasons = type(b.Constants) == "table" and b.Constants.RefreshReason
+        local icons = not all and type(reasons) == "table" and reasons.ItemWidgets
+        if icons then pcall(api.RequestItemButtonsRefresh, { icons }) else pcall(api.RequestItemButtonsRefresh) end
     end)
 end
 
@@ -109,7 +116,7 @@ function S.Debounce(fn, defaultDelay)
     return function(delay)
         if pending then return end
         pending = true
-        C_Timer.After(delay or defaultDelay or 0, function()
+        C_Timer.After(type(delay) == "number" and delay or defaultDelay or 0, function() -- (an event's or a callback's argument isn't one)
             pending = false
             fn()
         end)
@@ -274,7 +281,7 @@ end
 
 -- How many of an item are in this character's bank and the account bank: Syndicator's record (Baganator's own data, kept
 -- between sessions, so it's known away from the bank too); without it, the game's count with the bank
-function S.BankCount(itemID)
+local function CountBank(itemID)
     local api = _G.Syndicator and _G.Syndicator.API
     local count = (C_Item and C_Item.GetItemCount) or _G.GetItemCount
     if type(api) == "table" and type(api.GetInventoryInfoByItemID) == "function" and type(api.GetCurrentCharacter) == "function" then
@@ -293,9 +300,22 @@ function S.BankCount(itemID)
     local ok, all = pcall(count, itemID, true, false, true, true)
     return ok and math.max(0, (all or 0) - (count(itemID, false) or 0)) or 0
 end
+-- (a shopping list asks for every row, several times as it's drawn: the counts kept for a second)
+local bankCounts, bankCountsAt = {}, 0
+function S.BankCount(itemID)
+    local now = GetTime and GetTime() or 0
+    if now == 0 or now - bankCountsAt >= 1 then bankCounts, bankCountsAt = {}, now end
+    local n = bankCounts[itemID]
+    if not n then
+        n = CountBank(itemID)
+        bankCounts[itemID] = n
+    end
+    return n
+end
+function S.BankCountsChanged() bankCounts = {} end
 -- What your other characters of this faction have of an item (bags, bank, mail), by Syndicator's record: { { name, class
 -- = its class in your language, count } }, the most first
-function S.AltCounts(itemID)
+local function CountAlts(itemID)
     local out = {}
     local api = _G.Syndicator and _G.Syndicator.API
     if not (type(api) == "table" and type(api.GetInventoryInfoByItemID) == "function" and type(api.GetCurrentCharacter) == "function") then return out end
@@ -312,6 +332,17 @@ function S.AltCounts(itemID)
     end
     table.sort(out, function(a, b) if a.count ~= b.count then return a.count > b.count end return a.name < b.name end)
     return out
+end
+local altCounts, altCountsAt = {}, 0 -- (they don't change while you play this one, but for what you mail)
+function S.AltCounts(itemID)
+    local now = GetTime and GetTime() or 0
+    if now == 0 or now - altCountsAt >= 30 then altCounts, altCountsAt = {}, now end
+    local list = altCounts[itemID]
+    if not list then
+        list = CountAlts(itemID)
+        altCounts[itemID] = list
+    end
+    return list
 end
 -- When this character last had the bank open on this computer (Syndicator's record is the computer's: a bank changed on
 -- another one isn't known here until you open it): seconds ago, or nil when not seen yet; and in words, "3 days ago"
@@ -1338,9 +1369,9 @@ function S.CraftersJournal() local cj = _G.CraftersJournal; return type(cj) == "
 
 local cjBags, cjWatch
 local cjListeners = {}
-local function CJStale()
+local function CJStale(bagsOnly) -- (bagsOnly: your bags changed - Baganator takes those in itself)
     cjBags = nil
-    for _, fn in ipairs(cjListeners) do pcall(fn) end
+    for _, fn in ipairs(cjListeners) do pcall(fn, bagsOnly == true) end
 end
 local function CJWatch(cj)
     if cjWatch then return end
@@ -1348,13 +1379,13 @@ local function CJWatch(cj)
     cjWatch:RegisterEvent("BAG_UPDATE_DELAYED")
     -- (not PLAYER_MONEY: its list doesn't weigh your gold, and a sale changes the bags too - every coin looted had the
     -- whole list worked out again and the open bags redrawn)
-    cjWatch:SetScript("OnEvent", CJStale)
+    cjWatch:SetScript("OnEvent", function() CJStale(true) end)
     -- (its scan done: new prices, new verdicts)
-    if hooksecurefunc and type(cj.OnScanComplete) == "function" then pcall(hooksecurefunc, cj, "OnScanComplete", CJStale) end
+    if hooksecurefunc and type(cj.OnScanComplete) == "function" then pcall(hooksecurefunc, cj, "OnScanComplete", function() CJStale() end) end
 end
--- fn() when the verdicts change (bags, a scan)
+-- fn(bagsOnly) when the verdicts change (your bags; else a scan or a setting)
 function S.OnCraftersJournalBagsChanged(fn) cjListeners[#cjListeners + 1] = fn end
-S.CraftersJournalBagsChanged = CJStale -- (a keep setting changed: worked out again, the bag icons too)
+S.CraftersJournalBagsChanged = function() CJStale() end -- (a keep setting changed: worked out again, the bag icons too)
 
 -- Auctionator overrules Crafter's Journal's "vendor" (Vendor and bank > Auctionator's price beats the vendor's:
 -- MasterOptionsDB.aucBeatsVendor ~= false): an item it sends to a vendor whole goes to the auction house instead when

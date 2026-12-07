@@ -37,7 +37,6 @@ local function Stale() dirty = true; if Refresh then Check("listing patterns", p
 Now.OnChange(Stale)
 S.AuctionFeed.Hook() -- (Auctionator and Crafter's Journal, if they weren't there yet when Shared.lua was read)
 local Later = S.Debounce(Stale, 0.5)
-S.OnGearVerdicts(function() Later() end) -- (GearMatic's verdicts come in a few items a frame)
 
 -- what the recipe makes, as gear: GearMatic's verdict on it ("you": an upgrade for you, "off": for your off-spec only -
 -- its name fourth, GearMatic's percent - "alt": for one of your other characters only), how big for you (CheapUpgrades' percent, which follows GearMatic's weights with
@@ -83,13 +82,20 @@ local function Collect()
             price = price, src = src, prof = rec.prof, you = rec.you == true, learnNow = rec.learnNow == true,
             alts = rec.alts or {}, where = where, vendorPrice = vendorPrice,
             cheaperAtVendor = vendorPrice and vendorPrice <= price or nil,
-            upgrade = upgrade, pct = pct, bis = bis, spec = spec, recipe = rec.recipe, spell = rec.spell,
+            upgrade = upgrade, pct = pct, bis = bis, spec = spec, recipe = rec.recipe, spell = rec.spell, rec = rec,
         }
     end
     for id in pairs(items) do if type(id) == "number" then Consider(id) end end
     for id in pairs(live) do Consider(id) end
     return out
 end
+
+-- GearMatic's verdicts come in a few items a frame: the upgrades looked at again, not the whole auction house
+S.OnGearVerdicts(S.Debounce(function()
+    if not list or dirty then return end -- (worked out whole when it's next shown)
+    for _, e in ipairs(list) do e.upgrade, e.pct, e.bis, e.spec = Upgrade(e.rec) end
+    if Refresh then Check("listing patterns", pcall(Refresh)) end
+end, 0.5))
 
 -- Best: yours to learn now, yours at more skill, your alts'; Best value: the cheapest first; Upgrades: what makes an
 -- upgrade for you (the biggest first - an empty slot before any percent), then for your off-spec, then for your alts, then Best's order. What

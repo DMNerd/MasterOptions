@@ -235,7 +235,7 @@ end
 -- on two lists: the first takes it), row.moBank = how many. They aren't "ready" until you carry them. Then each row says
 -- "20 in your bank": its lines are made in private, so they're matched in order as they're drawn. And, for what's still
 -- to buy, "40 on your Warrior": your other characters' (S.AltCounts) - a note only, not taken off; its tooltip names them.
-local lastStatus
+local lastStatus, lastCounted -- (the list as last asked for, and whether the bank is counted in it)
 local function BankOffStatus(st)
     local pool = {}
     for _, s in ipairs(type(st) == "table" and type(st.lists) == "table" and st.lists or {}) do
@@ -251,10 +251,6 @@ local function BankOffStatus(st)
                     local src = type(st.bySource) == "table" and st.bySource[it.source == "vendor" and "vendor" or "ah"]
                     for _, t in ipairs({ s, st, src or nil }) do t.cost = math.max(0, (tonumber(t.cost) or 0) - cost) end
                     if src and row.left == 0 then src.total = math.max(0, (tonumber(src.total) or 0) - 1) end -- (nothing to buy there)
-                end
-                if row.left > 0 then
-                    local alts = S.AltCounts(it.itemID)
-                    row.moAlts = alts[1] and alts or nil
                 end
             end
         end
@@ -275,6 +271,10 @@ local function MarkLines(cj, lines, noVendor)
             i = i + 1
             local row = rows[i]
             if not row or row.it.itemID ~= line.item then return end -- (not the list these lines are from)
+            if not line.moNoted and row.left > 0 and lastCounted then -- (only for what's drawn: the list's status is asked for closed too)
+                local alts = S.AltCounts(line.item)
+                row.moAlts = alts[1] and alts or nil
+            end
             if (row.moBank or row.moAlts) and not line.moNoted then
                 line.moNoted = true
                 local notes = {}
@@ -312,7 +312,8 @@ local function HookShopping(cj)
     local status = shopping.Status
     shopping.Status = function(...)
         local st = status(...)
-        if S.CraftersJournalCountsBank() then Check("the bank in Crafter's Journal's shopping list", pcall(BankOffStatus, st)) end
+        lastCounted = S.CraftersJournalCountsBank()
+        if lastCounted then Check("the bank in Crafter's Journal's shopping list", pcall(BankOffStatus, st)) end
         lastStatus = st
         return st
     end
@@ -342,8 +343,9 @@ end
 local function RefreshCJ()
     local cj = S.CraftersJournal()
     if not (assistant and cj) then return end
-    if type(cj.RefreshAfterBags) == "function" then pcall(cj.RefreshAfterBags, cj) end
-    if type(assistant.Refresh) == "function" then pcall(assistant.Refresh) end
+    S.BankCountsChanged()
+    if type(cj.RefreshAfterBags) == "function" then pcall(cj.RefreshAfterBags, cj) -- (its assistant too)
+    elseif type(assistant.Refresh) == "function" then pcall(assistant.Refresh) end
     if type(cj.RenderShopping) == "function" then pcall(cj.RenderShopping, cj) end
 end
 local RefreshSoon = S.Debounce(RefreshCJ, 1) -- (after Syndicator has taken the change in)

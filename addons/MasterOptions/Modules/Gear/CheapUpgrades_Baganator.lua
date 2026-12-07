@@ -45,7 +45,7 @@ api.RegisterCornerWidget("CheapUpgrades badge", ID, OnUpdate, OnInit,
 if CU.Bags and type(CU.Bags.Refresh) == "function" then
     hooksecurefunc(CU.Bags, "Refresh", function()
         badges = {}
-        MasterOptions_Shared.RefreshBagButtons()
+        MasterOptions_Shared.RefreshBagButtons(true)
     end)
 end
 end)

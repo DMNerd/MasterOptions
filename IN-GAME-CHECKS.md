@@ -14,6 +14,9 @@ Unreleased:
       "Consumables", and its Shopping tab has it. The buttons in that row still fit their names.
 - [ ] **Other characters in the Shopping list**: with a listed material on another character, its row says "N on your
       <class>", in the tab and in the auction house's panel. Hover it: each character is named.
+- [ ] **The optimisation pass changed nothing you see**: with the bags open, loot and sell a few items: corner icons and
+      junk coins are right on every slot, and categories still sort new items. Add an item to the never-sell list: its
+      lock shows and its junk coin goes.
 - [ ] **Quest reward for your off-spec**: at a quest with no upgrade for the spec you play but one for your off-spec, that
       one is selected and chat says so. Click another: yours stays.
 

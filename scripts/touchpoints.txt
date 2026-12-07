@@ -46,6 +46,7 @@ ShortestPathForever|function|function API.NavigateRoute(|OpenMap_LibraryBooks.lu
 GearMatic|function|function pins:AddMinimapIconWorld(ref, icon, instanceID, x, y, floatOnEdge)|OpenMap_LibraryBooks.lua (HereBeDragons, through LibStub: the books on the minimap)
 Questie|text|QuestieLoader:CreateModule("HBDPins")|OpenMap_LibraryBooks.lua (the same library, Questie's own copy)
 OpenMap_MiniMap|text|local PIN_LIBS = { "HereBeDragons-Pins-2.0"|OpenMap_LibraryBooks.lua (it keeps that library's pins seen over its painted map)
+Baganator|text|ItemWidgets = addonTable.Constants.RefreshReason.ItemWidgets,|Shared.lua (S.RefreshBagButtons: only the corner icons redrawn)
 # --- ForeverFishing (0.9.300)
 ForeverFishing|function|_G.ForeverFishing = FF|Shared.lua (FishingKeep)
 ForeverFishing|config-key|gearItems|Shared.lua (FishingKeep: db.gearItems[slot].id)
