@@ -11,8 +11,8 @@ MasterOptions_Module("ShortestPathForever_OpenMapPins", { "ShortestPathForever",
 --   * ShortestPathForever's own goal marker is hidden meanwhile (world map, and the minimap while the goal is on
 --     it - at the rim it stays: it points the way), so one pin marks the spot. A route's numbered stops stay.
 --   * any end clears it - arrived, cleared in ShortestPathForever, stopped in OpenMap, replaced by another
---     journey: the pin goes, and OpenMap stops following it if it still did. A pin you wrote a note on stays
---     (no longer followed): that's a pin you keep.
+--     journey: the pin goes, and OpenMap stops following it if it still did. A pin you wrote a note on, or one a
+--     player shared with you, stays (no longer followed): that's a pin you keep.
 -- Nothing in either addon is changed: their own settings and functions are used (OpenMap's pin list as Dungeon
 -- Journal's pins use it; ShortestPathForever.API Journey / Ended / Subscribe).
 
@@ -38,13 +38,15 @@ local function Ours()
 end
 Pins.OnRemove(function(id) Ours()[id] = nil end) -- (removed by any module of ours: no longer a trip pin)
 
--- a note you wrote: not empty, and not the one an addon (or we) gave the pin
+-- a pin you keep: with a note you wrote (not empty, and not the one an addon - or we - gave it), or shared with you by a
+-- player (OpenMap's `from`: their name; ours and Dungeon Journal's pins have the addon's)
 local function YourNote(p)
     local note = type(p.note) == "string" and p.note or ""
-    if note == "" then return false end
     local ours = Ours()[p.id]
-    if ours ~= nil then return note ~= ours end
-    return p.from == nil
+    if ours ~= nil then return note ~= "" and note ~= ours end
+    if p.from == FROM then return false end
+    if p.from == "Dungeon Journal" then return note ~= "" and not note:find("^Dungeon Journal: ") end
+    return p.from ~= nil or note ~= ""
 end
 
 ---------------------------------------------------------------------------

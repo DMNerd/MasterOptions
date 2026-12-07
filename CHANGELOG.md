@@ -18,6 +18,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Fixed
 
+- **A new character set your choices back to recommended.** Logging in on a new character, or one you hadn't played since an
+  older version, applied the recommended setup to the settings all your characters share: automatic selling you had turned
+  off came back on, and so did modules. Those settings are now set up once for the account. If you made a character
+  recently, look through `/mo` once.
+- **Resetting one addon could empty the never-sell list in all of them.** Extended Vendor's Reset (or a deleted settings
+  file) was taken for you removing every item. The list stays now, and the reset addon gets it back. Clearing the list in
+  GearMatic or DeleteCheapestItem still clears it everywhere.
+- **Repair waits for upgrades could let your gear break.** An upgrade you carry but don't equip, such as one you mean to
+  sell, held GearMatic's repair back at every vendor. Once something you wear is below 30% durability, it repairs.
+- **Map pins someone shared with you** were deleted when a Shortest Path journey to them ended. They stay, and so do Dungeon
+  Journal's pins you wrote your own note on.
+- **Annoying mode turned on from another character** could turn on posts you had off before, such as upgrades in /guild. It
+  puts back what you had.
 - **Library books: the reward at 35** was missing from the tooltips.
 - **Restock your best ammo after changing weapon type.** With a bow swapped for a gun, a vendor that sells arrows but no
   bullets left the arrows on Extended Vendor's Restock list. They're taken off now.

@@ -135,14 +135,14 @@ local OPTIONS = {
         -- (MasterOptionsDB.repairWaitsForUpgrade; Modules\Vendor\GearMatic_RepairGuard.lua)
         kind = "toggle", label = "Repair waits for upgrades in your bags", rec = true, since = 46,
         needs = "MasterOptions_GearMatic_RepairGuard",
-        tip = "GearMatic's automatic repair is held back while you carry an upgrade (Pawn's or GearMatic's) for a damaged piece you wear - repairing the piece you're about to replace is money thrown away. Chat names the upgrade; equip it at the vendor and GearMatic repairs the rest. An upgrade for an undamaged slot holds nothing back.",
+        tip = "GearMatic's automatic repair is held back while you carry an upgrade (Pawn's or GearMatic's) for a damaged piece you wear - repairing the piece you're about to replace is money thrown away. Chat names the upgrade; equip it at the vendor and GearMatic repairs the rest. An upgrade for an undamaged slot holds nothing back, and nothing is held back once something you wear is below 30% durability.",
         get = function() return not (MasterOptionsDB and MasterOptionsDB.repairWaitsForUpgrade == false) end,
         set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.repairWaitsForUpgrade = (not v) and false or nil end,
     },
     {
         -- (DeleteCheapestItem 1.14.0's "Hide equipment set items": its profile's HideEquipmentSetItems - the exact copies
         -- saved in an equipment set are never offered for deletion. DeleteCheapestItem_Protect kept them itself before.)
-        kind = "toggle", label = "DeleteCheapestItem hides equipment set items", rec = true, since = 47,
+        kind = "toggle", label = "DeleteCheapestItem hides equipment set items", rec = true, since = 47, scope = "character",
         needs = "DeleteCheapestItem",
         tip = "DeleteCheapestItem's own \"Hide equipment set items\": the pieces saved in an equipment set are never offered for deletion. Master Options protected set pieces itself until DeleteCheapestItem could; it still keeps out what DeleteCheapestItem doesn't know of - upgrades, GearMatic's best in slot and loadouts, profession tools, Crafter's Journal materials.",
         get = function() local p = MO.DCIProfile and MO.DCIProfile(); if p then return p.HideEquipmentSetItems == true end end,
@@ -151,7 +151,7 @@ local OPTIONS = {
     {
         -- (DeleteCheapestItem 1.12.0's "Auction price source": its AceDB profile's AuctionPriceSource, "auto" or a
         -- provider's key; it resolves the source once and keeps the prices, so a change takes a reload)
-        kind = "choice", label = "DeleteCheapestItem's auction prices", rec = "Auctionator", since = 46, reload = true,
+        kind = "choice", label = "DeleteCheapestItem's auction prices", rec = "Auctionator", since = 46, reload = true, scope = "character",
         needs = { "DeleteCheapestItem", "Auctionator" }, choices = { "Auctionator", "Automatic" },
         tip = "Where DeleteCheapestItem gets the auction prices it weighs what's cheapest to delete by. Auctionator: Auctionator's prices, always (as Cheap Disenchants and CheapUpgrades read them). Automatic: the first auction addon DeleteCheapestItem finds installed - Auctionator first too, unless you add another. The same as its own Auction price source.",
         get = function()
@@ -1069,7 +1069,7 @@ local MODULES = {
     { "DungeonJournal_SpokenBosses", "Spoken's stories on Dungeon Journal's map", { "ForeverDungeonJournal", "Spoken_Bosses" }, since = 32,
       tip = "Spoken_Bosses tells the dungeon's story beside the world map when Dungeon Journal's map of it is shown there (Map inside dungeons, Dungeon entrance click), and a boss's story when you click the boss on that map." },
     { "ShortestPathForever_OpenMapPins", "One trip, one OpenMap pin", { "ShortestPathForever", "OpenMap" }, since = 32,
-      tip = "One trip, one pin: every ShortestPathForever journey (Shift-click, a pin you follow in OpenMap, Dungeon Journal's Show on Map, a quest or recipe waypoint) has an OpenMap pin at its destination, and ShortestPathForever's own goal marker is hidden meanwhile (at the minimap's rim it stays, pointing the way). Any end - arriving, clearing, stopping, a new journey - clears the pin and OpenMap's following. A pin you wrote a note on stays. Shift-click on an OpenMap pin (yours, Dungeon Journal's, a shared one) journeys there; with a chat box open it still shares the pin." },
+      tip = "One trip, one pin: every ShortestPathForever journey (Shift-click, a pin you follow in OpenMap, Dungeon Journal's Show on Map, a quest or recipe waypoint) has an OpenMap pin at its destination, and ShortestPathForever's own goal marker is hidden meanwhile (at the minimap's rim it stays, pointing the way). Any end - arriving, clearing, stopping, a new journey - clears the pin and OpenMap's following. A pin you wrote a note on, or one someone shared with you, stays. Shift-click on an OpenMap pin (yours, Dungeon Journal's, a shared one) journeys there; with a chat box open it still shares the pin." },
     { "ShortestPathForever_OpenMapMiniMap", "Journey goal visible on OpenMap's minimap", { "ShortestPathForever", "OpenMap_MiniMap" }, since = 23,
       tip = "Shortest Path's journey goal on the minimap stays visible over OpenMap's painted minimap (it faded with the game's terrain, and was gone at far zoom). OpenMap_MiniMap 1.4.0 and newer does this itself: then this module stands aside." },
     { "OpenMapMiniMap_Border", "Action bar border round the minimap", { "OpenMap_MiniMap" }, since = 19,

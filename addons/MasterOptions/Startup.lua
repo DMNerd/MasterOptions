@@ -151,9 +151,12 @@ ev:SetScript("OnEvent", function()
         local prev = MasterOptionsDB.applied[char] or MasterOptionsDB.applied[legacy] or 0
         local n = 0
         if prev < DEFAULTS_VERSION then
+            local account = prev -- (the newest version on any of your characters)
+            for _, v in pairs(MasterOptionsDB.applied) do account = math.max(account, tonumber(v) or 0) end
             MasterOptionsDB.applied[char] = DEFAULTS_VERSION
-            -- first run: everything; later versions: only the rows added since (your own choices stay)
-            n = ApplyRecommended(prev)
+            -- first run: everything; later versions: only the rows added since (your own choices stay). The account's rows
+            -- once for the account, not again on each character
+            n = ApplyRecommended(prev, nil, account)
         end
         -- then your account-wide choices for the per-character rows (they win over "recommended")
         local s = ApplyShared()

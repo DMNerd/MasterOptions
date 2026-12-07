@@ -91,6 +91,16 @@ res["Extended Vendor: its blacklist gets the whole list"] = E("EVF.charBlacklist
 res["...and its entry (a string key, as its Bags tab writes) goes everywhere"] = E("GearMaticDB.sellIgnore[900] == true and MasterOptionsDB.neverSell[900] == true")
 L('EVF.charBlacklist[500] = nil; Tick()')
 res["...taken off there: gone everywhere"] = E("GearMaticDB.sellIgnore[500] == nil and MasterOptionsDB.neverSell[500] == nil")
+# an addon's settings reset (Extended Vendor's own Reset: a new, empty list) isn't you taking everything off
+L('EVF.charDB = { blacklist = EVF.charBlacklist }; Tick(); MasterOptions_NeverSell.Sync()')
+L('EVF.charBlacklist = {}; EVF.charDB = { blacklist = EVF.charBlacklist }; Tick()')
+res["Extended Vendor reset: the list stays everywhere, and comes back there"] = E(
+    "GearMaticDB.sellIgnore[700] == true and GearMaticDB.sellIgnore[900] == true and EVF.charBlacklist[700] == true and EVF.charBlacklist[900] == true")
+res["...our mark isn't in its list"] = E("EVF.charBlacklist.moNeverSell == nil and EVF.charDB.moNeverSell == true")
+L('GearMaticDB = { sellIgnore = {} }; Tick()')
+res["GearMatic's saved settings gone: the same"] = E("GearMaticDB.sellIgnore[700] == true and MasterOptionsDB.neverSell[900] == true")
+L('for id in pairs(GearMaticDB.sellIgnore) do GearMaticDB.sellIgnore[id] = nil end; Tick()')
+res["GearMatic's own Clear (its list emptied, nothing reset): cleared everywhere"] = E("next(MasterOptionsDB.neverSell) == nil and next(EVF.charBlacklist) == nil")
 for k, v in res.items():
     print(("ok   " if v else "FAIL ") + k)
 print("ERRORS:", sum(1 for v in res.values() if not v))

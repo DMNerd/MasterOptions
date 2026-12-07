@@ -241,6 +241,12 @@ lua.execute(r"""
   BACK = ANNOY.get()
   BACK_GM = tostring(gp.social.emote) .. tostring(gp.social.sendToGuild) .. tostring(gp.social.sendToParty)
   BACK_Q = Questie.db.profile.questAnnounceChannel
+  -- turned off on one character, on again from another (the same GearMatic profile): as it was, not everything on
+  ANNOY.set(false)
+  local key, was = next(MasterOptionsDB.annoyingSaved)
+  MasterOptionsDB.annoyingSaved = { ["Another One-"] = was }
+  ANNOY.set(true)
+  OTHER_GM = tostring(gp.social.sendToGuild) .. tostring(gp.social.sendToParty)
   -- nothing remembered (another way of turning off): on = each addon's default, on
   gp.social.sendToRaid = false; ANNOY.set(false); MasterOptionsDB.annoyingSaved = nil; ANNOY.set(true)
   FRESH = tostring(gp.social.sendToRaid) .. tostring(gp.social.emote)
@@ -253,6 +259,7 @@ annoy = {
     "off: Questie's announcements disabled": lua.eval("OFF_Q") == "disabled",
     "on: each back as it was (default nil, guild on, party still off)": lua.eval("BACK") is True and lua.eval("BACK_GM") == "niltruefalse",
     "on: Questie back to /party": lua.eval("BACK_Q") == "party",
+    "on from another character: as it was (party still off)": lua.eval("OTHER_GM") == "truefalse",
     "on with nothing remembered: the addons' defaults (on)": lua.eval("FRESH") == "truetrue",
 }
 print("annoying mode:", annoy)

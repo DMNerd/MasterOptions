@@ -116,6 +116,12 @@ res["a pin with your own note: kept, no longer followed"] = E("Has(2)") and E("C
 L('P3 = Pin(3, "Dungeon Journal: Deadmines", "Dungeon Journal", 0.8); MasterOptions_DJOpenMapDB.ours[3] = true; WM.TrackPoint(1434, 0.8, 0.5); Go("OpenMap:Pin", 1434, 0.8, 0.5, "Deadmines"); Stop("OpenMap:Pin", "cancelled")')
 res["Dungeon Journal's pin, stopped in OpenMap: goes, its record too"] = not E("Has(3)") and E("MasterOptions_DJOpenMapDB.ours[3]") is None
 
+# a pin a player shared with you (OpenMap's `from` is their name), and Dungeon Journal's with a note you wrote: kept
+L('Pin(5, "rare spawns here", "Friend", 0.82); Go("OpenMap", 1434, 0.82, 0.5, "x"); Stop("OpenMap", "arrived"); Pin(6, "", "Friend", 0.84); Go("OpenMap", 1434, 0.84, 0.5, "x"); Stop("OpenMap", "arrived")')
+res["a pin someone shared with you: kept after the trip, with a note or without"] = E("Has(5)") and E("Has(6)")
+L('Pin(7, "go at night", "Dungeon Journal", 0.86); Go("OpenMap", 1434, 0.86, 0.5, "x"); Stop("OpenMap", "arrived")')
+res["Dungeon Journal's pin with a note you wrote: kept"] = E("Has(7)")
+
 # the same spot changing owner: you click the trip's gold pin and OpenMap follows it -> the same trip, nothing cleared
 L('Go("TomTom", 1434, 0.3, 0.5, "Quest B"); G = PinAtSpot(0.3); C2 = CLEARS; WM.TrackPoint(1434, G.x, G.y); Go("OpenMap:Pin", 1434, 0.3, 0.5, "Quest B")')
 res["the trip's pin followed in OpenMap (same spot, new owner): pin kept, still followed"] = E("PinAtSpot(0.3) ~= nil") and E("CLEARS") == E("C2") and E("FOLLOWED ~= nil")

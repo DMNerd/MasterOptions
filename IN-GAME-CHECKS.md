@@ -10,6 +10,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- [ ] **A new character keeps your choices**: turn a setting without "(per char)" off in `/mo`, then log in on a new character
+      (or one not played lately): it's still off, and chat doesn't say it changed a long list of settings.
+- [ ] **Extended Vendor's Reset**: with items on the never-sell list, reset Extended Vendor's settings: after a few seconds
+      `/mo never` still lists them all.
+- [ ] **A shared pin stays**: journey to a map pin someone shared with you: it's still on the map when you arrive.
 - [ ] **Library books: next reward**: hover a book on the map or in your bags: the reward named fits how many you've handed in,
       and the marks (upgrade, off-spec, level) agree with the item's own tooltip. `/mo books` twice if they're missing at first.
 - [ ] **Ammo for the weapon in your bags**: wear a bow and carry a gun GearMatic marks as an upgrade (or the reverse). At a

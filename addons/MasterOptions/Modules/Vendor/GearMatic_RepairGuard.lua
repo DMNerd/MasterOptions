@@ -6,7 +6,9 @@ MasterOptions_Module("GearMatic_RepairGuard", { "GearMatic" }, function(ADDON)
 --   * an upgrade: Pawn's word (an upgrade for a scale you show) or GearMatic's own (its bag marker: an upgrade for
 --     you - not for an alt)
 --   * only when it would go where a worn piece is damaged (that slot's durability below its most): an upgrade for
---     an undamaged slot, or a ring, holds nothing back
+--     an undamaged slot, or a ring, holds nothing back; nor does one you can't wear yet
+--   * never once something you wear is below 30% durability: an upgrade you carry but don't equip (one to sell) would
+--     hold repairs back at every vendor until your gear breaks
 --   * chat says which, so you can equip it; equip it while the vendor is open and GearMatic repairs then (what's
 --     left to repair, without the replaced piece's cost)
 -- GearMatic repairs at MERCHANT_SHOW through its VendorAutomation.AutoRepair, called as a field of its table: that
@@ -41,6 +43,18 @@ local function Damaged(slot)
     return cur ~= nil and max ~= nil and max > 0 and cur < max
 end
 
+-- something you wear is close to breaking
+local LOW = 0.3
+local function Worn()
+    for slot = 1, 18 do
+        if Damaged(slot) then
+            local cur, max = GetInventoryItemDurability(slot)
+            if cur / max < LOW then return true end
+        end
+    end
+    return false
+end
+
 -- an upgrade for you (Pawn, or GearMatic's own marker)
 local function Upgrade(link, bag, slot)
     if type(_G.PawnGetItemData) == "function" and type(_G.PawnIsItemAnUpgrade) == "function" then
@@ -60,6 +74,7 @@ end
 
 -- the first upgrade in your bags for a damaged piece you wear: its link, or nil
 local function Waiting()
+    if Worn() then return nil end
     for bag = 0, LAST_BAG do
         for slot = 1, (numSlots(bag) or 0) do
             local info = slotInfo(bag, slot)
@@ -69,7 +84,7 @@ local function Waiting()
             if goes then
                 local damaged = false
                 for _, inv in ipairs(goes) do if Damaged(inv) then damaged = true end end
-                if damaged and Upgrade(link, bag, slot) then return link end
+                if damaged and not S.GearForLater(link) and Upgrade(link, bag, slot) then return link end
             end
         end
     end

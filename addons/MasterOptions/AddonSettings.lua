@@ -13,7 +13,8 @@ local AUC, CU, GM, GMRefreshBagIcons, Loaded, OMT = MO.AUC, MO.CU, MO.GM, MO.GMR
 --                       commands) isn't here.
 --   Chat lines only you see   notices addons print in your own chat window.
 -- Off remembers each setting (per character: GearMatic's and Questie's can be per profile), an already-off one
--- too, then turns them all off; on puts back what it remembered (with nothing remembered: each addon's default).
+-- too, then turns them all off; on puts back what it remembered (nothing on this character: what another one did, as
+-- GearMatic's and Questie's profile is usually shared; nothing at all: each addon's default).
 ---------------------------------------------------------------------------
 local function GMSocial()
     local s = GM()
@@ -88,6 +89,9 @@ end
 
 local function SetGroup(list, store, on)
     local saved = SavedFor(store)
+    local function Elsewhere(id) -- (turned off on another character: remembered there)
+        for _, s in pairs(MasterOptionsDB[store]) do if type(s) == "table" and s[id] then return s[id] end end
+    end
     for _, c in ipairs(list) do
         if Loaded(c.addon) and c.ready() then
             if not on then
@@ -95,8 +99,8 @@ local function SetGroup(list, store, on)
                 -- "off" keeps what the first remembered. (Wrapped: nil, the addon's default, is remembered too.)
                 if saved[c.id] == nil then saved[c.id] = { v = c.get() } end
                 c.set(c.off)
-            elseif saved[c.id] then
-                c.set(saved[c.id].v)
+            elseif saved[c.id] or Elsewhere(c.id) then
+                c.set((saved[c.id] or Elsewhere(c.id)).v)
                 saved[c.id] = nil
             elseif c.default ~= LEAVE then
                 c.set(c.default) -- (nothing remembered: the addon's default)

@@ -20,10 +20,14 @@ end
 
 local DEFAULTS_VERSION = 64
 local Remember -- set below
-local function ApplyRecommended(after, manual) -- after: only options added after this defaults version
+-- after: only options added after this defaults version. accountAfter: the same for the rows that aren't this character's
+-- own (scope "character") - the newest version any character had them at, so a new character, or one not played for a
+-- while, doesn't set back what you chose for all of them
+local function ApplyRecommended(after, manual, accountAfter)
     local n = 0
     for _, opt in ipairs(OPTIONS) do
-        if opt.rec ~= nil and Available(opt) and (opt.since or 1) > (after or 0) then
+        local from = opt.scope ~= "character" and accountAfter or after or 0
+        if opt.rec ~= nil and Available(opt) and (opt.since or 1) > from then
             local want = RecOf(opt)
             if opt.kind == "choice" and not opt.needs and want ~= "Off" and want ~= opt.off and not Loaded(want) then want = nil end
             if want ~= nil and opt.get() ~= want then

@@ -15,6 +15,9 @@ MasterOptions_Module("NeverSell", {}, function(ADDON)
 -- now and didn't then was added there - it goes on every list; what it had then and hasn't now was taken off
 -- there - it comes off every list. The first sync is the union of all of them. DeleteCheapestItem's list is per
 -- character, so its "then" is per character too: another character catches up when it logs in.
+-- An addon's settings reset (Extended Vendor's Reset, its saved file deleted) empties its list too - not your removals:
+-- each list's addon has a mark of ours beside it (moNeverSell), gone with the reset; then the list is joined as a new
+-- one, and gets everything back.
 --
 -- Entries our own modules put there automatically aren't yours and aren't synced: DeleteCheapestItem_Protect's
 -- (DCI_CharDB.moProtected), and in GearMatic those of the retired Mastercraft_Keep (GearMaticDB.moKeep, until
@@ -140,6 +143,7 @@ SOURCES[#SOURCES + 1] = {
         if not (Loaded("ExtendedVendorForever") and type(evf) == "table" and type(evf.charBlacklist) == "table") then return nil end
         return evf.charBlacklist
     end,
+    home = function() return _G.EVF.charDB end, -- (the list itself holds item IDs only: the mark goes beside it)
     read = function(b)
         local out = {}
         for key, on in pairs(b) do
@@ -205,6 +209,14 @@ local function Sync()
                 local v = tostring(src.version(h))
                 if was and MasterOptionsDB.neverSellVersion[SeenKey(src)] ~= v then was = nil end
                 MasterOptionsDB.neverSellVersion[SeenKey(src)] = v
+            end
+            -- (marked before, the mark gone: the addon was reset)
+            local home = h
+            if src.home then home = src.home() end
+            if type(home) == "table" then
+                MasterOptionsDB.neverSellMarked = type(MasterOptionsDB.neverSellMarked) == "table" and MasterOptionsDB.neverSellMarked or {}
+                if MasterOptionsDB.neverSellMarked[SeenKey(src)] and not home.moNeverSell then was = nil end
+                MasterOptionsDB.neverSellMarked[SeenKey(src)], home.moNeverSell = true, true
             end
             live[#live + 1] = { src = src, h = h, now = now }
             for id in pairs(now) do

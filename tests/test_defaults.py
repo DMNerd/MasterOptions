@@ -145,6 +145,28 @@ lua.execute(r'''
   Fire("PLAYER_LOGIN"); RunTimers(); RunTimers()
 ''')
 res["next login: your own choice (Off) stays"] = lua.eval("SYNDICATOR_CONFIG.show_inventory_tooltips") is False
+# a new character, and one last played before newer rows came: your account-wide choices aren't set back to recommended;
+# what's kept per character (DeleteCheapestItem's profile) still gets its setup
+lua.execute(r'''
+  MasterOptionsDB.repairWaitsForUpgrade = false
+  local off = {} -- (the module registry, as far as a module's row uses it)
+  MasterOptions_Modules = { Has = function() return false end, IsActive = function() return false end, State = function() end,
+    Names = function() return {} end, IsEnabled = function(n) return not off[n] end, SetEnabled = function(n, on) off[n] = not on or nil end }
+  GearMaticDB.profiles.Default.autoSellJunk = false
+  MasterOptionsDB.syncChars = nil
+  MasterOptions_Modules.SetEnabled("KeepFood", false)
+  for _, old in ipairs({ 0, 30 }) do
+    MasterOptionsDB.applied["Testchar-"] = nil
+    MasterOptionsDB.applied["Testchar Other-"] = MasterOptionsDB.applied["Testchar Alpha-"] or 64
+    MasterOptionsDB.applied["Testchar Alpha-"] = old > 0 and old or nil
+    Fire("PLAYER_LOGIN"); RunTimers(); RunTimers()
+    KEPT = (KEPT == nil or KEPT) and SYNDICATOR_CONFIG.show_inventory_tooltips == false and MasterOptionsDB.syncChars == nil
+      and GearMaticDB.profiles.Default.autoSellJunk == false and not MasterOptions_Modules.IsEnabled("KeepFood")
+    MOVED = (MOVED == nil or MOVED) and (MasterOptionsDB.applied["Testchar Alpha-"] or 0) >= 64
+  end
+''')
+res["a new character, or one not played for a while: your account-wide choices stay"] = lua.eval("KEPT") is True
+res["...and it's marked as set up"] = lua.eval("MOVED") is True
 for k, v in res.items():
     print(("ok   " if v else "FAIL ") + k)
 errs = lua.eval("ERRORS")
