@@ -7,6 +7,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Library books on the map** (with OpenMap; module OpenMap_LibraryBooks). The 40 library books show as book icons on
+  OpenMap's world map, each with its zone and levels, what it looks like and which librarian takes it. A book you
+  carry or have handed in is gone from the map. One above your level or in an enemy city is red. Click an icon and
+  Shortest Path takes you there. Turn the icons off in OpenMap's menu, under Show.
+- **The shortest way through the books you're missing** (with Shortest Path Forever). `/mo books route` works it out
+  from Shortest Path's own travel times (walks, flights, boats, zeppelins) and starts it as one journey with numbered
+  stops, ending at your librarian. Books above your level and in enemy cities are left out; `/mo books route all`
+  takes them too. `/mo books stop` ends it, and `/mo books` says how many are left.
+
 ## [2.29.0] - 2026-12-06
 
 ### Added

@@ -8,7 +8,17 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased: nothing yet.
+Unreleased:
+
+- [ ] **Library books on the map** (needs a game restart, a new file): open the world map: book icons where the books
+      you miss lie, and your two librarians. Hover one: zone and levels, what it looks like, who takes it, how many
+      you've handed in. Click one: Shortest Path's journey there. Pick a book up: its icon goes, and the librarian's
+      tooltip lists it. OpenMap's menu > Show > Library books turns them off and on.
+- [ ] **Secrets of the Dreamers' spot**: its icon is at the cave outside Wailing Caverns (its place there was converted
+      from the cave's own map to The Barrens').
+- [ ] **The library book route**: /mo books route: chat says it's working it out, then (about 15 seconds at most) how
+      many books and how long; Shortest Path shows numbered stops, the librarian last. The game doesn't hitch
+      meanwhile. Reaching a book moves on to the next. /mo books stop ends it.
 
 Released, not confirmed yet:
 

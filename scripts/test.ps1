@@ -53,6 +53,7 @@ $tests = @(
     @("CheapUpgrades_GearMatic (weights profile)", "test_cugm.py", @((F "MasterOptions_CheapUpgrades_GearMatic"))),
     @("Questie_Chattynator (re-linked quest links)", "test_questiechatty.py", @((F "MasterOptions_Questie_Chattynator"))),
     @("OpenMap_QuestieTownsfolk (one townsfolk menu)", "test_omtownsfolk.py", @((F "MasterOptions_OpenMap_QuestieTownsfolk"))),
+    @("OpenMap_LibraryBooks (books on the map, the route)", "test_librarybooks.py", @((F "MasterOptions_OpenMap_LibraryBooks"))),
     @("Chat_AddonWhispers (not-online lines)", "test_addonwhispers.py", @((F "MasterOptions_Chat_AddonWhispers"))),
     @("CraftersJournal_Keep (plan materials kept)", "test_cjkeep.py", @((F "MasterOptions_CraftersJournal_Keep"))),
     @("CraftersJournal_BankMats (bank buttons)", "test_cjbank.py", @((F "MasterOptions_CraftersJournal_BankMats"))),
