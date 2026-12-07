@@ -109,6 +109,103 @@ function S.CharacterKey()
     return (first or "?") .. ((last and last ~= "") and (" " .. last) or "") .. "-" .. (GetRealmName() or "")
 end
 
+-- GearMatic's spec (its token, lower case, no spaces or _) -> CheapUpgrades' spec keys, per class
+S.GM_TO_CU_SPECS = {
+    WARRIOR = { arms = { "ARMS" }, fury = { "FURY" }, protection = { "PROT" } },
+    PALADIN = { holy = { "HOLY" }, protection = { "PROT" }, retribution = { "RET" } },
+    HUNTER = { beastmastery = { "BM" }, marksmanship = { "MM" }, survival = { "SV", "SVMELEE" } },
+    ROGUE = { assassination = { "ASSA" }, combat = { "COMBAT" }, subtlety = { "SUB" } },
+    PRIEST = { discipline = { "DISC" }, holy = { "HOLY" }, shadow = { "SHADOW" } },
+    SHAMAN = { elemental = { "ELE" }, enhancement = { "ENH" }, restoration = { "RESTO" } },
+    MAGE = { arcane = { "ARCANE" }, fire = { "FIRE" }, frost = { "FROST" } },
+    WARLOCK = { affliction = { "AFFLI" }, demonology = { "DEMO" }, destruction = { "DESTRO" } },
+    DRUID = { balance = { "BALANCE" }, feraldps = { "CAT" }, feral = { "CAT" }, feraltank = { "BEAR" },
+              restoration = { "RESTO" } },
+}
+-- a GearMatic scale's spec token: its specToken, else spec, else name - no spaces or _, lower case ("Beast Mastery" ->
+-- "beastmastery"; a spec key with the class in front, "ROGUE_Subtlety", keeps it: "roguesubtlety")
+function S.GearMaticSpecToken(scale)
+    local t = type(scale) == "table" and (scale.specToken or scale.spec or scale.name)
+    return type(t) == "string" and t:gsub("[%s_]", ""):lower() or nil
+end
+-- whether a GearMatic scale is CheapUpgrades' spec `cuKey` (for the player's class)
+function S.GearMaticScaleIs(scale, cuKey)
+    local _, class = UnitClass("player")
+    local map = class and S.GM_TO_CU_SPECS[class]
+    local tok = S.GearMaticSpecToken(scale)
+    if not (map and tok) then return false end
+    tok = tok:gsub("^" .. class:lower(), "") -- ("ROGUE_Subtlety": the class in front)
+    for _, k in ipairs(map[tok] or {}) do if k == cuKey then return true end end
+    return false
+end
+
+-- Dual spec: the talent set in use (1 without dual spec), as GearMatic reads it
+local function ActiveTalentSet()
+    local csi = _G.C_SpecializationInfo
+    if type(csi) == "table" and type(csi.GetActiveSpecGroup) == "function" then
+        local ok, g = pcall(csi.GetActiveSpecGroup)
+        g = ok and tonumber(g)
+        if g and g >= 1 then return math.floor(g) end
+    end
+    return 1
+end
+-- the spec GearMatic scores you as (CheapUpgrades' key), remembered for the talent set in use - so the other set's
+-- spec is known after you have played it once (talents of a set not in use can't be read on WoW Forever)
+function S.RecordSetSpec(main)
+    if type(main) ~= "string" then return end
+    MasterOptionsDB = MasterOptionsDB or {}
+    local t = type(MasterOptionsDB.specBySet) == "table" and MasterOptionsDB.specBySet or {}
+    MasterOptionsDB.specBySet = t
+    local k = S.CharacterKey()
+    t[k] = type(t[k]) == "table" and t[k] or {}
+    t[k][ActiveTalentSet()] = main
+end
+-- your other talent set's spec, when it isn't this one's, or nil
+function S.OtherSetSpec()
+    local t = MasterOptionsDB and MasterOptionsDB.specBySet
+    local mine = type(t) == "table" and t[S.CharacterKey()]
+    if type(mine) ~= "table" then return nil end
+    local active = ActiveTalentSet()
+    local cur = mine[active]
+    for set, key in pairs(mine) do
+        if set ~= active and type(key) == "string" and key ~= cur then return key end
+    end
+    return nil
+end
+
+-- This character's off-spec (/mo > Upgrades > Your off-spec): CheapUpgrades' spec key, or nil for none. Picked
+-- there, or (the default) your other talent set's spec.
+function S.OffSpecPick() -- (what's saved: nil = your other talent set, "none", or a spec key)
+    local t = MasterOptionsDB and MasterOptionsDB.offSpec
+    local v = type(t) == "table" and t[S.CharacterKey()]
+    return type(v) == "string" and v ~= "" and v or nil
+end
+function S.OffSpec()
+    local v = S.OffSpecPick()
+    if v == "none" then return nil end
+    return v or S.OtherSetSpec()
+end
+function S.SetOffSpec(pick)
+    MasterOptionsDB = MasterOptionsDB or {}
+    MasterOptionsDB.offSpec = type(MasterOptionsDB.offSpec) == "table" and MasterOptionsDB.offSpec or {}
+    MasterOptionsDB.offSpec[S.CharacterKey()] = pick or nil
+end
+-- CheapUpgrades' ticked specs set to exactly `main` and your off-spec (a third one unticked); `main` remembered for
+-- this talent set. True when they changed.
+function S.WatchMainAndOffSpec(chardb, main)
+    S.RecordSetSpec(main)
+    local want = { [main] = true }
+    local off = S.OffSpec()
+    if off then want[off] = true end
+    local cur = type(chardb.watchSpecs) == "table" and chardb.watchSpecs or {}
+    local same = true
+    for k, v in pairs(cur) do if v and not want[k] then same = false end end
+    for k in pairs(want) do if not cur[k] then same = false end end
+    if same then return false end
+    chardb.watchSpecs = want
+    return true
+end
+
 -- Master Options' own version and author, from its .toc (one place: the window title, /mo > Thanks, the game's
 -- Options page and the minimap button all show them)
 function S.About()

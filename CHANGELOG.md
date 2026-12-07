@@ -59,6 +59,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Loot rolls: an upgrade for your other spec.** When an item isn't an upgrade for the spec you play but is for
   another of yours, the roll says "Upgrade for your Holy spec +8%" (blue), from GearMatic's evaluation for that
   spec. Greed on gear none of your characters wants leaves those alone.
+- **Your off-spec** (Upgrades, per character). CheapUpgrades watches exactly the spec you play and your off-spec, a
+  third one unticked, and loot rolls name only your off-spec. By default it's your other talent set's spec (dual
+  spec), known once you have used both sets, so switching sets swaps the two; or pick one, or None.
 
 ### Changed
 

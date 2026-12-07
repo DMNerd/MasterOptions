@@ -51,18 +51,7 @@ local STAT = {
 local MAIN = { "STRENGTH", "AGILITY", "SPELL_POWER", "HEALING", "STAMINA", "INTELLECT" }
 
 -- GearMatic's spec (its token, lower case, no spaces or _) -> CheapUpgrades' spec keys, per class
-local SPECS = {
-    WARRIOR = { arms = { "ARMS" }, fury = { "FURY" }, protection = { "PROT" } },
-    PALADIN = { holy = { "HOLY" }, protection = { "PROT" }, retribution = { "RET" } },
-    HUNTER = { beastmastery = { "BM" }, marksmanship = { "MM" }, survival = { "SV", "SVMELEE" } },
-    ROGUE = { assassination = { "ASSA" }, combat = { "COMBAT" }, subtlety = { "SUB" } },
-    PRIEST = { discipline = { "DISC" }, holy = { "HOLY" }, shadow = { "SHADOW" } },
-    SHAMAN = { elemental = { "ELE" }, enhancement = { "ENH" }, restoration = { "RESTO" } },
-    MAGE = { arcane = { "ARCANE" }, fire = { "FIRE" }, frost = { "FROST" } },
-    WARLOCK = { affliction = { "AFFLI" }, demonology = { "DEMO" }, destruction = { "DESTRO" } },
-    DRUID = { balance = { "BALANCE" }, feraldps = { "CAT" }, feral = { "CAT" }, feraltank = { "BEAR" },
-              restoration = { "RESTO" } },
-}
+local SPECS = MasterOptions_Shared.GM_TO_CU_SPECS
 
 -- GearMatic weights -> CheapUpgrades weights (nil when nothing usable)
 local function Convert(gw, known)
@@ -88,10 +77,7 @@ local function Convert(gw, known)
     return any and out or nil
 end
 
-local function Token(scale)
-    local t = scale.specToken or scale.spec or scale.name
-    return type(t) == "string" and t:gsub("[%s_]", ""):lower() or nil
-end
+local Token = MasterOptions_Shared.GearMaticSpecToken
 
 -- GearMatic's own weights for every spec of the class, as its spec lines build them (SpecLogicWeights.BuildForChar,
 -- the tokens ResolveSpecToken gives, your ladder variant) - asked directly: in GetScalesForClass a scale imported
@@ -247,11 +233,21 @@ local function FollowSpec()
     if ours and chardb.spec and chardb.spec ~= ours then return false end
     chardb.specAsked = true
     store[charKey] = want
-    if chardb.spec == want and type(chardb.watchSpecs) == "table" and chardb.watchSpecs[want] then return false end
-    local watch = type(chardb.watchSpecs) == "table" and chardb.watchSpecs or {}
-    if ours and ours ~= want then watch[ours] = nil end
-    watch[want] = true
-    chardb.watchSpecs, chardb.spec = watch, want
+    -- an off-spec (/mo > Upgrades > Your off-spec: picked, or your other talent set's): exactly that and this spec
+    -- ticked, a third one not
+    MasterOptions_Shared.RecordSetSpec(want)
+    local off = MasterOptions_Shared.OffSpec()
+    if off and off ~= want then
+        local changed = MasterOptions_Shared.WatchMainAndOffSpec(chardb, want)
+        if not changed and chardb.spec == want then return false end
+    else
+        local watch = type(chardb.watchSpecs) == "table" and chardb.watchSpecs or {}
+        if chardb.spec == want and watch[want] then return false end
+        if ours and ours ~= want then watch[ours] = nil end
+        watch[want] = true
+        chardb.watchSpecs = watch
+    end
+    chardb.spec = want
     if type(cu.Evaluate) == "function" then pcall(cu.Evaluate, cu) end
     if cu.Options and type(cu.Options.Load) == "function" then pcall(cu.Options.Load, cu.Options) end
     return true
@@ -291,7 +287,8 @@ if type(si) == "table" and type(si.SetMainSpec) == "function" then
 end
 
 local f = CreateFrame("Frame")
-for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_LEVEL_UP", "PLAYER_TALENT_UPDATE", "CHARACTER_POINTS_CHANGED" }) do
+for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_LEVEL_UP", "PLAYER_TALENT_UPDATE", "CHARACTER_POINTS_CHANGED",
+    "ACTIVE_TALENT_GROUP_CHANGED" }) do
     pcall(f.RegisterEvent, f, e)
 end
 f:SetScript("OnEvent", function(_, event)

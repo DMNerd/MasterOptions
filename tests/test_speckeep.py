@@ -85,6 +85,13 @@ res["loot for other specs: biggest first, named without the class, words split; 
     and E("table.concat(EVALS, ',')") == "ROGUE_Subtlety,BeastMastery")
 res["...an armor-only difference, or under 1%: none"] = (E("#MasterOptions_GearMaticSpecKeeps.BestFor(Link(801))") == 0
     and E("#MasterOptions_GearMaticSpecKeeps.BestFor(Link(802))") == 0)
+# an off-spec picked (/mo > Your off-spec): only that spec named, not a third
+L(r'''
+  function UnitName() return "Me" end; function GetRealmName() return "" end; function UnitClass() return "Rogue", "ROGUE" end
+  MasterOptionsDB = { offSpec = { ["Me-"] = "SUB" } }
+''')
+res["off-spec picked: only it (Subtlety), not Beast Mastery"] = E("(function() local l = MasterOptions_GearMaticSpecKeeps.BestFor(Link(800)); return #l .. l[1].spec end)()") == "1Subtlety"
+L("MasterOptionsDB = nil")
 L("GearMatic.Scoring2 = nil")
 res["GearMatic without BestItems: nothing kept, no error"] = (E("next(MasterOptions_GearMaticSpecKeeps.KeepsMany({ Link(300) })) == nil")
     and E("ERRS") == 0)

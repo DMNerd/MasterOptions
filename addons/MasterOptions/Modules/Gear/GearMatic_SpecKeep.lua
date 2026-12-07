@@ -87,7 +87,7 @@ end
 -- the specs other than the one you play that an item (one you don't own yet too: a loot roll's) is an upgrade for,
 -- biggest first: { { spec = "Holy", pct = 12 }, ... } (empty: none). GearMatic's own evaluation per spec scale
 -- (Scoring2.EvaluateAgainstScale against what you own, as its alt rows ask it), counted as they count: at least +1%,
--- not an armor-only difference.
+-- not an armor-only difference. With an off-spec picked (/mo > Upgrades > Your off-spec) only that spec is asked.
 local function BestFor(link)
     local out = {}
     local gm = _G.GearMatic
@@ -104,8 +104,10 @@ local function BestFor(link)
     if type(data) ~= "table" then return out end
     local okA, active = pcall(si.GetActiveSpecIndex)
     active = okA and tonumber(active) or nil
+    local off = MasterOptions_Shared.OffSpec() -- (an off-spec picked: only it, not a third spec)
     for _, scale in ipairs(scales) do
-        if not (active and tonumber(scale.specID) == active) then
+        if not (active and tonumber(scale.specID) == active)
+            and (not off or MasterOptions_Shared.GearMaticScaleIs(scale, off)) then
             local ok, eval = pcall(s2.EvaluateAgainstScale, key, data, link, equipLoc, scale, true)
             if ok and type(eval) == "table" and not eval.armorOnly then
                 local okP, pct = pcall(gm.DisplayUpgradePct, eval)

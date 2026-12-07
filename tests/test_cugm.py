@@ -38,6 +38,9 @@ lua.execute(r'''
   ASKED = 0
   CheapUpgrades.Options = { MaybeAskSpec = function() ASKED = ASKED + 1 end, Load = function() end }
   GearMatic.ScaleImport.SetMainSpec = function() end
+  -- the player, and dual spec: the talent set in use
+  function UnitName() return "Me" end; function GetRealmName() return "" end; function UnitClass() return "Druid", "DRUID" end
+  SET = 1; C_SpecializationInfo = { GetActiveSpecGroup = function() return SET end }
 ''')
 lua.eval("function(s) return load(s, '=p') end")(src)("MasterOptions_CheapUpgrades_GearMatic")
 E, L = lua.eval, lua.execute
@@ -99,6 +102,15 @@ L('CheapUpgrades.chardb.spec = "RESTO"; CUR = "Feral_DPS"; Fire("PLAYER_TALENT_U
 res["a spec you picked in CheapUpgrades stays yours"] = E("CheapUpgrades.chardb.spec") == "RESTO"
 L('CheapUpgrades.chardb.spec = "BALANCE"; GearMatic.ScaleImport.SetMainSpec("Feral_DPS"); RunTimers()')
 res["a Main spec picked in GearMatic: followed"] = E("CheapUpgrades.chardb.spec") == "CAT"
+# dual spec: each set's spec remembered; the other set's is the off-spec - exactly the two watched, a third unticked
+L('SET = 2; CUR = "Balance"; Fire("ACTIVE_TALENT_GROUP_CHANGED"); RunTimers()')
+W = lambda: ",".join(sorted(k for k, v in E("CheapUpgrades.chardb.watchSpecs").items() if v))
+res["dual spec: the other set's spec (Cat) watched beside this one's (Balance)"] = E("CheapUpgrades.chardb.spec") == "BALANCE" and W() == "BALANCE,CAT"
+L('CheapUpgrades.chardb.watchSpecs.RESTO = true; SET = 1; CUR = "Feral_DPS"; Fire("ACTIVE_TALENT_GROUP_CHANGED"); RunTimers()')
+res["...switching back swaps them, a third spec unticked"] = E("CheapUpgrades.chardb.spec") == "CAT" and W() == "BALANCE,CAT"
+L('MasterOptions_Shared.SetOffSpec("RESTO"); Fire("PLAYER_TALENT_UPDATE"); RunTimers()')
+res["an off-spec picked in /mo: that one instead"] = W() == "CAT,RESTO"
+L('MasterOptions_Shared.SetOffSpec(nil)')
 L('MasterOptionsDB.cuFollowSpec = false; CheapUpgrades.chardb.specAsked = nil; CheapUpgrades.Options:MaybeAskSpec()')
 res["row off: CheapUpgrades asks itself"] = E("ASKED") == 1
 L('MasterOptionsDB.cuFollowSpec = nil')

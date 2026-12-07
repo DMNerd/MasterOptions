@@ -52,6 +52,9 @@ Unreleased:
       /reload: LFG Forever's own saved pick comes back.
 - [ ] **Loot rolls: other spec**: a roll for gear that's an upgrade for another spec of yours (not the one you play)
       says "Upgrade for your X spec +N%" in blue - the same as GearMatic's tooltip for that spec. Auto-Greed skips it.
+- [ ] **Your off-spec** (/mo > Upgrades): with dual spec, switch to your other talent set and back. CheapUpgrades'
+      settings then have exactly those two specs ticked, and its spec is the one you play. Pick a spec in the row:
+      that one is ticked instead.
 
 Released, not confirmed yet:
 

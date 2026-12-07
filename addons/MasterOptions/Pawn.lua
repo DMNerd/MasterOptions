@@ -202,10 +202,9 @@ local function FollowSpecCheapUpgrades(spec, tab)
         if myClass == "HUNTER" and tab == 3 and cu.chardb.spec == "SVMELEE" then key = "SVMELEE" end
     end
     if not key then return end
-    local watch = cu.chardb.watchSpecs
-    local onlyThis = type(watch) == "table" and watch[key] and next(watch, next(watch)) == nil
-    if cu.chardb.spec == key and onlyThis then return end
-    cu.chardb.watchSpecs = { [key] = true }
+    -- this spec ticked, and your off-spec if you picked one (/mo > Upgrades > Your off-spec); no other
+    local changed = MasterOptions_Shared.WatchMainAndOffSpec(cu.chardb, key)
+    if cu.chardb.spec == key and not changed then return end
     if cu.SetSpec then pcall(cu.SetSpec, cu, key) else cu.chardb.spec = key end
 end
 
@@ -368,7 +367,7 @@ bridge:RegisterEvent("PLAYER_LOGIN")
 bridge:RegisterEvent("PLAYER_LOGOUT")
 bridge:RegisterEvent("PLAYER_LEVEL_UP")
 -- druids: a talent change can change which Pawn scale GearMatic should use (see DruidPawnSpec)
-for _, e in ipairs({ "CHARACTER_POINTS_CHANGED", "PLAYER_TALENT_UPDATE" }) do pcall(bridge.RegisterEvent, bridge, e) end
+for _, e in ipairs({ "CHARACTER_POINTS_CHANGED", "PLAYER_TALENT_UPDATE", "ACTIVE_TALENT_GROUP_CHANGED" }) do pcall(bridge.RegisterEvent, bridge, e) end
 local resyncPending, specPending = false, false
 local function Resync()
     resyncPending = false
@@ -400,7 +399,7 @@ bridge:SetScript("OnEvent", function(_, event)
     elseif event == "PLAYER_LEVEL_UP" then
         -- Pawn Forever switches to its level-60 values 1 s after the level-up
         if GMUsesPawn() then C_Timer.After(2, RefreshGearMatic) end
-    elseif event == "CHARACTER_POINTS_CHANGED" or event == "PLAYER_TALENT_UPDATE" then
+    elseif event == "CHARACTER_POINTS_CHANGED" or event == "PLAYER_TALENT_UPDATE" or event == "ACTIVE_TALENT_GROUP_CHANGED" then
         if select(2, UnitClass("player")) == "DRUID" and GMUsesPawn() and not resyncPending then
             resyncPending = true
             C_Timer.After(0.5, Resync)

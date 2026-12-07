@@ -635,6 +635,36 @@ local OPTIONS = {
             if v and m and m.FollowSpec then m.FollowSpec() end
         end,
     },
+    (function()
+        -- (MasterOptionsDB.offSpec[character]: CheapUpgrades' spec key; MasterOptions_Shared.OffSpec)
+        local cu = _G.CheapUpgrades
+        local _, class = UnitClass("player")
+        local list = Loaded("CheapUpgrades") and type(cu) == "table" and type(cu.Scoring) == "table"
+            and type(cu.Scoring.SPECS) == "table" and cu.Scoring.SPECS[class]
+        list = type(list) == "table" and list or {}
+        local AUTO = "Your other talent set's"
+        local choices = { AUTO, "None" }
+        for _, s in ipairs(list) do if type(s.name) == "string" then choices[#choices + 1] = s.name end end
+        return {
+            kind = "choice", label = "Your off-spec", rec = AUTO, since = 62, -- (no scope: a spec is this class's, never copied to your other characters)
+            needs = { "CheapUpgrades", "GearMatic" }, choices = choices, off = "None",
+            tip = "The other spec you gear for, besides the one GearMatic says you play. CheapUpgrades then watches exactly those two specs - upgrades in drops, quest rewards, bags and tooltips for your spec and your off-spec, a third spec unticked - when it follows GearMatic's spec (CheapUpgrades follows GearMatic's spec, or Spec for Pawn and CheapUpgrades: Follow GearMatic). Loot rolls say \"Upgrade for your <off-spec> spec\" only for this one.\n\nYour other talent set's (dual spec): the spec GearMatic found in your other talent set the last time you used it - so switching sets swaps the two. Until you have used both sets, or without dual spec, there's none. None: CheapUpgrades watches your spec (and what you tick there), loot rolls name any other spec. Per character.",
+            get = function()
+                local pick = MasterOptions_Shared.OffSpecPick()
+                if pick == nil then return AUTO end
+                for _, s in ipairs(list) do if s.key == pick then return s.name end end
+                return "None"
+            end,
+            set = function(v)
+                local key = (v == "None") and "none" or nil
+                for _, s in ipairs(list) do if s.name == v then key = s.key end end
+                MasterOptions_Shared.SetOffSpec(key)
+                pcall(FollowSpec)
+                local m = _G.MasterOptions_CheapUpgradesGearMatic
+                if m and m.FollowSpec then m.FollowSpec() end
+            end,
+        }
+    end)(),
 
     { header = "Upgrade markers" },
     {

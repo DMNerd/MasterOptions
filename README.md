@@ -109,7 +109,7 @@ purpose (no `.pkgmeta`).
 | GearMatic / Baganator | GearMatic, Baganator | Junk coin from GearMatic's sell rules; loadouts as equipment sets |
 | GearMatic / Forever | GearMatic | Separate GearMatic data per character (Forever has no realm name) |
 | CheapUpgrades / Baganator | CheapUpgrades, Baganator | "+23%" badges on bag slots |
-| CheapUpgrades / GearMatic | CheapUpgrades, GearMatic | CheapUpgrades values items with GearMatic's stat weights: a "GearMatic" weights profile per spec (ratings converted to CheapUpgrades' per-1% units), kept up to date and used unless you picked a profile of your own |
+| CheapUpgrades / GearMatic | CheapUpgrades, GearMatic | CheapUpgrades values items with GearMatic's stat weights: a "GearMatic" weights profile per spec (ratings converted to CheapUpgrades' per-1% units), kept up to date and used unless you picked a profile of your own. It watches the spec GearMatic says you play and your off-spec (Upgrades > Your off-spec: your other talent set's, or one you pick) |
 | DungeonJournal / Upgrades | ForeverDungeonJournal | Dungeon Journal's loot marked: an upgrade arrow and its size (Pawn with Pawn Forever, else GearMatic + CheapUpgrades' size) GearMatic's best-in-slot skull, and a scroll on recipes you (or an alt) don't know yet (Crafter's Journal) |
 | GearMatic / Loot rolls | GearMatic | A line under each Need / Greed roll's item: upgrade +N% for you, for another spec of yours, for an alt, not an upgrade and its vendor price; opt-in Greed on gear none of your characters wants |
 | LFGForever / Upgrades | LFGForever, ForeverDungeonJournal | Each group in LFG Forever's list says how many upgrades for you its dungeon drops (Dungeon Journal's count) |
