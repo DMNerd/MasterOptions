@@ -293,6 +293,26 @@ function S.BankCount(itemID)
     local ok, all = pcall(count, itemID, true, false, true, true)
     return ok and math.max(0, (all or 0) - (count(itemID, false) or 0)) or 0
 end
+-- What your other characters of this faction have of an item (bags, bank, mail), by Syndicator's record: { { name, class
+-- = its class in your language, count } }, the most first
+function S.AltCounts(itemID)
+    local out = {}
+    local api = _G.Syndicator and _G.Syndicator.API
+    if not (type(api) == "table" and type(api.GetInventoryInfoByItemID) == "function" and type(api.GetCurrentCharacter) == "function") then return out end
+    local ok, info = pcall(api.GetInventoryInfoByItemID, itemID, true, true)
+    local okC, me = pcall(api.GetCurrentCharacter)
+    if not (ok and okC and type(info) == "table") then return out end
+    local classes = _G.LOCALIZED_CLASS_NAMES_MALE
+    for _, c in ipairs(type(info.characters) == "table" and info.characters or {}) do
+        local full = tostring(c.character) .. ((c.realmNormalized or "") ~= "" and ("-" .. c.realmNormalized) or "")
+        local n = (tonumber(c.bags) or 0) + (tonumber(c.bank) or 0) + (tonumber(c.mail) or 0)
+        if full ~= me and n > 0 then
+            out[#out + 1] = { name = tostring(c.character), class = type(classes) == "table" and classes[c.className or ""] or nil, count = n }
+        end
+    end
+    table.sort(out, function(a, b) if a.count ~= b.count then return a.count > b.count end return a.name < b.name end)
+    return out
+end
 -- When this character last had the bank open on this computer (Syndicator's record is the computer's: a bank changed on
 -- another one isn't known here until you open it): seconds ago, or nil when not seen yet; and in words, "3 days ago"
 function S.BankSeen()
@@ -963,6 +983,20 @@ function S.AuctionatorQuick()
     local A = _G.Auctionator
     local ref = A and A.State and A.State.IncrementalScanFrameRef
     return S.AuctionFeed.Hook() and type(ref) == "table" and type(ref.InitiateScan) == "function" and ref or nil
+end
+
+-- An Auctionator shopping list (its API v1), replaced if it's there: items { { name, quantity, max = price each or nil } },
+-- exact names. True when it's made
+function S.AuctionatorList(listName, items)
+    local a = _G.Auctionator
+    local v1 = type(a) == "table" and type(a.API) == "table" and a.API.v1
+    if not (type(v1) == "table" and type(v1.CreateShoppingList) == "function" and type(v1.ConvertToSearchString) == "function") then return false end
+    local strings = {}
+    for _, e in ipairs(items) do
+        strings[#strings + 1] = v1.ConvertToSearchString("Master Options", { searchString = e.name, isExact = true, quantity = e.quantity, maxPrice = e.max })
+    end
+    v1.CreateShoppingList("Master Options", listName, strings)
+    return true
 end
 
 -- where a recipe's scroll comes from besides the auction house (Crafter's Journal's Data.ItemSources): "Recipe from

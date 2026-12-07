@@ -7,6 +7,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Cheap Consumables: Restock.** One click puts what you're short of on an Auctionator shopping list, "Consumables": food,
+  drink, health and mana potions, up to how many you keep (Vendor and bank). It takes the first of each section, in the
+  order you have lit (Best or Best value). Food and potions much weaker than that don't count as stock.
+- **Your other characters in Crafter's Journal's Shopping list.** What's still to buy says "40 on your Warrior" when one of
+  them has some (Baganator's record), so you can mail it instead. The tooltip names each. It's a note only: how many to
+  buy doesn't change.
+
+### Changed
+
+- **Quest rewards: your off-spec before gold.** When no reward is an upgrade for the spec you play, the biggest upgrade for
+  your off-spec is pre-selected instead of the one worth most at a vendor. Chat says which and why.
+
 ## [2.31.0] - 2026-12-07
 
 ### Added

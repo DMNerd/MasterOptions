@@ -8,7 +8,14 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased: nothing yet.
+Unreleased:
+
+- [ ] **Restock**: at the auction house, Cheap Consumables > Restock: chat lists what's put on Auctionator's list
+      "Consumables", and its Shopping tab has it. The buttons in that row still fit their names.
+- [ ] **Other characters in the Shopping list**: with a listed material on another character, its row says "N on your
+      <class>", in the tab and in the auction house's panel. Hover it: each character is named.
+- [ ] **Quest reward for your off-spec**: at a quest with no upgrade for the spec you play but one for your off-spec, that
+      one is selected and chat says so. Click another: yours stays.
 
 Released, not confirmed yet:
 

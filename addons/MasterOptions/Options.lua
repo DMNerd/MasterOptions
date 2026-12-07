@@ -267,7 +267,7 @@ local OPTIONS = {
         -- (MasterOptionsDB.cjBank: false = off; Modules\CraftersJournal\CraftersJournal_BankMats.lua)
         kind = "toggle", label = "Crafter's Journal counts your bank", rec = true, since = 64,
         needs = { "CraftersJournal", "Syndicator", "MasterOptions_CraftersJournal_BankMats" },
-        tip = "Crafter's Journal counts your bags only, so it has you buy what's in your bank. With this its routes, batches and assistant say \"Take 20x Linen Cloth from the bank\" first and have you buy the rest, its Shopping list has only the rest left to buy (\"20 in your bank\" on the row), and To Auctionator leaves out what's in the bank. Your bank and the account bank, as Syndicator (Baganator's) recorded them. A click on the step takes them out at the bank, and leads you to the nearest banker elsewhere (with Questie). What you can craft now still counts your bags only.\n\nThe record is this computer's: if you play on two, open the bank after changing it on the other one.",
+        tip = "Crafter's Journal counts your bags only, so it has you buy what's in your bank. With this its routes, batches and assistant say \"Take 20x Linen Cloth from the bank\" first and have you buy the rest, its Shopping list has only the rest left to buy (\"20 in your bank\" on the row; \"40 on your Warrior\" is a note about your other characters), and To Auctionator leaves out what's in the bank. Your bank and the account bank, as Syndicator (Baganator's) recorded them. A click on the step takes them out at the bank, and leads you to the nearest banker elsewhere (with Questie). What you can craft now still counts your bags only.\n\nThe record is this computer's: if you play on two, open the bank after changing it on the other one.",
         get = function() return not (MasterOptionsDB and MasterOptionsDB.cjBank == false) end,
         set = function(v)
             MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.cjBank = v and true or false
@@ -885,7 +885,7 @@ local OPTIONS = {
     {
         kind = "choice", label = "Pre-select best quest reward", rec = PawnElseGearMatic, since = 7,
         needs = "MasterOptions_DialogKey_Pawn", choices = { "Pawn", "GearMatic", "Off" },
-        tip = "On the quest reward screen the best choice is selected for you, so DialogKey's key (or Complete Quest) takes it. Pawn: the biggest upgrade by the Pawn scales you show. GearMatic: the choice GearMatic marks as an upgrade for this character. With no upgrade, the one worth most at a vendor. Needs the MasterOptions_DialogKey_Pawn patch.",
+        tip = "On the quest reward screen the best choice is selected for you, so DialogKey's key (or Complete Quest) takes it. Pawn: the biggest upgrade by the Pawn scales you show. GearMatic: the choice GearMatic marks as an upgrade for this character. With no upgrade, the biggest one for your off-spec (Upgrades > Your off-spec; chat says so), else the one worth most at a vendor. Needs the MasterOptions_DialogKey_Pawn patch.",
         get = function()
             local d = _G.MasterOptions_DialogKeyPawnDB
             local m = type(d) == "table" and d.mode or "pawn"

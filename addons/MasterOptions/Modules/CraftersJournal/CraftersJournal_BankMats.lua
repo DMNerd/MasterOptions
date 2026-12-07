@@ -233,7 +233,8 @@ end
 -- Its Shopping list (the tab, and the small panel at the auction house) the same: Shopping.Status - what's left of each
 -- material, which its rows, Buy next and its button at the auction house all read - less what's in the bank (a material
 -- on two lists: the first takes it), row.moBank = how many. They aren't "ready" until you carry them. Then each row says
--- "20 in your bank": its lines are made in private, so they're matched in order as they're drawn.
+-- "20 in your bank": its lines are made in private, so they're matched in order as they're drawn. And, for what's still
+-- to buy, "40 on your Warrior": your other characters' (S.AltCounts) - a note only, not taken off; its tooltip names them.
 local lastStatus
 local function BankOffStatus(st)
     local pool = {}
@@ -250,6 +251,10 @@ local function BankOffStatus(st)
                     local src = type(st.bySource) == "table" and st.bySource[it.source == "vendor" and "vendor" or "ah"]
                     for _, t in ipairs({ s, st, src or nil }) do t.cost = math.max(0, (tonumber(t.cost) or 0) - cost) end
                     if src and row.left == 0 then src.total = math.max(0, (tonumber(src.total) or 0) - 1) end -- (nothing to buy there)
+                end
+                if row.left > 0 then
+                    local alts = S.AltCounts(it.itemID)
+                    row.moAlts = alts[1] and alts or nil
                 end
             end
         end
@@ -270,13 +275,31 @@ local function MarkLines(cj, lines, noVendor)
             i = i + 1
             local row = rows[i]
             if not row or row.it.itemID ~= line.item then return end -- (not the list these lines are from)
-            if row.moBank and not line.moBank then
-                line.moBank = row.moBank
-                local note = ("|cff66ccff%d in your bank|r"):format(row.moBank)
+            if (row.moBank or row.moAlts) and not line.moNoted then
+                line.moNoted = true
+                local notes = {}
+                if row.moBank then notes[1] = ("|cff66ccff%d in your bank|r"):format(row.moBank) end
+                if row.moAlts then
+                    local a = row.moAlts[1]
+                    notes[#notes + 1] = ("|cffffd100%d on %s%s|r"):format(a.count, a.class and ("your " .. a.class) or a.name,
+                        #row.moAlts > 1 and (" (+%d)"):format(#row.moAlts - 1) or "")
+                end
                 if row.left == 0 then -- (not its green tick: you don't carry them yet)
-                    line.sub, line.value = note, ""
+                    line.sub, line.value = notes[1], ""
                 else
-                    line.sub = note .. (type(cj.SEP) == "string" and cj.SEP or " - ") .. (line.sub or "")
+                    notes[#notes + 1] = line.sub
+                    line.sub = table.concat(notes, type(cj.SEP) == "string" and cj.SEP or " - ")
+                end
+                local tip = line.tooltip
+                if row.moAlts and type(tip) == "function" then
+                    line.tooltip = function(...)
+                        tip(...)
+                        GameTooltip:AddLine("Your other characters have:", 1, 0.82, 0)
+                        for _, c in ipairs(row.moAlts) do
+                            GameTooltip:AddDoubleLine("  " .. c.name .. (c.class and (" (" .. c.class .. ")") or ""), c.count, 1, 1, 1, 1, 1, 1)
+                        end
+                        GameTooltip:Show()
+                    end
                 end
             end
         end
@@ -310,7 +333,7 @@ local function HookShopping(cj)
             end
             pcall(MarkLines, cj, lines, true)
             for _, r in ipairs(shown) do
-                if r.line.moBank then r.sub:SetText(r.line.sub or ""); r.value:SetText(r.line.value or "") end
+                if r.line.moNoted then r.sub:SetText(r.line.sub or ""); r.value:SetText(r.line.value or "") end
             end
         end)
     end

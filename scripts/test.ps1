@@ -49,6 +49,7 @@ $tests = @(
     @("ShortestPathForever_OpenMapPins (one trip, one pin)", "test_spfpins.py", @((F "MasterOptions_ShortestPathForever_OpenMapPins"))),
     @("ShortestPathForever_OpenMapMiniMap", "test_spfgoal.py", @((F "MasterOptions_ShortestPathForever_OpenMapMiniMap"))),
     @("NeverSell (shared never-sell list)", "test_neversell.py", @((F "MasterOptions_NeverSell"))),
+    @("DialogKey_Pawn (quest reward picked)", "test_questreward.py", @((F "MasterOptions_DialogKey_Pawn"))),
     @("KeepFood (your best food kept)", "test_keepfood.py", @((F "MasterOptions_KeepFood"))),
     @("ExtendedVendor_SellGuard (its selling keeps what's protected)", "test_evfguard.py", @((F "MasterOptions_ExtendedVendor_SellGuard"))),
     @("KeepCooking (what your Cooking levels from kept)", "test_keepcooking.py", @((F "MasterOptions_KeepCooking"))),

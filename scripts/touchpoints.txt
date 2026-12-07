@@ -482,6 +482,7 @@ CraftersJournal|literal|self.shoppingPage = page|CraftersJournal_BankMats.lua
 CraftersJournal|literal|ES.ShoppingMini = function() return mini end|CraftersJournal_BankMats.lua (its panel at the auction house: rows[].line, .sub, .value)
 CraftersJournal|literal|local line = { icon = texture or 134400, item = it.itemID,|CraftersJournal_BankMats.lua (a material's line, in the status's order)
 CraftersJournal|function|function ES:AddToShopping(kind, title, items, opts)|CraftersJournal_PatternMarket.lua (Ctrl-click: a recipe's materials)
+GearMatic|text|GEARMATIC_LOADOUTS_V2_SUGGEST|(none: its own "Switch to loadout?" when your spec changes - Master Options doesn't do this)
 CraftersJournal|function|function A.BankCount(itemID)|CraftersJournal_BankMats.lua (how many are in the bank: Syndicator's record)
 CraftersJournal|function|function A.BankOpen()|CraftersJournal_BankMats.lua
 CraftersJournal|function|function A.TakeFromBank(items)|CraftersJournal_BankMats.lua (items { itemID, quantity })

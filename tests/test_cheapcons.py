@@ -252,6 +252,19 @@ check("...your alt's: named, and the drop it otherwise comes from",
       E("(function() local e = Find(P, 5002); return not e.you and e.alts[1] == 'Alt' and e.where == 'Recipe: a drop' end)()"), True)
 check("...a vendor sells it for less: said", E("Find(P, 5005).cheaperAtVendor"), True)
 
+# Restock: up to your keep numbers, the first of each section
+X('''KEEPS, CARRY = { keepFood = 20, keepDrink = 20, keepPotion = 10 }, { food = { { id = 1, count = 8, value = 700 }, { id = 2, count = 40, value = 61 } }, drink = { { id = 3, count = 20, value = 1344 } }, health = {}, mana = {} }
+  MasterOptions_KeepFood.Amount = function(k) return KEEPS[k] end
+  MasterOptions_KeepFood.Lists = function() return CARRY.food, CARRY.drink, {}, { health = CARRY.health, mana = CARRY.mana } end
+  function Stock() local l, none = MasterOptions_CheapConsumables.Restock(); local o = {} for _, e in ipairs(l) do o[#o + 1] = e.quantity .. "x" .. e.itemID end return table.concat(o, " ") .. "|" .. table.concat(none, ",") end
+  DBC = MasterOptionsDB.cheapConsumables; DBC.mode = nil; MasterOptions_CheapConsumables.Stale()''')
+check("Restock: what you're short of (the old bread doesn't count, the drink's enough), the best of each", E("Stock()"), "12x2002 10x4002 10x4004|")
+X("MANA = false")
+check("...no mana: no drink, no mana potions", E("Stock()"), "12x2002 10x4002|")
+X("MANA = true; KEEPS.keepPotion = 0; KEEPS.keepFood = 5")
+check("...Off, or enough carried: nothing", E("Stock()"), "|")
+X("KEEPS.keepPotion = 10; KEEPS.keepFood = 20")
+
 # the tab
 X('Fire("AUCTION_HOUSE_SHOW"); MasterOptions_CheapConsumables.Open()')
 check("at the auction house: a Cheap Consumables tab, opened with its title", E("MasterOptionsCheapConsumables ~= nil and MasterOptionsCheapConsumables.shown and TITLE"), "Cheap Consumables")
@@ -267,6 +280,10 @@ check("...Cooking: the recipes, a learnable one says where to learn it",
       any("Cooking trainer" in (E("MasterOptionsCheapConsumables.rows[%d].stat.text" % i) or "") for i in range(1, 4)), True)
 X('MasterOptionsCheapConsumables.rows[1].scripts.OnClick(MasterOptionsCheapConsumables.rows[1])')
 check("...a row's click: searched in Buy by its name", (E("SEARCHED") or "").startswith('"Item '), True)
+X('''SAIDR, print0 = {}, print; print = function(s) SAIDR[#SAIDR + 1] = s end
+  Auctionator.API = { v1 = { ConvertToSearchString = function(_, t) return t.searchString .. "x" .. t.quantity end, CreateShoppingList = function(_, n, s) RLIST = n .. ": " .. table.concat(s, ", ") end } }
+  MasterOptionsCheapConsumables.restock.scripts.OnClick(); print = print0''')
+check("Restock's click: Auctionator's list, said in chat", (E("RLIST"), "12x Item 2002" in (E("SAIDR[1]") or "")), ("Consumables: Item 2002x12, Item 4002x10, Item 4004x10", True))
 check("Cheap Consumables has no Patterns section any more", E("MasterOptionsCheapConsumables.sections.patterns"), None)
 X('MasterOptions_PatternMarket.Open(); MasterOptionsPatternMarket.best.scripts.OnClick()')
 check("a Pattern Market tab of its own, with its title", E("MasterOptionsPatternMarket.shown and TITLE"), "Pattern Market")

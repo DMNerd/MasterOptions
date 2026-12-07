@@ -148,6 +148,7 @@ L('''
 ''')
 L("FIRST = MasterOptions_CraftersJournalBank"); src = module_source(_sys.argv[1])
 lua.eval("function(s) return load(s, '=bank2') end")(src)("MasterOptions_CraftersJournal_BankMats")
+L("local all = Syndicator.API.GetInventoryInfoByItemID; Syndicator.API.GetInventoryInfoByItemID = function(id) local i = all(id); i.characters[2] = nil; return i end")
 L("ST = CraftersJournal.Shopping.Status()")  # (the bank: 35 linen, 5 of everything on the account's)
 check("Shopping list: left to buy, less the bank; a material on two lists shares it",
       E("(function() local o = {} for _, s in ipairs(ST.lists) do for _, r in ipairs(s.items) do o[#o + 1] = r.left .. '+' .. (r.moBank or 0) end end return table.concat(o, ' ') end)()"),
@@ -157,6 +158,21 @@ L("CraftersJournal:RenderShopping()")
 check("...the rows say so: all in the bank (no tick), or beside the price", (E("DRAWN[2].sub .. '|' .. DRAWN[2].value"), E("DRAWN[4].sub .. '|' .. DRAWN[4].value")),
       ("|cff66ccff20 in your bank|r|", "|cff66ccff5 in your bank|r / price|3"))
 check("...the panel at the auction house too (no vendor rows there)", (E("MINI.rows[1].sub.text"), E("MINI.rows[3].sub.text")), ("|cff66ccff20 in your bank|r", "|cff66ccff15 in your bank|r / price"))
+# what your other characters have: a note on what's still to buy, named in its tooltip
+L('''
+  LOCALIZED_CLASS_NAMES_MALE = { WARRIOR = "Warrior" }
+  Syndicator.API.GetInventoryInfoByItemID = function(id, _, faction)
+    local c = { { character = "Me", realmNormalized = "", bags = 1, bank = id == 2589 and 30 or 0 } }
+    if id == 4306 then c[2] = { character = "Small", realmNormalized = "", className = "MAGE", bags = 2 }
+      c[3] = { character = "Big One", realmNormalized = "", className = "WARRIOR", bags = 10, bank = 25, mail = 5 } end
+    return { warband = { 5 }, characters = c } end
+  CraftersJournal:RenderShopping()
+''')
+check("your other characters: the one with the most, how many more have some; not taken off",
+      (E("DRAWN[4].sub"), E("DRAWN[4].value"), E("DRAWN[2].sub")),
+      ("|cff66ccff5 in your bank|r / |cffffd10040 on your Warrior (+1)|r / price", "3", "|cff66ccff20 in your bank|r"))
+check("...in the auction house's panel too", E("MINI.rows[2].sub.text"), "|cff66ccff5 in your bank|r / |cffffd10040 on your Warrior (+1)|r / price")
+check("...all of them, the most first", E("(function() local o = {} for _, a in ipairs(MasterOptions_Shared.AltCounts(4306)) do o[#o + 1] = a.name .. a.count end return table.concat(o, ' ') end)()"), "Big One40 Small2")
 L("MasterOptionsDB.cjBank = false; CraftersJournal:RenderShopping()")
 check("...the row off: as Crafter's Journal has it", E("DRAWN[2].sub .. '|' .. DRAWN[2].value"), "price|20")
 L("MasterOptionsDB.cjBank = nil; CraftersJournal = { Assistant = A }; MasterOptions_CraftersJournalBank = FIRST")

@@ -14,7 +14,6 @@ local S = MasterOptions_Shared
 local _, Check = S.ErrorReporters(ADDON) -- (caught errors to /mo > Problems)
 
 local LIST = "Crafter's Journal"
-local CALLER = "Master Options"
 local function Say(text) print("|cff4da6ffMaster Options|r: " .. text) end
 
 local function API()
@@ -71,8 +70,7 @@ local function Wanted()
 end
 
 local function ToAuctionator()
-    local api = API()
-    if not api then Say("Auctionator's shopping lists aren't there.") return end
+    if not API() then Say("Auctionator's shopping lists aren't there.") return end
     local list, unnamed, banked = Wanted()
     if not list then Say("Crafter's Journal's shopping list couldn't be read.") return end
     local function InBank()
@@ -85,13 +83,7 @@ local function ToAuctionator()
         Say("nothing left to buy on the auction house in Crafter's Journal's shopping list.")
         return InBank()
     end
-    local strings = {}
-    for _, e in ipairs(list) do
-        strings[#strings + 1] = api.ConvertToSearchString(CALLER, {
-            searchString = e.name, isExact = true, quantity = e.quantity, maxPrice = e.max,
-        })
-    end
-    api.CreateShoppingList(CALLER, LIST, strings)
+    S.AuctionatorList(LIST, list)
     Say(("%d item%s from Crafter's Journal in Auctionator's shopping list \"%s\"%s - its Shopping tab searches them."):format(
         #list, #list == 1 and "" or "s", LIST,
         (unnamed or 0) > 0 and (" (%d not yet: the game hasn't sent their names - again in a moment)"):format(unnamed) or ""))

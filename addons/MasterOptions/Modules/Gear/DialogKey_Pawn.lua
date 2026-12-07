@@ -12,7 +12,8 @@ MasterOptions_Module("DialogKey_Pawn", { "DialogKey_Numy" }, function(ADDON)
 --   "pawn"      the choice Pawn rates the biggest upgrade with the scales this character shows in Pawn
 --   "gearmatic" the choice GearMatic marks as an upgrade for this character (Pawn breaks a tie)
 --   "off"       nothing is pre-selected
--- When no choice is an upgrade, the one that sells to a vendor for the most is selected (as both mark it).
+-- When no choice is an upgrade, the biggest one for your off-spec (Upgrades > Your off-spec; GearMatic's evaluation) is
+-- selected, and chat says so; with none of those either, the one that sells to a vendor for the most (as both mark it).
 
 local Loaded = MasterOptions_Shared.AddOnLoaded
 local GetInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
@@ -60,7 +61,19 @@ local function MostValuable(choices)
     return bestIdx
 end
 
--- the index to select, or nil (or "wait" while item data is still loading)
+-- the choice that's the biggest upgrade for your off-spec: its index, link and { spec, pct }; nil without one
+local function OffSpecPick(choices)
+    local specs = _G.MasterOptions_GearMaticSpecKeeps
+    if not (MasterOptions_Shared.OffSpec() and type(specs) == "table" and type(specs.BestFor) == "function") then return nil end
+    local best, up
+    for _, c in ipairs(choices) do
+        local u = specs.BestFor(c.link)[1]
+        if u and (not up or u.pct > up.pct) then best, up = c, u end
+    end
+    if best then return best.idx, best.link, up end
+end
+
+-- the index to select, or nil (or "wait" while item data is still loading); for your off-spec: what to say too
 local function Pick(mode)
     local n = GetNumQuestChoices and GetNumQuestChoices() or 0
     if n < 2 then return nil end
@@ -71,7 +84,7 @@ local function Pick(mode)
             waiting = true
         else
             local _, _, count = GetQuestItemInfo("choice", i)
-            choices[#choices + 1] = { idx = i, price = select(11, GetInfo(link)), count = count }
+            choices[#choices + 1] = { idx = i, link = link, price = select(11, GetInfo(link)), count = count }
             local score
             if mode == "pawn" then
                 local pct = PawnUpgrade(link)
@@ -86,6 +99,10 @@ local function Pick(mode)
     end
     if bestIdx then return bestIdx end
     if waiting then return "wait" end
+    local idx, link, up = OffSpecPick(choices)
+    if idx then
+        return idx, ("%s picked: an upgrade for your %s spec (+%.0f%%), none is for the one you play."):format(link, up.spec, up.pct)
+    end
     return MostValuable(choices)
 end
 
@@ -97,7 +114,7 @@ local function ButtonFor(i)
     return _G["QuestInfoRewardsFrameQuestInfoItem" .. i]
 end
 
-local function Select(idx)
+local function Select(idx) -- (true: selected)
     local dk = DialogKey()
     -- the player already chose (number key or click): leave it
     if dk and dk.itemChoice and dk.itemChoice > 0 then return end
@@ -108,6 +125,7 @@ local function Select(idx)
     end
     if QuestInfoFrame then QuestInfoFrame.itemChoice = idx end
     if dk then dk.itemChoice = idx end
+    return true
 end
 
 local tries = 0
@@ -115,13 +133,13 @@ local function Try()
     if not (QuestFrameRewardPanel and QuestFrameRewardPanel:IsVisible()) then return end
     local mode = Mode()
     if mode == "off" then return end
-    local idx = Pick(mode)
+    local idx, why = Pick(mode)
     if idx == "wait" then
         tries = tries + 1
         if tries <= 10 then C_Timer.After(0.2, Try) end -- up to 2 s for the server to send item data
         return
     end
-    if idx then Select(idx) end
+    if idx and Select(idx) and why then print("|cff4da6ffMaster Options|r: " .. why) end
 end
 
 local f = CreateFrame("Frame")

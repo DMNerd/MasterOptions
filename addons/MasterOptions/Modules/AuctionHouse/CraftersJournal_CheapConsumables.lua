@@ -22,6 +22,8 @@ MasterOptions_Module("CraftersJournal_CheapConsumables", { "CraftersJournal" }, 
 -- quick scan as it completes, taken in once for every tab. A reagent neither has priced: at Auctionator's price. A
 -- row's click searches for the item in the auction house's own Buy view (nothing is bought here).
 -- Crafter's Journal has no API for other addons: its addon table is read, every call guarded; nothing of it is changed.
+-- Restock: what you're short of - food, drink, health and mana potions, up to your "keep" numbers (KeepFood's) - as
+-- Auctionator's shopping list "Consumables": the first item of each section, in the order picked (Best or Best value).
 -- MasterOptionsDB.cheapConsumables = { section = "food" ..., mode = "best" | "value" }
 
 local S = MasterOptions_Shared
@@ -382,6 +384,50 @@ local function Shown()
     return Rank(lists[section] or {}, mode, section, lists.weights ~= nil)
 end
 
+-- What to buy to be back at your keep numbers: { { itemID, name, quantity, section } }, and the sections with nothing
+-- listed. What you carry counts when it's at least half as good as what would be bought (old bread doesn't)
+local RESTOCK = { { "food", "keepFood" }, { "drink", "keepDrink", true }, { "health", "keepPotion" }, { "mana", "keepPotion", true } }
+local function Restock()
+    local kf = KF()
+    if not (kf and type(kf.Lists) == "function" and type(kf.Amount) == "function") then return nil end
+    Shown() -- (the prices and lists as they are now)
+    lists = lists or Collect()
+    local foods, drinks, _, potions = kf.Lists()
+    local carried = { food = foods, drink = drinks, health = potions.health, mana = potions.mana }
+    local out, none = {}, {}
+    for _, r in ipairs(RESTOCK) do
+        local section, keep = r[1], kf.Amount(r[2])
+        if keep > 0 and (not r[3] or kf.UsesMana()) then
+            local pick = Rank(lists[section] or {}, Mode(), section, false)[1]
+            local have = 0
+            for _, c in ipairs(carried[section]) do
+                if not pick or c.value >= pick.stat * VALUE_SHARE then have = have + c.count end
+            end
+            if have < keep then
+                if pick then out[#out + 1] = { itemID = pick.itemID, name = pick.name, quantity = keep - have, section = section }
+                else none[#none + 1] = SECTION_NAME[section]:lower() end
+            end
+        end
+    end
+    return out, none
+end
+
+local RESTOCK_LIST = "Consumables"
+local function Say(text) print("|cff4da6ffMaster Options|r: " .. text) end
+local function RestockToAuctionator()
+    local list, none = Restock()
+    if not list then Say("Restock needs the module KeepFood (/mo > Modules).") return end
+    local missing = #none > 0 and (" Not on the auction house (at the last scan): " .. table.concat(none, ", ") .. ".") or ""
+    if #list == 0 then
+        Say((#none > 0 and "nothing to put on the list." or "you carry as much food, drink and potions as you keep (/mo > Vendor and bank).") .. missing)
+        return
+    end
+    if not S.AuctionatorList(RESTOCK_LIST, list) then Say("Restock needs Auctionator, for its shopping lists.") return end
+    local names = {}
+    for _, e in ipairs(list) do names[#names + 1] = ("%dx %s"):format(e.quantity, e.name) end
+    Say(("%s in Auctionator's shopping list \"%s\" - its Shopping tab searches them.%s"):format(table.concat(names, ", "), RESTOCK_LIST, missing))
+end
+
 ---------------------------------------------------------------------------
 -- The window: a "Cheap Consumables" tab of the auction house, in its look (as Cheap Disenchants')
 ---------------------------------------------------------------------------
@@ -458,16 +504,19 @@ local function Controls(h)
         h.sections[s] = b
         prev = b
     end
-    h.best = S.AuctionButton(h, 96, "Best", function() DB().mode = nil; Changed() end,
+    h.best = S.AuctionButton(h, 60, "Best", function() DB().mode = nil; Changed() end,
         "The strongest first - the cheapest listing of each. Cooking: the strongest food first.")
     h.best:SetPoint("TOPLEFT", LEFT, -(TITLE_H + 32))
-    h.value = S.AuctionButton(h, 96, "Best value", function() DB().mode = "value"; Changed() end,
+    h.value = S.AuctionButton(h, 84, "Best value", function() DB().mode = "value"; Changed() end,
         "What you get per gold, among what's at least half as good as the best (buff food: worth to your spec per gold; other potions: the cheapest). Cooking: the most saved against buying.")
     h.value:SetPoint("LEFT", h.best, "RIGHT", 2, 0)
-    h.stack = S.AuctionButton(h, 96, "Per stack", function() DB().perStack = not DB().perStack or nil; Changed() end,
+    h.stack = S.AuctionButton(h, 78, "Per stack", function() DB().perStack = not DB().perStack or nil; Changed() end,
         "Prices for a whole stack (20 bread, 200 arrows - however many the item stacks to) instead of one. The order stays the same.")
     h.stack:SetPoint("LEFT", h.value, "RIGHT", 12, 0)
-    return h.stack
+    h.restock = S.AuctionButton(h, 72, "Restock", function() Check("restocking consumables", pcall(RestockToAuctionator)) end,
+        "What you're short of - food, drink, health and mana potions, up to how many you keep (/mo > Vendor and bank) - as Auctionator's shopping list \"Consumables\": the first of each section, in the order lit here (Best or Best value). You buy it in Auctionator's Shopping tab.")
+    h.restock:SetPoint("LEFT", h.stack, "RIGHT", 2, 0)
+    return h.restock
 end
 
 local function Build()
@@ -592,7 +641,7 @@ end)
 
 MasterOptions_CheapConsumables = { -- (for the tests)
     Open = Open, Lists = function(section, mode) DB().section, DB().mode = section, mode; return (Shown()) end,
-    Recipes = function() dirty = true; return Recipes() end, Stale = function() dirty = true end,
+    Restock = Restock, Recipes = function() dirty = true; return Recipes() end, Stale = function() dirty = true end,
 }
 
 end)
