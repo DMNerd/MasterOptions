@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased:
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.32.0:
 
 - [ ] **Restock**: at the auction house, Cheap Consumables > Restock: chat lists what's put on Auctionator's list
       "Consumables", and its Shopping tab has it. The buttons in that row still fit their names.
@@ -19,8 +23,6 @@ Unreleased:
       lock shows and its junk coin goes.
 - [ ] **Quest reward for your off-spec**: at a quest with no upgrade for the spec you play but one for your off-spec, that
       one is selected and chat says so. Click another: yours stays.
-
-Released, not confirmed yet:
 
 2.31.0:
 
