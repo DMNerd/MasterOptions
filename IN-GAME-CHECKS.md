@@ -8,14 +8,16 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased:
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.32.1:
 
 - [ ] **Quest items aren't sold**: with something a quest needs in your bags that a vendor buys, `/mo cjvendor` says "not
       sold: needed for a quest", and it's still there after visiting a vendor.
 - [ ] **Vendors still sell the rest**: what `/mo cjvendor` says is sold at the vendor goes, as before.
 - [ ] **A roll on gear above your level** says "For level N: can't be judged yet".
-
-Released, not confirmed yet:
 
 2.32.0:
 
