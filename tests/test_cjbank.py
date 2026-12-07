@@ -118,6 +118,48 @@ check("the bank open: said so, its steps worked out again", (E("A.BankOpen()"), 
 L("PRINTS = {}; A.TakeFromBank({ { itemID = 2589, quantity = 25 }, { itemID = 4306, quantity = 3 } }); Run()")
 check("its step's click: what it asks for, a stack split, nothing else", (E("Has(0)"), E("Has(-1)")), ("2589x25", "2321x5,2589x15"))
 check("...what this bank tab doesn't have: said", any("3 more should be in your other bank" in (E("PRINTS[%d]" % n) or "") for n in range(1, 4)), True)
+# its Shopping list: what's in the bank isn't left to buy, the rows say so (the tab, and the panel at the auction house)
+L('''
+  function hooksecurefunc(t, k, fn) local o = t[k]; t[k] = function(...) o(...); fn(...) end end
+  local function It(id, need, unit, source) return { it = { itemID = id, need = need, unit = unit, source = source }, bought = 0, left = need } end
+  function NewStatus() return { cost = 20 * 10 + 40 * 10 + 8 * 2 + 5 * 1, total = 4, done = 0,
+    bySource = { ah = { total = 3, done = 0, cost = 616 }, vendor = { total = 1, done = 0, cost = 5 } },
+    lists = { { cost = 221, items = { It(2589, 20, 10, "ah"), It(2321, 5, 1, "vendor"), It(4306, 8, 2, "ah") } }, { cost = 400, items = { It(2589, 40, 10, "ah") } } } } end
+  CraftersJournal = { Data = {}, db = {}, SEP = " / ", Assistant = Assistant(false), shoppingPage = {},
+    Shopping = { Status = function() return NewStatus() end }, UI = { RenderLines = function(page, lines) DRAWN = lines end } }
+  local function Row(line) local r = { line = line, sub = {}, value = {} }
+    for _, k in ipairs({ "sub", "value" }) do r[k].SetText = function(self, t) self.text = t end end
+    function r:IsShown() return true end return r end
+  function CraftersJournal:RenderShopping()
+    local st, lines, ah = self.Shopping.Status(), {}, {}
+    for _, s in ipairs(st.lists) do
+      lines[#lines + 1] = { section = "list" }
+      for _, e in ipairs(s.items) do
+        local line = { item = e.it.itemID, sub = "price", value = e.left == 0 and "tick" or tostring(e.left) }
+        lines[#lines + 1] = line
+        if e.it.source == "ah" then ah[#ah + 1] = Row(line) end
+      end
+      lines[#lines + 1] = { total = true, item = nil }
+    end
+    MINI = { rows = ah, IsShown = function() return true end }
+    self.UI.RenderLines(self.shoppingPage, lines)
+  end
+  function CraftersJournal.ShoppingMini() return MINI end
+''')
+L("FIRST = MasterOptions_CraftersJournalBank"); src = module_source(_sys.argv[1])
+lua.eval("function(s) return load(s, '=bank2') end")(src)("MasterOptions_CraftersJournal_BankMats")
+L("ST = CraftersJournal.Shopping.Status()")  # (the bank: 35 linen, 5 of everything on the account's)
+check("Shopping list: left to buy, less the bank; a material on two lists shares it",
+      E("(function() local o = {} for _, s in ipairs(ST.lists) do for _, r in ipairs(s.items) do o[#o + 1] = r.left .. '+' .. (r.moBank or 0) end end return table.concat(o, ' ') end)()"),
+      "0+20 0+5 3+5 25+15")
+check("...what's left costs, and what there is to buy at the auction house", (E("ST.cost"), E("ST.lists[1].cost"), E("ST.bySource.ah.cost"), E("ST.bySource.ah.total"), E("ST.done")), (256, 6, 256, 2, 0))
+L("CraftersJournal:RenderShopping()")
+check("...the rows say so: all in the bank (no tick), or beside the price", (E("DRAWN[2].sub .. '|' .. DRAWN[2].value"), E("DRAWN[4].sub .. '|' .. DRAWN[4].value")),
+      ("|cff66ccff20 in your bank|r|", "|cff66ccff5 in your bank|r / price|3"))
+check("...the panel at the auction house too (no vendor rows there)", (E("MINI.rows[1].sub.text"), E("MINI.rows[3].sub.text")), ("|cff66ccff20 in your bank|r", "|cff66ccff15 in your bank|r / price"))
+L("MasterOptionsDB.cjBank = false; CraftersJournal:RenderShopping()")
+check("...the row off: as Crafter's Journal has it", E("DRAWN[2].sub .. '|' .. DRAWN[2].value"), "price|20")
+L("MasterOptionsDB.cjBank = nil; CraftersJournal = { Assistant = A }; MasterOptions_CraftersJournalBank = FIRST")
 L("NOW = NOW + 3 * 86400 + 10")
 check("when the bank was last open here", E("MasterOptions_Shared.BankSeenText()"), "3 days ago")
 L("MasterOptionsDB.cjBank = false; MasterOptions_CraftersJournalBank.Refresh(); A.TakeFromBank({})")

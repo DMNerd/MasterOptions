@@ -1059,7 +1059,7 @@ end
 -- A list tab's whole window (Cheap Consumables, Pattern Market): S.AuctionTabFrame; the tab's own buttons (o.controls(h)
 -- makes them, returns the last one of the top row), Auctionator's Quick scan after them and where the prices are from
 -- (h.quick, h.status); the list in an inset under o.topH (h.inset, h.empty, h.headers from o.cols, h.rows with
--- o.tooltip, a click opening the item in Buy, Shift-click linking it); a search box in the footer (h.search; typing:
+-- o.tooltip, a click opening the item in Buy, Shift-click linking it, o.click(entry) first: true when it did it); a search box in the footer (h.search; typing:
 -- o.changed(), what a row matches beside its name: o.searchText(entry)); the mouse wheel scrolls (o.scroll(delta));
 -- shown: the auction house titled o.title, o.show(). S.AuctionListShow fills it.
 function S.AuctionListWindow(o)
@@ -1088,7 +1088,8 @@ function S.AuctionListWindow(o)
     h.headers = S.AuctionHeaders(inset, o.cols)
     h.rows = S.AuctionRows(inset, h.headers.name, 24, rowH, o.tooltip, function(self)
         local e = self.entry
-        if e and not S.AuctionRowLink(e.link) then S.AuctionSearch(e.name) end
+        if not e or (o.click and o.click(e)) then return end
+        if not S.AuctionRowLink(e.link) then S.AuctionSearch(e.name) end
     end)
     -- the search box, in the footer (the hint after it): the list shown again (o.changed) as you type; what a row
     -- matches: its name, and o.searchText(entry) (who's missing it, its buff ...)

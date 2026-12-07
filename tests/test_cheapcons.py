@@ -272,6 +272,21 @@ X('MasterOptions_PatternMarket.Open(); MasterOptionsPatternMarket.best.scripts.O
 check("a Pattern Market tab of its own, with its title", E("MasterOptionsPatternMarket.shown and TITLE"), "Pattern Market")
 check("...yours first, said so", "learn now" in (E("MasterOptionsPatternMarket.rows[1].who.text") or ""), True)
 check("...the vendor's cheaper price shown in red", "vendor" in (E("MasterOptionsPatternMarket.rows[3].where.text") or ""), True)
+# Ctrl-click: its materials on Crafter's Journal's shopping list
+X('''LISTS, CTRL, SEARCHED = {}, true, nil
+  CraftersJournal.Data.Cooking.recipes[103].r = { { 7001, 2 }, { 2678, 1 } }
+  CraftersJournal.Shopping = { Lists = function() return LISTS end }
+  function CraftersJournal:AddToShopping(kind, title, items, opts)
+    for i = #LISTS, 1, -1 do if LISTS[i].key == opts.key then table.remove(LISTS, i) end end
+    local l = { kind = kind, title = title, key = opts.key, items = items }; LISTS[#LISTS + 1] = l; return l end
+  function IsControlKeyDown() return CTRL end
+  function Listed() local o = {} for _, l in ipairs(LISTS) do for _, i in ipairs(l.items) do o[#o + 1] = i.itemID .. "x" .. i.quantity .. i.source .. i.unit end o[#o + 1] = l.title end return table.concat(o, " ") end
+  FIRST = MasterOptionsPatternMarket.rows[1]; FIRST.scripts.OnClick(FIRST)''')
+check("Ctrl-click: its materials on the shopping list, a vendor's bought there; not searched in Buy", (E("Listed()"), E("SEARCHED")), ("7001x2ah100 2678x1vendor4 Buff Fish", None))
+X("FIRST.scripts.OnClick(FIRST)")
+check("...again: for one more, on the same list", E("Listed()"), "7001x4ah100 2678x2vendor4 Buff Fish x2")
+X("CTRL = false; FIRST.scripts.OnClick(FIRST)")
+check("...a plain click: searched in Buy, as before", (E("#LISTS"), (E("SEARCHED") or "") != ""), (1, True))
 X('MasterOptionsPatternMarket.alts.scripts.OnClick()')
 check("...Alts too off: only yours left", E("MasterOptionsPatternMarket.rows[2].shown"), False)
 X('MasterOptionsPatternMarket.alts.scripts.OnClick()')

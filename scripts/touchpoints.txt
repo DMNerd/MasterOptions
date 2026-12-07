@@ -474,6 +474,11 @@ CraftersJournal|function|function ES:CharKey()|Shared.lua (CraftersJournalRecipe
 CraftersJournal|literal|ES.db.known[char][profKey] = list|Shared.lua (CraftersJournalRecipe: what each character knows)
 CraftersJournal|literal|scroll = |Shared.lua (CraftersJournalRecipe: Data[prof].recipes[spell].scroll, the recipe item)
 CraftersJournal|literal|A.BANK = false|CraftersJournal_BankMats.lua (its bank step, switched off: once it's on, ours stands aside - retire it)
+CraftersJournal|function|function ES.UI.RenderLines(page, lines)|CraftersJournal_BankMats.lua (the Shopping list's rows: "20 in your bank")
+CraftersJournal|literal|self.shoppingPage = page|CraftersJournal_BankMats.lua
+CraftersJournal|literal|ES.ShoppingMini = function() return mini end|CraftersJournal_BankMats.lua (its panel at the auction house: rows[].line, .sub, .value)
+CraftersJournal|literal|local line = { icon = texture or 134400, item = it.itemID,|CraftersJournal_BankMats.lua (a material's line, in the status's order)
+CraftersJournal|function|function ES:AddToShopping(kind, title, items, opts)|CraftersJournal_PatternMarket.lua (Ctrl-click: a recipe's materials)
 CraftersJournal|function|function A.BankCount(itemID)|CraftersJournal_BankMats.lua (how many are in the bank: Syndicator's record)
 CraftersJournal|function|function A.BankOpen()|CraftersJournal_BankMats.lua
 CraftersJournal|function|function A.TakeFromBank(items)|CraftersJournal_BankMats.lua (items { itemID, quantity })

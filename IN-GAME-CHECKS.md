@@ -24,6 +24,10 @@ Unreleased:
       banker. Click it at the bank: they come out, and the step goes a moment later.
 - [ ] **To Auctionator and the bank**: with a material in the bank, click To Auctionator: Auctionator's list asks for the
       rest only, and chat says how many materials are in your bank.
+- [ ] **The bank in Crafter's Journal's Shopping list**: with part of a list's material in the bank, its row asks for the
+      rest and says "N in your bank", in the tab and in the panel at the auction house. Take them out: the note goes.
+- [ ] **Pattern Market, Ctrl-click**: Ctrl-click a recipe: Crafter's Journal says its materials were added, and its Shopping
+      list has them. Again: twice as many. A plain click still opens it in Buy.
 - [ ] **New gear protected at once**: loot a green that's no upgrade: a few seconds later DeleteCheapestItem can offer it
       again (it's protected until GearMatic has judged it).
 

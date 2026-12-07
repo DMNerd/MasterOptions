@@ -18,9 +18,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   use mana, aren't sold or offered for deletion, as for your best food. Other potions aren't counted.
 - **Crafter's Journal counts your bank** (Vendor and bank, on by default; with Baganator's Syndicator). Its routes,
   batches and assistant say "Take 20x Linen Cloth from the bank" first and have you buy only the rest. At the bank a
-  click on that step takes them out; elsewhere it leads to the nearest banker (with Questie). To Auctionator leaves out
-  what's in your bank and says so. Your bank and the account bank count, as this computer last saw them: an item's
+  click on that step takes them out; elsewhere it leads to the nearest banker (with Questie). Its Shopping list has only
+  the rest left to buy and says "20 in your bank" on the row. To Auctionator leaves out what's in your bank and says so. Your bank and the account bank count, as this computer last saw them: an item's
   tooltip says how long ago when it's a day or more. What you can craft now still counts your bags only.
+- **Pattern Market: a recipe's materials on your shopping list.** Ctrl-click a recipe and what it takes goes on Crafter's
+  Journal's shopping list; again for one more. From then on it's kept from selling, and To Auctionator and your bank
+  count for it too.
 
 ### Fixed
 

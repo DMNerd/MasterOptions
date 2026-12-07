@@ -48,7 +48,7 @@ local function Wanted()
     for _, l in ipairs(type(status.lists) == "table" and status.lists or {}) do
         for _, row in ipairs(type(l.items) == "table" and l.items or {}) do
             local it = type(row.it) == "table" and row.it
-            local left = tonumber(row.left) or 0
+            local left = (tonumber(row.left) or 0) + (tonumber(row.moBank) or 0) -- (CraftersJournal_BankMats: taken off; below)
             if it and it.itemID and left > 0 and it.source ~= "vendor" then
                 local e = by[it.itemID]
                 if not e then e = { itemID = it.itemID, quantity = 0 }; by[it.itemID] = e; order[#order + 1] = e end

@@ -230,11 +230,98 @@ local function FillBankers(cj)
     if type(ids) == "table" and #ids > 0 then cj.Data.Bankers = ids end
 end
 
+-- Its Shopping list (the tab, and the small panel at the auction house) the same: Shopping.Status - what's left of each
+-- material, which its rows, Buy next and its button at the auction house all read - less what's in the bank (a material
+-- on two lists: the first takes it), row.moBank = how many. They aren't "ready" until you carry them. Then each row says
+-- "20 in your bank": its lines are made in private, so they're matched in order as they're drawn.
+local lastStatus
+local function BankOffStatus(st)
+    local pool = {}
+    for _, s in ipairs(type(st) == "table" and type(st.lists) == "table" and st.lists or {}) do
+        for _, row in ipairs(type(s.items) == "table" and s.items or {}) do
+            local it, left = row.it, tonumber(row.left) or 0
+            if type(it) == "table" and it.itemID and left > 0 then
+                if pool[it.itemID] == nil then pool[it.itemID] = S.BankCount(it.itemID) end
+                local n = math.min(pool[it.itemID], left)
+                if n > 0 then
+                    pool[it.itemID] = pool[it.itemID] - n
+                    row.moBank, row.left = n, left - n
+                    local cost = n * (tonumber(it.unit) or 0)
+                    local src = type(st.bySource) == "table" and st.bySource[it.source == "vendor" and "vendor" or "ah"]
+                    for _, t in ipairs({ s, st, src or nil }) do t.cost = math.max(0, (tonumber(t.cost) or 0) - cost) end
+                    if src and row.left == 0 then src.total = math.max(0, (tonumber(src.total) or 0) - 1) end -- (nothing to buy there)
+                end
+            end
+        end
+    end
+    return st
+end
+
+local function MarkLines(cj, lines, noVendor)
+    local rows = {}
+    for _, s in ipairs(lastStatus and lastStatus.lists or {}) do
+        for _, row in ipairs(s.items or {}) do
+            if not (noVendor and row.it.source == "vendor") then rows[#rows + 1] = row end
+        end
+    end
+    local i = 0
+    for _, line in ipairs(lines) do
+        if line.item and not line.total then
+            i = i + 1
+            local row = rows[i]
+            if not row or row.it.itemID ~= line.item then return end -- (not the list these lines are from)
+            if row.moBank and not line.moBank then
+                line.moBank = row.moBank
+                local note = ("|cff66ccff%d in your bank|r"):format(row.moBank)
+                if row.left == 0 then -- (not its green tick: you don't carry them yet)
+                    line.sub, line.value = note, ""
+                else
+                    line.sub = note .. (type(cj.SEP) == "string" and cj.SEP or " - ") .. (line.sub or "")
+                end
+            end
+        end
+    end
+end
+
+local function HookShopping(cj)
+    local shopping, ui = cj.Shopping, cj.UI
+    if type(shopping) ~= "table" or type(shopping.Status) ~= "function" then return end
+    local status = shopping.Status
+    shopping.Status = function(...)
+        local st = status(...)
+        if S.CraftersJournalCountsBank() then Check("the bank in Crafter's Journal's shopping list", pcall(BankOffStatus, st)) end
+        lastStatus = st
+        return st
+    end
+    if type(ui) == "table" and type(ui.RenderLines) == "function" then
+        local render = ui.RenderLines
+        ui.RenderLines = function(page, lines, ...)
+            if page ~= nil and page == cj.shoppingPage then pcall(MarkLines, cj, lines) end
+            return render(page, lines, ...)
+        end
+    end
+    if type(cj.RenderShopping) == "function" and type(cj.ShoppingMini) == "function" then
+        hooksecurefunc(cj, "RenderShopping", function()
+            local ok, mini = pcall(cj.ShoppingMini)
+            if not (ok and type(mini) == "table" and type(mini.rows) == "table" and mini:IsShown()) then return end
+            local lines, shown = {}, {}
+            for _, r in ipairs(mini.rows) do
+                if r:IsShown() and r.line then lines[#lines + 1] = r.line; shown[#shown + 1] = r end
+            end
+            pcall(MarkLines, cj, lines, true)
+            for _, r in ipairs(shown) do
+                if r.line.moBank then r.sub:SetText(r.line.sub or ""); r.value:SetText(r.line.value or "") end
+            end
+        end)
+    end
+end
+
 local function RefreshCJ()
     local cj = S.CraftersJournal()
     if not (assistant and cj) then return end
     if type(cj.RefreshAfterBags) == "function" then pcall(cj.RefreshAfterBags, cj) end
     if type(assistant.Refresh) == "function" then pcall(assistant.Refresh) end
+    if type(cj.RenderShopping) == "function" then pcall(cj.RenderShopping, cj) end
 end
 local RefreshSoon = S.Debounce(RefreshCJ, 1) -- (after Syndicator has taken the change in)
 
@@ -257,6 +344,7 @@ local function CountBank()
             if not S.CraftersJournalCountsBank() then return take(items) end
             Check("taking materials out of the bank", pcall(TakeItems, items))
         end
+        HookShopping(cj)
     end
     assistant.BANK = S.CraftersJournalCountsBank()
 end
