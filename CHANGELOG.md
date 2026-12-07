@@ -7,6 +7,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [2.33.0] - 2026-12-07
+
 ### Added
 
 - **Library books: your next reward.** A book's and a librarian's tooltip say what you're working towards: "Next reward at
@@ -1216,7 +1218,8 @@ Not released on its own: part of 2.6.0.
   them work together (until now separate `MasterOptions_<Addon>_<Addon>` addons). Each module runs only when the
   addons it works with are loaded.
 
-[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.32.1...HEAD
+[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.33.0...HEAD
+[2.33.0]: https://github.com/DMNerd/MasterOptions/compare/v2.32.1...v2.33.0
 [2.32.1]: https://github.com/DMNerd/MasterOptions/compare/v2.32.0...v2.32.1
 [2.32.0]: https://github.com/DMNerd/MasterOptions/compare/v2.31.0...v2.32.0
 [2.31.0]: https://github.com/DMNerd/MasterOptions/compare/v2.30.0...v2.31.0

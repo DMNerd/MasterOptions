@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased:
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.33.0:
 
 - [ ] **A new character keeps your choices**: turn a setting without "(per char)" off in `/mo`, then log in on a new character
       (or one not played lately): it's still off, and chat doesn't say it changed a long list of settings.
@@ -21,8 +25,6 @@ Unreleased:
       vendor with both kinds, Extended Vendor's Restock list has an entry for each.
 - [ ] **Ammo after a weapon swap**: swap a bow for a gun and open a vendor that sells arrows only: the arrows are off
       Extended Vendor's Restock list.
-
-Released, not confirmed yet:
 
 2.32.1:
 
