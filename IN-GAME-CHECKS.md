@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased:
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.31.0:
 
 - [ ] **Off-spec upgrades in Dungeon Journal**: with an off-spec, open a dungeon: loot that's an upgrade for it only says
       "+N% Resto" in blue, clear of the item's name. Its card has a blue number and the spec's name, the boss list the
@@ -33,8 +37,6 @@ Unreleased:
       doesn't end up in the wrong place. Pick the book up: gone within a second or two.
 - [ ] **New gear protected at once**: loot a green that's no upgrade: a few seconds later DeleteCheapestItem can offer it
       again (it's protected until GearMatic has judged it).
-
-Released, not confirmed yet:
 
 2.30.0:
 

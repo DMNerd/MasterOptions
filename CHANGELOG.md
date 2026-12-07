@@ -7,6 +7,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [2.31.0] - 2026-12-07
+
 ### Added
 
 - **Your off-spec's upgrades, in blue, in more places.** With an off-spec (Upgrades > Your off-spec):
@@ -19,8 +21,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Crafter's Journal counts your bank** (Vendor and bank, on by default; with Baganator's Syndicator). Its routes,
   batches and assistant say "Take 20x Linen Cloth from the bank" first and have you buy only the rest. At the bank a
   click on that step takes them out; elsewhere it leads to the nearest banker (with Questie). Its Shopping list has only
-  the rest left to buy and says "20 in your bank" on the row. To Auctionator leaves out what's in your bank and says so. Your bank and the account bank count, as this computer last saw them: an item's
-  tooltip says how long ago when it's a day or more. What you can craft now still counts your bags only.
+  the rest left to buy and says "20 in your bank" on the row. To Auctionator leaves out what's in your bank and says so.
+  Your bank and the account bank count, as this computer last saw them: an item's tooltip says how long ago when it's a
+  day or more. What you can craft now still counts your bags only.
 - **Pattern Market: a recipe's materials on your shopping list.** Ctrl-click a recipe and what it takes goes on Crafter's
   Journal's shopping list; again for one more. From then on it's kept from selling, and To Auctionator and your bank
   count for it too.
@@ -1144,7 +1147,8 @@ Not released on its own: part of 2.6.0.
   them work together (until now separate `MasterOptions_<Addon>_<Addon>` addons). Each module runs only when the
   addons it works with are loaded.
 
-[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.30.0...HEAD
+[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.31.0...HEAD
+[2.31.0]: https://github.com/DMNerd/MasterOptions/compare/v2.30.0...v2.31.0
 [2.30.0]: https://github.com/DMNerd/MasterOptions/compare/v2.29.0...v2.30.0
 [2.29.0]: https://github.com/DMNerd/MasterOptions/compare/v2.28.0...v2.29.0
 [2.28.0]: https://github.com/DMNerd/MasterOptions/compare/v2.27.0...v2.28.0
