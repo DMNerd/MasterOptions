@@ -403,6 +403,56 @@ function S.Soulbound(bag, slot, link)
     return true
 end
 
+-- What you carry, by item: { [itemID] = { { bag, slot, info } } } (info: C_Container.GetContainerItemInfo's)
+function S.BagSlots()
+    local out = {}
+    for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4 do
+        for slot = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
+            local info = C_Container.GetContainerItemInfo(bag, slot)
+            local id = info and info.itemID
+            if id then
+                out[id] = out[id] or {}
+                table.insert(out[id], { bag, slot, info })
+            end
+        end
+    end
+    return out
+end
+
+-- A quest needs it, it starts one, or it teaches you something: GearMatic's reason to keep a bag slot's item
+-- (BestGold.KeptOnPurpose - its own selling asks it, but not for what's marked "always sell"); nil: none, or no GearMatic
+function S.QuestKeeps(link, bag, slot)
+    local gm = S.GearMatic()
+    local bg = gm and gm.BestGold
+    if type(bg) ~= "table" or type(bg.KeptOnPurpose) ~= "function" or type(link) ~= "string" then return nil end
+    local ok, why = pcall(bg.KeptOnPurpose, link, bag, slot)
+    if not ok or not why then return nil end
+    return type(why) == "string" and why or "a quest needs it"
+end
+
+-- Gear you can't use yet, but will (GearMatic has no verdict on it before): the level it needs, above yours (within: at
+-- most so many levels above); with learn, 0 for what you could use now had you learned its armor or weapon type. Greens
+-- and better; nil: usable now, never for your class, or GearMatic can't say
+function S.GearForLater(link, within, learn)
+    local gm = S.GearMatic()
+    local c = gm and gm.Compat
+    local info = (C_Item and C_Item.GetItemInfo) or _G.GetItemInfo
+    if type(c) ~= "table" or type(c.CanClassEverWearItem) ~= "function" or not (info and UnitLevel and UnitClass) then return nil end
+    local name, _, quality, _, minLevel = info(link)
+    local level = UnitLevel("player") or 0
+    minLevel = tonumber(minLevel) or 0
+    if not name or (tonumber(quality) or 0) < 2 or (within and minLevel > level + within) then return nil end
+    if minLevel <= level then
+        if not learn or type(c.CanWearItem) ~= "function" then return nil end
+        local okW, wear = pcall(c.CanWearItem, link)
+        if not okW or wear then return nil end
+        minLevel = 0
+    end
+    local ok, ever = pcall(c.CanClassEverWearItem, select(2, UnitClass("player")), level, link)
+    return ok and ever and minLevel or nil
+end
+local SOON = 5 -- levels: gear for you within these is kept
+
 -- GearMatic's own verdict on a bag slot: an upgrade (for you or an alt), best in slot, or in an equipment set.
 -- An upgrade only for an alt doesn't keep a soulbound piece: it can't be sent to them. true, and why (for /mo vendor)
 -- (noSets: equipment sets left to the asker's addon - DeleteCheapestItem hides them itself since 1.14.0)
@@ -428,6 +478,8 @@ function S.GearMaticKeeps(link, bag, slot, itemID, noSets, wait)
                 return true, "GearMatic: an upgrade for one of your alts (not soulbound)"
             end
         end
+        local later = S.GearForLater(link, SOON)
+        if later then return true, ("for you at level %d"):format(later) end
     end
     local va = gm.VendorAutomation
     if va and va.InEquipmentSet and not noSets then

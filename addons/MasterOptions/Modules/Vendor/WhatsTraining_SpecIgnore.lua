@@ -125,6 +125,7 @@ for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "CHARACTER_POINTS_CHANGED", "PLAYE
 end
 f:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGOUT" then SwitchNow() else SwitchSoon() end
+    if event == "ACTIVE_TALENT_GROUP_CHANGED" then C_Timer.After(4, SwitchNow) end -- (should GearMatic still have had the old spec)
 end)
 
 MasterOptions_WhatsTrainingSpecIgnore = { Switch = Switch, Spec = Spec, SpecName = SpecName } -- (for the tests)

@@ -84,6 +84,19 @@ check("/mo cjvendor: each item, sold or why not",
       ("item:2589 x8 - |cff40ff40sold" in explain, "keeps some for a route" in explain, "item:4306 x2 - |cff40ff40sold" in explain,
        "GearMatic's never-sell" in explain, "kept gear - Pawn: an upgrade" in explain, "plans need it" in explain, "Auctionator pays more" in explain),
       (True, True, True, True, True, True, True))
+# a quest needs it (GearMatic's word: Crafter's Journal doesn't know, and a marked item isn't asked about again)
+L("""GearMatic.BestGold = { KeptOnPurpose = function(link, bag, slot) if link == "item:4306" then return "needed for a quest" end end }
+  MasterOptionsDB.cjVendorSell = nil; MasterOptions_Shared.CraftersJournalBagsChanged(); QUEUE = {}; Fire("MERCHANT_SHOW")""")
+check("an item a quest needs: not marked, not sold", (E("Marked()"), "4306" in E("Queued()")), ("2589,9999", False))
+check("...nor greyed as junk", E("MasterOptions_CraftersJournalVendorSell.WouldSell(0, 5, 4306)"), False)
+L("GearMatic.BestGold = nil; Fire('MERCHANT_CLOSED')")
+# one item ID, two suffixes: GearMatic sells by ID, so neither goes while one is kept
+L("""BAG[12] = { itemID = 2488, hyperlink = "item:2488::::::99", quality = 2, stackCount = 1 }
+  local keeps = MasterOptions_GearKeeps; MasterOptions_GearKeeps = function(l) if l == "item:2488::::::99" then return true, "an upgrade" end return keeps(l) end
+  MasterOptionsDB.cjVendorSell = "all"; MasterOptions_Shared.CraftersJournalBagsChanged(); QUEUE = {}; Fire("MERCHANT_SHOW")""")
+check("two swords of one ID, the second an upgrade: neither sold", (E("Marked()"), "2488" in E("Queued()")), ("2589,4306,9999", False))
+check("...nor either greyed as junk", (E("MasterOptions_CraftersJournalVendorSell.WouldSell(0, 8, 2488)"), E("MasterOptions_CraftersJournalVendorSell.WouldSell(0, 12, 2488)")), (False, False))
+L("BAG[12] = nil; Fire('MERCHANT_CLOSED'); MasterOptions_Shared.CraftersJournalBagsChanged()")
 # Baganator's junk (GearMatic_Baganator's plugin asks): what will be sold is junk - greyed out with the coin
 L('MasterOptionsDB.cjVendorSell = nil')
 check("will be sold - Baganator's junk: the linen and the unpriced silk yes; the wool (auction), the needed bolt no",

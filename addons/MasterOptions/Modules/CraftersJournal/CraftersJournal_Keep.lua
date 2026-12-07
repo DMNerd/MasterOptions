@@ -50,6 +50,7 @@ local function Route(cj, key, data)
     return okC and type(plan) == "table" and plan or nil, false
 end
 
+local routed = {} -- the professions whose route is counted
 local function FromRoutes(cj)
     local planner = cj.Planner
     if type(cj.PROFESSIONS) ~= "table" or type(cj.RouteLock) ~= "function" or type(cj.LockedPlan) ~= "function"
@@ -60,6 +61,7 @@ local function FromRoutes(cj)
         local plan, started = nil, false
         if type(data) == "table" then plan, started = Route(cj, key, data) end
         if plan then
+            routed[key] = true
             local okR, rank = pcall(cj.GetProfessionSkill, cj, data.skillLine)
             local okN, list = pcall(planner.RouteNeed, key, plan, okR and rank or nil, { keep = true })
             if okN and type(list) == "table" then
@@ -79,7 +81,17 @@ local function FromShopping(cj)
     if not ok or type(lists) ~= "table" then return end
     for _, list in ipairs(lists) do
         local title = type(list) == "table" and type(list.title) == "string" and list.title or nil
-        for _, it in ipairs(type(list) == "table" and type(list.items) == "table" and list.items or {}) do
+        -- (a route's saved list is the route's own materials: not counted twice, nor once the route is done - as Crafter's
+        -- Journal's Shopping list has it)
+        local over = false
+        if type(list) == "table" and list.kind == "route" then
+            over = routed[list.key or ""] == true
+            if not over and type(shopping.RouteDone) == "function" then
+                local okD, done = pcall(shopping.RouteDone, list.key)
+                over = okD and done == true
+            end
+        end
+        for _, it in ipairs(not over and type(list) == "table" and type(list.items) == "table" and list.items or {}) do
             Add(it.itemID, it.need, title and ("your shopping list \"" .. title .. "\"") or "your shopping list")
         end
     end
@@ -126,7 +138,7 @@ local function FromBatch(cj)
 end
 
 local function Refresh()
-    need, why = {}, {}
+    need, why, routed = {}, {}, {}
     at = GetTime and GetTime() or 0
     local cj = _G.CraftersJournal
     if type(cj) ~= "table" then return end

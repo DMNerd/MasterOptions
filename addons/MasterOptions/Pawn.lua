@@ -409,6 +409,7 @@ bridge:SetScript("OnEvent", function(_, event)
             specPending = true
             C_Timer.After(0.6, function() specPending = false; pcall(FollowSpec) end)
         end
+        if event == "ACTIVE_TALENT_GROUP_CHANGED" then C_Timer.After(4, function() pcall(FollowSpec) end) end
     elseif event == "PLAYER_LOGOUT" then
         ClearPawnHidden()
     end

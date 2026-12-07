@@ -83,6 +83,24 @@ run("Open(GroupLootFrame1, 2)")
 check("...said before an alt's", ev("MasterOptions_LootRolls.Label(GroupLootFrame1)"), "|cff66ccffUpgrade for your Holy spec +8%|r")
 run("Open(GroupLootFrame1, 1)")
 check("...an upgrade for the spec you play: that, not another's", ev("MasterOptions_LootRolls.Label(GroupLootFrame1)"), "|cff1eff00Upgrade +12%, best in slot|r")
+# gear for later: your class will use it, GearMatic can't judge it yet
+run("""UnitLevel = function() return 20 end; UnitClass = function() return "Rogue", "ROGUE" end; EVER, WEAR = true, true
+  local info = C_Item.GetItemInfo
+  NEEDS = {}
+  C_Item.GetItemInfo = function(link) local r = table.pack(info(link)); local id = tonumber(tostring(link):match("item:(%d+)")); if NEEDS[id] then r[5] = NEEDS[id] end return table.unpack(r, 1, r.n) end
+  GearMatic.Compat = { CanClassEverWearItem = function() return EVER end, CanWearItem = function() return WEAR end }
+  ITEMS[111] = { "INVTYPE_CHEST", 900 }; NEEDS[111] = 43; ROLLS[11] = { item = 111, bop = false, greed = true }
+  ITEMS[112] = { "INVTYPE_CHEST", 900 }; ROLLS[12] = { item = 112, bop = false, greed = true }""")
+later = ev("function(r) return MasterOptions_Shared.GearForLater(GetLootRollItemLink(r), nil, true) end")
+check("gear above your level: the level; what you can use now: nothing; a type not learned: 0", (later(11), later(12), ev("(function() WEAR = false; local r = MasterOptions_Shared.GearForLater(GetLootRollItemLink(12), nil, true); WEAR = true; return r end)()")), (43, None, 0))
+check("...kept from selling only within a few levels", (ev("MasterOptions_Shared.GearForLater(GetLootRollItemLink(11), 5)"), ev("MasterOptions_Shared.GearForLater(GetLootRollItemLink(11), 25)")), (None, 43))
+check("...never for your class: nothing", ev("(function() EVER = false; local r = MasterOptions_Shared.GearForLater(GetLootRollItemLink(11), nil, true); EVER = true; return r end)()"), None)
+wants = ev("function(t) return MasterOptions_LootRolls.WantsGreed(t) end")
+base = dict(judged=True, altsAsked=True, gear=True, bop=False, canGreed=True)
+check("Greed: gear nobody wants yes; for later, or your alts not asked: left to you",
+      (bool(wants(lua.table(**base))), bool(wants(lua.table(**dict(base, later=43)))), bool(wants(lua.table(**dict(base, altsAsked=False))))), (True, False, False))
+check("...said on the roll", ev("MasterOptions_LootRolls.Text({ gear = true, later = 43, sell = 0 })"), "|cff9d9d9dFor level 43: can't be judged yet|r")
+run("GearMatic.Compat = nil")
 # opt-in Greed
 run("MasterOptionsDB = { lootRollAutoGreed = true }")
 run("Open(GroupLootFrame1, 8)")

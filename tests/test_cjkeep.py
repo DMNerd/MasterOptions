@@ -47,6 +47,15 @@ L('NOW = NOW + 31; ' + K + '.IsNeeded(2589)')
 check("after a while: worked out again", E("ROUTES"), 2)
 L('Fire("MERCHANT_SHOW"); ' + K + '.IsNeeded(2589)')
 check("at a vendor: worked out again at once", E("ROUTES"), 3)
+# a route's saved shopping list: the route's own materials, not counted twice; gone once the route is done
+L("""OLD = CraftersJournal.Shopping.Lists
+  CraftersJournal.Shopping.Lists = function() return { { kind = "route", key = "Tailoring", title = "Tailoring 1-75", items = { { itemID = 2589, need = 40 } } },
+    { kind = "route", key = "Alchemy", title = "Alchemy", items = { { itemID = 765, need = 9 } } }, { kind = "route", key = "Done", title = "Done", items = { { itemID = 3371, need = 9 } } } } end
+  CraftersJournal.Shopping.RouteDone = function(key) return key == "Done" end""")
+L(K + ".Refresh()")
+check("a route's saved list beside the route: counted once; another route's list counted, a finished one's not",
+      (E(K + ".Need(2589)"), E(K + ".Need(765)"), E(K + ".Need(3371)")), (40, 9, 0))
+L("CraftersJournal.Shopping.Lists = OLD; " + K + ".Refresh()")
 # the Earn money batch you started (0.77.0): 4 of 10 robes left, each 3 bolts (2 made on the way, 1 had already) and a
 # thread; a bolt takes 4 cloth. 2 bolts carried
 L('''

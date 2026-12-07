@@ -230,13 +230,18 @@ local function FollowSpec()
     local store, chardb = SetStore(), cu.chardb
     local ours = store[charKey]
     -- yours: a spec picked in CheapUpgrades after Master Options set one
-    if ours and chardb.spec and chardb.spec ~= ours then return false end
+    -- (not the off-spec Master Options ticked beside it: CheapUpgrades goes to its first ticked spec by itself, after
+    -- another was looked at in the auction house)
+    MasterOptionsDB.cuOffSet = type(MasterOptionsDB.cuOffSet) == "table" and MasterOptionsDB.cuOffSet or {}
+    local offSet = MasterOptionsDB.cuOffSet
+    if ours and chardb.spec and chardb.spec ~= ours and chardb.spec ~= offSet[charKey] then return false end
     chardb.specAsked = true
     store[charKey] = want
     -- an off-spec (/mo > Upgrades > Your off-spec: picked, or your other talent set's): exactly that and this spec
     -- ticked, a third one not
     MasterOptions_Shared.RecordSetSpec(want)
     local off = MasterOptions_Shared.OffSpec()
+    offSet[charKey] = off
     if off and off ~= want then
         local changed = MasterOptions_Shared.WatchMainAndOffSpec(chardb, want)
         if not changed and chardb.spec == want then return false end
@@ -293,6 +298,8 @@ for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_LEVEL_UP", "PLAYER_TALENT_UPDATE", 
 end
 f:SetScript("OnEvent", function(_, event)
     SyncSoon(event == "PLAYER_LOGIN" and 4 or 1) -- (login: after GearMatic and CheapUpgrades have set up)
+    -- (the other talent set: looked at again, should GearMatic still have had the old one's spec)
+    if event == "ACTIVE_TALENT_GROUP_CHANGED" then C_Timer.After(4, function() SyncSoon(0) end) end
 end)
 
 MasterOptions_CheapUpgradesGearMatic = { FollowSpec = function() return pcall(FollowSpec) end }

@@ -7,6 +7,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Fixed
+
+- **Items a quest needs could be sold.** Also sell what Crafter's Journal says to vendor (on by default) marked them for
+  GearMatic, which then no longer asked whether a quest needs them. They're kept now, and so is what starts a quest or
+  teaches you something: at Extended Vendor and from DeleteCheapestItem too.
+- **Gear with a random suffix could be sold with its twin.** With Goods and gear, "of the Bear" and "of the Monkey" count as
+  one item, and a verdict on one went for both. Neither is sold now while one of them is kept.
+- **GearMatic's own gear selling** keeps every upgrade for you or an alt: its rule goes by item level alone.
+- **Gear for your next few levels** (greens and better, up to 5 levels above you) is kept from selling and deletion.
+- **Greed on gear none of your characters wants** leaves gear you can't use yet to you, and rolls on nothing while
+  GearMatic's alt checks are off. Such a roll says "For level 43: can't be judged yet", not "Not an upgrade".
+- **Take mats took too many** when a route you started also had its saved shopping list: both were counted.
+- **Switching talent sets** could leave CheapUpgrades, Pawn or What's Training's ignore list on the old spec when GearMatic
+  was slow to notice. They look again a few seconds later.
+
 ## [2.32.0] - 2026-12-07
 
 ### Added

@@ -11,9 +11,12 @@ MasterOptions_Module("CraftersJournal_VendorSell", { "CraftersJournal", "GearMat
 --     prices and market signals already weighed) - unless Auctionator's price clearly beats the vendor's: then the
 --     verdict itself is "auction" (Shared.lua: AuctionatorOverrules), icon and tooltip too, so nothing disagrees. Never: what it keeps some of for a route, what it says to put on the auction house (now or
 --     later), what's on the never-sell list or GearMatic's, what Master Options keeps (your Crafter's Journal plans,
---     your best food), greys (GearMatic sells those anyway), crafting materials with Never auto-sell crafting
+--     your best food), what a quest needs or starts one (S.QuestKeeps: Crafter's Journal doesn't know your quests, and
+--     GearMatic asks itself only for what isn't marked), greys (GearMatic sells those anyway), crafting materials with Never auto-sell crafting
 --     materials on (S.KeepsMaterial).
 --   * "Goods": no gear. "Goods and gear": gear too, but never Pawn or GearMatic upgrades, set or loadout pieces.
+--     A mark is by item ID, and gear with one ID can differ ("of the Bear", "of the Monkey"): sold only when every one
+--     of it in your bags may go.
 --   * Nothing when GearMatic's Sell junk is off.
 -- /mo cjvendor says, item by item, what would be sold and why not.
 --
@@ -61,7 +64,7 @@ local function Sells(e, bag, slot, info)
         return false, ("Auctionator pays more: %s each after the cut, a vendor %s"):format(S.Money(e.ahUnit or 0), S.Money(e.vendorUnit or 0))
     end
     if (e.vendorN or 0) <= 0 then return false, "Crafter's Journal doesn't say vendor" end
-    local kept = S.KeptForYou(e.itemID)
+    local kept = S.KeptForYou(e.itemID) or S.QuestKeeps(info.hyperlink, bag, slot)
     if kept then return false, kept end
     if S.KeepsMaterial(e.itemID) then return false, "a crafting material (Never auto-sell crafting materials)" end
     if (e.keep or 0) > 0 then return false, "Crafter's Journal keeps some for a route" end
@@ -78,24 +81,31 @@ local function Sells(e, bag, slot, info)
     return true
 end
 
--- every slot to sell: { bag, slot, itemID, stack }
+
+-- an item sold, all of it? - and why not (the first slot that stays)
+local function SellsAll(e, slots)
+    for _, s in ipairs(slots or {}) do
+        local yes, why = Sells(e, s[1], s[2], s[3])
+        if not yes then return false, why end
+    end
+    return slots ~= nil and #slots > 0
+end
+
+-- every slot to sell: { bag, slot, itemID, stack }, in the bags' order
 local function Candidates()
     local bags = S.CraftersJournalBags()
     if not bags then return {} end
-    local out, verdict = {}, {}
-    for bag = 0, LAST_BAG do
-        for slot = 1, (numSlots(bag) or 0) do
-            local info = slotInfo(bag, slot)
-            local id = info and info.itemID
-            if id and not info.isLocked then
-                if verdict[id] == nil then verdict[id] = Sells(bags[id], bag, slot, info) == true end
-                if verdict[id] then out[#out + 1] = { bag = bag, slot = slot, itemID = id, stack = info.stackCount or 1 } end
+    local out = {}
+    for id, slots in pairs(S.BagSlots()) do
+        if SellsAll(bags[id], slots) then
+            for _, s in ipairs(slots) do
+                if not s[3].isLocked then out[#out + 1] = { bag = s[1], slot = s[2], itemID = id, stack = s[3].stackCount or 1 } end
             end
         end
     end
+    table.sort(out, function(x, y) if x.bag ~= y.bag then return x.bag < y.bag end return x.slot < y.slot end)
     return out
 end
-
 ---------------------------------------------------------------------------
 -- Selling: GearMatic's "always sell" list for this visit, then its sell pass
 ---------------------------------------------------------------------------
@@ -153,7 +163,7 @@ local function Explain()
     print(head .. ("selling what Crafter's Journal says to vendor: %s%s."):format(Mode(), why and (" - nothing sold: " .. why) or ""))
     local bags = S.CraftersJournalBags()
     if not bags then print(head .. "Crafter's Journal's Inventory couldn't be read.") return end
-    local shown, seen = 0, {}
+    local shown, seen, all = 0, {}, S.BagSlots()
     for bag = 0, LAST_BAG do
         for slot = 1, (numSlots(bag) or 0) do
             local info = slotInfo(bag, slot)
@@ -161,7 +171,7 @@ local function Explain()
             local e = id and bags[id]
             if e and not seen[id] and ((e.vendorN or 0) > 0 or e.aucOverrule) then
                 seen[id] = true
-                local okS, sell, reason = pcall(Sells, e, bag, slot, info)
+                local okS, sell, reason = pcall(SellsAll, e, all[id])
                 if not okS then sell, reason = false, "error: " .. tostring(sell) end
                 print(("  %s x%d - %s"):format(info.hyperlink or ("item " .. id), e.count or 0,
                     sell and "|cff40ff40sold at the vendor|r" or ("|cffff6060not sold:|r " .. tostring(reason))))
@@ -175,20 +185,22 @@ S.Command("cjvendor", Explain, "cjvendor - what Crafter's Journal says to sell t
 
 ---------------------------------------------------------------------------
 -- Will this bag slot be sold at the next vendor? - for Baganator's junk (GearMatic_Baganator's junk plugin): what
--- goes is greyed out with the junk coin, as GearMatic's own junk is. Kept per slot until the bags or Crafter's
+-- goes is greyed out with the junk coin, as GearMatic's own junk is. Kept per item until the bags or Crafter's
 -- Journal's verdicts change.
 ---------------------------------------------------------------------------
-local willSell = {}
-S.OnCraftersJournalBagsChanged(function() willSell = {} end)
+local willSell, bagSlots = {}, nil
+S.OnCraftersJournalBagsChanged(function() willSell, bagSlots = {}, nil end)
 local function WouldSell(bag, slot, itemID)
     if type(bag) ~= "number" or bag < 0 or bag > LAST_BAG or Mode() == "off" or not Seller() then return false end
-    local key = bag .. ":" .. slot .. ":" .. tostring(itemID)
+    local info = slotInfo(bag, slot)
+    if not (info and info.itemID == itemID) then return false end
+    local key = tostring(itemID) .. ":" .. Mode()
     local known = willSell[key]
     if known ~= nil then return known end
     local bags = S.CraftersJournalBags()
-    local info = slotInfo(bag, slot)
-    local e = bags and info and info.itemID == itemID and bags[itemID]
-    local ok, yes = pcall(Sells, e, bag, slot, info)
+    local e = bags and bags[itemID]
+    bagSlots = bagSlots or S.BagSlots()
+    local ok, yes = pcall(SellsAll, e, bagSlots[itemID])
     known = ok and e and yes == true or false
     willSell[key] = known
     return known

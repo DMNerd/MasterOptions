@@ -32,9 +32,6 @@ local WEAPON_CLASS, FIRES = 2, { [2] = "arrow", [18] = "arrow", [3] = "bullet" }
 local RANGED_SLOT = 18
 local MANA = 0 -- (Enum.PowerType.Mana)
 local MANA_CLASSES = { MAGE = true, PRIEST = true, WARLOCK = true, DRUID = true, PALADIN = true, SHAMAN = true, HUNTER = true }
-local numSlots = C_Container.GetContainerNumSlots
-local slotInfo = C_Container.GetContainerItemInfo
-local LAST_BAG = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
 
 local function Amount(key)
     local n = MasterOptionsDB and MasterOptionsDB[key or "keepFood"]
@@ -121,12 +118,9 @@ end
 -- what you carry: { [itemID] = count }
 local function Carried()
     local out = {}
-    for bag = 0, LAST_BAG do
-        for slot = 1, (numSlots(bag) or 0) do
-            local info = slotInfo(bag, slot)
-            local id = info and info.itemID
-            if id then out[id] = (out[id] or 0) + (info.stackCount or 1) end
-        end
+    for id, slots in pairs(MasterOptions_Shared.BagSlots()) do
+        out[id] = 0
+        for _, s in ipairs(slots) do out[id] = out[id] + (s[3].stackCount or 1) end
     end
     return out
 end

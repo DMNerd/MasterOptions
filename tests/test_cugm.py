@@ -110,6 +110,8 @@ L('CheapUpgrades.chardb.watchSpecs.RESTO = true; SET = 1; CUR = "Feral_DPS"; Fir
 res["...switching back swaps them, a third spec unticked"] = E("CheapUpgrades.chardb.spec") == "CAT" and W() == "BALANCE,CAT"
 L('MasterOptions_Shared.SetOffSpec("RESTO"); Fire("PLAYER_TALENT_UPDATE"); RunTimers()')
 res["an off-spec picked in /mo: that one instead"] = W() == "CAT,RESTO"
+L('CheapUpgrades.chardb.spec = "RESTO"; CheapUpgrades.chardb.watchSpecs.BALANCE = true; Fire("PLAYER_TALENT_UPDATE"); RunTimers()')
+res["CheapUpgrades moved to the off-spec by itself: not taken for your pick"] = E("CheapUpgrades.chardb.spec") == "CAT" and W() == "CAT,RESTO"
 # CheapUpgrades' own spec for the bag slots, per talent set (0.18.21): the one you play; one you chose there stays
 L('function CheapUpgrades:BagSpecKey() end; Fire("PLAYER_TALENT_UPDATE"); RunTimers()')
 res["bag slots show the spec you play, in this talent set only"] = E("CheapUpgrades.chardb.bagSpec[1]") == "CAT" and E("CheapUpgrades.chardb.bagSpec[2]") is None

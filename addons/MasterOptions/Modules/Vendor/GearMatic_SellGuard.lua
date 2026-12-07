@@ -12,6 +12,8 @@ MasterOptions_Module("GearMatic_SellGuard", { "GearMatic" }, function(ADDON)
 --   * crafting materials, with Vendor and bank > Never auto-sell crafting materials (MasterOptions_Shared.KeepsMaterial)
 --   * gear Pawn says is an upgrade, or already your best or second-best item, for a scale you show - an
 --     off-spec piece in your bags, which GearMatic's own scoring (one spec) can call outgrown
+--   * gear that is an upgrade for you or an alt, best in slot, or for you within a few levels (S.GearMaticKeeps): its gear
+--     rule goes by item level alone, and its low-value rule's own check can be answered "no" while GearMatic is busy
 -- GearMatic asks guards only in those two rules: its junk list and items you marked "always sell" stay yours.
 
 local function ItemID(link) return type(link) == "string" and tonumber(link:match("item:(%d+)")) or nil end
@@ -29,7 +31,10 @@ local function Keeps(link, bag, slot)
         if MasterOptions_Shared.KeptForYou(id, true) then return true end
         if MasterOptions_Shared.KeepsMaterial(id) then return true end -- (Never auto-sell crafting materials)
     end
-    return PawnKeeps(link)
+    if PawnKeeps(link) then return true end
+    local equippable = (C_Item and C_Item.IsEquippableItem) or _G.IsEquippableItem
+    if id and equippable and equippable(link) then return (MasterOptions_Shared.GearMaticKeeps(link, bag, slot, id, true)) end
+    return false
 end
 
 local gm = _G.GearMatic

@@ -13,9 +13,11 @@ MasterOptions_Module("GearMatic_LootRolls", { "GearMatic" }, function(ADDON)
 --   yellow "Upgrade for an alt"           GearMatic: for one of your other characters only (grey and "binds to
 --                                          you" when the item binds on pickup: no use to them)
 --          "Recipe you don't know", "Your Crafter's Journal plans need it"   (Crafter's Journal's data)
+--   grey   "For level 43: can't be judged yet"   gear your class will use, above your level or not learned yet
 --   grey   "Not an upgrade - sells for 1g 20s"
 -- Opt-in (Upgrade markers > Greed on gear none of your characters wants): equippable gear that is no upgrade for you
 -- or an alt, not best in slot, doesn't bind on pickup and that you may Greed on is rolled Greed for you. Off by default.
+-- Left to you: gear for later (above), and everything while GearMatic's alt checks are off - then nobody asked your alts.
 -- The roll frames are the game's; ForeverLootRollMover's vote counts sit right of the buttons, this under the name.
 -- Gamepad loot cards aren't marked.
 
@@ -68,6 +70,9 @@ local function Verdict(rollID)
         end
     end
     -- no upgrade for the spec you play: one for another spec of yours? (GearMatic_SpecKeep: GearMatic per spec scale)
+    if out.gear and not out.who then out.later = S.GearForLater(link, nil, true) end
+    local p = S.GearMaticProfile()
+    out.altsAsked = not (type(p) == "table" and p.altDetectionEnabled == false)
     local specs = _G.MasterOptions_GearMaticSpecKeeps
     if out.who ~= "you" and out.gear and type(specs) == "table" and type(specs.BestFor) == "function" then
         local best = specs.BestFor(link)[1]
@@ -94,7 +99,9 @@ local function Text(v)
     elseif v.recipe == "alt" then parts[#parts + 1] = "|cff66bbffRecipe an alt doesn't know|r" end
     if v.needed then parts[#parts + 1] = "|cff66bbffYour Crafter's Journal plans need it|r" end
     if #parts == 0 then
-        if v.gear then
+        if v.later then
+            parts[1] = "|cff9d9d9d" .. (v.later > 0 and ("For level %d: can't be judged yet"):format(v.later) or "You can't use it yet: not judged") .. "|r"
+        elseif v.gear then
             parts[1] = "|cff9d9d9dNot an upgrade" .. (v.sell > 0 and (" - sells for " .. Coins(v.sell)) or "") .. "|r"
         elseif v.sell > 0 then
             parts[1] = "|cff9d9d9dSells for " .. Coins(v.sell) .. "|r"
@@ -106,7 +113,7 @@ end
 -- Greed for you: gear none of your characters wants, which doesn't bind on pickup (opt-in); never when GearMatic
 -- couldn't say (its marks turned off)
 local function WantsGreed(v)
-    return v ~= nil and v.judged and v.gear and not v.who and not v.skull and not v.offspec and not v.recipe and not v.needed
+    return v ~= nil and v.judged and v.altsAsked and not v.later and v.gear and not v.who and not v.skull and not v.offspec and not v.recipe and not v.needed
         and not v.bop and v.canGreed
 end
 

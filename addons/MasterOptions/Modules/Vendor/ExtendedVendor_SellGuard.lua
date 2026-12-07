@@ -41,7 +41,7 @@ local function Kept(item)
     if ns and ns.Has and ns.Has(id) then return "on the never-sell list" end
     local recipes = _G.MasterOptions_KeepRecipes
     if recipes and recipes.KeepsSlot(id, item.bag, item.slot) then return recipes.Why(id) end
-    local why = S.KeptForYou(id, true)
+    local why = S.KeptForYou(id, true) or S.QuestKeeps(link, item.bag, item.slot)
     if why then return why end
     if type(link) == "string" and IsEquippable and IsEquippable(link) then
         if Loadouts()[id] then return "in a GearMatic loadout" end

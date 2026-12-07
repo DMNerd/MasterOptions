@@ -14,6 +14,7 @@ MasterOptions_Module("DeleteCheapestItem_Protect", { "DeleteCheapestItem" }, fun
 --   * pieces of a GearMatic loadout (equipment sets: DeleteCheapestItem's own "hide equipment set items", turned on by
 --     /mo > Vendor and bank - this patch protected set pieces itself until then)
 --   * profession tools (mining pick, skinning knife, fishing poles, enchanting rods ...)
+--   * what a quest needs, starts one or teaches you something (GearMatic's BestGold), gear for you within a few levels
 --   * materials your Crafter's Journal routes and shopping lists need (with CraftersJournal_Keep), and your best food
 --     (KeepFood)
 -- What it added is listed in DCI_CharDB.moProtected and taken off again when no longer needed; entries you
@@ -68,6 +69,8 @@ local function Protected()
                 if TOOLS[id] or loadouts[id] then
                     want[id] = true
                 elseif not free[id] and Shared.KeptForYou(id) then
+                    want[id] = true
+                elseif link and Shared.QuestKeeps(link, bag, slot) then -- (a quest needs it, or it starts one)
                     want[id] = true
                 elseif link and (info.quality or 1) > 0 and IsEquippable(link) then
                     free[id] = true
