@@ -30,6 +30,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   need are kept, because the perk can stop working after you die until you log in again. Ankhs and Blinding Powder stay at
   their full number. If the perk isn't detected right: Vendor and bank > Legacy perk Reagent Economy.
 
+### Fixed
+
+- **Bag sorting can't take an item for junk by mistake.** When judging an item ran into an error, Baganator's sort put it with the
+  junk. Now such an item is never junk, and the error is listed in /mo > Problems.
+
 ### Removed
 
 - **Library books: The Liminal and the Arcane** (Feralas). It isn't in the game, so it's off the map, the route and the count: 39

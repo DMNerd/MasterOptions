@@ -56,37 +56,51 @@ local function InSet(VA, bagID, slotID, itemID)
 end
 
 -- (asked for every slot at every redraw of the bags: the item's link is fetched only where something would sell it)
-if api.RegisterJunkPlugin then
-    api.RegisterJunkPlugin("GearMatic", "gearmatic", function(bagID, slotID, itemID)
-        local VA, s = gm.VendorAutomation, Settings()
-        if not (VA and s and itemID) then return false end
-        if VA.IsSellIgnored and VA.IsSellIgnored(itemID) then return false end
-        -- greys and the junk list (kept when the item is in an equipment set)
-        local listed = VA.IsJunk and VA.IsJunk(itemID)
-        if listed or GetQuality(itemID) == 0 then
-            if InSet(VA, bagID, slotID, itemID) then return false end
-            if listed or (VA.IsSellMarked and VA.IsSellMarked(itemID)) then return not KeepsBack(bagID, slotID, itemID) end
-            return Picked(bagID, slotID, itemID)
-        end
-        -- items you marked to sell
-        if VA.MarkSellCheck and VA.MarkSellCheck(bagID, slotID, itemID) then return not KeepsBack(bagID, slotID, itemID) end
-        -- what Crafter's Journal says to vendor and Master Options has GearMatic sell (CraftersJournal_VendorSell; marked
-        -- only at the vendor, so asked here)
-        local cjv = _G.MasterOptions_CraftersJournalVendorSell
-        if cjv and cjv.WouldSell and cjv.WouldSell(bagID, slotID, itemID) then
-            return not KeepsBack(bagID, slotID, itemID)
-        end
-        if VA.IsSellMarked and VA.IsSellMarked(itemID) then return false end
-        -- outgrown gear (only with GearMatic's "sell gear" on) and the low-value rule (has its own threshold); never a
-        -- profession tool you need
-        if (s.autoSellGear == true and VA.GearSellCheck and VA.GearSellCheck(bagID, slotID))
-            or (VA.ValueSellCheck and VA.ValueSellCheck(bagID, slotID)) then
-            local bg = gm.BestGold
-            return not (bg and bg.ToolKept and bg.ToolKept(itemID)) and Picked(bagID, slotID, itemID)
-        end
-        return false
-    end)
+local function Sells(bagID, slotID, itemID)
+    local VA, s = gm.VendorAutomation, Settings()
+    if not (VA and s and itemID) then return false end
+    if VA.IsSellIgnored and VA.IsSellIgnored(itemID) then return false end
+    -- greys and the junk list (kept when the item is in an equipment set)
+    local listed = VA.IsJunk and VA.IsJunk(itemID)
+    if listed or GetQuality(itemID) == 0 then
+        if InSet(VA, bagID, slotID, itemID) then return false end
+        if listed or (VA.IsSellMarked and VA.IsSellMarked(itemID)) then return not KeepsBack(bagID, slotID, itemID) end
+        return Picked(bagID, slotID, itemID)
+    end
+    -- items you marked to sell
+    if VA.MarkSellCheck and VA.MarkSellCheck(bagID, slotID, itemID) then return not KeepsBack(bagID, slotID, itemID) end
+    -- what Crafter's Journal says to vendor and Master Options has GearMatic sell (CraftersJournal_VendorSell; marked
+    -- only at the vendor, so asked here)
+    local cjv = _G.MasterOptions_CraftersJournalVendorSell
+    if cjv and cjv.WouldSell and cjv.WouldSell(bagID, slotID, itemID) then
+        return not KeepsBack(bagID, slotID, itemID)
+    end
+    if VA.IsSellMarked and VA.IsSellMarked(itemID) then return false end
+    -- outgrown gear (only with GearMatic's "sell gear" on) and the low-value rule (has its own threshold); never a
+    -- profession tool you need
+    if (s.autoSellGear == true and VA.GearSellCheck and VA.GearSellCheck(bagID, slotID))
+        or (VA.ValueSellCheck and VA.ValueSellCheck(bagID, slotID)) then
+        local bg = gm.BestGold
+        return not (bg and bg.ToolKept and bg.ToolKept(itemID)) and Picked(bagID, slotID, itemID)
+    end
+    return false
 end
+
+-- Never an error out of here: Baganator's bag icons take only a true as junk, but its sort (OrderBags.lua) takes the error's text for
+-- a yes too and puts the item with the junk. An item that can't be judged is no junk; each error goes to /mo > Problems once a session
+-- (this runs for every slot).
+local told = {}
+local function IsJunk(bagID, slotID, itemID)
+    local ok, sells = pcall(Sells, bagID, slotID, itemID)
+    if ok then return sells == true end
+    local err = tostring(sells)
+    if not told[err] then
+        told[err] = true
+        Check("judging whether GearMatic sells an item", false, err)
+    end
+    return false
+end
+if api.RegisterJunkPlugin then api.RegisterJunkPlugin("GearMatic", "gearmatic", IsJunk) end
 
 ---------------------------------------------------------------------------
 -- 2. Loadouts as an equipment-set source

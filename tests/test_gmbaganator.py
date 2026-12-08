@@ -63,4 +63,13 @@ check("what Crafter's Journal says to vendor: kept back too", E("Coin(0, 1)"), F
 L("KEEP[9] = nil")
 check("...no keep amount: the coin", E("Coin(0, 1)"), True)
 check("no errors", E("ERRS"), 0)
+L("""SOLD = GearMatic.VendorAutomation.IsJunk
+  GearMatic.VendorAutomation.IsJunk = function(id) if id == 12 or id == 1 then error("broken") end return SOLD(id) end
+  SET = {}; QUALITY[12] = 1; BAGS[0] = { { 12, 1 }, { 10, 1 }, { 1, 1 } }
+  function Sorted(s) return select(2, pcall(JUNKFN, 0, s, BAGS[0][s][1])) and "junk" or "kept" end -- (as Baganator's sort asks)""")
+check("an error while judging an item: not junk to Baganator's sort, the other items judged as always",
+      E('Sorted(1) .. " " .. Sorted(2) .. " " .. Sorted(3)'), "kept junk kept")
+check("...false to its icons; reported once, not for every slot and redraw", (E("Coin(0, 1)"), E("ERRS")), (False, 1))
+L("GearMatic.VendorAutomation.IsJunk = SOLD")
+check("...judged again once it works", E("Sorted(3)"), "junk")
 check.done()
