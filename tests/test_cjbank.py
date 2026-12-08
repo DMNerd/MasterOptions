@@ -65,6 +65,11 @@ L, E = lua.execute, lua.eval
 L('World({}, {}); Fire("BANKFRAME_OPENED"); Run()')
 check("Take mats at the bank (no Store mats: Deposit Reagents puts materials away)", (E("MasterOptionsTakeMats.shown"), E("MasterOptionsStoreMats")), (True, None))
 check("...under the game's bank window, above the action bars", (E("MasterOptionsTakeMats.point[2] == BankFrame"), E("MasterOptionsTakeMats.strata")), (True, "HIGH"))
+# the game's bank window on the account's bank: its tabs are looked in, not yours
+L('''ASKED = nil; BankFrame.GetActiveBankType = function() return 2 end
+  C_Bank = { FetchPurchasedBankTabIDs = function(t) ASKED = t; return {} end }; Click("MasterOptionsTakeMats")''')
+check("the account's bank open in the game's window: taken from that one", E("ASKED"), 2)
+L("C_Bank = nil; BankFrame.GetActiveBankType = function() return 0 end")
 L(r'''Fire("BANKFRAME_CLOSED")
   -- Baganator's bank window, its Deposit Reagents in the bottom bar
   BankFrame.IsVisible = function() return false end

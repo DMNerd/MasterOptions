@@ -42,6 +42,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Shortest Path's route on OpenMap's minimap, zoomed far out.** Past the game's widest zoom the route line was cut off a
   short way from you, and the goal sat there too. Both now use the whole minimap, at its scale.
 - **Shortest Path's goal on OpenMap's minimap** could stay invisible on your first journey after logging in.
+- **The quest reward selected for you could be the wrong one.** With several upgrades to choose from and GearMatic judging,
+  the first was selected. It's now the one GearMatic's arrow is on. And an upgrade was selected while another choice was
+  still loading; now nothing is until every choice is judged.
+- **Materials of a Crafter's Journal route you have open but haven't started** stopped being kept after a skill point, a new
+  scan or a change in your bags, until you opened Crafter's Journal again. They could be sold or offered for deletion. They're
+  kept now, counted from your skill. If Crafter's Journal fails to answer, what it needed last stays kept.
+- **Take mats in the game's own bank window** always looked in your bank, also with the account's bank open.
+- **To Auctionator** wasn't placed on Auctionator's page when Crafter's Journal's own buttons weren't there.
 
 Thanks to the authors of the library book guides this is built on: Serenal (Wowhead), Method, Warcraft Tavern, Vektor
 (ForeverChanges), Geery (ForeverSpec), Miisuto (WarcraftMaps) and Kevin Link (SPACE4GAMES).

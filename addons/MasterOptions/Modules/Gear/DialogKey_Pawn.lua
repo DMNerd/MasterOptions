@@ -10,10 +10,11 @@ MasterOptions_Module("DialogKey_Pawn", { "DialogKey_Numy" }, function(ADDON)
 --
 -- Whose pick (set in /mo, saved in MasterOptions_DialogKeyPawnDB.mode):
 --   "pawn"      the choice Pawn rates the biggest upgrade with the scales this character shows in Pawn
---   "gearmatic" the choice GearMatic marks as an upgrade for this character (Pawn breaks a tie)
+--   "gearmatic" the choice GearMatic marks as an upgrade for this character; of several, the one its arrow is on
 --   "off"       nothing is pre-selected
 -- When no choice is an upgrade, the biggest one for your off-spec (Upgrades > Your off-spec; GearMatic's evaluation) is
 -- selected, and chat says so; with none of those either, the one that sells to a vendor for the most (as both mark it).
+-- Nothing is selected before every choice is judged: a reward taken can't be changed.
 
 local Loaded = MasterOptions_Shared.AddOnLoaded
 local GetInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
@@ -39,11 +40,45 @@ local function PawnUpgrade(link)
     return p.UpgradePercent(link)
 end
 
--- GearMatic: is it an upgrade for this character (not only for an alt)?
+-- GearMatic: is it an upgrade for this character (not only for an alt)? nil: its data isn't here yet
 local function GearMaticUpgrade(link)
     local v = MasterOptions_Shared.GearVerdict(link)
-    if not v then return nil end
-    return v.upgrade and not v.alt
+    if v == nil then return nil end
+    return v and v.upgrade and not v.alt or false
+end
+
+-- GearMatic's own pick of several upgrades { { idx, link } }: the ones its arrow is on - by the score each adds, not its
+-- percent (QuestRewardHook: _gainOf, _pickBest). nil: a GearMatic without it
+local function ArrowOn(ups)
+    local gm = _G.GearMatic
+    local hook, scoring, compat = gm.QuestRewardHook, gm.Scoring2, gm.Compat
+    local me = compat.CurrentCharKey()
+    local records, out = {}, {}
+    for i, c in ipairs(ups) do
+        local eval = scoring.EvaluateForChar(me, _G.GearMaticDB.chars[me], c.link, (select(9, GetInfo(c.link))))
+        c.delta = eval and eval.delta or 0
+        records[i] = { idx = c.idx, kind = "current", delta = c.delta, gain = hook._gainOf(eval, c.link) }
+    end
+    local marks = hook._pickBest(records, true, 0.5) -- (0.5: its own margin for a tie)
+    for _, c in ipairs(ups) do if marks[c.idx] then out[#out + 1] = c end end
+    return out[1] and out or nil
+end
+-- the biggest of several upgrades by GearMatic: the one its arrow is on (a tie: Pawn's percent, then GearMatic's); without
+-- its pick CheapUpgrades' percent (none: an empty slot, the biggest)
+local function Biggest(ups)
+    if #ups < 2 then return ups[1] and ups[1].idx end
+    local ok, marked = pcall(ArrowOn, ups)
+    marked = ok and marked or nil
+    local best, bestPawn, bestPct
+    for _, c in ipairs(marked or ups) do
+        local pawn, pct = PawnUpgrade(c.link) or 0, c.delta or 0
+        if not marked then
+            local info = MasterOptions_Shared.CheapUpgradesBest(c.link)
+            pct = info and (info.pct or math.huge) or 0
+        end
+        if not best or pawn > bestPawn or (pawn == bestPawn and pct > bestPct) then best, bestPawn, bestPct = c.idx, pawn, pct end
+    end
+    return best
 end
 
 local function MostValuable(choices)
@@ -77,7 +112,7 @@ end
 local function Pick(mode)
     local n = GetNumQuestChoices and GetNumQuestChoices() or 0
     if n < 2 then return nil end
-    local choices, bestIdx, bestScore, waiting = {}, nil, nil, false
+    local choices, ups, bestIdx, bestScore, waiting = {}, {}, nil, nil, false
     for i = 1, n do
         local link = GetQuestItemLink and GetQuestItemLink("choice", i)
         if not link or not GetInfo(link) then
@@ -85,20 +120,19 @@ local function Pick(mode)
         else
             local _, _, count = GetQuestItemInfo("choice", i)
             choices[#choices + 1] = { idx = i, link = link, price = select(11, GetInfo(link)), count = count }
-            local score
             if mode == "pawn" then
                 local pct = PawnUpgrade(link)
-                if pct == false then waiting = true elseif pct then score = pct end
+                if pct == false then waiting = true
+                elseif pct and (not bestScore or pct > bestScore) then bestIdx, bestScore = i, pct end
             else
-                if GearMaticUpgrade(link) then
-                    score = 1 + (PawnUpgrade(link) or 0) -- Pawn breaks a tie
-                end
+                local up = GearMaticUpgrade(link)
+                if up == nil then waiting = true elseif up then ups[#ups + 1] = { idx = i, link = link } end
             end
-            if score and (not bestScore or score > bestScore) then bestIdx, bestScore = i, score end
         end
     end
+    if waiting then return "wait" end -- (one still to come may be the better one)
+    bestIdx = bestIdx or Biggest(ups)
     if bestIdx then return bestIdx end
-    if waiting then return "wait" end
     local idx, link, up = OffSpecPick(choices)
     if idx then
         return idx, ("%s picked: an upgrade for your %s spec (+%.0f%%), none is for the one you play."):format(link, up.spec, up.pct)

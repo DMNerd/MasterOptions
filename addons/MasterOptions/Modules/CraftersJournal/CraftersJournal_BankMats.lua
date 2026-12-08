@@ -44,8 +44,7 @@ local function DepositButton(win)
 end
 
 local function BankType()
-    local win = BankWindow()
-    for _, w in ipairs({ win ~= BankFrame and win or nil, BankFrame }) do
+    for _, w in ipairs({ BankWindow() or BankFrame, BankFrame }) do -- (the game's own bank window: asked twice, the same)
         if w and w.GetBankType then
             local ok, t = pcall(w.GetBankType, w)
             if ok and t ~= nil then return t end

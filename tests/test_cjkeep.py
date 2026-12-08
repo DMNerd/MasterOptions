@@ -74,9 +74,38 @@ L("BATCH.lines[1].done = 10; " + K + ".Refresh()")
 check("...all crafted: nothing needed for it", (E(K + ".IsNeeded(14048)"), E(K + ".IsNeeded(14047)")), (False, False))
 L("BATCH = nil; " + K + ".Refresh()")
 check("no batch: the routes and lists as before", E(K + ".Need(2589)"), 42)
-L('CraftersJournal.Planner.RouteNeed = function() error("boom") end; ' + K + '.Refresh()')
-check("Crafter's Journal's route failing: left out (its own error, not Master Options'), its shopping lists still read",
-      (E("ERRS"), E(K + ".IsNeeded(2592)"), E(K + ".Need(2589)")), (0, True, 2))
+# an open route Crafter's Journal hasn't worked out again since your last skill point: its recipes followed from your skill
+L('''
+  SKILL, PLANS = 178, 0
+  function CraftersJournal:GetProfessionSkill(line) if line == 197 then return 50, 75 elseif line == 165 then return SKILL, 225 end end
+  CraftersJournal.db.prof.Leatherworking.lastRoute = { reached = 225, choice = { [178] = 7, [179] = 7 }, via = { [1] = "buy" } }
+  function CraftersJournal:ForcedPlanOptions(key, from, to, cap, choice, via) return { key = key, from = from, to = to, forced = choice, via = via, excluded = { [7] = true } } end
+  function CraftersJournal.Planner:Plan(data, o) PLANS = PLANS + 1; assert(data == CraftersJournal.Data.Leatherworking)
+    return { from = o.from, to = o.to, forced = o.forced[178] == 7 and o.via[1] == "buy" and not o.excluded } end
+  NEEDED = CraftersJournal.Planner.RouteNeed
+  CraftersJournal.Planner.RouteNeed = function(key, plan, level, opts)
+    if key == "Leatherworking" then return plan.forced and plan.from == level and { [4234] = { need = plan.to - level } } or {} end
+    return NEEDED(key, plan, level, opts) end
+''')
+L(K + ".Refresh()")
+check("a skill point further: the open route's materials still needed, from your skill", (E(K + ".Need(4234)"), E("PLANS")), (47, 1))
+L(K + ".Refresh()")
+check("...worked out once for a skill", E("PLANS"), 1)
+L("SKILL = 179; " + K + ".Refresh()")
+check("...again for the next", (E(K + ".Need(4234)"), E("PLANS")), (46, 2))
+L("SKILL = 225; " + K + ".Refresh()")
+check("...at its end: nothing", E(K + ".Need(4234)"), 0)
+L("SKILL = 179; " + K + ".Refresh()")
+# Crafter's Journal failing: what was needed stays needed
+L('''GOOD = { CraftersJournal.Planner.RouteNeed, CraftersJournal.Shopping.Lists }
+  CraftersJournal.Planner.RouteNeed = function() error("boom") end; ''' + K + '.Refresh()')
+check("Crafter's Journal's route failing: its last good answer stays (its own error, not Master Options'), its shopping lists still read",
+      (E("ERRS"), E(K + ".IsNeeded(2592)"), E(K + ".Need(2589)"), E(K + ".Need(4234)")), (0, True, 42, 46))
+L('CraftersJournal.Shopping.Lists = function() error("boom") end; ' + K + '.Refresh()')
+check("...its shopping lists too", (E("ERRS"), E(K + ".Need(2592)"), E(K + ".Need(2589)")), (0, 5, 42))
+L("CraftersJournal.Planner.RouteNeed, CraftersJournal.Shopping.Lists = GOOD[1], function() return {} end; " + K + ".Refresh()")
+check("...working again: as it says now", (E(K + ".Need(2592)"), E(K + ".Need(2589)")), (0, 40))
+L("CraftersJournal.Shopping.Lists = GOOD[2]; " + K + ".Refresh()")
 L('CraftersJournal = nil; ' + K + '.Refresh()')
 check("Crafter's Journal gone: nothing needed, no error", (E(K + ".IsNeeded(2592)"), E("ERRS")), (False, 0))
 # the scan Crafter's Journal works with (0.77.0: the community's when it's newer), else your saved one

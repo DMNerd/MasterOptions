@@ -110,7 +110,9 @@ local function OnAuctionatorPage()
     local scan = _G.CraftersJournalAHButton
     local list = cj and type(cj.ahListButton) == "table" and cj.ahListButton or nil
     local prev
-    for _, b in ipairs({ scan, list, button }) do
+    local row = { scan, list, button }
+    for i = 1, 3 do -- (not ipairs: without Crafter's Journal's own there's a hole in it)
+        local b = row[i]
         if type(b) == "table" and b.SetParent then
             b:SetParent(page)
             b:ClearAllPoints()

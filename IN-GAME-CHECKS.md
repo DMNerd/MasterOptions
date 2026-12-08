@@ -10,6 +10,9 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- [ ] **Quest reward with several upgrades**: the one selected has GearMatic's green arrow.
+- [ ] **An open route's materials after a skill point**: with a Crafter's Journal route open but not started, gain a skill point
+      without opening Crafter's Journal, then /mo vendor at a vendor: the route's materials are still kept. No stutter.
 - [ ] **The journey's NPC marked** (needs a game restart, a new file): friendly NPC nameplates off, start a Nearby services journey:
       within 60 yards the nameplates come on, and the NPC has two bouncing arrows. On arrival (about 15 yards) or when
       you clear the journey both are gone. The same for a Questie waypoint to a quest giver. Afterwards BetterBlizzPlates'

@@ -161,6 +161,9 @@ GearMatic|function|function SI.UseBuiltinScale|MasterOptions.lua
 GearMatic|function|function SI.GetActiveSpecIndex|MasterOptions.lua
 GearMatic|function|ns.SetFeralRole|MasterOptions.lua
 GearMatic|function|_mostValuable|DialogKey_Pawn.lua
+GearMatic|function|ns.QuestRewardHook._pickBest = pickBest|DialogKey_Pawn.lua (of several upgrades, the one its arrow is on)
+GearMatic|function|function ns.QuestRewardHook._gainOf(eval, link)|DialogKey_Pawn.lua
+GearMatic|function|function S2.EvaluateForChar(charKey, charData, itemLink, equipLoc)|DialogKey_Pawn.lua
 GearMatic|config-value|pawnScale.Hidden|MasterOptions.lua (Pawn scales)
 GearMatic|config-value|"gearmatic_upgrade_corner"|MasterOptions.lua
 GearMatic|config-value|"gearmatic_upgrade"|MasterOptions.lua
@@ -464,6 +467,8 @@ CraftersJournal|function|function Planner.RouteNeed(profKey, plan, level, opts)|
 CraftersJournal|function|function ES:GetProfessionSkill(skillLine)|CraftersJournal_Keep.lua
 CraftersJournal|function|function ES:CachedPlan(profKey, from, to, cap)|CraftersJournal_Keep.lua (the route you have open, not started)
 CraftersJournal|function|function ES:ProfessionTarget(profKey)|CraftersJournal_Keep.lua
+CraftersJournal|function|function ES:ForcedPlanOptions(profKey, from, to, cap, choice, via)|CraftersJournal_Keep.lua (an open route followed from your skill)
+CraftersJournal|function|function Planner:Plan(data, opts)|CraftersJournal_Keep.lua
 CraftersJournal|config-key|lastRoute|CraftersJournal_Keep.lua (prof[key].lastRoute: its route view)
 CraftersJournal|literal|ES.PROFESSIONS = {|CraftersJournal_Keep.lua
 CraftersJournal|function|function Shopping.Lists()|CraftersJournal_Keep.lua (shopping lists: items { itemID, need })

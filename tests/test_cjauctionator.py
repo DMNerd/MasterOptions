@@ -91,6 +91,13 @@ L(r'''
   CraftersJournal:PlaceScanButtons()
 ''')
 check("...Crafter's Journal placing its buttons again: back on Auctionator's page", E("CraftersJournalAHButton.parent == AuctionatorConfigFrame"), True)
+L(r'''HAD = { CraftersJournalAHButton, CraftersJournal.ahListButton }; CraftersJournalAHButton = nil
+  MasterOptionsCJToAuctionator.parent = nil; Fire("AUCTION_HOUSE_SHOW")''')
+check("...without Crafter's Journal's Scan button: the other two there",
+      (E("CraftersJournal.ahListButton.point[2] == AuctionatorConfigFrame"), E("MasterOptionsCJToAuctionator.parent == AuctionatorConfigFrame")), (True, True))
+L('CraftersJournal.ahListButton = nil; Fire("AUCTION_HOUSE_SHOW")')
+check("...without both: To Auctionator alone", E("MasterOptionsCJToAuctionator.point[2] == AuctionatorConfigFrame"), True)
+L("CraftersJournalAHButton, CraftersJournal.ahListButton = HAD[1], HAD[2]")
 L('CraftersJournal.Shopping.Status = function() error("boom") end; MasterOptions_CraftersJournalAuctionator.ToAuctionator()')
 check("Crafter's Journal failing: says it couldn't be read, no error", ("couldn't be read" in (E("PRINTS[#PRINTS]") or ""), E("ERRS")), (True, 0))
 check.done()
