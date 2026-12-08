@@ -95,7 +95,7 @@ Pawn_Forever|text|"forever"|MasterOptions.lua
 Pawn_Forever|text|"stock"|MasterOptions.lua
 Pawn_Forever|event|PLAYER_LEVEL_UP|MasterOptions.lua
 
-# --- Baganator (872) / Syndicator (294)
+# --- Baganator (872) / Syndicator (295)
 Baganator|global|BAGANATOR_CONFIG|MasterOptions.lua
 Baganator|global|BAGANATOR_CURRENT_PROFILE|MasterOptions.lua
 Baganator|config-key|"current_skin"|MasterOptions.lua (UI style)
@@ -165,7 +165,7 @@ GearMatic|config-value|pawnScale.Hidden|MasterOptions.lua (Pawn scales)
 GearMatic|config-value|"gearmatic_upgrade_corner"|MasterOptions.lua
 GearMatic|config-value|"gearmatic_upgrade"|MasterOptions.lua
 
-# --- OpenMap (0.8.15) / OpenMap_MiniMap (1.5.0) / ForeverDungeonJournal (3.0.0) / Questie (12.17.1)
+# --- OpenMap (0.8.15) / OpenMap_MiniMap (1.5.0) / ForeverDungeonJournal (3.0.4) / Questie (12.17.1)
 OpenMap|method|function ns:GetModule|DungeonJournal_OpenMap.lua
 OpenMap|function|function API.MapAt(u, v)|ShortestPathForever_OpenMapPins.lua (flight masters)
 OpenMap|function|function API.MapFromWorld(uiMapID, u, v)|ShortestPathForever_OpenMapPins.lua (flight masters)

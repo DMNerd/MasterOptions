@@ -11,6 +11,41 @@ addons Master Options works with, which changed since the check before, and what
 | Baganator | 872 | same | ok |
 | BetterBlizzFrames | v2.2.5 | same | ok |
 | BetterBlizzPlates | v2.2.7 | same | ok |
+| CraftersJournal | 0.77.0 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261208.15471.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| ForeverDungeonJournal | 3.0.4 | **updated** (was 3.0.3) | ok |
+| ForeverFishing | 0.9.315 | same | ok |
+| GearMatic | 6.17.0 | same | ok |
+| Chattynator | 246 | same | ok |
+| CheapUpgrades | 0.18.21 | same | ok |
+| LFGForever | 2.12.0 | - | ok |
+| OpenMap | v0.8.17 | same | ok |
+| OpenMap_MiniMap | 1.5.0 | same | ok |
+| Questie | 12.18.0 | same | ok |
+| QuestieDB | 1.1.11 | same | ok |
+| ShortestPathForever | 1.54.2 | same | ok |
+| Sparkles_Forever | 0.6.2-beta | same | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 295 | **updated** (was 294) | ok |
+| WhatsTraining | 11.4.11 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, OpenMap_Tweaks, Pawn, Pawn_Forever.
+
+**Notes:** Nothing to change. ForeverDungeonJournal 3.0.4: a Raids tab (Barrow Deeps, Hyjal Summit, Onyxia's Lair); its raid pages list bosses without loot so far, so no upgrade marks there, and clicking Onyxia's Lair on OpenMap opens her page now. Track Reals' marks sit at the bottom right of the dungeon cards and the right of the boss list: clear of our upgrade counts (top left). Its Show on Map still goes through SetWaypointArrow, hooked as before. Show path (Wailing Caverns, Blackrock Depths), reputation in Character Logs: not used. Syndicator 295: bags searched by damage school, its global locales table gone: not used. LFGForever is installed on this computer only. The rest: see the check before this one.
+
+## 2026-12-08 - Master Options 2.33.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 359 | same | ok |
+| Baganator | 872 | same | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
 | Chattynator | 246 | same | ok |
 | CheapUpgrades | 0.18.21 | same | ok |
 | CraftersJournal | 0.77.0 | same | ok |
