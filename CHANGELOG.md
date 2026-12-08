@@ -42,6 +42,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Three more settings from your addons in `/mo`:** Mark what you can't use in red (Baganator) and Dungeon Journal: track
   Reals, both on by default, and Nearby services: only my professions (Shortest Path), which is left as you have it.
 
+- **Bandages, cures, buff food and your class's consumables are kept too** (Vendor and bank). They aren't sold or offered for
+  deletion, the best first, up to 20 of each unless you pick another number:
+  - Bandages you have the First Aid for, a healthstone, and what cures poisons, diseases or bleeds.
+  - Food whose buff helps your spec: Triage Tea for a healer.
+  - What's made for your class: Thistle Tea for a rogue or druid, rage potions, a rogue's poisons.
+- **Cheap Consumables: First aid and Your class.** Two new lists at the auction house, for those bandages and cures, and for
+  Thistle Tea and the like.
+- **Cheap Consumables: what making it yourself costs.** For everything listed whose recipe you know, from any profession, you see
+  what the reagents cost beside the price, and the cheaper one counts. What you can make is listed even when nobody sells it.
+  Ctrl-click puts the reagents on Crafter's Journal's shopping list.
+
 ### Changed
 
 - **Less work while you play:**
@@ -74,7 +85,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   to 10 minutes.
 - **Baganator's junk coin on things GearMatic doesn't sell.** With GearMatic as the junk source, items it keeps still had the
   coin: greys a quest needs, recipes you can learn, profession tools you need, and what your keep amounts hold back. The
-  coin is now only on what it will sell.
+  coin is now only on what it will sell. An item with a keep amount has none on any of its stacks, so sorting never shuffles them.
 - **Shift-click on Dungeon Journal's eye, for a dungeon outside your level,** searched every dungeon in LFG Forever. It searches
   that one now. And the dungeon no longer replaces what you had picked in LFG Forever for your next session.
 - **Questie's quest links, Shift-clicked in Chattynator:** the new link was added next to the old one instead of replacing it.

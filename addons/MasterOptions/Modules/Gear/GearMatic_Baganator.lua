@@ -9,7 +9,7 @@ MasterOptions_Module("GearMatic_Baganator", { "GearMatic", "Baganator" }, functi
 -- 1. Junk: GearMatic's vendor sweep sells more than greys (its junk list, marked items, outgrown gear and
 --    low-value items when turned on - and what Crafter's Journal says to vendor, CraftersJournal_VendorSell). Registered
 --    as a Baganator junk plugin "GearMatic", so the junk coin
---    (and junk sorting) shows exactly what GearMatic will sell. Pick it in Baganator > Junk, or in /mo.
+--    (and junk sorting) shows what GearMatic will sell (an item it keeps some of: no coin). Pick it in Baganator > Junk, or in /mo.
 -- 2. Loadouts: GearMatic's own gear loadouts registered as a Baganator equipment-set source, so their
 --    items get Baganator's equipment-set border and icon like Blizzard set items.
 --
@@ -29,33 +29,23 @@ local function Settings() return gm.db and gm.db.profile end
 ---------------------------------------------------------------------------
 local GetQuality = (C_Item and C_Item.GetItemQualityByID) or function(id) return select(3, GetItemInfo(id)) end
 
-local GetCount = (C_Item and C_Item.GetItemCount) or GetItemCount
+-- Baganator's sort puts junk at the other end of the bags. GearMatic decides stack by stack, by where they lie (with a keep amount
+-- it sells the first ones and keeps the last): the same answer here moved a stack, which changed the answer, and the bags were
+-- sorted over and over. So every stack of an item gets one answer: no coin while GearMatic keeps any of it back.
 
--- Kept back from any sale (its keepBlocks): TSM's vendor ignore list, or your keep amount. Stacks go in the bags' order
--- until the next one would leave fewer than that.
+-- Kept back from any sale (its keepBlocks): TSM's vendor ignore list, or a keep amount
 local function KeepsBack(bagID, slotID, itemID)
     local link = C_Container.GetContainerItemLink(bagID, slotID)
     local rules, bg = gm.TsmRules, gm.BestGold
     if rules and rules.IsVendorIgnored and rules.IsVendorIgnored(link) then return true end
-    local keep = bg and bg.KeepFor and bg.KeepFor(itemID, link)
-    if not keep then return false end
-    local left = GetCount(itemID, false) or 0
-    for bag = 0, 4 do
-        for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
-            local info = C_Container.GetContainerItemInfo(bag, slot)
-            if info and info.itemID == itemID then
-                local after = left - (info.stackCount or 1)
-                if bag == bagID and slot == slotID then return after < keep end
-                if after >= keep then left = after end
-            end
-        end
-    end
-    return true -- (not in the bags it sells from)
+    return (tonumber(bg and bg.KeepFor and bg.KeepFor(itemID, link)) or 0) > 0
 end
 
--- what it picks by itself: not what a quest needs, starts one or teaches you something (its ruleKept)
+-- what it picks by itself: not what a quest needs, starts one or teaches you something (its ruleKept; without a slot: true
+-- when any copy is kept)
 local function Picked(bagID, slotID, itemID)
-    return not S.QuestKeeps(C_Container.GetContainerItemLink(bagID, slotID), bagID, slotID) and not KeepsBack(bagID, slotID, itemID)
+    local link = C_Container.GetContainerItemLink(bagID, slotID)
+    return not S.QuestKeeps(link, bagID, slotID) and not S.QuestKeeps(link) and not KeepsBack(bagID, slotID, itemID)
 end
 
 -- In an equipment set (GearMatic reads every set for each question: not asked about what can't be worn)

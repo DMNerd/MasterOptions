@@ -10,10 +10,17 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- [ ] **Keep how many, and sorting**: set GearMatic's Keep how many on an item you carry several stacks of and that it would sell:
+      sorting the bags in Baganator ends, and none of its stacks has the junk coin.
+- [ ] **First aid and Your class in Cheap Consumables**: ten buttons in one row inside the window, no name cut off. First aid:
+      bandages, then cures. Your class: Thistle Tea on a rogue. An item you know the recipe for says "you make it" or
+      "making it: ...", and its tooltip lists the reagents. Ctrl-click: they're on Crafter's Journal's shopping list.
+- [ ] **Bandages and Thistle Tea kept**: their tooltips say they're your best bandages or Rogue consumables. DeleteCheapestItem
+      doesn't offer them.
 - [ ] **Never-sell list after the optimisation**: put an item on the never-sell list in GearMatic: a few seconds later, out of
       combat, chat says it's on the other addons' lists too.
 - [ ] **Junk coin as GearMatic sells**: Baganator's junk on GearMatic: a grey item a quest needs, or one you set a keep amount for in
-      GearMatic, has no coin. Ordinary greys still have it, and at a vendor exactly the ones with a coin are sold.
+      GearMatic, has no coin on any of its stacks. Ordinary greys still have it, and at a vendor exactly the ones with a coin are sold.
 - [ ] **Shift-click the eye outside your level**: on a dungeon above your level in Dungeon Journal: LFG Forever shows that dungeon
       picked and lists only its groups. After a /reload LFG Forever has your own earlier pick again.
 - [ ] **A Questie link in Chattynator**: type a few words, Shift-click a Questie quest link in chat: one link is added, your words

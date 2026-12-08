@@ -129,6 +129,41 @@ check("a mage, 5: mana potions too, 5 of each", potions(), "1710=5 929=0 3928=0 
 L('MasterOptionsDB.keepPotion = 0; MasterOptions_KeepFood.Refresh()')
 check("Off: no potion kept", potions(), "1710=0 929=0 3928=0 3827=0 2459=0")
 L('MasterOptionsDB.keepPotion = nil; UnitClass = function() return "Warrior", "WARRIOR" end; MasterOptions_KeepFood.Refresh()')
+# bandages, cures, healthstones, buff food, what's made for your class
+L('''
+  SKILL = 225; GetProfessions = function() return nil, 2 end; GetProfessionInfo = function() return "First Aid", 1, SKILL, 300, 1, 1, 129 end
+  NAMES, LINES = {}, {}
+  for id, i in pairs({ [8545] = { 7, 0, "Heals 1360 damage over 8 sec.", "Requires First Aid (175)", 12 }, [14530] = { 7, 0, "Heals 2504 damage over 8 sec.", "Requires First Aid (225)", 5 },
+    [1251] = { 7, 0, "Heals 84 damage over 6 sec.", "Requires First Aid (1)", 3 }, [6453] = { 8, 0, "Target is cured of poisons up to level 35. (1 Min Cooldown)", "", 2 },
+    [255721] = { 8, 0, "Target is cured of bleeds up to level 45. Not usable in combat. (1 Min Cooldown)", "", 1 }, [5512] = { 8, 10, "Instantly restores 120 life. (2 Min Cooldown)", "Unique", 1 },
+    [7676] = { 5, 5, "Instantly restores 100 energy. (5 Min Cooldown)", "Classes: |cfffff468Rogue|r, |cffff7c0aDruid|r", 10 },
+    [249868] = { 5, 25, "Restores 1679.4 mana over 27 sec. Must remain seated while drinking. If you spend at least 10 sec eating, you will become well fed and gain 22 Healing Power for 15 min. Additionally, experience gained from kills is increased by 5%.", "", 6 } }) do
+    ITEMS[id] = { nil, i[2], 0, i[1] }; LINES[id] = { { leftText = i[4] }, { leftText = "Use: " .. i[3] } }; BAG[#BAG + 1] = { itemID = id, stackCount = i[5] }
+  end
+  local tip2 = C_TooltipInfo.GetItemByID
+  C_TooltipInfo.GetItemByID = function(id) if LINES[id] then return { lines = LINES[id] } end return tip2(id) end
+  UnitClass = function() return "Rogue", "ROGUE" end; MasterOptions_KeepFood.Refresh()
+''')
+def kept(*ids):
+    return " ".join("%d=%d" % (i, E("MasterOptions_KeepFood.Need(%d)" % i)) for i in ids)
+check("20 (the default): the best bandages first, each cure and the healthstone", kept(14530, 8545, 1251, 6453, 255721, 5512), "14530=5 8545=12 1251=3 6453=2 255721=1 5512=1")
+check("...why", (E("MasterOptions_KeepFood.Why(14530)"), E("MasterOptions_KeepFood.Why(6453)")), ("your best bandages (keep 20)", "your best poison cures (keep 20)"))
+L('SKILL = 175; Fire("SKILL_LINES_CHANGED")')
+check("...too little First Aid for the best: not kept, the next are", kept(14530, 8545, 1251), "14530=0 8545=12 1251=3")
+L('MasterOptionsDB.keepAid = 5; MasterOptions_KeepFood.Refresh()')
+check("...5: the best cover it", kept(8545, 1251), "8545=5 1251=0")
+L('MasterOptionsDB.keepAid = 0; MasterOptions_KeepFood.Refresh()')
+check("...Off: none", kept(8545, 6453, 5512), "8545=0 6453=0 5512=0")
+check("a rogue's Thistle Tea: kept, and why", (kept(7676), E("MasterOptions_Shared.KeptForYou(7676)")), ("7676=10", "your best Rogue consumables (keep 20)"))
+L('MasterOptionsDB.keepClass = 0; MasterOptions_KeepFood.Refresh()')
+check("...Off: not", kept(7676), "7676=0")
+L('CheapUpgrades = { GetWeights = function() return W, "x" end }; W = { AGILITY = 1 }; MasterOptionsDB.keepAid, MasterOptionsDB.keepClass = nil, nil; MasterOptions_KeepFood.Refresh()')
+check("Triage Tea, its Healing Power worth nothing to a rogue: not kept", kept(249868), "249868=0")
+L('W = { HEALING = 1 }; MasterOptions_KeepFood.Refresh()')
+check("...to a healer: your best buff food", (kept(249868), E("MasterOptions_KeepFood.Why(249868)")), ("249868=6", "your best buff food (keep 20)"))
+check("...a tooltip's 1679.4 isn't 16794, 1,344 is 1344", (E("select(2, MasterOptions_KeepFood.Restores(249868))"), E("MasterOptions_Shared.Number('1,344')"), E("MasterOptions_Shared.Number('12,345,678')")), (1679.4, 1344, 12345678))
+check("the ranks of one thing go together", E("MasterOptions_Shared.RankGroup('Instant Poison III') .. ',' .. MasterOptions_Shared.RankGroup('Great Rage Potion') .. ',' .. MasterOptions_Shared.RankGroup('Thistle Tea')"), "Instant Poison,Rage Potion,Thistle Tea")
+L('CheapUpgrades = nil; UnitClass = function() return "Warrior", "WARRIOR" end; MasterOptions_KeepFood.Refresh()')
 # Crafter's Journal says to vendor all the bread: Master Options keeps 20 of it, the other 20 can still go
 L('''
   CraftersJournal = { db = {}, Inventory = { List = function()

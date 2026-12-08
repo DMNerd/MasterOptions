@@ -5,7 +5,7 @@ MasterOptions_Module("KeepFood", {}, function(ADDON)
 -- selling, with GearMatic_SellGuard; what Crafter's Journal says to vendor, CraftersJournal_VendorSell), not offered for
 -- deletion (DeleteCheapestItem_Protect), and kept in Crafter's Journal's verdicts (the tick in the bags).
 -- Vendor and bank > Keep your best food / Keep your best drink: how many (Off, 5 ... 60); Keep your best ammo (Off,
--- 200 ... 4000); Keep your best potions (Off, 5 ... 40).
+-- 200 ... 4000); Keep your best potions, buff food, bandages and cures, class consumables (Off, 5 ... 40).
 --
 -- Which food (what you carry and can eat at your level; one that restores mana only is a drink, not food):
 --   * the best first - the most health it restores (its tooltip's "Restores N health"; where that can't be read, the
@@ -20,14 +20,21 @@ MasterOptions_Module("KeepFood", {}, function(ADDON)
 -- keeps both kinds, anyone else none.
 -- Potions the same (Keep your best potions: that many health potions, and that many mana potions when the character uses
 -- mana), by what they restore at once (the middle of "455 to 585"). Other potions (Swiftness, protection ...) aren't kept.
+-- Buff food (Keep your best buff food): what makes you Well Fed, by what its buff is worth to your spec (S.FoodWorth, with
+-- CheapUpgrades' weights: Triage Tea for a healer; worth nothing: not kept), without CheapUpgrades by the level it needs.
+-- Bandages and cures (Keep your best bandages and cures), each kind on its own (S.Aid): bandages by what they heal,
+-- healthstones, and what cures poisons, diseases or bleeds by the level it works up to - only with the First Aid they need.
+-- Class consumables (Keep your class's consumables): what's made for your class (Thistle Tea, rage potions, rogue poisons),
+-- the highest rank of each first.
 -- Selling and deleting go by item, not by stack: a food that's kept is kept whole.
 --
--- MasterOptionsDB.keepFood / keepDrink: how many to keep (nil: 20, the default; 0: off); keepAmmo (nil: 1000); keepPotion (nil: 10)
+-- MasterOptionsDB.keepFood / keepDrink: how many to keep (nil: 20, the default; 0: off); keepAmmo (nil: 1000); keepPotion (nil: 10);
+-- keepBuff, keepAid, keepClass (nil: 20)
 
 local _, Check = MasterOptions_Shared.ErrorReporters(ADDON)
 local DEFAULT = 20
 local DEFAULTS = { keepAmmo = 1000, keepPotion = 10 }
-local FOOD_CLASS, FOOD_SUBCLASS, POTION_SUBCLASS = 0, 5, 1 -- (Consumable: Food & Drink, Potion)
+local FOOD_CLASS, FOOD_SUBCLASS, POTION_SUBCLASS, BANDAGE_SUBCLASS = 0, 5, 1, 7 -- (Consumable: Food & Drink, Potion, Bandage)
 local PROJECTILE_CLASS, AMMO_KIND = 6, { [2] = "arrow", [3] = "bullet" } -- (Projectile: Arrow, Bullet)
 local WEAPON_CLASS, FIRES = 2, { [2] = "arrow", [18] = "arrow", [3] = "bullet" } -- (Bow, Crossbow, Gun)
 local RANGED_SLOT = 18
@@ -59,7 +66,7 @@ local function MinLevel(id)
     return tonumber(lvl) or 0
 end
 
-local function Number(s) return s and tonumber((s:gsub("[,%.]", ""))) end
+local function Number(s) return s and MasterOptions_Shared.Number(s) end
 
 -- the health and mana it restores (nil, nil: its tooltip couldn't be read)
 local restoresCache = {}
@@ -146,17 +153,43 @@ local function Carried(bags)
     return out
 end
 
--- every food, drink, ammo and health or mana potion you carry and can use, best first: { id, count, value, level }
+-- what a consumable is beside food, drink and health or mana: into more[kind] = { { id, count, value, level } ... }
+local function More(more, id, count, subclassID, weights)
+    local S = MasterOptions_Shared
+    local l = MinLevel(id)
+    if l > (UnitLevel and UnitLevel("player") or 0) then return end
+    local function Add(group, value, option, kind)
+        more[group] = more[group] or { option = option, kind = kind }
+        table.insert(more[group], { id = id, count = count, value = value, level = l })
+    end
+    if subclassID == FOOD_SUBCLASS and type(S.FoodBuff(id)) == "string" then
+        local worth = weights and S.FoodWorth(id, weights) or nil
+        if worth ~= 0 then Add("buff", worth or l, "keepBuff", "buff food") end
+    end
+    -- (a bandage whose tooltip can't be read yet: kept, the weakest, rather than sold)
+    local aid = S.Aid(id) or { kinds = subclassID == BANDAGE_SUBCLASS and { bandages = 1 } or {} }
+    if not S.AidUsable(aid) then return end
+    for kind, value in pairs(aid.kinds) do Add(kind, value, "keepAid", kind) end
+    if aid.class then
+        local name = S.GetItemInfo and S.GetItemInfo(id) or tostring(id)
+        Add("class:" .. S.RankGroup(name), l, "keepClass", (UnitClass("player")) .. " consumables")
+    end
+end
+
+-- every food, drink, ammo and health or mana potion you carry and can use, best first: { id, count, value, level };
+-- then the rest by kind: { [kind] = { option, kind = what it's called, entries ... } }
 local function Lists()
     local level = UnitLevel and UnitLevel("player") or 0
     local foods, drinks, ammo = {}, {}, { arrow = {}, bullet = {} } -- (ammo: each kind on its own)
-    local potions = { health = {}, mana = {} }
+    local potions, more = { health = {}, mana = {} }, {}
+    local weights = MasterOptions_Shared.SpecWeights()
     local bags = MasterOptions_Shared.BagSlots() -- (read once for both)
     local kinds = Amount("keepAmmo") > 0 and AmmoKinds(bags) or {}
     for id, count in pairs(Carried(bags)) do
         local classID, subclassID = Instant(id)
         local lvl = (classID == FOOD_CLASS and subclassID == FOOD_SUBCLASS) and MinLevel(id)
         local kind = classID == PROJECTILE_CLASS and AMMO_KIND[subclassID]
+        if classID == FOOD_CLASS then More(more, id, count, subclassID, weights) end
         if kind and kinds[kind] then
             local l = MinLevel(id)
             if l <= level then table.insert(ammo[kind], { id = id, count = count, value = AmmoDps(id), level = l }) end
@@ -186,7 +219,8 @@ local function Lists()
     table.sort(ammo.bullet, Better)
     table.sort(potions.health, Better)
     table.sort(potions.mana, Better)
-    return foods, drinks, ammo, potions
+    for _, list in pairs(more) do table.sort(list, Better) end
+    return foods, drinks, ammo, potions, more
 end
 
 -- how many of each to keep: the best first until n are covered, and one you carry more of than of every better one
@@ -202,20 +236,30 @@ local function Pick(list, n, into, kind, kinds)
     end
 end
 
--- { [itemID] = n } and what each is kept as ("food" | "drink" | "ammo" | "health potions" | "mana potions")
+-- the option of what an item is kept as
+local KEY = { food = "keepFood", drink = "keepDrink", ammo = "keepAmmo", ["health potions"] = "keepPotion",
+    ["mana potions"] = "keepPotion" }
+
+-- { [itemID] = n } and what each is kept as ("food" | "drink" | "ammo" | "health potions" | "bandages" | "buff food" ...)
 local need, kindOf, at = {}, {}, nil
 local function Refresh()
     need, kindOf, at = {}, {}, GetTime and GetTime() or 0
-    local foods, drinks, ammo, potions = Lists()
+    local foods, drinks, ammo, potions, more = Lists()
     Pick(foods, Amount("keepFood"), need, "food", kindOf)
     if UsesMana() then Pick(drinks, Amount("keepDrink"), need, "drink", kindOf) end
     Pick(ammo.arrow, Amount("keepAmmo"), need, "ammo", kindOf)
     Pick(ammo.bullet, Amount("keepAmmo"), need, "ammo", kindOf)
     Pick(potions.health, Amount("keepPotion"), need, "health potions", kindOf)
     if UsesMana() then Pick(potions.mana, Amount("keepPotion"), need, "mana potions", kindOf) end
+    local groups = {}
+    for group in pairs(more) do groups[#groups + 1] = group end
+    table.sort(groups) -- (an item in two: always called the same)
+    for _, group in ipairs(groups) do
+        local list = more[group]
+        KEY[list.kind] = list.option
+        Pick(list, Amount(list.option), need, list.kind, kindOf)
+    end
 end
-local KEY = { food = "keepFood", drink = "keepDrink", ammo = "keepAmmo", ["health potions"] = "keepPotion",
-    ["mana potions"] = "keepPotion" }
 
 local function Fresh()
     if at == nil then Check("finding your best food and drink", pcall(Refresh)) end
@@ -229,6 +273,8 @@ f:RegisterEvent("BAG_UPDATE_DELAYED")
 f:RegisterEvent("PLAYER_LEVEL_UP")
 f:RegisterEvent("MERCHANT_SHOW")
 f:RegisterEvent("PLAYER_EQUIPMENT_CHANGED") -- (a bow for a gun: the other ammo kind)
+-- (First Aid, a talent: what you can use, what a buff is worth to your spec)
+for _, e in ipairs({ "SKILL_LINES_CHANGED", "CHARACTER_POINTS_CHANGED", "ACTIVE_TALENT_GROUP_CHANGED" }) do pcall(f.RegisterEvent, f, e) end
 f:SetScript("OnEvent", function() at = nil end) -- (worked out again when next asked)
 
 MasterOptions_KeepFood = {

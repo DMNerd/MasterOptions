@@ -148,7 +148,9 @@ E, X = lua.eval, lua.execute
 check("Food, Best: the most health first, the cheaper of two the same; what needs a higher level, drinks, buff food left out",
       E('L("food", "best")'), "2003,2002,2004,2102,2001")
 check("Food, Best value: health per gold, among what's at least half as good as the best (the 1-copper bread doesn't win)",
-      E('L("food", "value")'), "2004,2102,2003,2002")
+      E('L("food", "value")'), "2004,2003,2102,2002")
+check("...a food you can cook: the cheaper of its reagents and the auction house counts, both known",
+      E('(function(e) return e.price .. " " .. e.buy .. " " .. e.cost .. " " .. e.prof .. " " .. #e.reagents end)(Find(MasterOptions_CheapConsumables.Lists("food", "best"), 2003))'), "104.0 300 104.0 Cooking 2")
 check("Drink: by the mana (one that restores both is food and drink)", E('L("drink", "best")'), "2101,2102")
 X('MANA = false; MasterOptions_CheapConsumables.Stale()')
 check("...a character without mana: no drinks", E('L("drink", "best")'), "")
@@ -187,6 +189,36 @@ check("...a character without mana: no mana potions, health potions still", (E('
 X('MANA = true; MasterOptions_CheapConsumables.Stale()')
 check("Ammo: only the kind your ranged weapon fires (a bow: arrows), the most damage first", E('L("ammo", "best")'), "3001,3003")
 check("...nothing that isn't food, drink or ammo", E('Find(MasterOptions_CheapConsumables.Lists("food", "best"), 9001)'), None)
+
+# bandages, cures, what's made for your class (Forever's tooltips); made with a recipe you know, listed or not
+X('''SKILL = 150; function GetProfessions() return nil, nil, nil, 4 end; function GetProfessionInfo(i) return "First Aid", 1, SKILL, 300, 1, 1, 129 end
+  for id, i in pairs({ [6001] = { 7, 0, "Use: Heals 1000 damage over 8 sec.", "Requires First Aid (150)", 60 }, [6002] = { 7, 0, "Use: Heals 2504 damage over 8 sec.", "Requires First Aid (225)", 5 },
+    [6003] = { 7, 0, "Use: Heals 640 damage over 8 sec.", "Requires First Aid (115)", 10 }, [6004] = { 8, 0, "Use: Target is cured of poisons up to level 25. (1 Min Cooldown)", "", 30 },
+    [6005] = { 8, 0, "Use: Target is cured of diseases up to level 35. Not usable in combat. (1 Min Cooldown)", "", 30 }, [6006] = { 8, 0, "Use: Cures diseases and neutralizes poisons up to level 35.", "", 90 },
+    [6007] = { 5, 5, "Use: Instantly restores 100 energy. (5 Min Cooldown)", "Classes: |cfffff468Rogue|r, |cffff7c0aDruid|r", 70 }, [6008] = { 1, 25, "Use: Increases Rage by 30 to 60.", "Classes: Warrior, Druid", 80 },
+    [6009] = { 7, 0, "Use: Heals 2000 damage over 8 sec. Usable only inside Warsong Gulch.", "", 1 } }) do
+    ITEMS[id] = { 0, i[1], i[2] }; TIPS[id] = { i[4], i[3] }; SCAN.items[id] = { minUnit = i[5] }
+  end
+  ITEMS[6010], TIPS[6010] = { 0, 7, 0 }, { "Requires First Aid (80)", "Use: Heals 161 damage over 7 sec." }
+  SCAN.items[7003] = { minUnit = 20 }; ITEMS[7003] = { 7, 5, 0 }; ITEMS[7004] = { 7, 5, 0 }
+  CraftersJournal.Data.FirstAid = { skillLine = 129, recipes = { [300] = { name = "Bandage", r = { { 7003, 1 } }, out = { 6001, 1 } }, [301] = { name = "Old Bandage", r = { { 7003, 2 } }, out = { 6010, 4 } },
+    [302] = { name = "Unknown", r = { { 7003, 1 } }, out = { 6003, 1 } } } }
+  KNOWN[300], KNOWN[301] = true, true
+  MasterOptions_CheapConsumables.Stale()''')
+check("First aid: bandages by what they heal (none above your First Aid or for a battleground), then poison and disease cures; one you can make is there unlisted",
+      E('L("aid", "best")'), "6001,6003,6010,6006,6004,6005")
+check("...Best value: what you get per gold, what you make at its reagents' cost", E('L("aid", "value")'), "6003,6001,6004,6006,6005")
+check("...made by you: the reagents' cost for one; not on the auction house: no price to buy",
+      E('(function(l) local a, b, c = Find(l, 6001), Find(l, 6010), Find(l, 6003); return a.price == 20 and a.buy == 60 and b.price == 10 and b.buy == nil and c.cost == nil end)(MasterOptions_CheapConsumables.Lists("aid", "best"))'), True)
+check("Your class: nothing made for a hunter; not among buff food either", (E('L("class", "best")'), E('Find(MasterOptions_CheapConsumables.Lists("buff", "best"), 6007)')), ("", None))
+X('''ALIAS, NEXT = {}, 6100
+  function Reread(id) local old = ALIAS[id] or id; NEXT = NEXT + 1; ALIAS[id] = NEXT
+    ITEMS[NEXT], TIPS[NEXT], SCAN.items[NEXT], SCAN.items[old] = ITEMS[old], TIPS[old], SCAN.items[old], nil end''')
+X('OWNCLASS = UnitClass; UnitClass = function() return "Rogue", "ROGUE" end; Reread(6007); Reread(6008); MasterOptions_CheapConsumables.Stale()')
+check("...a rogue: Thistle Tea, no rage potions", E('L("class", "best")'), E("tostring(ALIAS[6007])"))
+X('''UnitClass = function() return "Druid", "DRUID" end; Reread(6007); Reread(6008); MasterOptions_CheapConsumables.Stale()''')
+check("...a druid: rage potions too, still among the other potions", (E('L("class", "best")'), E("tostring(ALIAS[6008])") in E('L("potion", "best")')), (E("ALIAS[6007] .. ',' .. ALIAS[6008]"), True))
+X('UnitClass = OWNCLASS; for id in pairs(ALIAS) do SCAN.items[ALIAS[id]] = nil end; SCAN.items[6007], SCAN.items[6008] = nil, nil; MasterOptions_CheapConsumables.Stale()')
 
 # the scans: Auctionator's quick scan (newer than Crafter's Journal's) over it; Crafter's Journal's newer scan after it
 check("Master Options' one feed hooked Auctionator's scans", E("LISTENER ~= nil"), True)
@@ -301,6 +333,13 @@ X('''SAIDR, print0 = {}, print; print = function(s) SAIDR[#SAIDR + 1] = s end
   Auctionator.API = { v1 = { ConvertToSearchString = function(_, t) return t.searchString .. "x" .. t.quantity end, CreateShoppingList = function(_, n, s) RLIST = n .. ": " .. table.concat(s, ", ") end } }
   MasterOptionsCheapConsumables.restock.scripts.OnClick(); print = print0''')
 check("Restock's click: Auctionator's list, said in chat", (E("RLIST"), "12x Item 2002" in (E("SAIDR[1]") or "")), ("Consumables: Item 2002x12, Item 4002x10, Item 4004x10", True))
+X('MasterOptionsCheapConsumables.sections.aid.scripts.OnClick()')
+check("First aid shown: what it does, who makes it", E("(function(r) return r.entry.itemID == 6001 and r.stat.text:find('Heals 1000') ~= nil and r.sub.text:find('you make it') ~= nil end)(MasterOptionsCheapConsumables.rows[1])"), True)
+X('''TIPLINES = {}; GameTooltip = { SetOwner = function() end, SetHyperlink = function() end, Show = function() end, Hide = function() end,
+    AddLine = function(_, t) TIPLINES[#TIPLINES + 1] = t end, AddDoubleLine = function(_, a, b) TIPLINES[#TIPLINES + 1] = a .. "=" .. b end }
+  for i = 1, 3 do local r = MasterOptionsCheapConsumables.rows[i]; r.scripts.OnEnter(r) end; TIPTEXT = table.concat(TIPLINES, "\\n")''')
+check("...its tooltip: the reagents, what making saves; unlisted: make it", all(t in E("TIPTEXT") for t in
+      ("You can make it (FirstAid).", "1x Item 7003", "Making saves", "for 4 of them", "Not on the auction house (at the last scan): make it.")), True)
 check("Cheap Consumables has no Patterns section any more", E("MasterOptionsCheapConsumables.sections.patterns"), None)
 X('MasterOptions_PatternMarket.Open(); MasterOptionsPatternMarket.best.scripts.OnClick()')
 check("a Pattern Market tab of its own, with its title", E("MasterOptionsPatternMarket.shown and TITLE"), "Pattern Market")

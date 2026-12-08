@@ -1049,14 +1049,18 @@ do
     S.AuctionNow = Now
 end
 
+-- a tooltip's number: "1,344" and "1.344" are 1344, "1679.4" is 1679.4 (0: none)
+function S.Number(s)
+    return tonumber(((s or ""):gsub("[,%.](%d%d%d)%f[%D]", "%1"):gsub(",", "."))) or 0
+end
+
 -- a potion: { hp, mp, use = its Use: line }. "Restores 70 to 90 health" counts as 80; what restores bit by bit ("every 5
 -- sec") or otherwise helps is told by its Use: line (hp and mp 0). nil: its tooltip can't be read yet
 local potionCache = {}
 local function PotionAmount(text, what)
     local from, to = text:match("([%d,%.]+) to ([%d,%.]+) " .. what)
     if not from then from = text:match("([%d,%.]+) " .. what) end
-    local function N(s) return tonumber((s:gsub("[,%.]", ""))) or 0 end
-    return from and (N(from) + N(to or from)) / 2 or 0
+    return from and (S.Number(from) + S.Number(to or from)) / 2 or 0
 end
 function S.Potion(id)
     local c = potionCache[id]
@@ -1081,6 +1085,202 @@ function S.Potion(id)
         end
     end
     return nil
+end
+
+-- Your skill in a profession (its skill line: First Aid 129), 0 without it; nil: the game can't say
+function S.SkillRank(line)
+    if not (GetProfessions and GetProfessionInfo) then
+        local cj = S.CraftersJournal()
+        if not (cj and type(cj.GetProfessionSkill) == "function") then return nil end
+        local ok, rank = pcall(cj.GetProfessionSkill, cj, line)
+        return ok and (tonumber(rank) or 0) or nil
+    end
+    local slots = { GetProfessions() }
+    for i = 1, select("#", GetProfessions()) do -- (with gaps: no second profession)
+        if slots[i] then
+            local _, _, rank, _, _, _, its = GetProfessionInfo(slots[i])
+            if its == line then return tonumber(rank) or 0 end
+        end
+    end
+    return 0
+end
+
+-- What a consumable does beside feeding you, from its tooltip: { use = its Use: line, kinds = { [kind] = how good }, skill =
+-- the First Aid it needs, class = it's made for certain classes: yours (true) or not (false) }. Kinds: "bandages" (the damage
+-- healed), "healthstones" (the health), "poison cures", "disease cures", "bleed cures" (up to which level). Nothing that works
+-- in battlegrounds only. nil: its tooltip can't be read yet
+S.AID_KINDS = { "bandages", "healthstones", "poison cures", "disease cures", "bleed cures" }
+local aidCache = {}
+function S.Aid(id)
+    local c = aidCache[id]
+    if c then return c end -- (what's in it never changes: the item's, and your class)
+    local ti = _G.C_TooltipInfo
+    if not (ti and ti.GetItemByID) then return nil end
+    local ok, data = pcall(ti.GetItemByID, id)
+    if not ok or type(data) ~= "table" or type(data.lines) ~= "table" then return nil end
+    c = { kinds = {} }
+    for _, line in ipairs(data.lines) do
+        local text = type(line) == "table" and line.leftText
+        if type(text) == "string" then
+            text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[^:]*:", ""):gsub("|r", "") -- (class names in their colours)
+            local classes = text:match("^Classes: (.+)")
+            if classes then
+                local mine = UnitClass and UnitClass("player")
+                c.class = false
+                for name in classes:gmatch("[^,]+") do if name:match("^%s*(.-)%s*$") == mine then c.class = true end end
+            end
+            c.skill = c.skill or tonumber(text:match("^Requires First Aid %((%d+)%)"))
+            c.use = c.use or text:match("^Use: (.+)")
+        end
+    end
+    if not c.use then return nil end
+    c.use = c.use:gsub("%s*%([^%)]*[Cc]ooldown%)", "")
+    local use = c.use:lower()
+    if not use:find("only") then
+        local heals, life = use:match("^heals ([%d,%.]+) damage over"), use:match("restores ([%d,%.]+) life")
+        if heals then c.kinds.bandages = S.Number(heals) end
+        if life then c.kinds.healthstones = S.Number(life) end
+        local level = use:find("cure") and tonumber(use:match("up to level (%d+)"))
+        if level then
+            for _, what in ipairs({ "poison", "disease", "bleed" }) do
+                if use:find(what) then c.kinds[what .. " cures"] = level end
+            end
+        end
+    end
+    aidCache[id] = c
+    return c
+end
+-- you can use it (its level aside): your class, enough First Aid
+function S.AidUsable(aid)
+    return aid.class ~= false and (not aid.skill or (S.SkillRank(129) or math.huge) >= aid.skill)
+end
+-- the ranks of one thing by its name: "Instant Poison II" and "Instant Poison", "Great Rage Potion" and "Rage Potion"
+function S.RankGroup(name)
+    name = name:gsub("%s+[IVX]+$", "")
+    return name:match("(%S+%s+%S+)$") or name
+end
+
+-- the buff it gives: "8 Stamina and Spirit" (Well Fed), the Use: line of food that doesn't restore; false: none.
+-- nil: its tooltip can't be read yet
+local fedCache, fedLine = {}, {}
+function S.FoodBuff(id)
+    local c = fedCache[id]
+    if c ~= nil then return c end
+    local ti = _G.C_TooltipInfo
+    if not (ti and ti.GetItemByID) then return nil end
+    local ok, data = pcall(ti.GetItemByID, id)
+    if not ok or type(data) ~= "table" or type(data.lines) ~= "table" or #data.lines == 0 then return nil end
+    local fed, use = false, nil
+    for _, line in ipairs(data.lines) do
+        local text = type(line) == "table" and line.leftText
+        if type(text) == "string" then
+            if text:lower():find("well fed") then fed = text:match("gain (.-) for") or "Well Fed"; fedLine[id] = text end
+            local u = text:match("^Use: (.+)")
+            if u and not u:find("[Rr]estores") then use = use or u; fedLine[id] = fedLine[id] or u end
+        end
+    end
+    fedCache[id] = fed or false
+    if not fed and use then fedCache[id] = { use = use } end
+    return fedCache[id]
+end
+
+-- The stats a buff gives, from its tooltip line: { [CheapUpgrades' stat] = amount } - ratings in CheapUpgrades' unit,
+-- 1% (as CheapUpgrades_GearMatic converts them). "gain 8 Stamina and Spirit", "gain 20 Agility and 20 Spirit",
+-- "increases your attack power by 40 and your Spirit by 20", "restores 8 mana every 5 seconds". Longest name first,
+-- each taken out of the phrase once matched. AP: attack power (melee or ranged, whichever your spec weighs more);
+-- SPELL_HEALING: spell damage and healing (the larger of the two weights, not both).
+local BUFF_STATS = {
+    { "ranged attack power", "RANGED_ATTACK_POWER" }, { "attack power", "AP" },
+    { "spell damage and healing", "SPELL_HEALING" }, { "damage and healing", "SPELL_HEALING" },
+    { "spell power", "SPELL_HEALING" }, { "spell damage", "SPELL_POWER" }, { "healing", "HEALING" },
+    { "critical strike rating", "CRIT", 14 }, { "crit rating", "CRIT", 14 }, { "hit rating", "HIT", 10 },
+    { "haste rating", "HASTE", 10 }, { "expertise rating", "EXPERTISE", 10 }, { "dodge rating", "DODGE", 12 },
+    { "defense rating", "DEFENSE" }, { "mana every", "MP5" }, { "mana per", "MP5" }, { "health every", "HP5" },
+    { "health per", "HP5" }, { "strength", "STRENGTH" }, { "agility", "AGILITY" }, { "stamina", "STAMINA" },
+    { "intellect", "INTELLECT" }, { "spirit", "SPIRIT" }, { "armor", "ARMOR" },
+}
+local function BuffStats(text)
+    local out = {}
+    local function Found(phrase, n)
+        phrase = " " .. phrase .. " "
+        for _, s in ipairs(BUFF_STATS) do
+            local a, b = phrase:find(s[1], 1, true)
+            if a then
+                out[s[2]] = (out[s[2]] or 0) + n / (s[3] or 1)
+                phrase = phrase:sub(1, a - 1) .. "|" .. phrase:sub(b + 1)
+            end
+        end
+    end
+    text = (text or ""):lower():gsub("by up to", "by"):gsub("up to ", "")
+    for sentence in (text .. "."):gmatch("([^%.]+)%.") do
+        if sentence:find(" by %d") then
+            for phrase, n in sentence:gmatch("([%a%s]+) by (%d+)") do Found(phrase, tonumber(n)) end
+        else
+            for n, phrase in sentence:gmatch("(%d+)([^%d]*)") do Found((phrase:gsub(" for .*", "")), tonumber(n)) end
+        end
+    end
+    return out
+end
+
+-- your spec's stat weights, as CheapUpgrades scores gear with them (GearMatic's, with CheapUpgrades_GearMatic): the
+-- weights and their name; nil without CheapUpgrades
+function S.SpecWeights()
+    local cu = _G.CheapUpgrades
+    if type(cu) ~= "table" or type(cu.GetWeights) ~= "function" then return nil end
+    local ok, w, name = pcall(cu.GetWeights, cu)
+    if ok and type(w) == "table" and next(w) then return w, type(name) == "string" and name or "CheapUpgrades' weights" end
+end
+
+-- what a buff is worth to your spec: the stats at your weights (Stamina at least STAMINA_FLOOR: staying alive is worth
+-- something to every spec, even one whose weights leave it out)
+local STAMINA_FLOOR = 0.1
+local function BuffWeight(w, k)
+    local function N(x) return tonumber(w[x]) or 0 end
+    if k == "AP" then return math.max(N("ATTACK_POWER"), N("RANGED_ATTACK_POWER")) end
+    if k == "SPELL_HEALING" then return math.max(N("SPELL_POWER"), N("HEALING")) end
+    if k == "STAMINA" then return math.max(N(k), STAMINA_FLOOR) end
+    return N(k)
+end
+local function BuffScore(stats, w)
+    local total = 0
+    for k, n in pairs(stats) do total = total + BuffWeight(w, k) * n end
+    return math.floor(total * 100 + 0.5) / 100
+end
+-- a food's buff at these weights (after S.FoodBuff has read it)
+function S.FoodWorth(id, w) return BuffScore(BuffStats(fedLine[id]), w) end
+
+-- a recipe's materials on Crafter's Journal's shopping list, for one craft - one more than its list is for, when it has
+-- one already (found by its key). What a vendor sells is bought there. True when it's on it
+function S.HasMaterials(recipe) return type(recipe) == "table" and type(recipe.r) == "table" and #recipe.r > 0 end
+local function AddMaterials(recipe, spell, name)
+    local cj = S.CraftersJournal()
+    if not (cj and type(cj.AddToShopping) == "function" and type(cj.Shopping) == "table" and S.HasMaterials(recipe)) then return false end
+    local key = "masteroptions:" .. tostring(spell)
+    local crafts = 1
+    for _, l in ipairs(type(cj.Shopping.Lists) == "function" and cj.Shopping.Lists() or {}) do
+        if l.kind == "calc" and l.key == key then crafts = (tonumber(l.moCrafts) or 1) + 1 end
+    end
+    local vendor = type(cj.Data) == "table" and type(cj.Data.VendorPrices) == "table" and cj.Data.VendorPrices or {}
+    local scan, at = S.AuctionNow.Snapshot()
+    local items = {}
+    for _, rg in ipairs(recipe.r) do
+        local sold = tonumber(vendor[rg[1]])
+        items[#items + 1] = { itemID = rg[1], quantity = (tonumber(rg[2]) or 1) * crafts, source = sold and "vendor" or "ah",
+            unit = sold or S.AuctionNow.Price(rg[1], scan, at, true) or 0 }
+    end
+    local title = (recipe.name or name) .. (crafts > 1 and (" x" .. crafts) or "")
+    local added = cj:AddToShopping("calc", title, items, { key = key })
+    if type(added) ~= "table" then return false end
+    added.moCrafts = crafts
+    local keep = _G.MasterOptions_CraftersJournalKeep
+    if keep and type(keep.Refresh) == "function" then keep.Refresh() end -- (kept from selling from now on)
+    return true
+end
+-- a row's Ctrl-click does that: true when it was one
+function S.MaterialsClick(Check, recipe, spell, name)
+    if not (IsControlKeyDown and IsControlKeyDown()) or not S.HasMaterials(recipe) then return false end
+    Check("a recipe's materials on Crafter's Journal's shopping list", pcall(AddMaterials, recipe, spell, name))
+    return true
 end
 
 -- an item's name, link, quality, required level, icon, how many make a stack (nil: the client hasn't its data yet -

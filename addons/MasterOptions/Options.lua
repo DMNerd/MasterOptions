@@ -101,6 +101,23 @@ local function BaganatorToggle(opt, key)
     return opt
 end
 
+-- how many of something are kept (KeepFood): MasterOptionsDB[key], nil = the recommended number, 0 = off
+local function KeepRow(key, label, rec, since, tip)
+    return {
+        kind = "choice", label = label, rec = tostring(rec), since = since, tip = tip,
+        needs = "MasterOptions_KeepFood", choices = { "Off", "5", "10", "20", "40" },
+        get = function()
+            local n = MasterOptionsDB and tonumber(MasterOptionsDB[key]) or rec
+            return n <= 0 and "Off" or tostring(n)
+        end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB[key] = tonumber(v) or 0 -- ("Off": 0)
+            if _G.MasterOptions_KeepFood then MasterOptions_KeepFood.Refresh() end
+        end,
+    }
+end
+
 local OPTIONS = {
     { header = "This account" },
     {
@@ -212,21 +229,14 @@ local OPTIONS = {
             if _G.MasterOptions_KeepFood then MasterOptions_KeepFood.Refresh() end
         end,
     },
-    {
-        -- (MasterOptionsDB.keepPotion: how many of each; nil = 10; Modules\Vendor\KeepFood.lua)
-        kind = "choice", label = "Keep your best potions", rec = "10", since = 64,
-        needs = "MasterOptions_KeepFood", choices = { "Off", "5", "10", "20", "40" },
-        tip = "How many health potions - and, for a character that uses mana, how many mana potions - are kept from selling and deleting, as for your best food. The strongest you can use at your level first (what it restores at once) until this many are covered; a weaker one you carry more of than of every stronger one is kept too. Other potions (Swiftness, Free Action, protection ...) aren't counted.",
-        get = function()
-            local n = MasterOptionsDB and tonumber(MasterOptionsDB.keepPotion) or 10
-            return n <= 0 and "Off" or tostring(n)
-        end,
-        set = function(v)
-            MasterOptionsDB = MasterOptionsDB or {}
-            MasterOptionsDB.keepPotion = tonumber(v) or 0 -- ("Off": 0)
-            if _G.MasterOptions_KeepFood then MasterOptions_KeepFood.Refresh() end
-        end,
-    },
+    KeepRow("keepPotion", "Keep your best potions", 10, 64,
+        "How many health potions - and, for a character that uses mana, how many mana potions - are kept from selling and deleting, as for your best food. The strongest you can use at your level first (what it restores at once) until this many are covered; a weaker one you carry more of than of every stronger one is kept too. Other potions (Swiftness, Free Action, protection ...) aren't counted."),
+    KeepRow("keepBuff", "Keep your best buff food", 20, 69,
+        "How much food that makes you Well Fed is kept from selling and deleting, as for your best food: what its buff is worth to your spec first (CheapUpgrades' stat weights, GearMatic's with Master Options) - Triage Tea's Healing Power for a healer. One whose buff gives your spec nothing isn't kept for it. Without CheapUpgrades: the highest level first."),
+    KeepRow("keepAid", "Keep your best bandages and cures", 20, 69,
+        "How many bandages are kept from selling and deleting, and how many of each cure: anti-venoms (poisons), poultices (diseases) and tourniquets (bleeds). A healthstone too. The strongest you have the First Aid for come first, until this many are covered; a weaker one you carry more of than of every stronger one is kept too."),
+    KeepRow("keepClass", "Keep your class's consumables", 20, 69,
+        "How many of each consumable made for your class are kept from selling and deleting: Thistle Tea for a rogue or druid, rage potions for a warrior or druid, a rogue's poisons. The highest rank you can use first, until this many are covered."),
     {
         -- (MasterOptionsDB.keepAmmo: how many; nil = 1000; Modules\Vendor\KeepFood.lua)
         kind = "choice", label = "Keep your best ammo", rec = "1000", since = 57,
@@ -1153,8 +1163,8 @@ local MODULES = {
     { header = "Modules: selling (on / off after a reload)" },
     { "NeverSell", "One never-sell list for every addon", {}, since = 24,
       tip = "One never-sell list, kept the same in GearMatic (never auto-sold), Crafter's Journal (never offered for selling) and DeleteCheapestItem (never offered for deletion): add or remove an item in any of them, or with /mo never <item>, and it changes in all. /mo never lists it." },
-    { "KeepFood", "Your best food, drink, ammo and potions are kept from selling and deleting", {}, since = 48,
-      tip = "Your best food (how much: Vendor and bank > Keep your best food) isn't sold by GearMatic (with GearMatic_SellGuard) or by Crafter's Journal's vendor selling, isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and shows as kept in Crafter's Journal's bag icons and tooltips. A worse food you carry more of than of every better one is kept too." },
+    { "KeepFood", "Your best food, drink, ammo, potions, bandages and class consumables are kept from selling and deleting", {}, since = 48,
+      tip = "Your best food (how much: Vendor and bank > Keep your best food) isn't sold by GearMatic (with GearMatic_SellGuard) or by Crafter's Journal's vendor selling, isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and shows as kept in Crafter's Journal's bag icons and tooltips. A worse food you carry more of than of every better one is kept too. The same for drinks, buff food, potions, ammo, bandages and cures, and what's made for your class (Thistle Tea), each with its own number." },
     { "ExtendedVendor_AmmoRestock", "Your best ammo and class reagents on Extended Vendor's Restock list", { "ExtendedVendorForever" }, since = 58,
       tip = "Extended Vendor Forever's Restock list keeps an entry for your ammo (Vendor and bank > Restock your best ammo): the best ammo the vendor you're at sells for your ranged weapon and level, up to Keep your best ammo's number. And one for each reagent your spells use (Restock your class reagents): Flash Powder for Vanish, Blinding Powder for Blind, Arcane Powder, runes, candles, symbols, seeds, an Ankh. Its Restock button buys them; nothing is bought without that click." },
     { "WhatsTraining_TotalCost", "What's Training shows what everything left to train costs", { "WhatsTraining" }, since = 61,
@@ -1186,7 +1196,7 @@ local MODULES = {
     { "CraftersJournal_CheapDisenchants", "Cheap Disenchants at the auction house", { "CraftersJournal" }, since = 45,
       tip = "A Cheap Disenchants tab in the auction house (next to Auctionator's and CheapUpgrades', in the auction house's own look): a scan reads the auction house and lists the green gear (blues too if you tick it) that disenchants into more than its buyout - by Crafter's Journal's disenchant value (Classic's disenchant table, the materials at its last scan's prices after the cut; Auctionator's for a material it hasn't priced) - the biggest profit first, or as the Cheapest list everything that can be disenchanted, the cheapest first. Click a row to open it in Buy and buy it there; Shift-click links it in chat. With Auctionator its quick and full scans are used." },
     { "CraftersJournal_CheapConsumables", "Cheap Consumables at the auction house", { "CraftersJournal" }, since = 59,
-      tip = "A Cheap Consumables tab in the auction house: the food, drink, buff food, potions (health, mana and the rest) and ammo you can use at your level (ammo: what your ranged weapon fires), as two lists - Best (the strongest, the cheapest listing of each) and Best value (what you get per gold among what's at least half as good as the best). With Cooking, a Cooking section: the recipes you know or can learn now, where to learn them, and what the reagents cost (vendor or auction house, whichever is cheaper) against buying the food. No scan of its own: the prices are Crafter's Journal's last scan and Auctionator's quick scan - the same scans Cheap Disenchants reads. Click a row to open it in Buy." },
+      tip = "A Cheap Consumables tab in the auction house: the food, drink, buff food, potions (health, mana and the rest), bandages and cures, consumables for your class (Thistle Tea) and ammo you can use (ammo: what your ranged weapon fires), as two lists - Best (the strongest, the cheapest listing of each) and Best value (what you get per gold among what's at least half as good as the best). Where you know the recipe, whatever the profession: what its reagents cost beside the price, and it's listed even when nobody sells it; Ctrl-click puts the reagents on Crafter's Journal's shopping list. With Cooking, a Cooking section: the recipes you know or can learn now, where to learn them, and what the reagents cost (vendor or auction house, whichever is cheaper) against buying the food. No scan of its own: the prices are Crafter's Journal's last scan and Auctionator's quick scan - the same scans Cheap Disenchants reads. Click a row to open it in Buy." },
     { "CraftersJournal_PatternMarket", "Pattern Market at the auction house", { "CraftersJournal" }, since = 59,
       tip = "A Pattern Market tab in the auction house: the recipes, patterns and plans on it that you, or another of your characters with the profession, don't know yet - Crafter's Journal's word, as in its tooltip line. Best: yours to learn now first, then yours that need more skill, then your alts'; Best value: the cheapest first. Each row says who's missing it and where else it comes from (a vendor of your faction and its price, a quest, a drop); one a vendor sells for less goes last, marked. Alts too off: only yours. No scan of its own: Crafter's Journal's last scan and Auctionator's quick scan. Click a row to open it in Buy; Ctrl-click puts the recipe's materials on Crafter's Journal's shopping list." },
     { "CheapUpgrades_Baganator", "Upgrade badges on bag slots", { "CheapUpgrades", "Baganator" }, since = 1,

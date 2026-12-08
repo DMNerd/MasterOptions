@@ -124,34 +124,6 @@ local function Ranked()
     return out
 end
 
--- a recipe's materials on Crafter's Journal's shopping list, for one craft - one more than its list is for, when it has
--- one already (found by its key). What a vendor sells is bought there. True when it's on it
-local function HasMaterials(e) return type(e.recipe) == "table" and type(e.recipe.r) == "table" and #e.recipe.r > 0 end
-local function AddMaterials(e)
-    local cj = S.CraftersJournal()
-    if not (cj and type(cj.AddToShopping) == "function" and type(cj.Shopping) == "table" and HasMaterials(e)) then return false end
-    local key = "masteroptions:" .. tostring(e.spell or e.itemID)
-    local crafts = 1
-    for _, l in ipairs(type(cj.Shopping.Lists) == "function" and cj.Shopping.Lists() or {}) do
-        if l.kind == "calc" and l.key == key then crafts = (tonumber(l.moCrafts) or 1) + 1 end
-    end
-    local vendor = type(cj.Data) == "table" and type(cj.Data.VendorPrices) == "table" and cj.Data.VendorPrices or {}
-    local scan, at = Now.Snapshot()
-    local items = {}
-    for _, rg in ipairs(e.recipe.r) do
-        local sold = tonumber(vendor[rg[1]])
-        items[#items + 1] = { itemID = rg[1], quantity = (tonumber(rg[2]) or 1) * crafts, source = sold and "vendor" or "ah",
-            unit = sold or Now.Price(rg[1], scan, at, true) or 0 }
-    end
-    local title = (e.recipe.name or e.name) .. (crafts > 1 and (" x" .. crafts) or "")
-    local added = cj:AddToShopping("calc", title, items, { key = key })
-    if type(added) ~= "table" then return false end
-    added.moCrafts = crafts
-    local keep = _G.MasterOptions_CraftersJournalKeep
-    if keep and type(keep.Refresh) == "function" then keep.Refresh() end -- (kept from selling from now on)
-    return true
-end
-
 ---------------------------------------------------------------------------
 -- The window
 ---------------------------------------------------------------------------
@@ -189,7 +161,7 @@ local function RowTooltip(self)
     end
     GameTooltip:AddLine("From " .. (e.src or "the last scan") .. ". Who knows what: Crafter's Journal, saved when a character opens its profession window.", 0.5, 0.5, 0.5, true)
     GameTooltip:AddLine("Click: open it in Buy, where you buy it.  Shift-click: link in chat.", 0.7, 0.7, 0.7, true)
-    if HasMaterials(e) then GameTooltip:AddLine("Ctrl-click: its materials on Crafter's Journal's shopping list (again: for one more).", 0.7, 0.7, 0.7, true) end
+    if S.HasMaterials(e.recipe) then GameTooltip:AddLine("Ctrl-click: its materials on Crafter's Journal's shopping list (again: for one more).", 0.7, 0.7, 0.7, true) end
     GameTooltip:Show()
 end
 
@@ -221,9 +193,7 @@ local function Build()
         show = function() Stale() end, -- (a recipe learned, another character's known recipes saved since)
         changed = Changed,
         click = function(e)
-            if not (IsControlKeyDown and IsControlKeyDown()) or not HasMaterials(e) then return false end
-            Check("a recipe's materials on Crafter's Journal's shopping list", pcall(AddMaterials, e))
-            return true
+            return S.MaterialsClick(Check, e.recipe, e.spell or e.itemID, e.name)
         end,
         searchText = function(e) -- (a profession, an alt's name, "you", "upgrade", where else it comes from)
             return table.concat({ e.prof or "", e.you and "you" or "", table.concat(e.alts, " "), e.where or "",

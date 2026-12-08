@@ -49,8 +49,15 @@ check("nothing GearMatic sells: none, its link not even fetched", (E("Put(8)"), 
 L("QUALITY[10] = 0")
 check("a grey that can't be worn: the coin, the equipment sets not read for it", (E("Put(10)"), E("SETS")), (True, 0))
 L("MARKED[9] = true; KEEP[9] = 20; BAGS[0] = { { 9, 20 }, { 9, 5 } }; BAGS[1] = { { 9, 20 } }")
-check("a keep amount: the stacks that go, in the bags' order, and the one that stays",
-      E("tostring(Coin(0, 1)) .. tostring(Coin(0, 2)) .. tostring(Coin(1, 1))"), "truetruefalse")
+check("a keep amount: no coin on any stack, wherever they lie (Baganator's sort moves junk: it must not change the answer)",
+      E("tostring(Coin(0, 1)) .. tostring(Coin(0, 2)) .. tostring(Coin(1, 1))"), "falsefalsefalse")
+L("KEEP[9] = 0")
+check("...a keep amount of 0: the coin on all", E("tostring(Coin(0, 1)) .. tostring(Coin(0, 2)) .. tostring(Coin(1, 1))"), "truetruetrue")
+L("""local own = GearMatic.BestGold.KeptOnPurpose -- (as GearMatic: the first stack is enough for the quest, the others aren't kept)
+  GearMatic.BestGold.KeptOnPurpose = function(l, b, s) if l == "item:11" then return (b == nil or (b == 0 and s == 1)) and "needed for a quest" or nil end return own(l) end
+  QUALITY[11] = 0; BAGS[0] = { { 11, 5 }, { 11, 5 } }""")
+check("a quest needs one of two grey stacks: the same for both", E("tostring(Coin(0, 1)) .. tostring(Coin(0, 2))"), "falsefalse")
+L("BAGS[0] = { { 9, 20 }, { 9, 5 } }")
 L("MARKED[9] = nil; MasterOptions_CraftersJournalVendorSell = { WouldSell = function(_, _, id) return id == 9 end }; KEEP[9] = 60")
 check("what Crafter's Journal says to vendor: kept back too", E("Coin(0, 1)"), False)
 L("KEEP[9] = nil")
