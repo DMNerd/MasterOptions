@@ -5,12 +5,12 @@ src = open(sys.argv[1], encoding="utf-8").read()
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # (run with -I)
 from shared_lua import module_test; lua = module_test(_sys.argv[1])
 lua.execute(r'''
-  FRAMES, TIMERS = {}, {}
+  FRAMES, TIMERS, TICKERS = {}, {}, {}
   function CreateFrame() local f = { RegisterEvent = function() end, SetScript = function(self, k, fn) self[k] = fn end }; FRAMES[#FRAMES + 1] = f; return f end
-  C_Timer = { After = function(d, fn) TIMERS[#TIMERS + 1] = fn end }
+  C_Timer = { After = function(d, fn) TIMERS[#TIMERS + 1] = fn end, NewTicker = function(d, fn) TICKERS[#TICKERS + 1] = fn end }
   function RunTimers() local t = TIMERS; TIMERS = {}; for _, fn in ipairs(t) do fn() end end
   function Fire(ev) for _, f in ipairs(FRAMES) do if f.OnEvent then f.OnEvent(f, ev) end end end
-  function Tick() for _, f in ipairs(FRAMES) do if f.OnUpdate then f.OnUpdate(f, 3) end end end
+  function Tick() for _, fn in ipairs(TICKERS) do fn() end end
   function InCombatLockdown() return false end
   CHAR = "Testchar Alpha"
   function UnitName() local a, b = CHAR:match("^(%S+) (%S+)$"); return a, b end
@@ -42,6 +42,7 @@ res = {}
 L('SAID = {}; function print(...) SAID[#SAID + 1] = table.concat({ ... }, " ") end')
 def said(): s = "\n".join(lua.eval("SAID").values()); lua.execute("SAID = {}"); return s
 L('Login("Testchar Alpha")')
+res["looked at by one timer, nothing every frame"] = E("#TICKERS == 1 and FRAMES[1].OnUpdate == nil")
 res["first sync (lists seen for the first time): nothing said"] = said() == ""
 res["first sync: union of your entries, everywhere"] = E("Everywhere(101) and Everywhere(201) and Everywhere(301) and Everywhere(801)")
 res["Crafter's Journal's 'do sell this tool' (false) not an entry, left alone"] = E("MasterOptionsDB.neverSell[6256] == nil and CraftersJournalDB.neverSell[6256] == false and not GearMaticDB.sellIgnore[6256]")

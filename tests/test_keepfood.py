@@ -92,6 +92,10 @@ L('WORN = 2508; Fire("PLAYER_EQUIPMENT_CHANGED")')
 check("a gun instead: the bullets, no arrows", ammo(), "3030=0 2515=0 2512=0 9399=0 2516=400")
 L("""UPGRADE = true; BAG[#BAG + 1] = { itemID = 2504, hyperlink = "item:2504", stackCount = 1 }
   GearMatic = { BagOverlay = { MarkerVerdict = function(link) return { upgrade = UPGRADE } end } }; Fire("BAG_UPDATE_DELAYED")""")
+L("""READS = 0; local own = MasterOptions_Shared.BagSlots; MasterOptions_Shared.BagSlots = function() READS = READS + 1; return own() end
+  MasterOptions_KeepFood.Refresh(); MasterOptions_KeepFood.Need(3030); MasterOptions_Shared.BagSlots = own""")
+check("the bags read once for all of it", E("READS"), 1)
+check("...the ammo kinds asked alone (Extended Vendor's Restock): the same", E("(function() local k = MasterOptions_KeepFood.AmmoKinds(); return k.arrow and k.bullet end)()"), True)
 check("a gun worn, a better bow in the bags: arrows kept too", ammo(), "3030=400 2515=200 2512=1000 9399=0 2516=400")
 L('UPGRADE = false; Fire("BAG_UPDATE_DELAYED")')
 check("...a bow that's no upgrade: bullets only", ammo(), "3030=0 2515=0 2512=0 9399=0 2516=400")

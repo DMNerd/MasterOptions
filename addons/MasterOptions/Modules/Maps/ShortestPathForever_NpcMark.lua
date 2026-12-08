@@ -36,7 +36,8 @@ local function Yards(a, b)
     return math.sqrt((a[2] - b[2]) ^ 2 + (a[3] - b[3]) ^ 2)
 end
 
--- [name] = the IDs of your faction's (or everyone's) friendly NPCs of that name; read a bit a frame after login
+-- [name] = the ID of your faction's (or everyone's) friendly NPC of that name, a list where several share it (a list for
+-- each of thousands would be memory for nothing); read a bit a frame after login
 local names
 local function ReadNames(done)
     local db = S.QuestieModule("QuestieDB")
@@ -55,8 +56,10 @@ local function ReadNames(done)
             local friendly = db.QueryNPCSingle(id, "friendlyToFaction")
             local name = (friendly == "AH" or friendly == mine) and db.QueryNPCSingle(id, "name")
             if name then
-                found[name] = found[name] or {}
-                table.insert(found[name], id)
+                local had = found[name]
+                if not had then found[name] = id
+                elseif type(had) == "table" then had[#had + 1] = id
+                else found[name] = { had, id } end
             end
         end
         C_Timer.After(0, function() Check("reading the NPCs' names", pcall(Step)) end)
@@ -71,7 +74,7 @@ local function NpcAt(title, at)
     local db, zones = S.QuestieModule("QuestieDB"), S.QuestieModule("ZoneDB")
     if not (ids and db and zones) then return nil end
     local best, least = nil, SPOT
-    for _, id in ipairs(ids) do
+    for _, id in ipairs(type(ids) == "table" and ids or { ids }) do
         for area, spots in pairs(db.QueryNPCSingle(id, "spawns") or {}) do
             local map = zones:GetUiMapIdByAreaId(area)
             for _, p in ipairs(map and spots or {}) do

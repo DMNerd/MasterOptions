@@ -363,7 +363,7 @@ local f = CreateFrame("Frame")
 f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("MERCHANT_SHOW")
 f:RegisterEvent("BANKFRAME_OPENED")
-local ready, wait = false, 0
+local ready = false
 -- The few-seconds look is cheap: each list's table, size and sum of its IDs (plus which addons are loaded and
 -- DeleteCheapestItem's list version), compared with how they were after the last sync. Only a difference runs
 -- the full sync. (Nothing is built for the look itself: no garbage every few seconds.)
@@ -416,19 +416,20 @@ API.Sync = SyncAndRemember
 local set = API.Set
 API.Set = function(id, on) local r = set(id, on); Moved(); return r end
 
+local function Look()
+    if InCombatLockdown and InCombatLockdown() then return end
+    if Moved() then SyncAndRemember() end
+end
+
 f:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGIN" then
-        C_Timer.After(5, function() ready = true; SyncAndRemember() end)
+        C_Timer.After(5, function()
+            if not ready then C_Timer.NewTicker(3, Look) end
+            ready = true
+            SyncAndRemember()
+        end)
     elseif ready then
         SyncAndRemember()
     end
-end)
-f:SetScript("OnUpdate", function(_, dt)
-    if not ready then return end
-    wait = wait + dt
-    if wait < 3 then return end
-    wait = 0
-    if InCombatLockdown and InCombatLockdown() then return end
-    if Moved() then SyncAndRemember() end
 end)
 end)

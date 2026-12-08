@@ -60,6 +60,7 @@ local function Protected()
     -- 1. what's protected by itself; gear goes on a list for Pawn and GearMatic
     local gear, gearLinks = {}, {}
     local free = {} -- (asked about already, not kept by itself: several stacks of one item ask once)
+    local noQuest = {} -- [link] = no quest keeps it (GearMatic keeps copies in the bags' order: not the first, then none)
     for bag = 0, (NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4) do
         for slot = 1, (numSlots(bag) or 0) do
             local info = C_Container.GetContainerItemInfo(bag, slot)
@@ -70,10 +71,10 @@ local function Protected()
                     want[id] = true
                 elseif not free[id] and Shared.KeptForYou(id) then
                     want[id] = true
-                elseif link and Shared.QuestKeeps(link, bag, slot) then -- (a quest needs it, or it starts one)
+                elseif link and not noQuest[link] and Shared.QuestKeeps(link, bag, slot) then -- (a quest needs it, or it starts one)
                     want[id] = true
                 elseif link and (info.quality or 1) > 0 and IsEquippable(link) then
-                    free[id] = true
+                    free[id], noQuest[link] = true, true
                     local known = gearVerdict[link]
                     if known ~= nil then
                         if known then want[id] = true end
@@ -83,6 +84,7 @@ local function Protected()
                     end
                 else
                     free[id] = true
+                    if link then noQuest[link] = true end
                 end
             end
         end

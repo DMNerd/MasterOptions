@@ -95,14 +95,14 @@ end
 
 -- the ammo kinds this character keeps: { arrow = true } for the kind the worn ranged weapon fires, and the kind of an
 -- upgrade in your bags you don't wear yet (a gun beside your bow: bullets too); without either, both for a hunter
--- (second: true - a guess, not both needed), none for anyone else
-local function AmmoKinds()
+-- (second: true - a guess, not both needed), none for anyone else. bags: BagSlots() read already, else read here
+local function AmmoKinds(bags)
     local id = GetInventoryItemID and GetInventoryItemID("player", RANGED_SLOT)
     local classID, subclassID = nil, nil
     if id then classID, subclassID = Instant(id) end
     local fires = classID == WEAPON_CLASS and FIRES[subclassID]
     local kinds = fires and { [fires] = true } or {}
-    for item, slots in pairs(MasterOptions_Shared.BagSlots()) do
+    for item, slots in pairs(bags or MasterOptions_Shared.BagSlots()) do
         local class, subclass = Instant(item)
         local kind = class == WEAPON_CLASS and FIRES[subclass]
         if kind and not kinds[kind] then -- (only a weapon of the other kind is judged)
@@ -137,9 +137,9 @@ local function AmmoDps(id)
 end
 
 -- what you carry: { [itemID] = count }
-local function Carried()
+local function Carried(bags)
     local out = {}
-    for id, slots in pairs(MasterOptions_Shared.BagSlots()) do
+    for id, slots in pairs(bags) do
         out[id] = 0
         for _, s in ipairs(slots) do out[id] = out[id] + (s[3].stackCount or 1) end
     end
@@ -151,8 +151,9 @@ local function Lists()
     local level = UnitLevel and UnitLevel("player") or 0
     local foods, drinks, ammo = {}, {}, { arrow = {}, bullet = {} } -- (ammo: each kind on its own)
     local potions = { health = {}, mana = {} }
-    local kinds = Amount("keepAmmo") > 0 and AmmoKinds() or {}
-    for id, count in pairs(Carried()) do
+    local bags = MasterOptions_Shared.BagSlots() -- (read once for both)
+    local kinds = Amount("keepAmmo") > 0 and AmmoKinds(bags) or {}
+    for id, count in pairs(Carried(bags)) do
         local classID, subclassID = Instant(id)
         local lvl = (classID == FOOD_CLASS and subclassID == FOOD_SUBCLASS) and MinLevel(id)
         local kind = classID == PROJECTILE_CLASS and AMMO_KIND[subclassID]

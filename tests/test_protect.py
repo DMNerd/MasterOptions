@@ -67,7 +67,13 @@ check("...worked out: the upgrade stays protected, the other piece not", E("arr(
 check("asked to sell (at once): the upgrade kept, the other not", (E("(MasterOptions_Shared.GearMaticKeeps('item:1111', 0, 1, 1111))"), E("(MasterOptions_Shared.GearMaticKeeps('item:5555', 0, 2, 7002, true))")), (True, False))
 L("""GearMatic.BestGold = { KeptOnPurpose = function(link) if link == "item:9999" then return "needed for a quest" end end }; Fire("BAG_UPDATE_DELAYED")""")
 check("what a quest needs: protected", E("arr(DCI_CharDB.IgnoredItems)"), "1111,2589,3333,9999")
-L("""GearMatic.BestGold = nil; Fire("BAG_UPDATE_DELAYED")""")
+L("""QASKS = 0; GearMatic.BestGold = { KeptOnPurpose = function(link) if link == "item:9999" then QASKS = QASKS + 1 end end }; Fire("BAG_UPDATE_DELAYED")""")
+check("...no quest needs it: GearMatic asked once for its three stacks", (E("QASKS"), E("arr(DCI_CharDB.IgnoredItems)")), (1, "1111,2589,3333"))
+L("""GearMatic.BestGold = { KeptOnPurpose = function(link) if link == "item:9998:7" then return "starts a quest" end end }
+  BAG[#BAG + 1] = { itemID = 9998, hyperlink = "item:9998:5", quality = 1 }; BAG[#BAG + 1] = { itemID = 9998, hyperlink = "item:9998:7", quality = 1 }
+  Fire("BAG_UPDATE_DELAYED")""")
+check("...two kinds of one item: each asked about", E("arr(DCI_CharDB.IgnoredItems)"), "1111,2589,3333,9998")
+L("""BAG[#BAG] = nil; BAG[#BAG] = nil; GearMatic.BestGold = nil; Fire("BAG_UPDATE_DELAYED")""")
 check("...handed in: not any more", E("arr(DCI_CharDB.IgnoredItems)"), "1111,2589,3333")
 check("GearMatic's never-sell list untouched", E("list(GearMaticDB.sellIgnore)"), "4444")
 # Baganator's redraw: only its corner icons, unless something asked in the same moment needs its categories too

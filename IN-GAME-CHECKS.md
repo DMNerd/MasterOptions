@@ -10,6 +10,8 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- [ ] **Never-sell list after the optimisation**: put an item on the never-sell list in GearMatic: a few seconds later, out of
+      combat, chat says it's on the other addons' lists too.
 - [ ] **Junk coin as GearMatic sells**: Baganator's junk on GearMatic: a grey item a quest needs, or one you set a keep amount for in
       GearMatic, has no coin. Ordinary greys still have it, and at a vendor exactly the ones with a coin are sold.
 - [ ] **Shift-click the eye outside your level**: on a dungeon above your level in Dungeon Journal: LFG Forever shows that dungeon

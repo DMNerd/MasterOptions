@@ -42,6 +42,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Three more settings from your addons in `/mo`:** Mark what you can't use in red (Baganator) and Dungeon Journal: track
   Reals, both on by default, and Nearby services: only my professions (Shortest Path), which is left as you have it.
 
+### Changed
+
+- **Less work while you play:**
+  - When your bags change, GearMatic is asked once for each item, not for each stack, whether a quest needs it (for
+    DeleteCheapestItem's protection).
+  - Your best food, drink, ammo and potions are found in one look through your bags, not two.
+  - Baganator's junk coin: your equipment sets are no longer read for every grey item, only for those you can wear.
+  - The never-sell list no longer runs something every frame, only its look every 3 seconds.
+  - The NPC names for the mark on your journey's NPC take less memory.
+
 ### Fixed
 
 - **Shortest Path's route on OpenMap's minimap, zoomed far out.** Past the game's widest zoom the route line was cut off a

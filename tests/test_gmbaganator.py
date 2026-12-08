@@ -11,13 +11,14 @@ L(r"""
   local function At(b, s) local i = BAGS[b] and BAGS[b][s]; return i end
   C_Container = { GetContainerNumSlots = function(b) return BAGS[b] and 10 or 0 end,
     GetContainerItemInfo = function(b, s) local i = At(b, s); return i and { itemID = i[1], stackCount = i[2] } end,
-    GetContainerItemLink = function(b, s) local i = At(b, s); return i and "item:" .. i[1] end }
+    GetContainerItemLink = function(b, s) LINKS = (LINKS or 0) + 1; local i = At(b, s); return i and "item:" .. i[1] end }
   function Count(id) local n = 0; for b = 0, 4 do for _, i in pairs(BAGS[b]) do if i[1] == id then n = n + i[2] end end end return n end
-  C_Item = { GetItemQualityByID = function(id) return QUALITY[id] or 1 end, GetItemCount = Count }
+  WORN = { [1] = true, [4] = true, [5] = true }
+  C_Item = { IsEquippableItem = function(id) return WORN[id] == true end, GetItemQualityByID = function(id) return QUALITY[id] or 1 end, GetItemCount = Count }
   local function Id(link) return tonumber(link:match("%d+")) end
   GearMatic = { db = { profile = { autoSellGear = true } }, TsmRules = { IsVendorIgnored = function(l) return TSM[Id(l)] == true end },
     VendorAutomation = { IsSellIgnored = function(id) return IGNORED[id] end, IsJunk = function(id) return JUNK[id] end,
-      InEquipmentSet = function(_, _, id) return SET[id] end, IsSellMarked = function(id) return MARKED[id] end,
+      InEquipmentSet = function(_, _, id) SETS = (SETS or 0) + 1; return SET[id] end, IsSellMarked = function(id) return MARKED[id] end,
       MarkSellCheck = function(_, _, id) return MARKED[id] and not SET[id] end,
       GearSellCheck = function(b, s) return GEAR[At(b, s)[1]] end, ValueSellCheck = function(b, s) return VALUE[At(b, s)[1]] end },
     BestGold = { KeptOnPurpose = function(l) return QUEST[Id(l)] and "a quest needs it" end,
@@ -43,7 +44,10 @@ check("low value: the coin", E("Put(6)"), True)
 check("...a recipe to learn: none", E("Put(7)"), False)
 L("TSM[4] = true")
 check("on TSM's vendor ignore list: none", E("Put(4)"), False)
-check("nothing GearMatic sells: none", E("Put(8)"), False)
+L("LINKS, SETS = 0, 0")
+check("nothing GearMatic sells: none, its link not even fetched", (E("Put(8)"), E("LINKS")), (False, 0))
+L("QUALITY[10] = 0")
+check("a grey that can't be worn: the coin, the equipment sets not read for it", (E("Put(10)"), E("SETS")), (True, 0))
 L("MARKED[9] = true; KEEP[9] = 20; BAGS[0] = { { 9, 20 }, { 9, 5 } }; BAGS[1] = { { 9, 20 } }")
 check("a keep amount: the stacks that go, in the bags' order, and the one that stays",
       E("tostring(Coin(0, 1)) .. tostring(Coin(0, 2)) .. tostring(Coin(1, 1))"), "truetruefalse")
