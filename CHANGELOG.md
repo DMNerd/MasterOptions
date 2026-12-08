@@ -31,6 +31,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **A level up says which gear you can wear now** (module LevelUpGear). If gear in your bags needed this level and is an
   upgrade, a chat line links it and says how big: "(upgrade +12%)", or "(+8% Resto)" for your off-spec. Switch: Upgrade
   markers > Tell me which gear a new level unlocks.
+- **No GearMatic alerts for your fishing gear** (module GearMatic_FishingQuiet). When Forever Fishing puts your pole on, and your
+  weapons back after, GearMatic says nothing: no banner, chat line, sound or guild post. The same for the hat, boots and
+  the rest it swaps, and for a pole you put on yourself. A new weapon is still announced.
 - **Library books in the zone you come into.** A chat line names the ones you're missing there, once a session for each zone.
   With Shortest Path, its [Take me there] link starts a journey through them. Switch: Maps > Tell me about library books in
   a zone.
@@ -50,6 +53,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Materials of a Crafter's Journal route you have open but haven't started** stopped being kept after a skill point, a new
   scan or a change in your bags, until you opened Crafter's Journal again. They could be sold or offered for deletion. They're
   kept now, counted from your skill. If Crafter's Journal fails to answer, what it needed last stays kept.
+- **Cheap Consumables and Pattern Market listed what was sold out.** After a newer Auctionator scan, an item no longer on the
+  auction house stayed listed at its old price, and Restock could pick it. It's gone from the list now.
+- **Cheap Consumables, Cooking:** a recipe with a reagent nobody has a price for looked like the biggest saving and came first
+  in Best value. It comes last now, and no saving is claimed.
+- **Cheap Disenchants stuck on Scanning.** Closing the auction house during a scan blocked the next one for up to 10 minutes.
+  Changing the max price during a scan confused it too.
+- **Cheap Disenchants, smaller ones:** sorting by item could fail with several items of the same name; a scan that came in
+  during another one wasn't read until you opened the tab again; values didn't follow Crafter's Journal's new prices for up
+  to 10 minutes.
 - **Take mats in the game's own bank window** always looked in your bank, also with the account's bank open.
 - **To Auctionator** wasn't placed on Auctionator's page when Crafter's Journal's own buttons weren't there.
 

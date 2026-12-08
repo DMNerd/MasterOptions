@@ -329,6 +329,49 @@ L('GT = 1010; CraftersJournal:OnScanComplete({ items = { [8001] = { minUnit = 10
 res["...another one just after a read: not read again (the same auctions)"] = E("Has(8001).buyout") == 4000
 L('GT = 1100; CraftersJournal:OnScanComplete({ items = { [8001] = { minUnit = 100 } } }, true); Run(); MasterOptionsCheapDisenchants:Show(); Run()')
 res["...later: read"] = E("Has(8001).buyout") == 100
+# two items of the same name, sorted by name both ways: an order Lua accepts (an invalid one raises an error)
+L("""
+  KEEPINFO = GetItemInfo; GetItemInfo = function(id) if id < 9000 then return KEEPINFO(id) end
+    return "Twin", "|Hitem:" .. id .. "|h[" .. (id % 2 == 0 and "Twin" or "Other") .. "]|h", 2, nil, 1, "", "", 1, "INVTYPE_CHEST", 0, "t" end
+  local rows = {}
+  for id = 9000, 9039 do ITEM[id] = { 20, 4, "INVTYPE_CHEST" }; DE[id] = 5000; rows[#rows + 1] = { itemKey = { itemID = id }, minPrice = 100, totalQuantity = 1 } end
+  LISTENER:ReceiveEvent("full_incremental_scan_complete", rows); Run()
+  function First() local r = MasterOptions_CheapDisenchants.Results(); return r[1].itemID .. " " .. r[#r].itemID end
+  OKA = pcall(MasterOptionsCheapDisenchants.headers.name.scripts.OnClick); ORDERA = First()
+  OKB = pcall(MasterOptionsCheapDisenchants.headers.name.scripts.OnClick); ORDERB = First()
+  MasterOptionsCheapDisenchants.headers.profit.scripts.OnClick()
+""")
+res["by name, with items of the same name: A to Z, then Z to A, no error"] = E("OKA and OKB and ORDERA .. ', ' .. ORDERB") == "9001 9038, 9000 9039"
+# a scan of Auctionator's that comes during another read: read as soon as that one is through
+L("""
+  local function Row(id, price) return { itemKey = { itemID = id }, minPrice = price, totalQuantity = 1 } end
+  MasterOptionsCheapDisenchants:Hide(); NP = #PRINTS
+  LISTENER:ReceiveEvent("full_incremental_scan_complete", { Row(4001, 500) })
+  if Has(4001) then -- (read at once: an item still loading keeps the read going)
+    NOTLOADED[4003] = true
+    LISTENER:ReceiveEvent("full_incremental_scan_complete", { Row(4001, 500), Row(4003, 500) })
+  end
+  LISTENER:ReceiveEvent("full_incremental_scan_complete", { Row(4001, 200) })
+  for _, fn in ipairs(LOADS) do fn() end; LOADS = {}; Run()
+""")
+res["Auctionator's scan during another read: read after it, the tab closed, said once"] = E("Has(4001) ~= nil and Has(4001).buyout == 200 and Has(4003) == nil and #PRINTS - NP <= 2") is True
+# the auction house closed during a scan: free for the next one at once, whose time limit is its own
+L("""
+  MasterOptionsCheapDisenchants:Show(); TIMERS = {}; QUICKS = 0
+  MasterOptions_CheapDisenchants.ScanQuick(); Fire("AUCTION_HOUSE_CLOSED")
+  FREE = MasterOptionsCheapDisenchants.quick.text
+  MasterOptions_CheapDisenchants.ScanQuick(); TIMERS[1]()
+  STILL = MasterOptionsCheapDisenchants.quick.text
+""")
+res["the auction house closed during a scan: not stuck on Scanning"] = E("FREE") == "Quick scan" and E("QUICKS") == 2
+res["...the first scan's time limit doesn't end the second"] = "Scanning" in E("STILL")
+L('MasterOptions_CheapDisenchants.SetMaxPrice(150); Run0 = TIMERS; TIMERS = {}')
+res["the max price changed during a scan: the list cut to it, the scan still waited for"] = E("#MasterOptions_CheapDisenchants.Results()") == 0 and "Scanning" in E("MasterOptionsCheapDisenchants.quick.text")
+L('MasterOptions_CheapDisenchants.SetMaxPrice(0); LISTENER:ReceiveEvent("full_incremental_scan_complete", { { itemKey = { itemID = 4001 }, minPrice = 300, totalQuantity = 1 } }); Run()')
+res["...and its rows taken"] = E("Has(4001) ~= nil and Has(4001).buyout == 300") is True
+# new prices from Crafter's Journal's scan: valued again
+L('DE[4001] = 1000; GT = GT + 100; CraftersJournal:OnScanComplete({ items = { [4001] = { minUnit = 300 } } }, true); Run()')
+res["Crafter's Journal's new scan: the values at its prices, not the ones kept"] = E("Has(4001).value") == 1000
 # the empty list says what to do
 L(r'''
   MasterOptionsCheapDisenchants:Show()

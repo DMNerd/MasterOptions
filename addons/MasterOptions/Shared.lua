@@ -968,6 +968,7 @@ end
 --   S.AuctionNow.Source() -> the newest prices' name and time(); S.AuctionNow.OnChange(fn): new prices came in
 do
     local live, liveAt, liveName = {}, nil, nil
+    local whole = false -- (the rows are the whole auction house: what isn't among them is sold out)
     local listeners = {}
     local Now = {}
     -- (Crafter's Journal reads Auctionator's full scan itself when it scans with Auctionator: its scan follows)
@@ -996,6 +997,12 @@ do
             end
         end
         live, liveAt = out, time()
+        -- (a search during Auctionator's quick scan ends it early, with that search's rows: then Crafter's Journal's prices
+        -- still count. Told by the number of items)
+        local n, known = 0, 0
+        for _ in pairs(out) do n = n + 1 end
+        for _ in pairs((S.AuctionScan()) or {}) do known = known + 1 end
+        whole = n >= known / 2
         liveName = kind == "full" and "Auctionator's full scan" or "Auctionator's quick scan"
     end
     S.AuctionFeed.Subscribe(function(kind, data)
@@ -1015,6 +1022,7 @@ do
     end
     function Now.Price(id, items, at, anyPrice)
         if liveAt and live[id] and liveAt >= (at or 0) then return live[id], liveName end
+        if liveAt and whole and not anyPrice and liveAt >= (at or 0) then return nil end
         local own = items and items[id]
         if type(own) == "table" and type(own.minUnit) == "number" then
             return own.minUnit, select(3, S.AuctionScan()) or "Crafter's Journal's scan"
@@ -1083,11 +1091,13 @@ function S.ItemInfo(id)
     local name, link, quality, _, minLevel, _, _, stack, _, texture = f(id)
     return name, link, quality, tonumber(minLevel) or 0, texture, math.max(1, tonumber(stack) or 1)
 end
--- an item's data asked for (once per item), then(): when it's in
-local loadAsked = {}
+-- an item's data asked for (once per item and caller), then(): when it's in
+local loadAsked = {} -- [item] = { [thenFn] = true }
 function S.LoadItem(id, thenFn)
-    if loadAsked[id] then return end
-    loadAsked[id] = true
+    local asked = loadAsked[id] or {}
+    loadAsked[id] = asked
+    if asked[thenFn] then return end
+    asked[thenFn] = true
     local Item = _G.Item
     if Item and Item.CreateFromItemID then Item:CreateFromItemID(id):ContinueOnItemLoad(function() thenFn() end) end
 end

@@ -614,3 +614,11 @@ BetterBlizzPlates|literal|if BBP.CVarTrackingDisabled then return end|ShortestPa
 BetterBlizzPlates|config-key|nameplateShowFriendlyNpcs|ShortestPathForever_NpcMark.lua
 Questie|literal|QuestieDB.NPCPointers = |ShortestPathForever_NpcMark.lua (every NPC's ID)
 Questie|literal|QuestieDB.QueryNPCSingle = |ShortestPathForever_NpcMark.lua (name, friendlyToFaction, spawns)
+GearMatic|literal|        ns.Alert.OnEquipSwap(slotID)|GearMatic_FishingQuiet.lua (called as a field at each swap: the wrap is what runs)
+GearMatic|literal|        ns.Social.OnEquipChange(slotID)|GearMatic_FishingQuiet.lua (the same)
+GearMatic|function|function Alert.SeedFromCurrentEquipment()|GearMatic_FishingQuiet.lua (what you wear read again, nothing said)
+GearMatic|function|function Social.SeedFromCurrentEquipment()|GearMatic_FishingQuiet.lua (the same)
+ForeverFishing|text|self.db.gearSwapActive = true|GearMatic_FishingQuiet.lua (its swap under way)
+ForeverFishing|text|self.db.gearRestore = CaptureRestoreSlots(slots)|GearMatic_FishingQuiet.lua (what goes back: [slot].id)
+ForeverFishing|text|self.pendingGearRestore = snapshot|GearMatic_FishingQuiet.lua (what's going back now)
+Auctionator|literal|AUCTION_HOUSE_CLOSED|CraftersJournal_CheapDisenchants.lua (closing the auction house ends its scans)

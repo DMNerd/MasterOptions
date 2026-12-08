@@ -205,6 +205,20 @@ X('''USESAUC = false; LISTENER:ReceiveEvent("full_done", {
   { replicateInfo = { "x", "t", 1, 1, true, 1, 0, 0, 0, 1, 0, false, nil, "Me", "x", 0, 2002, true } } })''')
 check("...when it doesn't: read here (your own auction left out)", E('Find(MasterOptions_CheapConsumables.Lists("food", "best"), 2002).price'), 7)
 
+# a whole quick scan (not a few rows): what isn't in it is sold out
+X("""NOW = NOW + 100; ROWS = {}
+  for id, e in pairs(SCAN.items) do if id ~= 2002 and id ~= 7001 then ROWS[#ROWS + 1] = { itemKey = { itemID = id }, minPrice = e.minUnit, totalQuantity = 2 } end end
+  LISTENER:ReceiveEvent("quick_done", ROWS)""")
+check("a newer whole scan without it: sold out, not listed at the old price", E('L("food", "best")'), "2003,2004,2102,2001")
+check("...a reagent sold out: its last price still known", E("(MasterOptions_Shared.AuctionNow.Price(7001, SCAN.items, SCAN.time, true))"), 100)
+X("""LISTENER:ReceiveEvent("full_done", { { replicateInfo = { "x", "t", 1, 1, true, 1, 0, 0, 0, 7, 0, false, nil, "Seller", "x", 0, 2002, true } } })""")
+# an item two modules want: each told when it's in
+X("""GOT, LOADING = "", {}; Item = { CreateFromItemID = function() return { ContinueOnItemLoad = function(_, fn) LOADING[#LOADING + 1] = fn end } end }
+  local a, b = function() GOT = GOT .. "a" end, function() GOT = GOT .. "b" end
+  for _ = 1, 2 do MasterOptions_Shared.LoadItem(777, a); MasterOptions_Shared.LoadItem(777, b) end
+  for _, fn in ipairs(LOADING) do fn() end; Item = nil""")
+check("an item two modules wait for: both told, once each", E("GOT"), "ab")
+
 # Cooking
 X('R = MasterOptions_CheapConsumables.Recipes(); function RIds() local o = {} for _, e in ipairs(R) do o[#o + 1] = e.spellID end table.sort(o) return table.concat(o, ",") end')
 check("Cooking: known and learnable now (your skill, faction), food you can eat - not too hard, the other faction's, too high, not food",
@@ -216,7 +230,10 @@ check("...learnable at the trainer: where, and the fee; a reagent without a pric
 check("...a recipe from a vendor: your faction's vendor named, its price",
       E("(function() local l = Find(R, 2201).learn; return l:find('Ally Vendor') ~= nil and l:find('Horde Vendor') == nil and l:find('more') == nil end)()"), True)
 check("...buff food from a recipe: in the buff part", E("Find(R, 2201).section"), "buff")
-X('COOK = nil')
+X('SCAN.items[2004].minUnit = 5000; R = MasterOptions_CheapConsumables.Recipes()')
+check("...Best value: one with a reagent nobody has a price for goes last, however cheap it looks",
+      (E('(function(l) return l[#l].itemID end)(MasterOptions_CheapConsumables.Lists("cook", "value"))'), E("Find(R, 2004).buy > Find(R, 2004).cost")), (2004, True))
+X('SCAN.items[2004].minUnit = 50; COOK = nil')
 check("without Cooking: none, and why", E("select(2, MasterOptions_CheapConsumables.Recipes())"), "You don't have Cooking - learn it at a Cooking trainer to cook your own food.")
 X('COOK = 150')
 

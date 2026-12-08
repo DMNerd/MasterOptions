@@ -10,6 +10,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- [ ] **Fishing without GearMatic alerts** (needs a game restart, a new file): open Forever Fishing so it puts your pole on, then close
+      it: no GearMatic banner, chat line or sound, either way. Then put on another weapon: the banner is there as before.
+- [ ] **Cheap Disenchants after closing the auction house mid-scan**: Quick scan, close the auction house, open it again: Quick scan
+      can be pressed at once.
+- [ ] **Sold out**: after an Auctionator quick scan, Cheap Consumables lists only what the auction house still has.
 - [ ] **Quest reward with several upgrades**: the one selected has GearMatic's green arrow.
 - [ ] **An open route's materials after a skill point**: with a Crafter's Journal route open but not started, gain a skill point
       without opening Crafter's Journal, then /mo vendor at a vendor: the route's materials are still kept. No stutter.

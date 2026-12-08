@@ -112,6 +112,8 @@ local reading = false   -- (rows being taken in and their items loaded: until th
 local lastFinish = 0    -- (GetTime() when the last read was through)
 local lastReadCount     -- (the replicate list's row count when it was last read: the same list isn't read twice)
 local source            -- what the list shown came from ("Auctionator's quick scan" ...) and when: { name, at }
+local held              -- { rows, full }: the last Auctionator scan that came while a read was going on
+local FromAuctionator   -- (below)
 local announceGen       -- the read whose finds are said in chat when it's through (one done in the background)
 
 -- the heads-up in chat after a read in the background: how many disenchant into more than they cost, and the best
@@ -162,6 +164,7 @@ local function Value(list, gen)
         lastFinish = GetTime and GetTime() or 0
         Rank()
         if Refresh then Refresh() end
+        if held then return FromAuctionator(held.rows, held.full) end -- (newer: read now, and said in chat instead of this one)
         if announceGen == gen then announceGen = nil; Announce() end
     end)
 end
@@ -303,9 +306,8 @@ end
 -- with the tab closed too, in the background (a few milliseconds a frame), and what's found said in chat (as
 -- CheapUpgrades does; the tab's "Tell me in chat" option). Kept for later while a read is still going on.
 local host -- (the tab's frame: the window, below)
-local held -- { rows, full }: the last one that came while a read was going on
 local function Shown() return host and host:IsShown() end
-local function FromAuctionator(rows, isFull)
+FromAuctionator = function(rows, isFull)
     if waitingAuctionator or not busy then
         held = nil
         -- (asked for, or watched: no word in chat needed; else the read about to start - TakeAuctionator's
@@ -348,8 +350,12 @@ local function TakeCraftersJournal(scan)
         function(k, n) return ("Reading Crafter's Journal's scan (1/3): %d / %d"):format(k, n) end, function() Resolve(gen) end)
 end
 Feed.Subscribe(function(kind, data)
-    if kind == "cj" then Check("reading Crafter's Journal's scan", pcall(TakeCraftersJournal, data))
-    else FromAuctionator(data, kind == "full") end
+    if kind == "cj" then
+        valueCache = {} -- (the materials' prices are new)
+        Check("reading Crafter's Journal's scan", pcall(TakeCraftersJournal, data))
+    else
+        FromAuctionator(data, kind == "full")
+    end
 end)
 
 local function AuctionatorQuick()
@@ -376,6 +382,14 @@ local function FullWait()
     return DB and DB.lastScan and math.max(0, DB.lastScan + SCAN_GAP - time()) or 0
 end
 
+-- no scan to wait for any more: it didn't start, or the auction house was closed (that ends Auctionator's too)
+local function StopWaiting()
+    if not (waitingAuctionator or waitingOwn) then return end
+    waitingAuctionator, waitingOwn, busy = false, false, false
+    generation = generation + 1 -- (its time limit isn't the next scan's)
+    if Refresh then Refresh() end
+end
+
 -- waiting for Auctionator's scan to say it's complete (at most `limit` seconds)
 local function WaitForAuctionator(limit, what)
     busy, waitingAuctionator = true, true
@@ -395,7 +409,7 @@ local function ScanQuick()
     local quick = AuctionatorQuick()
     if not quick then return false end
     WaitForAuctionator(QUICK_TIMEOUT, "Quick scan")
-    if not pcall(quick.InitiateScan, quick) then busy, waitingAuctionator = false, false; return false end
+    if not pcall(quick.InitiateScan, quick) then StopWaiting(); return false end
     return true
 end
 
@@ -411,7 +425,7 @@ local function ScanFull()
             return
         end
         WaitForAuctionator(FULL_TIMEOUT, "Full scan")
-        if not pcall(full.InitiateScan, full) then busy, waitingAuctionator = false, false end
+        if not pcall(full.InitiateScan, full) then StopWaiting() end
         return
     end
     if not (AH and AH.ReplicateItems) then Say("this game's auction house can't be read all at once.") return end
@@ -479,6 +493,11 @@ local function SetMaxPrice(copper)
     if copper == (tonumber(DB.maxPrice) or 0) then return end
     DB.maxPrice = copper > 0 and copper or nil
     if reading then return end -- (the rows still coming in: valued with the new max price when they're in)
+    if waitingAuctionator or waitingOwn then -- (a scan under way: the same. Until then the list shown, cut to it)
+        Rank()
+        if Refresh then Refresh() end
+        return
+    end
     local list = {}
     for _, e in pairs(cheapest) do if e.link then list[#list + 1] = e end end
     if #list == 0 then if Refresh then Refresh() end return end
@@ -513,8 +532,12 @@ Sort = function()
     if key:sub(1, 1) == "-" then key, desc = key:sub(2), false end
     table.sort(results, function(a, b)
         local x, y = a[key], b[key]
-        if key == "name" then x, y = Name(a), Name(b); return desc == (x < y) end
-        if x == y then return Name(a) < Name(b) end
+        if key == "name" then x, y = Name(a), Name(b) end
+        if x == y then
+            if Name(a) ~= Name(b) then return Name(a) < Name(b) end
+            return a.itemID < b.itemID
+        end
+        if key == "name" then return desc == (x < y) end -- (a first click: A to Z)
         return desc == ((x or 0) > (y or 0))
     end)
 end
@@ -881,6 +904,7 @@ local AddTab, Open = MasterOptions_Shared.AuctionTab("MasterOptions_CheapDisench
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
 pcall(f.RegisterEvent, f, "AUCTION_HOUSE_SHOW")
+pcall(f.RegisterEvent, f, "AUCTION_HOUSE_CLOSED")
 pcall(f.RegisterEvent, f, "REPLICATE_ITEM_LIST_UPDATE")
 f:SetScript("OnEvent", function(_, event, name)
     if event == "ADDON_LOADED" then
@@ -891,6 +915,8 @@ f:SetScript("OnEvent", function(_, event, name)
     elseif event == "AUCTION_HOUSE_SHOW" then
         Check("the Cheap Disenchants tab", pcall(AddTab))
         Check("listening to Auctionator's scans", pcall(HookAuctionator)) -- (its scan as the auction house opens)
+    elseif event == "AUCTION_HOUSE_CLOSED" then
+        Check("a scan ended with the auction house", pcall(StopWaiting))
     elseif event == "REPLICATE_ITEM_LIST_UPDATE" then
         Check("reading the auction house", pcall(OnReplicate))
     end

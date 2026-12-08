@@ -342,13 +342,14 @@ local function Recipes()
 end
 
 -- Best: the strongest food first (food, then drink, then buff food). Best value: the most saved against buying
--- (what isn't on the auction house: the cheapest to cook)
+-- (what isn't on the auction house: the cheapest to cook; with a reagent nobody has a price for, what it costs isn't known: last)
 local SECTION_ORDER = { food = 1, drink = 2, buff = 3 }
 local function RankRecipes(list, mode)
     local out = {}
     for _, e in ipairs(list) do out[#out + 1] = e end
     if mode == "value" then
         table.sort(out, function(a, b)
+            if a.partial ~= b.partial then return b.partial end
             local x, y = a.buy and (a.buy - a.cost), b.buy and (b.buy - b.cost)
             if x and y and x ~= y then return x > y end
             if (x ~= nil) ~= (y ~= nil) then return x ~= nil end
@@ -463,7 +464,8 @@ local function RowTooltip(self)
         if e.buy then
             GameTooltip:AddDoubleLine("Buying one costs", Money(e.buy), 1, 0.82, 0, 1, 1, 1)
             local saved = e.buy - e.cost
-            if saved >= 0 then GameTooltip:AddDoubleLine("Cooking saves", Money(saved), 1, 0.82, 0, 0.3, 1, 0.3)
+            if e.partial and saved >= 0 then GameTooltip:AddLine("Whether cooking saves anything isn't known: a reagent has no price.", 0.7, 0.7, 0.7, true)
+            elseif saved >= 0 then GameTooltip:AddDoubleLine("Cooking saves", Money(saved), 1, 0.82, 0, 0.3, 1, 0.3)
             else GameTooltip:AddDoubleLine("Buying saves", Money(-saved), 1, 0.82, 0, 1, 0.4, 0.4) end
         else
             GameTooltip:AddLine("Not on the auction house (at the last scan): cook it.", 0.7, 0.7, 0.7, true)
@@ -558,7 +560,9 @@ local function Fill(r, e, section)
         r.sub:SetText(table.concat(notes, "  -  "))
         r.stat:SetText(e.known and (e.recipe or "") or ("|cffffd100" .. (e.learn or "?") .. "|r"))
         r.price:SetText(Money(e.cost * n) .. (e.partial and "|cffff6666*|r" or ""))
-        if e.buy then
+        if e.buy and e.partial and e.buy >= e.cost then -- (a reagent without a price: no saving to claim)
+            r.value:SetText(Money(e.buy * n))
+        elseif e.buy then
             local saved = (e.buy - e.cost) * n
             r.value:SetText(("%s |cff%s(%s%s)|r"):format(Money(e.buy * n), saved >= 0 and "4dff4d" or "ff6666",
                 saved >= 0 and "-" or "+", Money(math.abs(saved))))

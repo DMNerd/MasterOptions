@@ -58,6 +58,7 @@ $tests = @(
     @("KeepRecipes (a recipe your characters miss kept)", "test_keeprecipes.py", @((F "MasterOptions_KeepRecipes"))),
     @("GearMatic_SellGuard",          "test_sellguard.py", @((F "MasterOptions_GearMatic_SellGuard"))),
     @("GearMatic_LootRolls (what a loot roll's item is to you)", "test_lootrolls.py", @((F "MasterOptions_GearMatic_LootRolls"))),
+    @("GearMatic_FishingQuiet (no alerts for fishing gear)", "test_gmfishing.py", @((F "MasterOptions_GearMatic_FishingQuiet"))),
     @("LevelUpGear (what a new level lets you wear)", "test_levelupgear.py", @((F "MasterOptions_LevelUpGear"))),
     @("GearMatic_SpecKeep (off-spec gear kept)", "test_speckeep.py", @((F "MasterOptions_GearMatic_SpecKeep"))),
     @("CheapUpgrades_GearMatic (weights profile)", "test_cugm.py", @((F "MasterOptions_CheapUpgrades_GearMatic"))),

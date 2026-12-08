@@ -62,6 +62,7 @@ Modules\Vendor\WhatsTraining_SpecIgnore.lua
 Modules\Gear\GearMatic_SpecKeep.lua
 Modules\Gear\GearMatic_LootRolls.lua
 Modules\Gear\LevelUpGear.lua
+Modules\Gear\GearMatic_FishingQuiet.lua
 Modules\Vendor\GearMatic_SellGuard.lua
 Modules\Vendor\GearMatic_RepairGuard.lua
 Modules\DungeonJournal\DungeonJournal_OpenMap.lua

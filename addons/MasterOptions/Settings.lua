@@ -18,7 +18,7 @@ local function RecOf(opt)
     return opt.rec
 end
 
-local DEFAULTS_VERSION = 67
+local DEFAULTS_VERSION = 68
 local Remember -- set below
 -- after: only options added after this defaults version. accountAfter: the same for the rows that aren't this character's
 -- own (scope "character") - the newest version any character had them at, so a new character, or one not played for a

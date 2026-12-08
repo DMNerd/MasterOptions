@@ -161,11 +161,12 @@ local REWARDS = {
 
 -- what a reward is to you, by whoever judges upgrades: " (upgrade +12%)" green, " (+8% Resto)" blue for your off-spec, " (from
 -- level 30)" grey; "" for none of these, or not known yet (worked out in the background: there at the next look)
+local function Nothing() end
 local function RewardMark(item, name)
     local info = (C_Item and C_Item.GetItemInfo) or GetItemInfo
     local real, link = info(item)
     if not link then
-        S.LoadItem(item, function() end)
+        S.LoadItem(item, Nothing)
         return ""
     end
     local locale = GetLocale and GetLocale() or ""
