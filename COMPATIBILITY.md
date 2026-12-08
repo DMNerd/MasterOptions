@@ -16,6 +16,42 @@ addons Master Options works with, which changed since the check before, and what
 | Details | #Details.20261208.15471.172 | same | ok |
 | DialogKey_Numy | v1.2.63 | same | ok |
 | ExtendedVendorForever | 1.8 | same | ok |
+| ForeverDungeonJournal | 3.0.4 | same | ok |
+| ForeverFishing | 0.9.315 | same | ok |
+| GearMatic | 6.17.1 | **updated** (was 6.17.0) | ok |
+| Chattynator | 246 | same | ok |
+| CheapUpgrades | 0.18.21 | same | ok |
+| LFGForever | 2.12.0 | same | ok |
+| OpenMap | v0.8.17 | same | ok |
+| OpenMap_MiniMap | 1.5.0 | same | ok |
+| Questie | 12.18.0 | same | ok |
+| QuestieDB | 1.1.11 | same | ok |
+| ShortestPathForever | 1.54.2 | same | ok |
+| Sparkles_Forever | 0.6.2-beta | same | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| STBU_OpenMapFlightmap | 1.0.09 | - | ok |
+| Syndicator | 295 | same | ok |
+| WhatsTraining | 11.4.11 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, OpenMap_Tweaks, Pawn, Pawn_Forever.
+
+**Notes:** Nothing to change. GearMatic 6.17.1 is looks only: its settings window, Gear Map, Drop Map and drop export have the bags' metal border, its change log a paper look, and there are new logos in the addon list. Master Options draws on none of those windows. STBU_OpenMapFlightmap is in the check for the first time (ShortestPathForever_OpenMapFlightmap).
+
+## 2026-12-08 - Master Options 2.33.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 359 | same | ok |
+| Baganator | 872 | same | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
+| CraftersJournal | 0.77.0 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261208.15471.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
 | ForeverDungeonJournal | 3.0.4 | **updated** (was 3.0.3) | ok |
 | ForeverFishing | 0.9.315 | same | ok |
 | GearMatic | 6.17.0 | same | ok |
