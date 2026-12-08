@@ -133,6 +133,29 @@ print("vendor coin problem: none with $", coin_ok, "/ coin", coin_on, "/ badge o
 if not (coin_ok and coin_on and not coin_hidden):
     lua.execute('ERRORS[#ERRORS+1] = "Vendor coin problem row wrong"')
 lua.execute('GearMatic.db.profile.vendorMarkerStyle = nil; GearMatic.db.profile.bestGoldShowVendor = nil')
+# keys still bound to addons that are gone: named, moved to the addon that replaced it or freed; nothing known is touched
+lua.execute(r"""
+  BOUND = { I = "LFGHOWITSHOULDBE_TOGGLE", ["SHIFT-["] = "GONE_COMMAND", B = "OPENALLBAGS", N = "NAMED_ONLY", M = "SPELL Vanish", K = "NONE" }
+  BINDS = { "OPENALLBAGS", "LFGFOREVER_TOGGLE", "JUMP" }; BINDING_NAME_NAMED_ONLY = "Named"
+  function GetNumBindings() return #BINDS end
+  function GetBinding(i) return BINDS[i] end
+  function GetBindingAction(k) return BOUND[k] or "" end
+  function SetBinding(k, c) BOUND[k] = c end
+  function GetCurrentBindingSet() return 1 end
+  function SaveBindings(n) SAVEDKEYS = n end; InCombatLockdown = InCombatLockdown or function() return false end
+  LOADED.LFGForever = true
+""")
+dead = lua.eval('ShowsProblem("I does nothing: bound to LFGHOWITSHOULDBE_TOGGLE") and ShowsProblem("SHIFT%-%[ does nothing: bound to GONE_COMMAND")'
+                ' and not ShowsProblem("OPENALLBAGS") and not ShowsProblem("NAMED_ONLY") and not ShowsProblem("bound to SPELL")')
+lua.execute(r"""
+  function ClickFix(label) Reopen(); local f = ProblemText("^" .. label .. "$"); local fn = f and f.GetScript and f:GetScript("OnClick"); if fn then fn(f) end end
+  ClickFix("Rebind"); ClickFix("Free it")
+""")
+fixed = lua.eval('BOUND.I == "LFGFOREVER_TOGGLE" and BOUND["SHIFT-["] == nil and BOUND.B == "OPENALLBAGS" and SAVEDKEYS == 1 and not ShowsProblem("does nothing: bound")')
+print("dead keys: named", dead, "/ fixed", fixed)
+if not (dead and fixed):
+    lua.execute('ERRORS[#ERRORS+1] = "Dead keys problem wrong"')
+lua.execute('GetBindingAction, LOADED.LFGForever = nil, nil')
 # companion addons made for one version of the addon they extend: BetterBetterBlizzPlates, QuestieDB
 lua.execute(r"""
   META = { BetterBetterBlizzPlates = { ["X-BetterBlizzPlates-Version"] = "2.2.5c" }, BetterBlizzPlates = { Version = "v2.2.5c" },

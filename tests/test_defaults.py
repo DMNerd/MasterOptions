@@ -25,6 +25,8 @@ lua.execute(r'''
   BetterBlizzFramesDB.classicMinimap = true; BetterBlizzFramesDB.foreverMinimapTweaks = true
   -- Pawn's and GearMatic's quest reward markers both on: the new Quest reward marker row (Pawn) applies
   PawnCommon.ShowQuestUpgradeAdvisor = true; GearMaticDB.profiles.Default.autoDetectQuestReward = true
+  Questie = Questie or { db = { profile = {} } }
+  Questie.db.profile.nameplateEnabled, Questie.db.profile.nameplateTargetFrameEnabled, BetterBlizzFramesDB.questIndicator = false, true, true
 ''')
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # (run with -I)
 from shared_lua import load_shared; load_shared(lua, mo_path)
@@ -33,7 +35,9 @@ L = lua.execute
 L('Fire("ADDON_LOADED", "MasterOptions")')
 L('Fire("PLAYER_LOGIN")')
 L('RunTimers(); RunTimers()')
+TARGET_ICON = 'Questie.db.profile.nameplateTargetFrameEnabled == false and BetterBlizzFramesDB.questIndicator == true'
 res = {
+    "quest icon on the target's frame: both on, unseen before - Questie's off": lua.eval(TARGET_ICON),
     "older row left alone (Counts on your characters stays Off)": lua.eval("SYNDICATOR_CONFIG.show_inventory_tooltips") is False,
     "character moved up to the current defaults version": lua.eval('MasterOptionsDB.applied["Testchar Alpha-"]') > 22,
     "Quest reward marker applied: Pawn's on, GearMatic's off (its autoDetect untouched)": lua.eval(

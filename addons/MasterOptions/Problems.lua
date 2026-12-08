@@ -381,6 +381,47 @@ CHECKS[#CHECKS + 1] = { "Baganator", function(add)
     end
 end }
 
+-- keys bound to an addon that's gone: the game keeps the binding, and the key does nothing (not even what it did before).
+-- Such a command isn't among the game's bindings and has no name; bound to a button, spell, macro or item: not looked at
+local KEYS = { "SPACE", "TAB", "INSERT", "DELETE", "HOME", "END", "PAGEUP", "PAGEDOWN", "BUTTON3", "BUTTON4", "BUTTON5", "MOUSEWHEELUP",
+    "MOUSEWHEELDOWN" }
+for c in ("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-=[];',./\\`"):gmatch(".") do KEYS[#KEYS + 1] = c end
+for i = 1, 12 do KEYS[#KEYS + 1] = "F" .. i end
+for i = 0, 9 do KEYS[#KEYS + 1] = "NUMPAD" .. i end
+local MODIFIERS = { "", "SHIFT-", "CTRL-", "ALT-", "CTRL-SHIFT-", "ALT-SHIFT-", "ALT-CTRL-" }
+local SUCCESSOR = { LFGHOWITSHOULDBE_TOGGLE = { "LFGForever", "LFGFOREVER_TOGGLE", "LFG Forever" } }
+CHECKS[#CHECKS + 1] = { "keys of addons that are gone", function(add, out)
+    if not (GetBindingAction and GetNumBindings and GetBinding and SetBinding and SaveBindings and GetCurrentBindingSet) then return end
+    local known = {}
+    for i = 1, GetNumBindings() do known[GetBinding(i) or ""] = true end
+    if not next(known, next(known)) then return end -- (not read yet)
+    local keys, commands = {}, {}
+    for _, modifier in ipairs(MODIFIERS) do
+        for _, key in ipairs(KEYS) do
+            local command = GetBindingAction(modifier .. key)
+            if type(command) == "string" and command:find("^[%u%d_]+$") and command ~= "NONE" and not known[command]
+                and not _G["BINDING_NAME_" .. command] then
+                if not keys[command] then keys[command] = {}; commands[#commands + 1] = command end
+                table.insert(keys[command], modifier .. key)
+            end
+        end
+    end
+    table.sort(commands)
+    for _, command in ipairs(commands) do
+        local mine, new = keys[command], SUCCESSOR[command]
+        if new and not (Loaded(new[1]) and known[new[2]]) then new = nil end
+        local before = #out
+        add("deadkey:" .. command, ("%s %s nothing: bound to %s, from an addon that's gone or turned off.%s"):format(table.concat(mine, ", "),
+            #mine > 1 and "do" or "does", command, new and (" Rebind: it opens " .. new[3] .. ".") or " Free it, then give it something else in the game's Keybindings."),
+            new and "Rebind" or "Free it", function()
+                if InCombatLockdown() then print("|cffffd200Master Options:|r not in a fight: the game changes no keys then.") return end
+                for _, key in ipairs(mine) do SetBinding(key, new and new[2] or nil) end
+                SaveBindings(GetCurrentBindingSet())
+            end)
+        if out[before + 1] then out[before + 1].noReload = true end
+    end
+end }
+
 local function Problems()
     local ignored = (MasterOptionsDB and MasterOptionsDB.ignoredProblems) or {}
     local out = {}

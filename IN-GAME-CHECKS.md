@@ -17,6 +17,9 @@ Unreleased:
       a few seconds chat says what's on Auctionator's list "Consumables", what's in the bank, what to buy from a vendor and to make.
       The numbers fit your bags and bank, and Auctionator's Shopping tab finds each item. The running low line ends with
       [Restock list], and a click does the same.
+- [ ] **Dead keys**: /mo > Problems names the key still bound to LFG - How It Should Be (and Pawn's two). Click Rebind: the key
+      opens its window, also after a /reload. Free it: the row goes.
+- [ ] **One quest icon on the target**: after the restart and one /reload, target a mob a quest needs: one icon on its frame.
 - [ ] **Reagent Economy detected**: on a character with the perk, /mo > Vendor and bank > Legacy perk Reagent Economy on Detect:
       poisons in Cheap Consumables > Class say "free", and at a vendor Extended Vendor's Restock list has 2 Flash Powder. On one
       without it: no "free", 20 Flash Powder. (If not: pick "I have it", and tell Claude.)

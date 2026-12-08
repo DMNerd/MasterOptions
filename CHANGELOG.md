@@ -36,8 +36,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   need are kept, because the perk can stop working after you die until you log in again. Ankhs and Blinding Powder stay at
   their full number. If the perk isn't detected right: Vendor and bank > Legacy perk Reagent Economy.
 
+- **Problems finds dead keys.** A key still bound to an addon you removed does nothing. /mo > Problems names it and frees it with one
+  click. A key that opened LFG - How It Should Be can open LFG Forever instead.
+
 ### Fixed
 
+- **One quest icon on your target's frame.** Questie draws its icon there even with its nameplate icons off, so with BetterBlizzFrames'
+  a mob had two, and Master Options didn't notice. Where both are on, Questie's goes off once. A choice you made stays.
 - **Bag sorting can't take an item for junk by mistake.** When judging an item ran into an error, Baganator's sort put it with the
   junk. Now such an item is never junk, and the error is listed in /mo > Problems.
 

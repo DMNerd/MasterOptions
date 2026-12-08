@@ -568,12 +568,13 @@ local OPTIONS = {
 
     {
         kind = "choice", label = "Quest icon on your target's frame", rec = "BetterBlizzFrames", since = 15, reload = true,
+        conflictSince = 72, -- (until then Questie's was taken to need its nameplate icons: both on went unseen)
         choices = { "BetterBlizzFrames", "Questie", "Off" },
         tip = "BetterBlizzFrames and Questie can both put a quest icon on the target (and focus) frame of a mob your quests need, so it gets two.",
         get = function()
             local q = QuestieProfile()
             local b = Loaded("BetterBlizzFrames") and type(_G.BetterBlizzFramesDB) == "table" and _G.BetterBlizzFramesDB
-            local qOn = q and q.nameplateEnabled ~= false and q.nameplateTargetFrameEnabled ~= false
+            local qOn = q and q.nameplateTargetFrameEnabled ~= false -- (its own switch: also with Questie's nameplate icons off)
             local bOn = b and b.questIndicator == true
             if qOn and bOn then return "Both (conflict)" end
             return bOn and "BetterBlizzFrames" or qOn and "Questie" or "Off"

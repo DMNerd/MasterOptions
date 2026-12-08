@@ -18,16 +18,18 @@ local function RecOf(opt)
     return opt.rec
 end
 
-local DEFAULTS_VERSION = 71
+local DEFAULTS_VERSION = 72
 local Remember -- set below
 -- after: only options added after this defaults version. accountAfter: the same for the rows that aren't this character's
 -- own (scope "character") - the newest version any character had them at, so a new character, or one not played for a
--- while, doesn't set back what you chose for all of them
+-- while, doesn't set back what you chose for all of them. A row's conflictSince: from that version on it sees a doubling it
+-- missed before - set once more, but only where it's doubled up (a choice you made stays)
 local function ApplyRecommended(after, manual, accountAfter)
     local n = 0
     for _, opt in ipairs(OPTIONS) do
         local from = opt.scope ~= "character" and accountAfter or after or 0
-        if opt.rec ~= nil and Available(opt) and (opt.since or 1) > from then
+        if opt.rec ~= nil and Available(opt) and ((opt.since or 1) > from
+            or ((opt.conflictSince or 0) > from and opt.get() == "Both (conflict)")) then
             local want = RecOf(opt)
             if opt.kind == "choice" and not opt.needs and want ~= "Off" and want ~= opt.off and not Loaded(want) then want = nil end
             if want ~= nil and opt.get() ~= want then

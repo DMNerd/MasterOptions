@@ -233,6 +233,8 @@ Questie|method|function QuestieLoader:ImportModule|MasterOptions.lua
 Questie|method|function QuestieMenu:OnLogin(|MasterOptions.lua
 Questie|config-key|nameplateEnabled|MasterOptions.lua
 Questie|config-key|nameplateTargetFrameEnabled|MasterOptions.lua
+Questie|text|if (not Questie.db.profile.nameplateTargetFrameEnabled) or (Questie.IsForever|Options.lua (its own switch, not nameplateEnabled's)
+LFGForever|text|LFGFOREVER_TOGGLE|Problems.lua (a key of the old LFG addon)
 
 # --- DialogKey_Numy (1.2.63) / Chattynator (244) / Auctionator (359) / BetterBlizzPlates (2.2.6d) / BetterBlizzFrames (2.2.4c) / Details / DeleteCheapestItem (1.14.0) / Sparkles (0.6.1-beta) / ShortestPathForever
 DialogKey_Numy|config-key|itemChoice|DialogKey_Pawn.lua
