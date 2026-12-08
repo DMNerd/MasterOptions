@@ -15,6 +15,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Skip a library book for now.** On the book route, Shift-click a book's icon, or type `/mo books skip` for the next one.
   It moves at least two books later where there's room, to where it costs the least extra travel, and stays ahead of the
   books in higher-level zones if it can. A book you reached but didn't pick up counts as the next one.
+- **Explore a zone by the shortest way** (with OpenMap and Shortest Path Forever; module OpenMap_ExploreRoute). `/mo explore`,
+  or Explore this zone in OpenMap's menu, takes the places the zone's Explore achievement still wants from you and starts
+  one journey through them, in the shortest order by travel time. Each is ticked off as soon as the game counts it, often
+  at its edge. `/mo explore stop` ends it. OpenMap's own Show places to explore draws the same places on the map.
+
+### Fixed
+
+- **Shortest Path's route on OpenMap's minimap, zoomed far out.** Past the game's widest zoom the route line was cut off a
+  short way from you, and the goal sat there too. Both now use the whole minimap, at its scale.
+- **Shortest Path's goal on OpenMap's minimap** could stay invisible on your first journey after logging in.
 
 Thanks to the authors of the library book guides this is built on: Serenal (Wowhead), Method, Warcraft Tavern, Vektor
 (ForeverChanges), Geery (ForeverSpec), Miisuto (WarcraftMaps) and Kevin Link (SPACE4GAMES).

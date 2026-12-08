@@ -1,5 +1,5 @@
 # ShortestPathForever_OpenMapMiniMap: SPF's minimap goal texture (made on Minimap itself) ignores the parent's
-# alpha once SPF creates it - possibly well after login.
+# alpha once SPF creates it - possibly well after login. And at OpenMap_MiniMap's far zoom the route covers its whole map.
 import sys
 from lupa import LuaRuntime
 import os as _os
@@ -15,6 +15,24 @@ STUBS = r'''
   function Fire(e) for _, f in ipairs(FRAMES) do if f.ev[e] and f.OnEvent then f.OnEvent(f, e) end end end
   function Tick(dt) for _, f in ipairs(FRAMES) do if f.OnUpdate then f.OnUpdate(f, dt) end end end
   function hooksecurefunc(t, k, fn) local o = t[k]; t[k] = function(...) local r = o(...); fn(...); return r end end
+  -- the minimap (OpenMap shrinks it at far zoom) and OpenMap's map frame, found by its border frame
+  local function Sized(w) return { w = w, GetWidth = function(self) return self.w end, IsShown = function() return true end } end
+  EDGE = { lines = { 1, 2, 3, 4 }, texture = {} }
+  BODY = Sized(200); BODY.GetChildren = function() return EDGE end
+  Minimap = Sized(200)
+  Minimap.GetParent = function() return { GetChildren = function() return BODY end } end
+  Minimap.HookScript = function(self, k, fn) self[k] = fn end
+  function Resize(w) Minimap.w = w; if Minimap.OnSizeChanged then Minimap.OnSizeChanged(Minimap) end end
+  C_Minimap = { GetViewRadius = function() return 233 end }
+  CVAR = "0"; GetCVar = function() return CVAR end; GetPlayerFacing = function() return 1.5 end
+  MasterOptions_ReportError = function(_, where, err) REPORTED = tostring(where) .. ": " .. tostring(err) end
+  function MakeRoute()
+    WOKEN = 0
+    ShortestPathForeverMinimapRoute = { usesForeverMinimapView = true, on = Minimap, IsShown = function() return true end,
+      ClearAllPoints = function(self) self.on = nil end, SetAllPoints = function(self, f) self.on = f end,
+      GetScript = function() return function() WOKEN = WOKEN + 1 end end }
+    ROUTE = ShortestPathForeverMinimapRoute
+  end
   function MakeGoal()
     local goal = { ignore = false }
     function goal:SetIgnoreParentAlpha(v) self.ignore = v; CALLS = (CALLS or 0) + 1 end
@@ -22,7 +40,7 @@ STUBS = r'''
     return goal
   end
 '''
-def runtime(with_api, omm_version=None):
+def runtime(with_api, before=""):
     lua = LuaRuntime()
     load_shared(lua, sys.argv[1])
     lua.execute("function MasterOptions_Module(name, needs, body) body('MasterOptions_' .. name) end")
@@ -30,8 +48,7 @@ def runtime(with_api, omm_version=None):
     if with_api:
         lua.execute("SUBS = {}; ShortestPathForever = { API = { Subscribe = function(fn) SUBS[#SUBS + 1] = fn end } }"
                     "; function Journey() for _, fn in ipairs(SUBS) do fn() end end")
-    if omm_version:
-        lua.execute('C_AddOns = { GetAddOnMetadata = function(a, k) if a == "OpenMap_MiniMap" and k == "Version" then return "%s" end end }' % omm_version)
+    lua.execute(before)
     lua.eval("function(s) return load(s, '=p') end")(src)("MasterOptions_ShortestPathForever_OpenMapMiniMap")
     return lua
 
@@ -61,11 +78,30 @@ L('ShortestPathForeverMinimapRoute:SetIgnoreParentAlpha(false)')
 res["OpenMap_MiniMap hides the route while you drag the map: the goal hides with it"] = E("GOAL.ignore == false")
 L('ShortestPathForeverMinimapRoute:SetIgnoreParentAlpha(true)')
 res["...and shows again with it"] = E("GOAL.ignore == true")
-# OpenMap_MiniMap 1.4.0 keeps textures on Minimap seen itself: the module stands aside
-lua = runtime(True, "1.4.0")
+# the far zoom: the minimap a disc on OpenMap's bigger map
+lua = runtime(True)
 L, E = lua.execute, lua.eval
-L('GOAL = MakeGoal(); Journey(); Fire("PLAYER_LOGIN"); RunTimers()')
-res["OpenMap_MiniMap 1.4.0 or newer: stands aside (it keeps the goal seen itself)"] = E("CALLS") is None
+L('Resize(100); MakeRoute(); Resize(200)')
+res["no route yet, then the game's own zooms: the route stays on the minimap"] = E("ROUTE.on == Minimap and ForeverMinimap.routeView() == nil")
+L('Resize(50); R, F = ForeverMinimap.routeView()')
+res["zoomed far out: the route covers OpenMap's whole map"] = E("ROUTE.on == BODY")
+res["...and is drawn for the yards it shows, north up"] = E("R == 932 and F == 0")
+res["...at once"] = E("WOKEN > 0")
+L('Resize(9); R = ForeverMinimap.routeView()')
+res["the furthest zooms too"] = E("ROUTE.on == BODY and math.abs(R - 233 * 200 / 9) < 0.01")
+L('CVAR = "1"; R, F = ForeverMinimap.routeView()')
+res["with Rotate Minimap: turned with you"] = E("F == 1.5")
+L('Resize(1)')
+res["the map dragged (the minimap a dot): back on the minimap"] = E("ROUTE.on == Minimap and ForeverMinimap.routeView() == nil")
+L('Resize(50); Resize(200)')
+res["zoomed back in: back on the minimap"] = E("ROUTE.on == Minimap and ForeverMinimap.routeView() == nil")
+L('ROUTE.usesForeverMinimapView = nil; Resize(50)')
+res["a Shortest Path that doesn't ask for the yards: left as it is"] = E("ROUTE.on == Minimap and ForeverMinimap.routeView() == nil")
+res["no errors"] = E("REPORTED == nil")
+lua = runtime(True, "THEIRS = {}; ForeverMinimap = THEIRS")
+L, E = lua.execute, lua.eval
+L('MakeRoute(); Resize(50)')
+res["the addon ForeverMinimap there: left alone"] = E("ForeverMinimap == THEIRS and THEIRS.routeView == nil and ROUTE.on == Minimap")
 for k, v in res.items():
     print(("ok   " if v else "FAIL ") + k)
 print("ERRORS:", sum(1 for v in res.values() if not v))

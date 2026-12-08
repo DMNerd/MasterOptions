@@ -42,7 +42,11 @@ OpenMap|function|function S.SetPinSetOn(|OpenMap_LibraryBooks.lua
 OpenMap|function|function S.IsBuilt(|OpenMap_LibraryBooks.lua
 ShortestPathForever|function|function API.Estimate(|OpenMap_LibraryBooks.lua (travel times)
 ShortestPathForever|function|function API.NavigateRoute(|OpenMap_LibraryBooks.lua (the route)
-ShortestPathForever|function|function API.CurrentStop(owner)|OpenMap_LibraryBooks.lua (is the route under way: skipping a book)
+ShortestPathForever|function|function API.CurrentStop(owner)|OpenMap_LibraryBooks.lua (is the route under way: skipping a book), OpenMap_ExploreRoute.lua
+ShortestPathForever|function|function API.Ended(owner)|OpenMap_ExploreRoute.lua (why its journey ended)
+OpenMap|config-key|ns.MapExplore = {|OpenMap_ExploreRoute.lua (the places of each zone's Explore achievement: achievements, pieces)
+OpenMap|literal|achievements[id] = { uiMapID, art }|OpenMap_ExploreRoute.lua (its format)
+OpenMap|literal|pieces[art]["w:h:x:y"] = { achievement, { areaID, ... }, x, y, outline, indoor = true }|OpenMap_ExploreRoute.lua (its format)
 
 GearMatic|function|function pins:AddMinimapIconWorld(ref, icon, instanceID, x, y, floatOnEdge)|OpenMap_LibraryBooks.lua (HereBeDragons, through LibStub: the books on the minimap)
 Questie|text|QuestieLoader:CreateModule("HBDPins")|OpenMap_LibraryBooks.lua (the same library, Questie's own copy)
@@ -263,6 +267,9 @@ Sparkles_Forever|config-key|minimapAutoAlternate|MasterOptions.lua (Problems)
 Sparkles_Forever|config-key|masterEnabled|MasterOptions.lua (Problems)
 ShortestPathForever|frame|"ShortestPathForeverMinimapRoute"|ShortestPathForever_OpenMapMiniMap.lua
 ShortestPathForever|method|Minimap:CreateTexture|ShortestPathForever_OpenMapMiniMap.lua
+ShortestPathForever|literal|pcall(foreverMinimap.routeView)|ShortestPathForever_OpenMapMiniMap.lua (the far zoom's yards)
+ShortestPathForever|literal|minimap.usesForeverMinimapView = true|ShortestPathForever_OpenMapMiniMap.lua
+OpenMap_MiniMap|function|function Frame.SetWidget(|ShortestPathForever_OpenMapMiniMap.lua (far zoom: the minimap shrunk to a disc)
 
 # --- added in 2.4.0
 GearMatic|function|function VA.RegisterSellGuard(|GearMatic_SellGuard.lua

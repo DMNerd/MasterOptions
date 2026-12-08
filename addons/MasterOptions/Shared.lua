@@ -676,6 +676,18 @@ function S.OpenMapMiniMapProfile()
     return type(db.profile) == "table" and db.profile or nil
 end
 
+-- Its map frame (Frame.body: the rectangle the minimap has at full size, a child of the minimap's parent) and its border
+-- frame. It keeps both to itself: found as the child there holding a frame with .texture and four .lines. nil until made.
+function S.OpenMapMiniMapFrames()
+    local parent = Minimap and Minimap:GetParent()
+    if not parent then return nil end
+    for _, c in ipairs({ parent:GetChildren() }) do
+        for _, e in ipairs({ c:GetChildren() }) do
+            if type(e.lines) == "table" and #e.lines == 4 and e.texture then return c, e end
+        end
+    end
+end
+
 ---------------------------------------------------------------------------
 -- OpenMap: the spot it was last told to follow (its TrackPoint: a pin followed, Dungeon Journal's Show on Map),
 -- until its ClearPin. OpenMap itself defines "followed" by where the game's waypoint is, but ShortestPathForever's
@@ -1666,4 +1678,142 @@ function S.CraftersJournalVerdict(e)
     if (e.ahN or 0) > 0 or (e.ahLater or 0) > 0 then return "auction" end
     if (e.vendorN or 0) > 0 then return "vendor" end
     return nil
+end
+
+---------------------------------------------------------------------------
+-- The shortest way through many places, by Shortest Path's travel times (OpenMap_LibraryBooks, OpenMap_ExploreRoute); its own
+-- stop ordering isn't in its API. A place: { map, x, y, title }. Worked out in a coroutine (S.PathJob), a bit a frame.
+-- Times: Shortest Path's Estimate, one a frame (its advice: an uncached one can take a millisecond or more). Going to
+-- the nearest next asks, at each place, for the time to every place left: each pair once. Taken as the same both ways,
+-- that is every time there is, so the order is then improved (stretches turned round, up to three places moved
+-- elsewhere) without asking for more.
+---------------------------------------------------------------------------
+function S.PathAPI()
+    local spf = _G.ShortestPathForever
+    local api = type(spf) == "table" and spf.API
+    if type(api) == "table" and type(api.Estimate) == "function" and type(api.NavigateRoute) == "function" then return api end
+end
+
+local FAR = 1e7 -- seconds: no way there
+S.PATH_FAR = FAR
+
+function S.Duration(seconds)
+    local m = math.floor(seconds / 60 + 0.5)
+    if m < 60 then return ("%d min"):format(m) end
+    return ("%d h %02d min"):format(math.floor(m / 60), m % 60)
+end
+
+-- order: stops' numbers; cost(a, b), 0 being you and `last` (or nil) where it ends. Improved in place. pause(), if
+-- given, after each bit of work: all of it in one frame is a stutter (40 books: 20 ms and more)
+function S.ImproveOrder(order, cost, last, pause)
+    local n = #order
+    local function At(t, i)
+        if i == 0 then return 0 end
+        return t[i] or last
+    end
+    local function Leg(a, b) return b and cost(a, b) or 0 end -- (no fixed end: the last leg costs nothing)
+    local function Turn()
+        for i = 1, n - 1 do
+            for j = i + 1, n do
+                local a, b, c, d = At(order, i - 1), order[i], order[j], At(order, j + 1)
+                if Leg(a, c) + Leg(b, d) < Leg(a, b) + Leg(c, d) - 0.5 then
+                    for k = 0, (j - i - 1) / 2 do
+                        order[i + k], order[j - k] = order[j - k], order[i + k]
+                    end
+                    return true
+                end
+            end
+        end
+    end
+    local function Move()
+        for len = 1, math.min(3, n - 1) do
+            for i = 1, n - len + 1 do
+                local first, final = order[i], order[i + len - 1]
+                local before, after = At(order, i - 1), At(order, i + len)
+                local saved = Leg(before, first) + Leg(final, after) - Leg(before, after)
+                local rest = {}
+                for k = 1, n do if k < i or k >= i + len then rest[#rest + 1] = order[k] end end
+                if pause and i % 10 == 0 then pause() end
+                for k = 0, #rest do
+                    local a, b = At(rest, k), At(rest, k + 1)
+                    if Leg(a, first) + Leg(final, b) - Leg(a, b) < saved - 0.5 then
+                        local moved = {}
+                        for m = i, i + len - 1 do moved[#moved + 1] = order[m] end
+                        for m = len, 1, -1 do table.insert(rest, k + 1, moved[m]) end
+                        for m = 1, n do order[m] = rest[m] end
+                        return true
+                    end
+                end
+            end
+        end
+    end
+    for _ = 1, 500 do -- (each pass shortens the trip: it ends by itself long before)
+        if not (Turn() or Move()) then break end
+        if pause then pause() end
+    end
+end
+
+-- in the job: the time from one spot to another (nil from: you), FAR when there's no way; waits for a fight to end
+function S.PathTime(api, from, to)
+    local tries = 0
+    while true do
+        local seconds, why
+        if from then seconds, why = api.Estimate(from.map, from.x, from.y, to.map, to.x, to.y)
+        else seconds, why = api.Estimate("player", nil, nil, to.map, to.x, to.y) end
+        if seconds then coroutine.yield(0) return seconds end
+        if why ~= "combat" and why ~= "loading" then
+            coroutine.yield(0)
+            return FAR, why
+        end
+        if why == "loading" then tries = tries + 1 end
+        if tries > 30 then return FAR, why end
+        coroutine.yield(1)
+    end
+end
+
+-- in the job: from you to the nearest place, from there to the nearest left ... -> order (the places' numbers), left (those
+-- there's no way to), Cost(a, b) for S.ImproveOrder (0: you), Ask(a, b, to) for one more time, why the first had no way
+function S.NearestNext(api, stops)
+    local times = {}
+    local function Cost(a, b) return times[a] and times[a][b] or times[b] and times[b][a] or FAR end
+    local function Ask(a, b, to)
+        times[a] = times[a] or {}
+        local why
+        times[a][b], why = S.PathTime(api, stops[a], to)
+        return times[a][b], why
+    end
+    local order, left, at, reason = {}, {}, 0, nil
+    for i = 1, #stops do left[i] = i end
+    while #left > 0 do
+        local best, bestTime = nil, FAR
+        for k, i in ipairs(left) do
+            local t, why = Ask(at, i, stops[i])
+            if #order == 0 then reason = reason or why end
+            if t < bestTime then best, bestTime = k, t end
+        end
+        if not best then break end -- (no way to the ones left)
+        at = table.remove(left, best)
+        order[#order + 1] = at
+    end
+    return order, left, Cost, Ask, reason
+end
+
+-- one job at a time: Start(fn) (in the place of one under way; fn yields the seconds to wait), Stop() (true: there was
+-- one), Busy(). An error ends it and goes to report
+function S.PathJob(report)
+    local job
+    local function Step(co)
+        if job ~= co then return end -- (stopped, or a newer one)
+        local ok, wait = coroutine.resume(co)
+        if not ok then
+            job = nil
+            report(wait)
+        elseif coroutine.status(co) == "dead" then job = nil
+        else C_Timer.After(wait or 0, function() Step(co) end) end
+    end
+    return {
+        Start = function(fn) job = coroutine.create(fn); Step(job) end,
+        Stop = function() local was = job ~= nil; job = nil; return was end,
+        Busy = function() return job ~= nil end,
+    }
 end

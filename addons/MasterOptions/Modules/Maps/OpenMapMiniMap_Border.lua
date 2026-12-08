@@ -65,17 +65,8 @@ end
 
 local function Find()
     if body and edge then return true end
-    local parent = Minimap and Minimap:GetParent()
-    if not parent then return false end
-    for _, c in ipairs({ parent:GetChildren() }) do
-        for _, e in ipairs({ c:GetChildren() }) do
-            if type(e.lines) == "table" and #e.lines == 4 and e.texture then
-                body, edge = c, e
-                return true
-            end
-        end
-    end
-    return false
+    body, edge = MasterOptions_Shared.OpenMapMiniMapFrames()
+    return body ~= nil
 end
 
 local function FindBar()

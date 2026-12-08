@@ -134,10 +134,11 @@ purpose (no `.pkgmeta`).
 | DungeonJournal / ShowOnMap | ForeverDungeonJournal, OpenMap | Dungeon Journal's Show on Map puts an OpenMap pin there, gone when Dungeon Journal clears its mark |
 | AuctionHouse / TabOverflow | — | The auction house's tab row kept to the window's width: the tabs that don't fit go into a More tab that lists them |
 | Chat / AddonWhispers | — | Hides "No player named ..." when an addon's hidden whisper went to someone who just logged off; `/mo whispers` lists which addon whispered whom |
-| ShortestPathForever / OpenMapMiniMap | ShortestPathForever, OpenMap_MiniMap | Shortest Path's journey goal stays visible on OpenMap's painted minimap (stands aside with OpenMap_MiniMap 1.4.0+, which does it itself) |
+| ShortestPathForever / OpenMapMiniMap | ShortestPathForever, OpenMap_MiniMap | Shortest Path's journey goal stays visible on OpenMap's painted minimap, and its route line fills the whole minimap when zoomed far out |
 | Questie / Chattynator | Questie, Chattynator | Shift-clicking a Questie quest link in Chattynator's chat puts Questie's fresh link in the chat box, keeping what you typed |
 | OpenMap / QuestieTownsfolk | OpenMap, Questie | One townsfolk menu: the kinds Questie's menu has too are taken out of OpenMap's Townsfolk menu, so none shows twice (back with Town NPC icons on OpenMap + game's tracking) |
 | OpenMap / LibraryBooks | OpenMap | The 40 library books you still miss as icons on OpenMap's map (where, how to get it, what it looks like, who takes it); click: Shortest Path's journey there. `/mo books route`: the shortest way through them by Shortest Path's travel times, as one journey ending at your librarian; Shift-click a book on it, or `/mo books skip`, to have it later. A book you carry: a question mark on its slot in Baganator's bags, who takes it in its tooltip |
+| OpenMap / ExploreRoute | OpenMap, ShortestPathForever | `/mo explore` (or Explore this zone in OpenMap's menu): the shortest way through the places the zone's Explore achievement still wants, by Shortest Path's travel times, as one journey; a place is off it as soon as it's explored |
 | CraftersJournal / Keep | CraftersJournal | What the routes and the Earn money batch you started in Crafter's Journal and your shopping lists there need: kept from GearMatic's selling (SellGuard) and DeleteCheapestItem (Protect), and a cog in Dungeon Journal's loot |
 | CraftersJournal / BankMats | CraftersJournal | Take mats at the bank (beside Baganator's Deposit Reagents, else under the bank window): what your Crafter's Journal plans still need and you don't carry, out of the bank; a stack split when only part of it goes. With Syndicator, Crafter's Journal counts your bank: its routes have you take from it before buying, and its Shopping list notes what your other characters have (Vendor and bank > Crafter's Journal counts your bank) |
 | CraftersJournal / Baganator | Baganator, CraftersJournal | What Crafter's Journal's Inventory tab says to do with each item you carry, as an icon on Baganator's bag slots: kept for a route, disenchant, auction house, vendor (Bags > Crafter's Journal advice in bags); GearMatic's best-gold badges off - one verdict per slot |
@@ -165,6 +166,7 @@ off takes its command with it.
 | `/mo story` | Why a dungeon's story did or didn't show beside the world map |
 | `/mo whispers` | Which addon whispered whom (the hidden "No player named" lines) |
 | `/mo books [route \| route all \| skip \| stop \| show \| hide]` | Library books: what's left, and the shortest way through them |
+| `/mo explore [stop]` | The shortest way through what you haven't explored in the zone you're in |
 | `/mo arrow` | Unlock or lock Shortest Path's direction arrow |
 | `/mo minimap`, `/mo options`, `/mo errors` | The minimap button; Master Options in the game's Options; caught errors, to copy |
 

@@ -12,6 +12,13 @@ Unreleased:
 
 - [ ] **Library books: how to get them**: hover a book on the map and on the minimap: "How to get it" fits on the screen and
       wraps. At a book you visit: it's where the text says.
+- [ ] **Exploring a zone** (needs a game restart, a new file): in a zone you haven't fully explored, /mo explore: chat says how
+      many places are left (the same number as OpenMap's Show places to explore) and Shortest Path shows numbered stops.
+      Walk into the first: when the game says it's discovered, the journey goes on to the next. In a city: the zone
+      around it. In a zone that's done: it says so. OpenMap's menu > Show > Explore this zone starts and stops it.
+- [ ] **The route at far zoom**: on a journey of 1000 yards or more, scroll OpenMap's minimap out past the game's widest zoom:
+      the line reaches the map's edge (or the goal) and follows the roads at every step, also with Rotate Minimap on. Scroll
+      back in, and drag the map and let go: the line is right again.
 - [ ] **Skipping a library book**: /mo books route, then /mo books skip: chat says which book moved, after which one, and what's
       next; Shortest Path leads to that one. Shift-click another book's icon on the map: the same for it. After a /reload
       with the route still there, /mo books skip still works.

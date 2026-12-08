@@ -39,6 +39,7 @@ Modules\Chat\Chat_AddonWhispers.lua
 Modules\Chat\Questie_Chattynator.lua
 Modules\Maps\OpenMap_QuestieTownsfolk.lua
 Modules\Maps\OpenMap_LibraryBooks.lua
+Modules\Maps\OpenMap_ExploreRoute.lua
 Modules\Vendor\DeleteCheapestItem_Protect.lua
 Modules\Maps\OpenMapMiniMap_Border.lua
 Modules\Maps\ShortestPathForever_OpenMapMiniMap.lua

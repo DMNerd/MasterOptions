@@ -260,11 +260,7 @@ end
 ---------------------------------------------------------------------------
 -- Shortest Path
 ---------------------------------------------------------------------------
-local function PathAPI()
-    local spf = _G.ShortestPathForever
-    local api = type(spf) == "table" and spf.API
-    if type(api) == "table" and type(api.Estimate) == "function" and type(api.NavigateRoute) == "function" then return api end
-end
+local PathAPI = S.PathAPI
 
 -- the route under way, this character's: { books = { quest, ... in order }, ends = how many librarians }. Saved, as Shortest
 -- Path picks its journey up again after a reload
@@ -454,88 +450,10 @@ local DrawMiniSoon = S.Debounce(DrawMiniNow, 1)
 
 ---------------------------------------------------------------------------
 -- The route. An open trip: from you, through every book, to the librarian.
--- Times: Shortest Path's Estimate, one a frame (its advice: an uncached one can take a millisecond or more). Going to
--- the nearest next asks, at each book, for the time to every book left: each pair once. Taken as the same both ways,
--- that is every time there is, so the order is then improved (stretches turned round, up to three books moved
--- elsewhere) without asking for more.
+-- Worked out by Shared.lua's S.NearestNext and S.ImproveOrder, with Shortest Path's times.
 ---------------------------------------------------------------------------
-local FAR = 1e7 -- seconds: no way there
-
--- order: stops' numbers; cost(a, b), 0 being you and `last` (or nil) where it ends. Improved in place. pause(), if
--- given, after each bit of work: all of it in one frame is a stutter (40 books: 20 ms and more)
-local function Improve(order, cost, last, pause)
-    local n = #order
-    local function At(t, i)
-        if i == 0 then return 0 end
-        return t[i] or last
-    end
-    local function Leg(a, b) return b and cost(a, b) or 0 end -- (no fixed end: the last leg costs nothing)
-    local function Turn()
-        for i = 1, n - 1 do
-            for j = i + 1, n do
-                local a, b, c, d = At(order, i - 1), order[i], order[j], At(order, j + 1)
-                if Leg(a, c) + Leg(b, d) < Leg(a, b) + Leg(c, d) - 0.5 then
-                    for k = 0, (j - i - 1) / 2 do
-                        order[i + k], order[j - k] = order[j - k], order[i + k]
-                    end
-                    return true
-                end
-            end
-        end
-    end
-    local function Move()
-        for len = 1, math.min(3, n - 1) do
-            for i = 1, n - len + 1 do
-                local first, final = order[i], order[i + len - 1]
-                local before, after = At(order, i - 1), At(order, i + len)
-                local saved = Leg(before, first) + Leg(final, after) - Leg(before, after)
-                local rest = {}
-                for k = 1, n do if k < i or k >= i + len then rest[#rest + 1] = order[k] end end
-                if pause and i % 10 == 0 then pause() end
-                for k = 0, #rest do
-                    local a, b = At(rest, k), At(rest, k + 1)
-                    if Leg(a, first) + Leg(final, b) - Leg(a, b) < saved - 0.5 then
-                        local moved = {}
-                        for m = i, i + len - 1 do moved[#moved + 1] = order[m] end
-                        for m = len, 1, -1 do table.insert(rest, k + 1, moved[m]) end
-                        for m = 1, n do order[m] = rest[m] end
-                        return true
-                    end
-                end
-            end
-        end
-    end
-    for _ = 1, 500 do -- (each pass shortens the trip: it ends by itself long before)
-        if not (Turn() or Move()) then break end
-        if pause then pause() end
-    end
-end
-
-local job -- the route being worked out: a coroutine, or nil
-
-local function Duration(seconds)
-    local m = math.floor(seconds / 60 + 0.5)
-    if m < 60 then return ("%d min"):format(m) end
-    return ("%d h %02d min"):format(math.floor(m / 60), m % 60)
-end
-
--- in the job: the time from one spot to another (nil from: you), FAR when there's no way; waits for a fight to end
-local function Time(api, from, to)
-    local tries = 0
-    while true do
-        local seconds, why
-        if from then seconds, why = api.Estimate(from.map, from.x, from.y, to.map, to.x, to.y)
-        else seconds, why = api.Estimate("player", nil, nil, to.map, to.x, to.y) end
-        if seconds then coroutine.yield(0) return seconds end
-        if why ~= "combat" and why ~= "loading" then
-            coroutine.yield(0)
-            return FAR, why
-        end
-        if why == "loading" then tries = tries + 1 end
-        if tries > 30 then return FAR, why end
-        coroutine.yield(1)
-    end
-end
+local FAR, Time, Duration = S.PATH_FAR, S.PathTime, S.Duration
+local job = S.PathJob(function(err) Check("working out the library book route", false, err) end)
 
 -- the journey's stops: books in order, then the librarians
 local function Stops(books, ends)
@@ -565,33 +483,10 @@ local function Takers(books, carried)
 end
 
 local function Plan(api, stops, carried, note)
-    local times = {}
-    local function Cost(a, b) return times[a] and times[a][b] or times[b] and times[b][a] or FAR end
-    local function Ask(a, b, to)
-        times[a] = times[a] or {}
-        local why
-        times[a][b], why = Time(api, stops[a], to)
-        return times[a][b], why
-    end
-    -- the nearest next
-    local order, left, at = {}, {}, 0
-    for i = 1, #stops do left[i] = i end
-    while #left > 0 do
-        local best, bestTime, reason = nil, FAR, nil
-        for k, i in ipairs(left) do
-            local t, why = Ask(at, i, stops[i])
-            reason = reason or why
-            if t < bestTime then best, bestTime = k, t end
-        end
-        if not best then
-            if #order == 0 and reason ~= "unreachable" then
-                Say("no library book route from here (Shortest Path: " .. tostring(reason) .. "). Try again outside, on foot.")
-                return
-            end
-            break -- (no way to the ones left)
-        end
-        at = table.remove(left, best)
-        order[#order + 1] = at
+    local order, left, Cost, Ask, reason = S.NearestNext(api, stops)
+    if #order == 0 and #left > 0 and reason ~= "unreachable" then
+        Say("no library book route from here (Shortest Path: " .. tostring(reason) .. "). Try again outside, on foot.")
+        return
     end
     -- the librarians who take what you'll have by then (a book there's no way to doesn't count)
     local found = {}
@@ -604,7 +499,7 @@ local function Plan(api, stops, carried, note)
         if #order == 0 then reach = Ask(0, last, ends[1]) < FAR end
         if not reach then last, ends = nil, {} end
     end
-    Improve(order, Cost, last, function() coroutine.yield(0) end)
+    S.ImproveOrder(order, Cost, last, function() coroutine.yield(0) end)
 
     local books, total, from = {}, 0, 0
     for k, i in ipairs(order) do
@@ -625,16 +520,6 @@ local function Plan(api, stops, carried, note)
         #note > 0 and (" Left out: " .. table.concat(note, ", ") .. (note.all and "" or " (/mo books route all takes them too)") .. ".") or ""))
 end
 
-local function Step(co)
-    if job ~= co then return end -- (stopped, or a newer one)
-    local ok, wait = coroutine.resume(co)
-    if not ok then
-        job = nil
-        Check("working out the library book route", false, wait)
-    elseif coroutine.status(co) == "dead" then job = nil
-    else C_Timer.After(wait or 0, function() Step(co) end) end
-end
-
 local function Route(all)
     local api = PathAPI()
     if not api then Say("the library book route needs Shortest Path Forever.") return end
@@ -653,9 +538,7 @@ local function Route(all)
         return
     end
     Say(("working out the shortest way through %d library book%s ..."):format(#stops, #stops == 1 and "" or "s"))
-    local co = coroutine.create(function() Plan(api, stops, carried, note) end)
-    job = co
-    Step(co)
+    job.Start(function() Plan(api, stops, carried, note) end)
 end
 
 -- Skipping a book: later on the route, but not behind the higher-level ones. At least LATER books further on where there's room,
@@ -712,7 +595,7 @@ end
 Skip = function(book)
     local api = PathAPI()
     local ahead, route = Ahead()
-    if job then Say("the library book route is still being worked out.") return end
+    if job.Busy() then Say("the library book route is still being worked out.") return end
     if not (api and route) then Say("no library book route under way (/mo books route starts one).") return end
     book = book or ahead[1]
     if not book then Say("no book left to skip on the route.") return end
@@ -723,14 +606,11 @@ Skip = function(book)
     end
     if not on then Say(book.title .. " isn't on the route.") return end
     if #rest == 0 then Say(book.title .. " is the last book on the route already.") return end
-    local co = coroutine.create(function() PutLater(api, book, rest, route.ends > 0 and Librarian(book) or nil) end)
-    job = co
-    Step(co)
+    job.Start(function() PutLater(api, book, rest, route.ends > 0 and Librarian(book) or nil) end)
 end
 
 local function Stop()
-    local was = job ~= nil
-    job = nil
+    local was = job.Stop()
     Saved(false)
     local api = PathAPI()
     if api and type(api.Cancel) == "function" and api.Cancel(OWNER) then was = true end
@@ -877,5 +757,5 @@ f:SetScript("OnEvent", function(_, event)
     end
 end)
 
-MasterOptions_LibraryBooks = { NextReward = NextReward, BOOKS = BOOKS, NPCS = NPCS, Improve = Improve, Route = Route, Stop = Stop, Draw = DrawNow }
+MasterOptions_LibraryBooks = { NextReward = NextReward, BOOKS = BOOKS, NPCS = NPCS, Improve = S.ImproveOrder, Route = Route, Stop = Stop, Draw = DrawNow }
 end)
