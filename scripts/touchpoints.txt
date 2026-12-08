@@ -1,6 +1,6 @@
 # Names Master Options relies on in other addons, checked by scripts\check-addons.ps1 against the installed copies.
 # Addon folder | kind | literal text that would disappear if the addon renamed or removed it | our file using it
-# Verified against the installed versions on 2026-12-07 (GearMatic 6.16.0, CheapUpgrades 0.18.21, Baganator 872, ShortestPathForever 1.54.2, OpenMap_Tweaks 1.5.5,
+# Verified against the installed versions on 2026-12-08 (GearMatic 6.17.0, CheapUpgrades 0.18.21, Baganator 872, ShortestPathForever 1.54.2, OpenMap_Tweaks 1.5.5,
 # Questie 12.15.0, BetterBlizzFrames 2.2.4, ForeverDungeonJournal 2.1.7 and the rest as audited); 2026-11-28: OpenMap_MiniMap 1.4.1,
 # DeleteCheapestItem 1.11.0, ShortestPathForever 1.50.0; later 2026-11-28: Questie 12.16.0, QuestieDB 1.1.7, CheapUpgrades 0.18.14,
 # ForeverDungeonJournal 2.1.8, ShortestPathForever 1.50.1; 2026-11-29: Auctionator 357, ShortestPathForever 1.50.4,
@@ -51,7 +51,7 @@ GearMatic|function|function BG.KeptOnPurpose(link, bag, slot)|Shared.lua (S.Ques
 GearMatic|function|function C.CanClassEverWearItem(class, level, itemLink)|Shared.lua (S.GearForLater: gear above your level)
 GearMatic|config-key|altDetectionEnabled|GearMatic_LootRolls.lua (its alt checks off: no Greed for you)
 CraftersJournal|function|function Shopping.RouteDone(profKey)|CraftersJournal_Keep.lua (a finished route's saved list)
-# --- ForeverFishing (0.9.300)
+# --- ForeverFishing (0.9.315)
 ForeverFishing|function|_G.ForeverFishing = FF|Shared.lua (FishingKeep)
 ForeverFishing|config-key|gearItems|Shared.lua (FishingKeep: db.gearItems[slot].id)
 ForeverFishing|function|function FF:IsKnownFishingLure(|Shared.lua (FishingKeep)
@@ -114,7 +114,7 @@ Syndicator|function|function Syndicator.API.GetCurrentCharacter()|CraftersJourna
 Syndicator|literal|bank = byKey.bank or 0,|CraftersJournal_Tooltip.lua (a character's bank count)
 Syndicator|literal|warband = { 0 },|CraftersJournal_Tooltip.lua (the account bank)
 
-# --- GearMatic (6.13.0)
+# --- GearMatic (6.17.0)
 GearMatic|global|GearMaticDB|MasterOptions.lua, modules
 GearMatic|function|ns.AmmoForever = {|KeepFood.lua (GearMatic.AmmoForever.ammo[id].dps)
 GearMatic|function|function SI.IsBuiltinChosen(charKey)|CheapUpgrades_GearMatic.lua

@@ -3,6 +3,40 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-12-08 - Master Options 2.33.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 359 | same | ok |
+| Baganator | 872 | same | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
+| Chattynator | 246 | same | ok |
+| CheapUpgrades | 0.18.21 | same | ok |
+| CraftersJournal | 0.77.0 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261208.15471.172 | **updated** (was #Details.20261206.15465.172) | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| ForeverDungeonJournal | 3.0.3 | same | ok |
+| ForeverFishing | 0.9.315 | **updated** (was 0.9.300) | ok |
+| GearMatic | 6.17.0 | **updated** (was 6.16.0) | ok |
+| OpenMap | v0.8.17 | same | ok |
+| OpenMap_MiniMap | 1.5.0 | same | ok |
+| Questie | 12.18.0 | same | ok |
+| QuestieDB | 1.1.11 | same | ok |
+| ShortestPathForever | 1.54.2 | same | ok |
+| Sparkles_Forever | 0.6.2-beta | same | ok |
+| Spoken | 3.13.2 | same | ok |
+| Spoken_Bosses | 3.13.2 | same | ok |
+| Spoken_Places | 3.13.2 | same | ok |
+| Syndicator | 294 | same | ok |
+| WhatsTraining | 11.4.11 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, LFGForever, OpenMap_Tweaks, Pawn, Pawn_Forever.
+
+**Notes:** Nothing to change. GearMatic 6.17.0 keeps its bag verdicts, weights and prices until something says they changed (no more wipe every minute), and saves the verdicts between sessions: what Master Options switches (Pawn's or its own weights) is in the signatures it checks, and its Pawn import clears them itself. Its weight list per class is shared now, read only: GearMatic_SpecKeep and CheapUpgrades_GearMatic only read it. Its character key is held, still by first name: GearMatic_Forever replaces the function, so it's still needed and not affected. New look for its settings, FAQ, Gear Map and Drop Map: not used. ForeverFishing 0.9.315: active bonuses shown, gamepad fixes; its Fast Auto Loot, turned off, follows the game's Auto Loot. The fishing gear and lures Master Options keeps are read as before. Details: border thickness and retail fixes, nothing Master Options uses.
+
 ## 2026-12-07 - Master Options 2.29.0
 
 | Addon | Version | Since the last check | Names |
