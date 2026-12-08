@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased:
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.35.0:
 
 - [ ] **For you in Cheap Consumables**: the first button of the second row; everything in that row still fits beside "Prices: ...". On the
       rogue: "For you: Combat Rogue" over the list, buff food and an elixir with Agility or attack power, an Instant and a Deadly
@@ -36,8 +40,6 @@ Unreleased:
       scroll and after you train something; the tooltip names your spec. On the rogue, Combat: Sinister Strike, Eviscerate and Slice
       and Dice have one, Expose Armor and Pick Pocket don't. With an off-spec, blue ones too.
 - [ ] **Poisons really free**: with the perk, make a poison with none of its reagents in your bags.
-
-Released, not confirmed yet:
 
 2.34.0:
 
