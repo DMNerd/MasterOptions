@@ -151,6 +151,8 @@ GearMatic|config-key|charPaneExtras|Options.lua (GearMatic: missing enchants and
 GearMatic|function|function Paperdoll.ApplyCharPaneSettings()|Options.lua (GearMatic.Paperdoll: the marks redrawn)
 GearMatic|literal|sold items for a grand total of %s.|ExtendedVendor_SellGuard.lua (One sale total: GearMatic's says the visit's)
 GearMatic|config-key|autoDetectQuestReward|MasterOptions.lua (Quest reward marker)
+GearMatic|text|ns.db.profile.autoDetect and ns.db.profile.autoDetectQuestReward|Options.lua (the marker needs both)
+Questie|text|if channel == "both" then|AddonSettings.lua (Annoying mode on with only Questie)
 GearMatic|function|function C.CurrentCharKey|GearMatic_Forever.lua
 GearMatic|function|function C.RealmCharKey|GearMatic_Forever.lua
 GearMatic|function|function C.PlayerRealm|GearMatic_Forever.lua

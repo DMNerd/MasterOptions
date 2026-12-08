@@ -59,6 +59,7 @@ end
 
 local function Fits(opt, v)
     if opt.kind == "toggle" then return type(v) == "boolean" end
+    if not MO.ChoiceWorks(opt, v) then return false end
     if v == "Off" or v == opt.off then return true end
     for _, c in ipairs(opt.choices or {}) do if c == v then return true end end
     return false

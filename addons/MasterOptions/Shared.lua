@@ -41,6 +41,52 @@ function S.GearMaticProfile()
     local g = S.GearMatic()
     return g and type(g.db) == "table" and type(g.db.profile) == "table" and g.db.profile or nil
 end
+-- GearMatic's three "best gold" badges (vendor $, auction price tag, disenchant marker) make way for Crafter's Journal's advice
+-- icons: turned off once, what they were kept in MasterOptionsDB.bestGoldWas[GearMatic profile] - one you turn on again
+-- stays on, and they come back when the icons go.
+local BEST_GOLD = { "bestGoldShowVendor", "bestGoldShowAuction", "bestGoldShowDisenchant" }
+local function BestGoldWas()
+    MasterOptionsDB = MasterOptionsDB or {}
+    local all = type(MasterOptionsDB.bestGoldWas) == "table" and MasterOptionsDB.bestGoldWas or {}
+    MasterOptionsDB.bestGoldWas = all
+    local db = S.GearMatic().db
+    local ok, name = pcall(function() return db:GetCurrentProfile() end)
+    return all, ok and type(name) == "string" and name or "Default"
+end
+local function BestGoldRedraw()
+    if type(_G.MasterOptions_GMRefreshBagIcons) == "function" then pcall(_G.MasterOptions_GMRefreshBagIcons) end
+end
+-- picked: the icons were just turned on (else a login with them on: nothing to do once it was done)
+function S.BestGoldOff(picked)
+    local p = S.GearMaticProfile()
+    if not p then return end
+    local all, name = BestGoldWas()
+    if all[name] and not picked then return end
+    if not all[name] then
+        local was, anyOn = {}, false
+        for _, k in ipairs(BEST_GOLD) do was[k] = p[k]; anyOn = anyOn or p[k] ~= false end
+        -- (all off at a login: Master Options did that before it kept what they were - GearMatic's default, on)
+        all[name] = (anyOn or picked) and was or {}
+    end
+    for _, k in ipairs(BEST_GOLD) do p[k] = false end
+    BestGoldRedraw()
+end
+function S.BestGoldBack()
+    local p = S.GearMaticProfile()
+    if not p then return end
+    local all, name = BestGoldWas()
+    local was = all[name]
+    if type(was) ~= "table" then return end
+    for _, k in ipairs(BEST_GOLD) do if p[k] == false and was[k] ~= false then p[k] = true end end
+    all[name] = nil
+    BestGoldRedraw()
+end
+-- a badge you picked on or off yourself: that's what it comes back as
+function S.BestGoldPicked(key, on)
+    if not S.GearMaticProfile() then return end
+    local all, name = BestGoldWas()
+    if type(all[name]) == "table" then all[name][key] = on end
+end
 function S.GearMaticDB() local d = _G.GearMaticDB; return type(d) == "table" and d or nil end
 
 -- Baganator corner icons of ours: a texture in a frame of its own, kept above the item's cooldown sweep (a frame

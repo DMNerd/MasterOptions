@@ -41,6 +41,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Fixed
 
+- **Every choice in /mo works, not only the recommended one.** Every value of every setting was tried. These didn't work:
+  - **Repair waits for upgrades in your bags** couldn't be turned off.
+  - **Minimap look:** Action bar and OpenMap's own went back to WoW classic at the next login, because of UI style. Now only picking a
+    UI style moves the minimap.
+  - **UI style:** a skin you changed in one addon was set back at every login.
+  - **Quest reward marker:** Both couldn't be picked, and GearMatic showed nothing while GearMatic's automatic detection was off.
+  - **GearMatic vendor badge:** it went off again at the next login while Crafter's Journal's advice icons were on. And turning those
+    icons off didn't bring GearMatic's badges back.
+  - **CheapUpgrades follows GearMatic's spec:** off did nothing while Spec for Pawn and CheapUpgrades was on Follow GearMatic.
+  - **Upgrade % per spec and Auction price:** picking CheapUpgrades for one could turn on its line for the other.
+  - **Annoying mode:** on did nothing when everything it covers had been off before, or with only Questie installed.
+  - Choices that can't work without an addon you don't have, such as Pawn's arrow without Pawn, are no longer offered.
 - **One quest icon on your target's frame.** Questie draws its icon there even with its nameplate icons off, so with BetterBlizzFrames'
   a mob had two, and Master Options didn't notice. Where both are on, Questie's goes off once. A choice you made stays.
 - **Bag sorting can't take an item for junk by mistake.** When judging an item ran into an error, Baganator's sort put it with the

@@ -7,7 +7,7 @@ MasterOptions_Module("CraftersJournal_Baganator", { "Baganator", "CraftersJourna
 -- a vendor. Crafter's Journal itself marks nothing in the bags.
 --   * not on what's on the never-sell list (the lock says it) nor where the junk coin already shows it goes
 --   * one verdict per slot: while these icons show, GearMatic's three "best gold" badges (vendor $, auction price tag,
---     disenchant marker - the same verdicts, often disagreeing) stay off, checked at every login
+--     disenchant marker - the same verdicts, often disagreeing) are turned off, once: one you turn on again stays on
 -- Its answer is worked out for what you carry (Crafter's Journal reads the bags only): the bank's slots show the
 -- same item's verdict when you carry some too, else the tick when your plans need it (CraftersJournal_Keep).
 
@@ -87,17 +87,9 @@ S.OnCraftersJournalBagsChanged(function(bagsOnly) S.RefreshBagButtons(bagsOnly) 
 ---------------------------------------------------------------------------
 -- One verdict per slot
 ---------------------------------------------------------------------------
-local BEST_GOLD = { "bestGoldShowVendor", "bestGoldShowAuction", "bestGoldShowDisenchant" }
--- GearMatic's badges off (force: also while the icons aren't on yet - the /mo row turning them on)
-local function OneVerdictPerSlot(force)
-    if not force and not (api.IsCornerWidgetActive and api.IsCornerWidgetActive(WIDGET)) then return end
-    local p = S.GearMaticProfile()
-    if not p then return end
-    local changed = false
-    for _, k in ipairs(BEST_GOLD) do
-        if p[k] ~= false then p[k] = false; changed = true end
-    end
-    if changed and type(_G.MasterOptions_GMRefreshBagIcons) == "function" then pcall(_G.MasterOptions_GMRefreshBagIcons) end
+-- (the /mo row turns them off and on again itself: S.BestGoldOff, S.BestGoldBack)
+local function OneVerdictPerSlot()
+    if api.IsCornerWidgetActive and api.IsCornerWidgetActive(WIDGET) then S.BestGoldOff() end
 end
 
 local f = CreateFrame("Frame")
@@ -107,5 +99,5 @@ f:SetScript("OnEvent", function()
     C_Timer.After(1, function() Check("turning GearMatic's badges off", pcall(OneVerdictPerSlot)) end)
 end)
 
-MasterOptions_CraftersJournalBaganator = { OneVerdictPerSlot = OneVerdictPerSlot, ICONS = ICONS, Verdict = Verdict }
+MasterOptions_CraftersJournalBaganator = { ICONS = ICONS, Verdict = Verdict }
 end)

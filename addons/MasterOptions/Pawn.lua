@@ -213,7 +213,10 @@ local function FollowSpec()
     local spec, tab = GMSpec()
     if not spec then return end
     FollowSpecPawn(spec)
-    FollowSpecCheapUpgrades(spec, tab)
+    -- (its own row, "CheapUpgrades follows GearMatic's spec", off: CheapUpgrades' spec is yours)
+    if not (MasterOptionsDB and MasterOptionsDB.cuFollowSpec == false and Loaded("MasterOptions_CheapUpgrades_GearMatic")) then
+        FollowSpecCheapUpgrades(spec, tab)
+    end
 end
 
 -- Should an item be kept (not sold, not deleted) because of Pawn? An upgrade, or already your best or

@@ -32,6 +32,7 @@ $tests = @(
     @("GearMatic off Pawn's weights once Pawn is gone", "test_offpawn.py", @((Join-Path $a "MasterOptions\Pawn.lua"))),
     @("Pawn scales / stat weights",  "test_pawn.py",   @($mo)),
     @("recommended defaults: upgrade", "test_defaults.py", @($mo)),
+    @("every value of every row",     "test_everychoice.py", @($mo)),
     @("Share setup (codes)",          "test_share.py",  @($mo)),
     @("UI style (classic, not bronze)", "test_uistyle.py", @($mo)),
     @("GearMatic_Forever",           "test_forever.py", @((Join-Path $t "fixtures\sv\GearMatic.lua"), (F "MasterOptions_GearMatic_Forever"))),

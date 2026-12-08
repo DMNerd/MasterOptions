@@ -79,5 +79,7 @@ L("""SLOW = nil; GearMatic.UPGRADE_COLOR_GREEN = {}; NOTYET = true
 check("GearMatic hasn't its data: nothing selected by price meanwhile", E("QuestInfoFrame.itemChoice"), 0)
 L("NOTYET = false; RunTimers()")
 check("...then its pick", E("QuestInfoFrame.itemChoice"), 3)
+L("MasterOptions_DialogKeyPawnDB.mode = 'off'")
+check("Off: nothing selected", E("Reward()"), 0)
 check("no errors", E("ERRS"), 0)
 check.done()

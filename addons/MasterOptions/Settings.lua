@@ -7,7 +7,7 @@ local _, MO = ...
 local Loaded, OPTIONS = MO.Loaded, MO.OPTIONS
 local SeedShared -- (below: copies this character's per-character choices to the account)
 
-local Available -- (below)
+local Available, ChoiceWorks -- (below)
 
 -- Recommended setup, applied once per character on first load (and by the button).
 -- Skips anything whose addon isn't loaded; returns how many rows it set.
@@ -32,8 +32,9 @@ local function ApplyRecommended(after, manual, accountAfter)
             or ((opt.conflictSince or 0) > from and opt.get() == "Both (conflict)")) then
             local want = RecOf(opt)
             if opt.kind == "choice" and not opt.needs and want ~= "Off" and want ~= opt.off and not Loaded(want) then want = nil end
+            if want ~= nil and not ChoiceWorks(opt, want) then want = nil end
             if want ~= nil and opt.get() ~= want then
-                local ok = pcall(opt.set, want)
+                local ok = pcall(opt.set, want, not manual) -- (2nd: at a login, not your pick)
                 if ok then
                     n = n + 1
                     if opt.reload then MO.needsReload = true end
@@ -51,6 +52,16 @@ local function SharedStore()
     MasterOptionsDB.shared = MasterOptionsDB.shared or {}
     return MasterOptionsDB.shared
 end
+-- the account's choice this character last had: "Mixed" after that is your own doing (one addon's skin changed in that
+-- addon), and isn't set back at every login
+local function Had(label, value)
+    local all = type(MasterOptionsDB.sharedHad) == "table" and MasterOptionsDB.sharedHad or {}
+    MasterOptionsDB.sharedHad = all
+    local k = MasterOptions_Shared.CharacterKey()
+    all[k] = type(all[k]) == "table" and all[k] or {}
+    if value ~= nil then all[k][label] = value end
+    return all[k][label]
+end
 Remember = function(opt) -- after the player changed a row: keep it for the account
     if MasterOptionsDB and MasterOptionsDB.seedPending then
         MasterOptionsDB.seedPending = nil
@@ -58,7 +69,7 @@ Remember = function(opt) -- after the player changed a row: keep it for the acco
     end
     if not (opt.scope and MasterOptionsDB and MasterOptionsDB.syncChars) then return end
     local ok, v = pcall(opt.get)
-    if ok and v ~= nil and v ~= "Both (conflict)" and v ~= "Mixed" then SharedStore()[opt.label] = v end
+    if ok and v ~= nil and v ~= "Both (conflict)" and v ~= "Mixed" then SharedStore()[opt.label] = v; Had(opt.label, v) end
 end
 SeedShared = function(onlyMissing)
     local store = SharedStore()
@@ -81,12 +92,16 @@ local function ApplyShared()
     local store, n = SharedStore(), 0
     for _, opt in ipairs(OPTIONS) do
         local want = opt.scope and store[opt.label]
-        if want ~= nil and Available(opt) then
+        if want ~= nil and Available(opt) and ChoiceWorks(opt, want) then
             local ok, cur = pcall(opt.get)
-            if ok and cur ~= want and pcall(opt.set, want) then
-                n = n + 1
-                if opt.reload then MO.needsReload = true end
+            if ok and cur ~= want and not (cur == "Mixed" and Had(opt.label) == want) and pcall(opt.set, want, true) then
+                local okNow, now = pcall(opt.get)
+                if okNow and now ~= cur then
+                    n = n + 1
+                    if opt.reload then MO.needsReload = true end
+                end
             end
+            Had(opt.label, want)
         end
     end
     if n > 0 then MO.RefreshAll() end
@@ -115,9 +130,19 @@ function Available(opt)
     return true
 end
 
+-- can this choice do anything here? A row's choiceNeeds[choice]: the addon (or module) it needs, a list of them, or a function
+function ChoiceWorks(opt, c)
+    local need = opt.choiceNeeds and opt.choiceNeeds[c]
+    if need == nil then return true end
+    if type(need) == "function" then return need() and true or false end
+    for _, n in ipairs(type(need) == "table" and need or { need }) do if not Loaded(n) then return false end end
+    return true
+end
+
 -- a choice offered in the row's menu: "Off", or not an addon's name, or an addon that's loaded (a needs_any row's
 -- own addons: only those loaded; its other choices - "All", "Dungeon Journal" - always)
 local function ChoiceShown(opt, c)
+    if not ChoiceWorks(opt, c) then return false end
     if c == "Off" or c == opt.off or opt.needs or Loaded(c) then return true end
     if type(opt.needs_any) == "table" then
         for _, n in ipairs(opt.needs_any) do if n == c then return false end end
@@ -132,6 +157,7 @@ MO.ApplyRecommended = ApplyRecommended
 MO.ApplyShared = ApplyShared
 MO.Available = Available
 MO.ChoiceShown = ChoiceShown
+MO.ChoiceWorks = ChoiceWorks
 MO.DEFAULTS_VERSION = DEFAULTS_VERSION
 MO.RecOf = RecOf
 MO.Remember = Remember

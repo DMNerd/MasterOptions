@@ -39,6 +39,15 @@ local function EVFProfile()
     return type(db) == "table" and type(db.profile) == "table" and db.profile or nil
 end
 
+-- One part of an addon's tooltip or markers, under the addon's main switch for them: on only while both are. Turning it on
+-- with the main switch off turns that on too - and the other part that has a row here off, so it stays as that row says
+local function PartOn(t, main, part) return t ~= nil and t[main] ~= false and t[part] ~= false end
+local function SetPart(t, main, part, other, on)
+    if not t then return end
+    if on and t[main] == false then t[main], t[other] = true, false end
+    t[part] = on
+end
+
 local function Multi(label, rec, since, tip, sources, offLabel)
     local choices = {}
     for _, src in ipairs(sources) do choices[#choices + 1] = src[1] end
@@ -168,7 +177,7 @@ local OPTIONS = {
         needs = "MasterOptions_GearMatic_RepairGuard",
         tip = "GearMatic's automatic repair is held back while you carry an upgrade (Pawn's or GearMatic's) for a damaged piece you wear - repairing the piece you're about to replace is money thrown away. Chat names the upgrade; equip it at the vendor and GearMatic repairs the rest. An upgrade for an undamaged slot holds nothing back, and nothing is held back once something you wear is below 30% durability.",
         get = function() return not (MasterOptionsDB and MasterOptionsDB.repairWaitsForUpgrade == false) end,
-        set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.repairWaitsForUpgrade = (not v) and false or nil end,
+        set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.repairWaitsForUpgrade = v and true or false end,
     },
     {
         -- (DeleteCheapestItem 1.14.0's "Hide equipment set items": its profile's HideEquipmentSetItems - the exact copies
@@ -349,6 +358,7 @@ local OPTIONS = {
         set = function(v)
             MasterOptionsDB = MasterOptionsDB or {}
             MasterOptionsDB.keepRecipes = v and true or false
+            if MasterOptions_Shared.CraftersJournalBagsChanged then pcall(MasterOptions_Shared.CraftersJournalBagsChanged) end
         end,
     },
     {
@@ -472,13 +482,15 @@ local OPTIONS = {
     {
         kind = "choice", label = "Town NPC icons", rec = "Questie", since = 21, scope = "character",
         needs = "Questie", choices = { "Questie", "Game's tracking", "OpenMap + game's tracking" },
+        choiceNeeds = { ["OpenMap + game's tracking"] = "OpenMap" },
         tip = "Auctioneer, banker, battlemaster, innkeeper, mailbox, repair and stable master icons (flight masters: their own row with OpenMap): the game's minimap tracking, Questie's townsfolk menu and OpenMap's Townsfolk menu can all draw them, so a kind ticked in two shows twice. Questie: on the world map and the minimap (pick the kinds in Questie's menu). Game's tracking: on the minimap only. OpenMap + game's tracking: OpenMap's on the world map, the game's on the minimap (battlemasters: the game's only). Switching moves the kinds you have on to the one you pick; trainers and the rest stay as they are. With OpenMap, the kinds Questie has too are taken out of OpenMap's Townsfolk menu (they're picked in Questie's) - unless you pick OpenMap + game's tracking.",
         get = TownGet, set = TownSet,
     },
     {
         kind = "choice", label = "Flight masters", rec = "OpenMap", since = 32, scope = "character",
         needs = { "OpenMap", "Questie" }, choices = { "OpenMap", "Questie" },
-        tip = "OpenMap (its flight masters, with the routes you know; OpenMap_MiniMap's on the minimap) and Questie (its townsfolk Flight Master) both draw flight masters, so each showed twice. OpenMap: Questie's off. Questie: OpenMap's off - but OpenMap_Tweaks turns OpenMap's back on whenever the map opens, so with OpenMap_Tweaks installed only OpenMap works. The game's minimap tracking of flight masters goes off either way.",
+        choiceNeeds = { Questie = function() return not Loaded("OpenMap_Tweaks") end },
+        tip = "OpenMap (its flight masters, with the routes you know; OpenMap_MiniMap's on the minimap) and Questie (its townsfolk Flight Master) both draw flight masters, so each showed twice. OpenMap: Questie's off. Questie: OpenMap's off - but OpenMap_Tweaks turns OpenMap's back on whenever the map opens, so with OpenMap_Tweaks installed only OpenMap is offered. The game's minimap tracking of flight masters goes off either way.",
         get = MO.FlightGet, set = MO.FlightSet,
     },
     {
@@ -594,9 +606,9 @@ local OPTIONS = {
           function() return AUC("auction_tooltips") end,
           function(on) AUC("auction_tooltips", on) end },
         { "CheapUpgrades",
-          function() local c = CU(); return c and c.tooltip ~= false and c.tooltipPrice ~= false end,
+          function() return PartOn(CU(), "tooltip", "tooltipPrice") end,
           -- (its master switch "Item tooltips" too: off, the line would never show)
-          function(on) local c = CU(); if c then c.tooltipPrice = on; if on then c.tooltip = true end end end },
+          function(on) SetPart(CU(), "tooltip", "tooltipPrice", "tooltipUpgrades", on) end },
     }, "Off"),
     Multi("Vendor sell price", "Game's own line", 4,
         "The game already shows \"Sell Price\" on every item. Auctionator can add a second vendor line.", {
@@ -612,11 +624,11 @@ local OPTIONS = {
         { "GearMatic",
           -- (its item tooltip line: autoDetectTooltip, shown while autoDetect is on too - ItemTooltipHook.lua.
           -- showInTooltip, used here before 2.3.2, is only its summary on a character's mouseover tooltip)
-          function() local g = GM(); return g ~= nil and g.autoDetect ~= false and g.autoDetectTooltip ~= false end,
-          function(on) local g = GM(); if g then g.autoDetectTooltip = on; if on then g.autoDetect = true end end end },
+          function() return PartOn(GM(), "autoDetect", "autoDetectTooltip") end,
+          function(on) SetPart(GM(), "autoDetect", "autoDetectTooltip", "autoDetectQuestReward", on) end },
         { "CheapUpgrades",
-          function() local c = CU(); return c and c.tooltip ~= false and c.tooltipUpgrades ~= false end,
-          function(on) local c = CU(); if c then c.tooltipUpgrades = on; if on then c.tooltip = true end end end },
+          function() return PartOn(CU(), "tooltip", "tooltipUpgrades") end,
+          function(on) SetPart(CU(), "tooltip", "tooltipUpgrades", "tooltipPrice", on) end },
     }, "Off"),
     {
         -- Two addons can say where an item comes from, each with its own reach: GearMatic (ItemTooltipHook.lua:
@@ -626,6 +638,7 @@ local OPTIONS = {
         kind = "choice", label = "Where an item drops (tooltip)", rec = "GearMatic", since = 29,
         needs_any = { "GearMatic", "ForeverDungeonJournal" },
         choices = { "GearMatic", "Dungeon Journal", "All", "Off" }, off = "Off",
+        choiceNeeds = { ["Dungeon Journal"] = "ForeverDungeonJournal", All = { "GearMatic", "ForeverDungeonJournal" } },
         tip = "GearMatic and Dungeon Journal can each add lines to item tooltips saying where an item comes from. GearMatic: the creature or chest and how often it drops (from what GearMatic players looted; a Classic estimate until enough is known). Dungeon Journal: the boss, or the quest it's a reward of. All: both lines.",
         get = function()
             local on, n = {}, 0
@@ -674,7 +687,7 @@ local OPTIONS = {
     {
         kind = "choice", label = "Spec for Pawn and CheapUpgrades", rec = "Follow GearMatic", since = 26,
         needs = "GearMatic", choices = { "Follow GearMatic", "Your own choice" },
-        tip = "GearMatic works out your spec from your talents (and its own Cat / Bear choice for Feral). Follow GearMatic: Pawn shows only that spec's scale (of the set you use - Pawn Forever's or stock; scales for no particular spec stay as they are), and CheapUpgrades' spec and ticked specs are that spec - so upgrade arrows, tooltips, quest rewards and the auction house all judge by one spec, and follow a talent change. Your own choice: Pawn shows the scales you tick (upgrades for any of them, off-spec too), CheapUpgrades the specs you pick. Either way, selling and deleting (vendor selling, GearMatic's sell guard, DeleteCheapestItem) keep Pawn's upgrades and best items for every spec of the set you use - following, the other specs are counted for that check only.",
+        tip = "GearMatic works out your spec from your talents (and its own Cat / Bear choice for Feral). Follow GearMatic: Pawn shows only that spec's scale (of the set you use - Pawn Forever's or stock; scales for no particular spec stay as they are), and CheapUpgrades' spec and ticked specs are that spec (unless CheapUpgrades follows GearMatic's spec, below, is off) - so upgrade arrows, tooltips, quest rewards and the auction house all judge by one spec, and follow a talent change. Your own choice: Pawn shows the scales you tick (upgrades for any of them, off-spec too), and CheapUpgrades keeps a spec you pick there. Either way, selling and deleting (vendor selling, GearMatic's sell guard, DeleteCheapestItem) keep Pawn's upgrades and best items for every spec of the set you use - following, the other specs are counted for that check only.",
         get = function() return FollowSpecOn() and "Follow GearMatic" or "Your own choice" end,
         set = function(v)
             -- (not `(v ~= ...) and false or nil`: that is always nil)
@@ -729,7 +742,7 @@ local OPTIONS = {
         -- (MasterOptionsDB.cuFollowSpec: false = off; Modules\Gear\CheapUpgrades_GearMatic.lua)
         kind = "toggle", label = "CheapUpgrades follows GearMatic's spec", rec = true, since = 56,
         needs = { "CheapUpgrades", "GearMatic", "MasterOptions_CheapUpgrades_GearMatic" },
-        tip = "CheapUpgrades' \"Which spec do you play?\" box on every new character isn't shown: its spec is the one GearMatic scores you as - your Main spec pick in GearMatic, else the talent tree you put points in (cat or bear for a Feral druid as GearMatic has it). It follows GearMatic's changes; a spec you then pick in CheapUpgrades yourself stays. Until GearMatic knows (no talent points yet) CheapUpgrades uses its first spec. /cu welcome still asks.",
+        tip = "CheapUpgrades' \"Which spec do you play?\" box on every new character isn't shown: its spec is the one GearMatic scores you as - your Main spec pick in GearMatic, else the talent tree you put points in (cat or bear for a Feral druid as GearMatic has it). It follows GearMatic's changes; with Spec for Pawn and CheapUpgrades on Your own choice, a spec you then pick in CheapUpgrades yourself stays. Off: Master Options leaves CheapUpgrades' spec alone. Until GearMatic knows (no talent points yet) CheapUpgrades uses its first spec. /cu welcome still asks.",
         get = function() return not (MasterOptionsDB and MasterOptionsDB.cuFollowSpec == false) end,
         set = function(v)
             MasterOptionsDB = MasterOptionsDB or {}
@@ -833,12 +846,14 @@ local OPTIONS = {
         -- (since 17: "Match stat weights" added, and recommended)
         kind = "choice", label = "Upgrade arrow in bags", rec = MATCH_ARROW, since = 17, reload = true,
         needs = "Baganator", choices = { MATCH_ARROW, "Pawn", "GearMatic", "Off" },
+        choiceNeeds = { Pawn = "Pawn", GearMatic = "GearMatic" },
         tip = "Pawn's arrow and GearMatic's chevron both sit in the top-left corner of Baganator's bag slots. Match stat weights: the arrow of whoever judges upgrades under Stat weights - Pawn's while GearMatic uses Pawn's weights, GearMatic's chevron (which also marks upgrades for your alts) when it uses its own. Follows when you change that. Also sets Baganator's \"Upgrade\" plugin (its Upgrades category and search).",
         scope = "Baganator profile",
     }, "arrow", MATCH_ARROW, "Off", ArrowState, ApplyUpgradeArrow, MatchedArrow),
     MatchedIconRow({
         kind = "choice", label = "Junk coin in bags", rec = MATCH_JUNK, since = 17, reload = true,
         needs = "Baganator", choices = { MATCH_JUNK, "GearMatic", "Greys only" }, off = "Greys only",
+        choiceNeeds = { GearMatic = { "GearMatic", "MasterOptions_GearMatic_Baganator" } },
         tip = "Which items Baganator marks with its junk coin (and sorts to the end). Match junk seller: exactly what the addon picked under Vendor > Sell junk automatically will sell - follows when you change that. GearMatic: greys, your GearMatic junk and marked items, outgrown gear and low-value items when turned on in GearMatic (needs MasterOptions_GearMatic_Baganator). Greys only: Baganator's own rule.",
         scope = "Baganator profile",
     }, "junk", MATCH_JUNK, "Greys only", JunkState, ApplyJunk, MatchedJunk),
@@ -880,7 +895,7 @@ local OPTIONS = {
         -- verdict per slot)
         kind = "toggle", label = "Crafter's Journal advice in bags", rec = true, since = 46, reload = true,
         needs = { "Baganator", "MasterOptions_CraftersJournal_Baganator" },
-        tip = "What Crafter's Journal says to do with each item you carry, as an icon in the top-right corner of Baganator's bag slots: a green tick for kept for a route you started, the disenchant icon when disenchanting is worth more than selling, the auctioneer for the auction house, the vendor's bag for a vendor. No vendor's bag where the junk coin already shows it goes at the next vendor. Turns GearMatic's best-gold badges off - the vendor $, the auction price tag and the disenchant marker say the same (one verdict per slot).",
+        tip = "What Crafter's Journal says to do with each item you carry, as an icon in the top-right corner of Baganator's bag slots: a green tick for kept for a route you started, the disenchant icon when disenchanting is worth more than selling, the auctioneer for the auction house, the vendor's bag for a vendor. No vendor's bag where the junk coin already shows it goes at the next vendor. Turns GearMatic's best-gold badges off - the vendor $, the auction price tag and the disenchant marker say the same (one verdict per slot). Turn one on again and it stays; turn this off and they come back.",
         get = function() local p = BAG(); return p ~= nil and CornerHas(p, "masteroptions_cj_advice") end,
         set = function(v)
             local p = BAG(); if not p then return end
@@ -888,8 +903,9 @@ local OPTIONS = {
             if v then
                 p[CORNERS[2]] = type(p[CORNERS[2]]) == "table" and p[CORNERS[2]] or {}
                 table.insert(p[CORNERS[2]], "masteroptions_cj_advice")
-                local cb = _G.MasterOptions_CraftersJournalBaganator
-                if cb then cb.OneVerdictPerSlot(true) end
+                MasterOptions_Shared.BestGoldOff(true)
+            else
+                MasterOptions_Shared.BestGoldBack()
             end
         end,
         scope = "Baganator profile",
@@ -940,6 +956,7 @@ local OPTIONS = {
         set = function(v)
             local s = GM(); if not s then return end
             s.bestGoldShowVendor = v ~= "Off"
+            MasterOptions_Shared.BestGoldPicked("bestGoldShowVendor", v ~= "Off")
             if v ~= "Off" then s.vendorMarkerStyle = (v == "Gold coin") and "coin" or "dollar" end
             GMRefreshBagIcons()
         end,
@@ -975,6 +992,7 @@ local OPTIONS = {
     {
         kind = "choice", label = "Pre-select best quest reward", rec = PawnElseGearMatic, since = 7,
         needs = "MasterOptions_DialogKey_Pawn", choices = { "Pawn", "GearMatic", "Off" },
+        choiceNeeds = { Pawn = "Pawn", GearMatic = "GearMatic" },
         tip = "On the quest reward screen the best choice is selected for you, so DialogKey's key (or Complete Quest) takes it. Pawn: the biggest upgrade by the Pawn scales you show. GearMatic: the choice GearMatic marks as an upgrade for this character. With no upgrade, the biggest one for your off-spec (Upgrades > Your off-spec; chat says so), else the one worth most at a vendor. Needs the MasterOptions_DialogKey_Pawn patch.",
         get = function()
             local d = _G.MasterOptions_DialogKeyPawnDB
@@ -991,21 +1009,22 @@ local OPTIONS = {
     {
         -- Pawn (PawnUI.lua: its arrow, bottom-left of the reward icon) and GearMatic (QuestRewardHook.lua: its
         -- chevron top-right, or a gold $ on the best vendor choice) both mark rewards - on the same buttons, and with
-        -- GearMatic's own weights not always the same one. Only the markers: GearMatic's autoDetect (bag arrows,
-        -- tooltips) and the pre-select above stay as they are.
+        -- GearMatic's own weights not always the same one. Only the markers: the pre-select above stays as it is, and
+        -- GearMatic's autoDetect (its main switch) too, unless it's off and GearMatic's marker is picked.
         kind = "choice", label = "Quest reward marker", rec = PawnElseGearMatic, since = 23,
-        choices = { "Pawn", "GearMatic", "Both", "Off" },
+        needs_any = { "Pawn", "GearMatic" }, choices = { "Pawn", "GearMatic", "Both", "Off" },
+        choiceNeeds = { Both = { "Pawn", "GearMatic" } },
         tip = "Pawn and GearMatic both mark the best quest reward, so the same reward button can get two markers (and, with GearMatic's own weights, on different rewards). Pick one - the same as Pre-select best quest reward above, so the selected reward and its marker agree. Pawn's setting is its \"quest upgrade advisor\" (also its world quest upgrade marks); GearMatic's only its quest reward marks.",
         get = function()
             local pw, g = PAWN(), GM()
             local p = pw ~= nil and pw.ShowQuestUpgradeAdvisor ~= false
-            local m = g ~= nil and g.autoDetectQuestReward ~= false
+            local m = PartOn(g, "autoDetect", "autoDetectQuestReward")
             return (p and m and "Both") or (p and "Pawn") or (m and "GearMatic") or "Off"
         end,
         set = function(v)
             local pw, g = PAWN(), GM()
             if pw then pw.ShowQuestUpgradeAdvisor = (v == "Pawn" or v == "Both") end
-            if g then g.autoDetectQuestReward = (v == "GearMatic" or v == "Both") end
+            SetPart(g, "autoDetect", "autoDetectQuestReward", "autoDetectTooltip", v == "GearMatic" or v == "Both")
         end,
     },
 

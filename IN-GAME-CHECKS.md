@@ -20,6 +20,8 @@ Unreleased:
 - [ ] **Dead keys**: /mo > Problems names the key still bound to LFG - How It Should Be (and Pawn's two). Click Rebind: the key
       opens its window, also after a /reload. Free it: the row goes.
 - [ ] **One quest icon on the target**: after the restart and one /reload, target a mob a quest needs: one icon on its frame.
+- [ ] **Choices that aren't recommended**: /mo > Look > Minimap look on Action bar, /reload twice: still the action bar frame. Bags > GearMatic
+      vendor badge on Gold $, /reload twice: still on. Vendor and bank > Repair waits for upgrades off: the tick stays off.
 - [ ] **Reagent Economy detected**: on a character with the perk, /mo > Vendor and bank > Legacy perk Reagent Economy on Detect:
       poisons in Cheap Consumables > Class say "free", and at a vendor Extended Vendor's Restock list has 2 Flash Powder. On one
       without it: no "free", 20 Flash Powder. (If not: pick "I have it", and tell Claude.)

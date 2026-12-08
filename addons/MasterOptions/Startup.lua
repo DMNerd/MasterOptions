@@ -171,6 +171,8 @@ ev:SetScript("OnEvent", function()
             end
             if was and cuAddon.Evaluate then pcall(cuAddon.Evaluate, cuAddon) end
         end
+        -- Crafter's Journal's advice icons gone with their module: GearMatic's badges, turned off for them, back
+        if Loaded("GearMatic") and not Loaded("MasterOptions_CraftersJournal_Baganator") then pcall(MasterOptions_Shared.BestGoldBack) end
         -- Pawn gone, GearMatic left on it: Master Options' "GearMatic stat weights: Pawn" (a row that needs Pawn, so it
         -- went with it) left GearMatic scoring with a frozen copy of Pawn's scale it imported back then (source "pawn")
         -- - neither GearMatic's own weights nor anything CheapUpgrades could follow. Back to GearMatic's own, as the

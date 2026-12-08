@@ -35,11 +35,11 @@ local LEAVE = {} -- (a default meaning: nothing remembered, so leave it as it is
 local function OnUnlessFalse(v) return v ~= false end
 
 -- A setting in a table: tbl() -> the table or nil; on(v) -> is it on; off: the value that turns it off;
--- default: what "on" sets when nothing was remembered (LEAVE: nothing)
-local function Field(id, addon, what, tbl, key, on, off, default)
+-- default: what "on" sets when nothing was remembered (LEAVE: nothing); first: what "on" sets when all of them would stay off
+local function Field(id, addon, what, tbl, key, on, off, default, first)
     if off == nil then off = false end         -- (not "off == nil and false or off": that gives nil)
     if default == nil then default = true end
-    return { id = id, addon = addon, what = what, on = on or OnUnlessFalse, off = off, default = default,
+    return { id = id, addon = addon, what = what, on = on or OnUnlessFalse, off = off, default = default, first = first,
              ready = function() return tbl() ~= nil end,
              get = function() local t = tbl(); return t and t[key] end,
              set = function(v) local t = tbl(); if t then t[key] = v end end }
@@ -53,7 +53,7 @@ for _, k in ipairs({ { "emote", "an emote with each upgrade you equip" },
     ANNOYING[#ANNOYING + 1] = Field("gm:" .. k[1], "GearMatic", k[2], GMSocial, k[1])
 end
 ANNOYING[#ANNOYING + 1] = Field("questie:announce", "Questie", "quest progress in /party or /raid", QuestieProfile,
-    "questAnnounceChannel", function(v) return v ~= nil and v ~= "disabled" end, "disabled", LEAVE) -- (Questie's default: "disabled")
+    "questAnnounceChannel", function(v) return v ~= nil and v ~= "disabled" end, "disabled", LEAVE, "both") -- (Questie's default: "disabled"; "both": party and raid)
 
 local CHAT_LINES = {
     Field("gm:chatNotificationsEnabled", "GearMatic", "a line for each new item you equip", GM, "chatNotificationsEnabled"),
@@ -104,6 +104,14 @@ local function SetGroup(list, store, on)
                 saved[c.id] = nil
             elseif c.default ~= LEAVE then
                 c.set(c.default) -- (nothing remembered: the addon's default)
+            end
+        end
+    end
+    -- (all of them remembered off, or only ones off by default here: "on" would do nothing)
+    if on and not GroupOn(list) then
+        for _, c in ipairs(list) do
+            if Loaded(c.addon) and c.ready() then
+                if c.default ~= LEAVE then c.set(c.default) elseif c.first ~= nil then c.set(c.first) end
             end
         end
     end
@@ -536,8 +544,9 @@ end
 local STYLES = {
     -- (OpenMap's minimap: WoW = its classic round minimap (its "WOW Default" border: the ring, name plate and clock),
     -- Dark = square with the thin dark border, its default. Look > Minimap look can put Master Options' action-bar
-    -- frame round a square one instead)
-    { name = "OpenMap_MiniMap", label = "OpenMap minimap (shape / border)", wow = "round / wow", dark = "square / dark", reload = true,
+    -- frame round a square one instead: a row of its own, so the minimap doesn't count for which style is on, and only your
+    -- pick of a style moves it, never a login)
+    { name = "OpenMap_MiniMap", label = "OpenMap minimap (shape / border)", wow = "round / wow", dark = "square / dark", reload = true, ownRow = true,
       get = function()
           local p = OMM(); if not p then return nil end
           return (p.shape or "square") .. " / " .. (p.border or "dark")
@@ -602,7 +611,7 @@ local function styleMatches(look)
     local any = false
     for _, s in ipairs(STYLES) do
         local want = s[look]
-        if want ~= nil and StyleAvailable(s) then
+        if want ~= nil and not s.ownRow and StyleAvailable(s) then
             any = true
             if s.get() ~= want then return false end
         end
@@ -614,15 +623,15 @@ UIStyleGet = function()
     if styleMatches("dark") then return "Dark" end
     return "Mixed"
 end
-UIStyleSet = function(v)
+UIStyleSet = function(v, atLogin)
     local look = (v == "Dark") and "dark" or "wow"
     for _, s in ipairs(STYLES) do
         local want = s[look]
-        if want ~= nil and StyleAvailable(s) and s.get() ~= want then pcall(s.set, want) end
+        if want ~= nil and not (atLogin and s.ownRow) and StyleAvailable(s) and s.get() ~= want then pcall(s.set, want) end
     end
 end
 UIStyleTip = function()
-    local lines = { "Switches every addon that has its own skin to the classic Blizzard look (WoW) or its dark one. WoW is the classic look, not Forever's newer bronze: where an addon lets it go (BetterBlizzFrames' action bars and cast bars, DeleteCheapestItem's frame, Spoken's windows), WoW takes the bronze off; Dark leaves it as it is. Baganator, Chattynator, BetterBlizzFrames, DeleteCheapestItem and OpenMap's minimap (square either way - WoW: the gold frame; Dark: the thin dark border) change after a reload; Details and Spoken at once. Addons without a skin setting (Auctionator, Questie, OpenMap, Pawn, GearMatic, CheapUpgrades) already use Blizzard frames.", " " }
+    local lines = { "Switches every addon that has its own skin to the classic Blizzard look (WoW) or its dark one. WoW is the classic look, not Forever's newer bronze: where an addon lets it go (BetterBlizzFrames' action bars and cast bars, DeleteCheapestItem's frame, Spoken's windows), WoW takes the bronze off; Dark leaves it as it is. Baganator, Chattynator, BetterBlizzFrames, DeleteCheapestItem and OpenMap's minimap (WoW: the classic round one; Dark: square with the thin dark border; Minimap look below picks another) change after a reload; Details and Spoken at once. Addons without a skin setting (Auctionator, Questie, OpenMap, Pawn, GearMatic, CheapUpgrades) already use Blizzard frames.", " " }
     for _, s in ipairs(STYLES) do
         if StyleAvailable(s) then
             local cur = s.get()
