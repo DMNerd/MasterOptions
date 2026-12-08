@@ -11,6 +11,7 @@ MasterOptions_Module("OpenMap_LibraryBooks", { "OpenMap" }, function(ADDON)
 --     travel times between the books (walks, flights, boats, zeppelins), the order worked out here - its own stop
 --     ordering isn't in its API - and handed to it as one journey with numbered stops, ending at the librarian.
 --   * skip one (Shift-click its icon, or /mo books skip for the next): later on the route, before the higher-level books
+--   * a chat line as you come into a zone with books you're missing, with a link to a journey through them (booksZone)
 --   * a book you carry: the hand-in question mark on its slot in Baganator's bags, and who takes it in its tooltip
 -- The switches are in OpenMap's menu (Show > Master Options), saved in MasterOptionsDB.booksHidden (both maps) and
 -- booksMiniHidden (the minimap's).
@@ -156,20 +157,7 @@ local function RewardMark(item, name)
     if locale:find("^en") and real ~= name then return "" end -- (not the item we take it for: nothing said)
     local later = S.GearForLater(link)
     if later then return (" |cff9d9d9d(from level %d)|r"):format(later) end
-    local pawn = _G.MasterOptions_Pawn
-    local judge = type(pawn) == "table" and type(pawn.Judge) == "function" and pawn.Judge() or nil
-    local v = S.GearVerdictSoon(link)
-    local up, pct = v and v.upgrade, nil
-    if judge == "Pawn" then
-        pct = pawn.UpgradePercent(link)
-        up, pct = pct and true or false, pct and pct * 100 or nil
-    elseif up then
-        local best = S.CheapUpgradesBest(link)
-        pct = type(best) == "table" and tonumber(best.pct) or nil
-    end
-    if up then return (" |cff1eff00(upgrade%s)|r"):format(pct and (" +%.0f%%"):format(pct) or "") end
-    if v and v.off then return (" |cff66ccff(+%.0f%% %s)|r"):format(v.off.pct, S.OffSpecShort() or v.off.spec) end
-    return ""
+    return S.UpgradeMark(link, S.GearVerdictSoon(link)) or ""
 end
 local function Progress(done) return ("Handed in: %d of %d"):format(done, #BOOKS) end
 local function NextReward(done)
@@ -482,7 +470,8 @@ local function Takers(books, carried)
     return ends
 end
 
-local function Plan(api, stops, carried, note)
+-- here: only these books, no librarian at the end (the ones of the zone you're in)
+local function Plan(api, stops, carried, note, here)
     local order, left, Cost, Ask, reason = S.NearestNext(api, stops)
     if #order == 0 and #left > 0 and reason ~= "unreachable" then
         Say("no library book route from here (Shortest Path: " .. tostring(reason) .. "). Try again outside, on foot.")
@@ -491,7 +480,7 @@ local function Plan(api, stops, carried, note)
     -- the librarians who take what you'll have by then (a book there's no way to doesn't count)
     local found = {}
     for k, i in ipairs(order) do found[k] = stops[i] end
-    local ends = Takers(found, carried)
+    local ends = here and {} or Takers(found, carried)
     local last = ends[1] and "end" or nil
     if last then
         local reach = false
@@ -539,6 +528,52 @@ local function Route(all)
     end
     Say(("working out the shortest way through %d library book%s ..."):format(#stops, #stops == 1 and "" or "s"))
     job.Start(function() Plan(api, stops, carried, note) end)
+end
+
+-- The books you're missing in the zone you come into: a chat line, once a session for each zone, with a link to a journey
+-- through them. Not on a flight over it (but where it lands), in an instance, with a book route under way, in an enemy
+-- city, or in a zone above your level.
+local LINK = "addon:MasterOptions:books:"
+local told = {} -- [map] = said this session
+local function MissingIn(map)
+    local out = {}
+    for _, b in ipairs((Sort())) do
+        if b.map == map and not (EnemyCity(b) or TooHigh(b)) then out[#out + 1] = b end
+    end
+    return out
+end
+local function TellZone()
+    if not Shown() or (MasterOptionsDB and MasterOptionsDB.booksZone == false) then return end
+    if (UnitOnTaxi and UnitOnTaxi("player")) or (IsInInstance and IsInInstance()) or UnderWay() or job.Busy() then return end
+    local map = C_Map.GetBestMapForUnit("player")
+    for _ = 1, 3 do -- (a cave's own map: the zone around it)
+        if not map or map == 0 or told[map] then return end
+        local books = MissingIn(map)
+        if #books > 0 then
+            told[map] = true
+            local names = {}
+            for i, b in ipairs(books) do names[i] = b.title end
+            Say(("%d library book%s to find in %s: %s.%s"):format(#books, #books == 1 and "" or "s", ZoneName(map), table.concat(names, ", "),
+                PathAPI() and (" |cff71d5ff|H" .. LINK .. map .. "|h[Take me there]|h|r") or ""))
+            return
+        end
+        local info = C_Map.GetMapInfo(map)
+        map = info and info.parentMapID
+    end
+end
+local TellZoneSoon = S.Debounce(function() Check("saying which library books are in a zone", pcall(TellZone)) end, 3)
+
+local function RouteIn(map)
+    local api, books = PathAPI(), MissingIn(map)
+    if not api then return end
+    if #books == 0 then Say("no library book left to find in " .. ZoneName(map) .. ".") return end
+    job.Start(function() Plan(api, books, {}, {}, true) end)
+end
+if type(SetItemRef) == "function" then
+    hooksecurefunc("SetItemRef", function(link)
+        local map = type(link) == "string" and link:sub(1, #LINK) == LINK and tonumber(link:sub(#LINK + 1))
+        if map then Check("the library books of a zone", pcall(RouteIn, map)) end
+    end)
 end
 
 -- Skipping a book: later on the route, but not behind the higher-level ones. At least LATER books further on where there's room,
@@ -711,6 +746,9 @@ f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("QUEST_TURNED_IN")
 f:RegisterEvent("BAG_UPDATE_DELAYED")
 f:RegisterEvent("PLAYER_LEVEL_UP")
+pcall(f.RegisterEvent, f, "ZONE_CHANGED_NEW_AREA")
+pcall(f.RegisterEvent, f, "PLAYER_CONTROL_GAINED") -- (a flight landed)
+local ready = false -- (the quests done are in)
 local carriedWas -- the books in your bags as last looked at: most loot is no book, and nothing is drawn for it
 local LookInBags = S.Debounce(function()
     local names, t = Carried(), {}
@@ -723,8 +761,13 @@ local LookInBags = S.Debounce(function()
 end, 0.5)
 f:SetScript("OnEvent", function(_, event)
     if event == "BAG_UPDATE_DELAYED" then LookInBags() return end
+    if event == "ZONE_CHANGED_NEW_AREA" or event == "PLAYER_CONTROL_GAINED" then
+        if ready then TellZoneSoon() end
+        return
+    end
     if event ~= "PLAYER_LOGIN" then DrawSoon() DrawMiniSoon() return end
     C_Timer.After(4, function() -- (the quests done, your bags and Questie's database are in by then)
+        ready = true
         Check("where the librarians stand", pcall(Librarians))
         miniDrawn = nil
         DrawMiniNow()

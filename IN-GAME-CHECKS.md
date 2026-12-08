@@ -10,6 +10,18 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- [ ] **The journey's flight on OpenMap Flightmap** (needs a game restart, a new file): start a Shortest Path journey that flies,
+      go to the flight master: the map opens with both ends in view, the destination lit and named, the route drawn. Point
+      at another flight point and away again: the journey's is back. The same after pointing at a dungeon icon. Without a
+      journey: the map as before.
+- [ ] **Gear a new level unlocks** (needs a game restart, a new file): level up with an upgrade for that level in your bags: a chat
+      line links it with its size a few seconds later, after the fight if you're in one.
+- [ ] **Library books in a zone**: walk into a zone with a book you're missing: one chat line, not again on the next visit.
+      Click [Take me there]: Shortest Path's journey goes through that zone's books. Flying over: nothing until you land.
+- [ ] **Portals from a mage**: in a group with a mage of level 40 or higher, Shortest Path's "Ask a mage in my group for portals"
+      is on; it's off again when they leave, and with a lower-level mage.
+- [ ] **Mark what you can't use in red / track Reals**: both on after logging in; after a /reload Baganator shows unusable
+      items in red, and Dungeon Journal's dungeon cards count today's Reals.
 - [ ] **Library books: how to get them**: hover a book on the map and on the minimap: "How to get it" fits on the screen and
       wraps. At a book you visit: it's where the text says.
 - [ ] **Exploring a zone** (needs a game restart, a new file): in a zone you haven't fully explored, /mo explore: chat says how

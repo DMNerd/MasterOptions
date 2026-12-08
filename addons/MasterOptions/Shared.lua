@@ -543,6 +543,25 @@ function S.CheapUpgradesBest(link)
     return best or false
 end
 
+-- What gear is to you, in a few words, by whoever judges upgrades; v: GearMatic's verdict on it (S.GearVerdictNow, ...Soon).
+-- " (upgrade +12%)" green, " (+8% Resto)" blue for your off-spec, "" for neither; nil: Pawn hasn't got the item yet
+function S.UpgradeMark(link, v)
+    local pawn = _G.MasterOptions_Pawn
+    local judge = type(pawn) == "table" and type(pawn.Judge) == "function" and pawn.Judge() or nil
+    local up, pct = v and v.upgrade, nil
+    if judge == "Pawn" then
+        pct = pawn.UpgradePercent(link)
+        if pct == false then return nil end
+        up, pct = pct ~= nil, pct and pct * 100
+    elseif up then
+        local best = S.CheapUpgradesBest(link)
+        pct = type(best) == "table" and tonumber(best.pct) or nil
+    end
+    if up then return (" |cff1eff00(upgrade%s)|r"):format(pct and (" +%.0f%%"):format(pct) or "") end
+    if v and v.off then return (" |cff66ccff(+%.0f%% %s)|r"):format(v.off.pct, S.OffSpecShort() or v.off.spec) end
+    return ""
+end
+
 -- GearMatic's verdict on a piece of gear, worked out now: { upgrade = for you, alt = for one of your other characters
 -- only, skull = best in slot }; nil: the item's data isn't here yet; false: GearMatic can't say (not there, its marks
 -- turned off, an error).

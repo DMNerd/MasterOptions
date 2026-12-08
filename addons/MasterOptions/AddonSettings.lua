@@ -473,6 +473,41 @@ local function TargetsSet(v)
     local d = SPF(); if d then d.tomtom = on end
 end
 
+-- Its "Only my professions": this one setting as it is
+local function MyProfessionsGet() return (SPF() or {}).onlyMyProfessions == true end
+local function MyProfessionsSet(v) SetSPF("onlyMyProfessions", v and true or false) end
+-- Its "Ask a mage in my group for portals" (partyMagePortals) takes every mage for one with portals. MasterOptionsDB.magePortals:
+-- it's on only while the mage it would ask - the first other one in your group, as it looks for them - has the level for them
+local PORTAL_LEVEL = 40 -- (the first portal spells)
+local function GroupMageLevel()
+    local raid = IsInRaid and IsInRaid()
+    local size = GetNumGroupMembers and tonumber(GetNumGroupMembers()) or 0
+    for i = 1, raid and size or size - 1 do
+        local unit = (raid and "raid" or "party") .. i
+        if not UnitIsUnit(unit, "player") and select(2, UnitClass(unit)) == "MAGE" then return UnitLevel(unit) or 0 end
+    end
+    return 0
+end
+local function MagePortals()
+    if not (SPF() and MasterOptionsDB and MasterOptionsDB.magePortals) then return end
+    local on = GroupMageLevel() >= PORTAL_LEVEL
+    if (SPF().partyMagePortals == true) ~= on then SetSPF("partyMagePortals", on) end
+end
+local function MagePortalsGet() return MasterOptionsDB ~= nil and MasterOptionsDB.magePortals == true end
+local function MagePortalsSet(v)
+    MasterOptionsDB = MasterOptionsDB or {}
+    MasterOptionsDB.magePortals = v and true or false
+    if v then MagePortals() else SetSPF("partyMagePortals", false) end
+end
+do
+    local soon = MasterOptions_Shared.Debounce(function() pcall(MagePortals) end, 2) -- (a new member's class and level come a moment later)
+    local f = CreateFrame("Frame")
+    for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "GROUP_ROSTER_UPDATE", "UNIT_LEVEL" }) do pcall(f.RegisterEvent, f, e) end
+    f:SetScript("OnEvent", function(_, event, unit)
+        if event ~= "UNIT_LEVEL" or (type(unit) == "string" and (unit:find("^party%d") or unit:find("^raid%d"))) then soon() end
+    end)
+end
+
 -- OpenMap_MiniMap's other addons' minimap buttons: round the edge, only on mouse-over, or gathered in a tray
 local function ButtonsGet()
     local p = OMM() or {}
@@ -698,6 +733,7 @@ MO.FlightGet, MO.FlightSet = FlightGet, FlightSet
 MO.MapCoordsGet, MO.MapCoordsSet = MapCoordsGet, MapCoordsSet
 MO.ArrowGet, MO.ArrowSet, MO.ArrowTextGet, MO.ArrowTextSet = ArrowGet, ArrowSet, ArrowTextGet, ArrowTextSet
 MO.TargetsGet, MO.TargetsSet = TargetsGet, TargetsSet
+MO.MyProfessionsGet, MO.MyProfessionsSet, MO.MagePortalsGet, MO.MagePortalsSet = MyProfessionsGet, MyProfessionsSet, MagePortalsGet, MagePortalsSet
 MO.ButtonsGet, MO.ButtonsSet = ButtonsGet, ButtonsSet
 MO.OMM = OMM
 MO.TownSet = TownSet

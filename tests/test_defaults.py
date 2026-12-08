@@ -139,6 +139,32 @@ lua.execute('OpenMapTweaksDB = OpenMapTweaksDB or {}; Row("Gathering pin size").
 res["Gathering pin size -> Large: OpenMap_Tweaks' pins 16 / 14 pixels"] = E(
     'OpenMapTweaksDB.gatherIconSize == 16 and OpenMapTweaksDB.gatherMinimapSize == 14 and Row("Gathering pin size").get() == "Large"')
 res["Minimap pins from -> OpenMap_Tweaks: OpenMap_MiniMap's gathered spots off"] = E('OMMP.gatherPins == false and Row("Minimap pins from").get() ~= "Both (conflict)"')
+# since 66
+res["Mark what you can't use in red: Baganator's, applied on upgrade"] = E('BAGP.icon_mark_unusable == true and Row("Mark what you can\'t use in red").get() == true')
+res["Nearby services: only my professions: left as it is"] = E('ShortestPathForeverDB.onlyMyProfessions == nil and Row("Nearby services: only my professions").get() == false')
+lua.execute('Row("Nearby services: only my professions").set(true)')
+res["...switched on: Shortest Path's setting"] = E('ShortestPathForeverDB.onlyMyProfessions == true')
+lua.execute(r"""
+  PARTY, RAID = {}, false
+  function IsInRaid() return RAID end
+  function GetNumGroupMembers() return #PARTY == 0 and 0 or RAID and #PARTY or #PARTY + 1 end
+  local function Of(unit) return PARTY[tonumber(tostring(unit):match("%d+$"))] end
+  function UnitIsUnit(unit) local m = Of(unit); return m ~= nil and m.me == true end
+  local class, level = UnitClass, UnitLevel
+  function UnitClass(unit) local m = Of(unit); if m then return m[1], m[1] end return class(unit) end
+  function UnitLevel(unit) local m = Of(unit); if m then return m[2] end return level and level(unit) or 60 end
+  function Group(...) PARTY = { ... }; Fire("GROUP_ROSTER_UPDATE"); RunTimers(); RunTimers(); return ShortestPathForeverDB.partyMagePortals == true end
+  Row("Portals from a mage in your group").set(true)
+""")
+res["Portals from a mage: alone off, a mage of 40 on, a lower one or none off"] = E(
+    'not Group() and Group({ "WARRIOR", 60 }, { "MAGE", 40 }) and not Group({ "MAGE", 39 }) and not Group({ "PRIEST", 60 })')
+lua.execute('Group({ "MAGE", 39 }); PARTY[1][2] = 40; Fire("UNIT_LEVEL", "party1"); RunTimers(); RunTimers()')
+res["...the mage levels: on"] = E('ShortestPathForeverDB.partyMagePortals == true')
+lua.execute('RAID = true')
+res["...a raid: not yourself"] = E('not Group({ "MAGE", 60, me = true }, { "ROGUE", 60 }) and Group({ "MAGE", 60, me = true }, { "MAGE", 60 })')
+lua.execute('Row("Portals from a mage in your group").set(false)')
+res["...switched off: Shortest Path's off, and left alone"] = E('ShortestPathForeverDB.partyMagePortals == false and not Group({ "MAGE", 60 })')
+lua.execute('RAID = false; PARTY = {}')
 L('RunTimers()')
 lua.execute(r'''
   SYNDICATOR_CONFIG.show_inventory_tooltips = false -- you pick Off afterwards

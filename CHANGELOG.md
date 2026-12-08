@@ -19,6 +19,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   or Explore this zone in OpenMap's menu, takes the places the zone's Explore achievement still wants from you and starts
   one journey through them, in the shortest order by travel time. Each is ticked off as soon as the game counts it, often
   at its edge. `/mo explore stop` ends it. OpenMap's own Show places to explore draws the same places on the map.
+- **Your journey's flight on OpenMap Flightmap** (with Shortest Path Forever; module ShortestPathForever_OpenMapFlightmap). At
+  a flight master, its map shows the flight your journey wants next: the destination lit and named, the route drawn, both
+  ends in view. Until now Shortest Path marked it only on the game's own flight map.
+- **A level up says which gear you can wear now** (module LevelUpGear). If gear in your bags needed this level and is an
+  upgrade, a chat line links it and says how big: "(upgrade +12%)", or "(+8% Resto)" for your off-spec. Switch: Upgrade
+  markers > Tell me which gear a new level unlocks.
+- **Library books in the zone you come into.** A chat line names the ones you're missing there, once a session for each zone.
+  With Shortest Path, its [Take me there] link starts a journey through them. Switch: Maps > Tell me about library books in
+  a zone.
+- **Portals from a mage in your group** (Routes and waypoints, on by default). Shortest Path's journeys may have you ask a
+  mage in your group for a portal, but only while that mage is level 40 or higher: Shortest Path by itself asks any mage.
+- **Three more settings from your addons in `/mo`:** Mark what you can't use in red (Baganator) and Dungeon Journal: track
+  Reals, both on by default, and Nearby services: only my professions (Shortest Path), which is left as you have it.
 
 ### Fixed
 

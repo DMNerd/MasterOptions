@@ -87,6 +87,20 @@ local function MatchedIconRow(opt, key, matchLabel, none, state, apply, matched)
     return opt
 end
 
+-- A row for one of Baganator's own on/off settings (key in its profile, off unless true)
+local function BaganatorToggle(opt, key)
+    opt.kind, opt.needs, opt.scope = "toggle", "Baganator", "Baganator profile"
+    opt.get = function() local p = BAG(); return p ~= nil and p[key] == true end
+    opt.set = function(v)
+        local p = BAG(); if not p then return end
+        p[key] = v and true or false
+        if _G.Baganator and Baganator.API and Baganator.API.RequestItemButtonsRefresh then
+            pcall(Baganator.API.RequestItemButtonsRefresh)
+        end
+    end
+    return opt
+end
+
 local OPTIONS = {
     { header = "This account" },
     {
@@ -434,6 +448,15 @@ local OPTIONS = {
         get = MO.MapCoordsGet, set = MO.MapCoordsSet,
     },
 
+    {
+        -- (MasterOptionsDB.booksZone: false = off; Modules\Maps\OpenMap_LibraryBooks.lua)
+        kind = "toggle", label = "Tell me about library books in a zone", rec = true, since = 66,
+        needs = "MasterOptions_OpenMap_LibraryBooks",
+        tip = "A chat line when you come into a zone with library books you're missing: how many and which, once a session for each zone. With Shortest Path, its [Take me there] link starts a journey through them, the shortest way. Nothing is said on a flight, in a dungeon, in a zone above your level, while a book route is under way, or with the books hidden on OpenMap's map.",
+        get = function() return not (MasterOptionsDB and MasterOptionsDB.booksZone == false) end,
+        set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.booksZone = v and true or false end,
+    },
+
     { header = "Routes and waypoints" },
     {
         kind = "choice", label = "Navigation arrow", rec = "Shortest Path's arrow", since = 32,
@@ -468,6 +491,18 @@ local OPTIONS = {
         needs = "ShortestPathForever", choices = { "Shortest Path journey", "Game's waypoint" },
         tip = "Questie (its tracker's Set TomTom target) and WhatsTraining send their waypoints to TomTom. Without TomTom installed, ShortestPathForever stands in for it. Shortest Path journey: each becomes a journey with a route (one at a time: a new one replaces the last). Game's waypoint: the game's own map pin and marker, no route. The same as Shortest Path's own \"Let guides set TomTom waypoints\"; takes effect at once.",
         get = MO.TargetsGet, set = MO.TargetsSet,
+    },
+    {
+        -- (MasterOptionsDB.magePortals; AddonSettings.lua switches Shortest Path's partyMagePortals with your group)
+        kind = "toggle", label = "Portals from a mage in your group", rec = true, since = 66, needs = "ShortestPathForever",
+        tip = "Shortest Path's journeys may have you ask a mage in your group for a portal to one of your faction's capitals, when that's faster. Master Options turns its \"Ask a mage in my group for portals\" on only while that mage is level 40 or higher, when mages get their first portals. Which ones they've learned can't be seen: if they don't have the one asked for, untick that city in Shortest Path's settings (Party mage portals).",
+        get = MO.MagePortalsGet, set = MO.MagePortalsSet,
+    },
+    {
+        -- (no recommendation: on, a character without a profession finds no trainer to learn it from)
+        kind = "toggle", label = "Nearby services: only my professions", needs = "ShortestPathForever",
+        tip = "Shortest Path's Nearby services (and its town icons on the world map) leave out the trainers and supply vendors of professions this character hasn't learned. For all your characters: one that still has to learn a profession won't find its trainer there. The same as Shortest Path's \"Only my professions\".",
+        get = MO.MyProfessionsGet, set = MO.MyProfessionsSet,
     },
 
     { header = "Nameplates" },
@@ -732,6 +767,26 @@ local OPTIONS = {
         end,
     },
 
+    {
+        -- (MasterOptionsDB.levelUpGear: false = off; Modules\Gear\LevelUpGear.lua)
+        kind = "toggle", label = "Tell me which gear a new level unlocks", rec = true, since = 66,
+        needs = "MasterOptions_LevelUpGear",
+        tip = "A chat line when you level up, if gear in your bags that needed this level is an upgrade: its link and how big (+12%), or in blue how big for your off-spec. Judged as everywhere in Master Options: Pawn with Pawn Forever, else GearMatic with CheapUpgrades' size. After a fight when you level up in one. Nothing is put on for you.",
+        get = function() return not (MasterOptionsDB and MasterOptionsDB.levelUpGear == false) end,
+        set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.levelUpGear = v and true or false end,
+    },
+    {
+        -- (Dungeon Journal 3.0.4's Track Reals: ForeverDungeonJournalDB.trackReals, through its FDJ.SetRealTrack)
+        kind = "toggle", label = "Dungeon Journal: track Reals", rec = true, since = 66, needs = "ForeverDungeonJournal",
+        tip = "Dungeon Journal shows on its dungeon cards how many Tarnished Undermine Reals you've looted there today, and in each boss list which bosses still have one for you (faded: looted). It starts over at the daily reset. The same as Track Reals on its Tarnished Undermine Real page.",
+        get = function() local db = DJDB(); return db ~= nil and db.trackReals == true end,
+        set = function(v)
+            local fdj, db = _G.ForeverDungeonJournal_NS, DJDB()
+            if type(fdj) == "table" and type(fdj.SetRealTrack) == "function" then pcall(fdj.SetRealTrack, v and true or false)
+            elseif db then db.trackReals = v and true or nil end
+        end,
+    },
+
     { header = "Bags (Baganator)" },
     MatchedIconRow({
         -- (since 17: "Match stat weights" added, and recommended)
@@ -746,20 +801,14 @@ local OPTIONS = {
         tip = "Which items Baganator marks with its junk coin (and sorts to the end). Match junk seller: exactly what the addon picked under Vendor > Sell junk automatically will sell - follows when you change that. GearMatic: greys, your GearMatic junk and marked items, outgrown gear and low-value items when turned on in GearMatic (needs MasterOptions_GearMatic_Baganator). Greys only: Baganator's own rule.",
         scope = "Baganator profile",
     }, "junk", MATCH_JUNK, "Greys only", JunkState, ApplyJunk, MatchedJunk),
-    {
-        kind = "toggle", label = "Grey out junk in bags", rec = true, since = 34, reload = true,
-        needs = "Baganator",
+    BaganatorToggle({
+        label = "Grey out junk in bags", rec = true, since = 34, reload = true,
         tip = "Baganator shows every item with the junk coin in grey - so what will be sold at the next vendor stands out at a glance. Baganator's own \"Grey out junk\" setting.",
-        get = function() local p = BAG(); return p ~= nil and p.icon_grey_junk == true end,
-        set = function(v)
-            local p = BAG(); if not p then return end
-            p.icon_grey_junk = v and true or false
-            if _G.Baganator and Baganator.API and Baganator.API.RequestItemButtonsRefresh then
-                pcall(Baganator.API.RequestItemButtonsRefresh)
-            end
-        end,
-        scope = "Baganator profile",
-    },
+    }, "icon_grey_junk"),
+    BaganatorToggle({
+        label = "Mark what you can't use in red", rec = true, since = 66, reload = true,
+        tip = "Baganator shows the items this character can't use in red: the wrong armor or weapon type, a level or a profession skill you don't have yet. Baganator's own \"Mark unusable items in red\" setting.",
+    }, "icon_mark_unusable"),
     {
         -- (GearMatic's skull is Baganator's corner widget "gearmatic_bis", top right; Baganator auto-inserts a
         -- widget once only, so taking it out sticks)
@@ -1072,6 +1121,8 @@ local MODULES = {
       tip = "One trip, one pin: every ShortestPathForever journey (Shift-click, a pin you follow in OpenMap, Dungeon Journal's Show on Map, a quest or recipe waypoint) has an OpenMap pin at its destination, and ShortestPathForever's own goal marker is hidden meanwhile (at the minimap's rim it stays, pointing the way). Any end - arriving, clearing, stopping, a new journey - clears the pin and OpenMap's following. A pin you wrote a note on, or one someone shared with you, stays. Shift-click on an OpenMap pin (yours, Dungeon Journal's, a shared one) journeys there; with a chat box open it still shares the pin." },
     { "ShortestPathForever_OpenMapMiniMap", "Journey shown on OpenMap's minimap at any zoom", { "ShortestPathForever", "OpenMap_MiniMap" }, since = 23,
       tip = "Shortest Path's journey goal on the minimap stays visible over OpenMap's painted minimap (it could fade away with the game's terrain). Zoomed out past the game's widest zoom, the route line and the goal use the whole minimap, at its scale (they were squeezed into a small circle round you)." },
+    { "ShortestPathForever_OpenMapFlightmap", "Your journey's flight shown on OpenMap Flightmap", { "ShortestPathForever", "STBU_OpenMapFlightmap" }, since = 66,
+      tip = "At a flight master, OpenMap Flightmap's map shows the flight your Shortest Path journey wants next: the destination lit and named, the route to it drawn with its stops, and both ends in view when the map opens. Point at another flight point to see that one instead. You still click the flight yourself. Shortest Path does this on the game's own flight map; its setting for that switches this off too." },
     { "OpenMapMiniMap_Border", "Action bar border round the minimap", { "OpenMap_MiniMap" }, since = 19,
       tip = "OpenMap's square minimap framed with the action bar buttons' border (Look > Minimap border)." },
     { header = "Modules: gear (on / off after a reload)" },
@@ -1091,6 +1142,8 @@ local MODULES = {
       tip = "Keeps GearMatic's data apart for characters that share a first name (Forever reports no realm, so GearMatic saved them as one). Turning it off later makes GearMatic go back to the shared record." },
     { "GearMatic_LootRolls", "Loot rolls say what the item is to you", { "GearMatic" }, since = 62,
       tip = "A line under the item's name on every Need / Greed roll: \"Upgrade +12%\" (and best in slot) for you - Pawn with Pawn Forever, else GearMatic with CheapUpgrades' size - \"Upgrade for an alt\" (greyed when it binds on pickup), a recipe you or an alt don't know, what your Crafter's Journal plans need, else \"Not an upgrade - sells for X\". No more hovering while the timer runs. Works wherever ForeverLootRollMover puts the rolls. Opt-in: Upgrade markers > Greed on gear none of your characters wants." },
+    { "LevelUpGear", "A level up says which gear in your bags you can wear now", {}, since = 66,
+      tip = "When you level up, a chat line names the gear in your bags that needed this level and is an upgrade for you, or for your off-spec, and how big. Needs GearMatic, or Pawn with Pawn Forever, to judge it. Switch: Upgrade markers > Tell me which gear a new level unlocks." },
     { "DialogKey_Pawn", "Best quest reward pre-selected", { "DialogKey_Numy" }, since = 7,
       tip = "Pre-selects the best quest reward so DialogKey's key takes it (pick whose choice under Quests)." },
     { header = "Modules: selling (on / off after a reload)" },
@@ -1142,7 +1195,7 @@ local MODULES = {
     { "OpenMap_QuestieTownsfolk", "One townsfolk menu: Questie's kinds out of OpenMap's", { "OpenMap", "Questie" }, since = 43,
       tip = "Repair, innkeepers, bankers, mailboxes, auctioneers, stable masters, class trainers and spirit healers are in Questie's townsfolk menu and in OpenMap's Townsfolk menu, so a kind ticked in both showed twice on the world map. They're taken out of OpenMap's menu (and its Find a place search): pick them in Questie's, which draws them on the world map and the minimap. OpenMap keeps its vendors, profession trainers and rare mobs. A kind you had on in OpenMap is turned on in Questie's menu instead. With Town NPC icons on OpenMap + game's tracking, OpenMap's are all there again." },
     { "OpenMap_LibraryBooks", "Library books on OpenMap's map, and the shortest way through them", { "OpenMap" }, since = 61,
-      tip = "The 40 library books as book icons on OpenMap's world map: where each lies, how to get it, what it looks like, the zone's levels and who takes it. One you carry or have handed in is gone from the map; one above your level or in an enemy city is red. Click one for Shortest Path's journey there. /mo books route (or a right-click on the Library books button starred onto OpenMap's map) works out the shortest way through the ones you're missing with Shortest Path's travel times, and starts it as one journey that ends at your librarian. Shift-click a book on the route (or /mo books skip for the next one) to have it later, before the higher-level ones. Near one, its icon is on the minimap too (with GearMatic or Questie), and so is a librarian you carry a book for. The icons' switches: OpenMap's menu > Show > Library books, and Library books on the minimap. A book you carry has a question mark on its slot in Baganator's bags (Bags > Library book mark in bags) and who takes it in its tooltip. Thanks to the guides of Wowhead, Method, Warcraft Tavern, ForeverChanges, ForeverSpec, WarcraftMaps and SPACE4GAMES for the places and how to get them." },
+      tip = "The 40 library books as book icons on OpenMap's world map: where each lies, how to get it, what it looks like, the zone's levels and who takes it. One you carry or have handed in is gone from the map; one above your level or in an enemy city is red. Click one for Shortest Path's journey there. /mo books route (or a right-click on the Library books button starred onto OpenMap's map) works out the shortest way through the ones you're missing with Shortest Path's travel times, and starts it as one journey that ends at your librarian. Shift-click a book on the route (or /mo books skip for the next one) to have it later, before the higher-level ones. Near one, its icon is on the minimap too (with GearMatic or Questie), and so is a librarian you carry a book for. The icons' switches: OpenMap's menu > Show > Library books, and Library books on the minimap. A book you carry has a question mark on its slot in Baganator's bags (Bags > Library book mark in bags) and who takes it in its tooltip. Coming into a zone with books you're missing, a chat line names them (Maps > Tell me about library books in a zone). Thanks to the guides of Wowhead, Method, Warcraft Tavern, ForeverChanges, ForeverSpec, WarcraftMaps and SPACE4GAMES for the places and how to get them." },
     { "OpenMap_ExploreRoute", "The shortest way through what you haven't explored in a zone", { "OpenMap", "ShortestPathForever" }, since = 65,
       tip = "/mo explore, or Explore this zone in OpenMap's menu (Show): the places the zone's Explore achievement still wants from you, in the shortest order by Shortest Path's travel times, as one journey with numbered stops. A place is off the journey as soon as the game counts it as explored, often at its edge. OpenMap's Show places to explore draws them on the map, but plans no way through them. It takes the place of the journey under way. /mo explore stop ends it." },
     { "AuctionHouse_TabOverflow", "Auction house tabs fit the window: a More tab", {}, since = 44,

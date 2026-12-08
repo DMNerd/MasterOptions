@@ -4,7 +4,7 @@
 ## Author: DMNerd
 ## Version: 2.33.0
 ## IconTexture: Interface\AddOns\MasterOptions\Icon
-## OptionalDeps: Questie, BetterBlizzPlates, BetterBlizzFrames, GearMatic, OpenMap, OpenMap_Tweaks, OpenMap_MiniMap, Pawn, Pawn_Forever, CheapUpgrades, Baganator, Chattynator, Details, DeleteCheapestItem, Auctionator, CraftersJournal, DialogKey_Numy, ForeverDungeonJournal, Sparkles_Forever, ShortestPathForever, Spoken_Bosses, ExtendedVendorForever, WhatsTraining, LFGForever
+## OptionalDeps: Questie, BetterBlizzPlates, BetterBlizzFrames, GearMatic, OpenMap, OpenMap_Tweaks, OpenMap_MiniMap, Pawn, Pawn_Forever, CheapUpgrades, Baganator, Chattynator, Details, DeleteCheapestItem, Auctionator, CraftersJournal, DialogKey_Numy, ForeverDungeonJournal, Sparkles_Forever, ShortestPathForever, Spoken_Bosses, ExtendedVendorForever, WhatsTraining, LFGForever, STBU_OpenMapFlightmap
 ## SavedVariables: MasterOptionsDB, MasterOptions_DialogKeyPawnDB, MasterOptions_DJOpenMapDB, MasterOptions_GearMaticForeverDB, MasterOptions_MinimapBorderDB, MasterOptions_CheapDisenchantsDB
 
 ErrorLog.lua
@@ -43,6 +43,7 @@ Modules\Maps\OpenMap_ExploreRoute.lua
 Modules\Vendor\DeleteCheapestItem_Protect.lua
 Modules\Maps\OpenMapMiniMap_Border.lua
 Modules\Maps\ShortestPathForever_OpenMapMiniMap.lua
+Modules\Maps\ShortestPathForever_OpenMapFlightmap.lua
 Modules\CraftersJournal\CraftersJournal_Keep.lua
 Modules\CraftersJournal\CraftersJournal_BankMats.lua
 Modules\CraftersJournal\CraftersJournal_Baganator.lua
@@ -59,6 +60,7 @@ Modules\Vendor\WhatsTraining_TotalCost.lua
 Modules\Vendor\WhatsTraining_SpecIgnore.lua
 Modules\Gear\GearMatic_SpecKeep.lua
 Modules\Gear\GearMatic_LootRolls.lua
+Modules\Gear\LevelUpGear.lua
 Modules\Vendor\GearMatic_SellGuard.lua
 Modules\Vendor\GearMatic_RepairGuard.lua
 Modules\DungeonJournal\DungeonJournal_OpenMap.lua

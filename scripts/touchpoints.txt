@@ -582,3 +582,22 @@ LFGForever|text|function panel:RequestSearch()|LFGForever_FindGroup.lua (the Sea
 LFGForever|text|panel.selectedActivityIDs|LFGForever_FindGroup.lua (the ticked dungeons)
 LFGForever|text|panel.selectedCategoryID = categoryID|LFGForever_FindGroup.lua (the category)
 LFGForever|text|panel.selectionRestored|LFGForever_FindGroup.lua (its saved pick not put back over ours)
+# --- unreleased (STBU_OpenMapFlightmap 1.0.09, ShortestPathForever 1.54.2): the journey's flight, portals, professions, Reals
+STBU_OpenMapFlightmap|global|_G[AddonName] = Addon|ShortestPathForever_OpenMapFlightmap.lua
+STBU_OpenMapFlightmap|function|function TM.SetExternalHoveredNode(node)|ShortestPathForever_OpenMapFlightmap.lua (the flight shown as if pointed at)
+STBU_OpenMapFlightmap|function|function TM.FindNearestFlightNode(u, v)|ShortestPathForever_OpenMapFlightmap.lua
+STBU_OpenMapFlightmap|function|function TM.RebuildPins()|ShortestPathForever_OpenMapFlightmap.lua (hooked)
+STBU_OpenMapFlightmap|function|function TM.OnTaxiOpened()|ShortestPathForever_OpenMapFlightmap.lua (hooked)
+STBU_OpenMapFlightmap|function|function TM.OnTaxiClosed()|ShortestPathForever_OpenMapFlightmap.lua (hooked)
+STBU_OpenMapFlightmap|function|function TM.ZoomToRect(l, r, t, b, pad, instant)|ShortestPathForever_OpenMapFlightmap.lua (both ends in view)
+STBU_OpenMapFlightmap|function|function E.PinRoot()|ShortestPathForever_OpenMapFlightmap.lua (its pins, pin.node)
+STBU_OpenMapFlightmap|literal|pin.node = node|ShortestPathForever_OpenMapFlightmap.lua
+STBU_OpenMapFlightmap|config-key|"openOnContinent"|ShortestPathForever_OpenMapFlightmap.lua
+ShortestPathForever|literal|ns.db.taxiRoute and DestinationSlot()|ShortestPathForever_OpenMapFlightmap.lua (its switch; still the game's flight map only)
+ShortestPathForever|function|function ns.JourneyLegDetails(plan, index, place)|ShortestPathForever_OpenMapFlightmap.lua (API.Journey's legs: mode, from, to)
+OpenMap|function|function API.WorldFromMap(uiMapID, x, y)|ShortestPathForever_OpenMapFlightmap.lua
+ShortestPathForever|config-key|onlyMyProfessions|AddonSettings.lua (Nearby services: only my professions)
+ShortestPathForever|config-key|partyMagePortals|AddonSettings.lua (Portals from a mage in your group)
+Baganator|config-key|icon_mark_unusable|Options.lua (Mark what you can't use in red)
+ForeverDungeonJournal|function|function FDJ.SetRealTrack(on)|Options.lua (Dungeon Journal: track Reals)
+ForeverDungeonJournal|config-key|trackReals|Options.lua (Dungeon Journal: track Reals)

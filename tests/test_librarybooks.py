@@ -64,6 +64,8 @@ lua.execute(r'''
     NavigateRoute = function(owner, stops) if COMBAT then return false end OWNER, ROUTE = owner, stops; return true end,
     CurrentStop = function(owner) return ROUTE ~= nil and owner == OWNER and 1 or nil end,
     Cancel = function(owner) local had = ROUTE ~= nil and owner == OWNER; ROUTE = nil; return had end } }
+  function SetItemRef() end
+  function hooksecurefunc(name, fn) local was = _G[name]; _G[name] = function(...) was(...); fn(...) end end
   local registered = {}
   MasterOptions_Modules = { RegisterCommand = function(w, fn) registered[w] = fn end }
   function Cmd(rest) SAID = {}; registered.books(rest) end
@@ -226,6 +228,32 @@ L('SHIFT = false; Pin(LINE[2]):OnClick(); Cmd("skip")')
 check("a plain click replaces the route: nothing to skip", E('Said("no library book route under way")'), True)
 L('''OpenMap.MapLevels, ShortestPathForever.API.Estimate, LEVEL = KEPT[2], KEPT[4], KEPT[5]; DONE = {}; ROUTE = nil''')
 check("every book says how to get it; no line breaks in it", E('''(function() for _, b in ipairs(M.BOOKS) do if type(b.how) ~= "string" or #b.how < 20 or b.how:find("\\n") then return b.title end end return 40 end)()'''), 40)
+
+
+# coming into a zone: the books you miss there, once, with a link to a journey through them
+L("""HERE, TAXI, INSIDE, BAG, LEVEL = 1419, false, false, {}, 60
+  C_Map.GetBestMapForUnit = function() return HERE end
+  C_Map.GetMapInfo = function(m) return { name = "Zone " .. m, parentMapID = m == 9999 and 1422 or 947 } end
+  function UnitOnTaxi() return TAXI end
+  function IsInInstance() return INSIDE end
+  function Enter(map, event) SAID = {}; HERE = map; Fire(event or "ZONE_CHANGED_NEW_AREA"); Run(5) end
+  TAXI = true; Enter(1419)""")
+check("zone line: not on a flight over it", E("#SAID"), 0)
+L('TAXI = false; Enter(1419, "PLAYER_CONTROL_GAINED")')
+check("...but where it lands: the books there and the link", E("""#SAID == 1 and Said("to find in Zone 1419") and Said("Conjurer's Codex") and Said("|Haddon:MasterOptions:books:1419|h[Take me there]|h")"""), True)
+L("Enter(1419)")
+check("...once a session", E("#SAID"), 0)
+L('INSIDE = true; Enter(1422); QUIET = #SAID; INSIDE = false; LEVEL = 20; Enter(1422); QUIET = QUIET + #SAID; LEVEL = 60')
+check("...not in an instance, nor above your level", E("QUIET"), 0)
+L('MasterOptionsDB.booksZone = false; Enter(1422); QUIET = #SAID; MasterOptionsDB.booksZone = nil; ROUTE, OWNER = {}, "x"; Enter(9999)')
+check("...switched off: nothing; in a cave's own map: the zone around it", E('QUIET == 0 and Said("to find in Zone 1422") and Said("Undead Potatoes")'), True)
+L('ROUTE = nil; SetItemRef("addon:MasterOptions:other:1"); Run(50); NONE = ROUTE == nil; SetItemRef("addon:MasterOptions:books:1422"); Run(2000)')
+check("the link: a journey through that zone's books only, no librarian", E("""NONE and ROUTE ~= nil and #ROUTE > 0 and (function()
+  for _, s in ipairs(ROUTE) do if s.map ~= 1422 or s.npc then return false end end return true end)()"""), True)
+L('Enter(1423)')
+check("...with a book route under way: no line", E("#SAID"), 0)
+L('for _, b in ipairs(M.BOOKS) do DONE[b.quest] = true end; SAID = {}; ROUTE = nil; SetItemRef("addon:MasterOptions:books:1422"); Run(50)')
+check("...none left there: said", E('ROUTE == nil and Said("no library book left to find in Zone 1422")'), True)
 
 L('for _, b in ipairs(M.BOOKS) do DONE[b.quest] = true end; BAG = {}; Cmd("route"); M.Draw()')
 check("all handed in: said, no pins at all", E('Said("every library book is handed in") and #SET.pins == 0'), True)
