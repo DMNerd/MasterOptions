@@ -1791,7 +1791,8 @@ function S.PathTime(api, from, to)
 end
 
 -- in the job: from you to the nearest place, from there to the nearest left ... -> order (the places' numbers), left (those
--- there's no way to), Cost(a, b) for S.ImproveOrder (0: you), Ask(a, b, to) for one more time, why the first had no way
+-- there's no way to), Cost(a, b) for S.ImproveOrder (0: you), Ask(a, b, to) for one more time, why the first had no way.
+-- Places with the same .quest are one to go to: the nearest is taken, the others are in neither list
 function S.NearestNext(api, stops)
     local times = {}
     local function Cost(a, b) return times[a] and times[a][b] or times[b] and times[b][a] or FAR end
@@ -1813,6 +1814,10 @@ function S.NearestNext(api, stops)
         if not best then break end -- (no way to the ones left)
         at = table.remove(left, best)
         order[#order + 1] = at
+        local quest = stops[at].quest
+        for k = quest and #left or 0, 1, -1 do
+            if stops[left[k]].quest == quest then table.remove(left, k) end
+        end
     end
     return order, left, Cost, Ask, reason
 end

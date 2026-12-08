@@ -23,6 +23,8 @@ Unreleased:
       journey: the map as before.
 - [ ] **Gear a new level unlocks** (needs a game restart, a new file): level up with an upgrade for that level in your bags: a chat
       line links it with its size a few seconds later, after the fight if you're in one.
+- [ ] **Rumi of Gnomeregan in Loch Modan**: an icon on Thelsamar's inn, and the book is upstairs on the table. Once you have it,
+      Westfall's icon is gone too.
 - [ ] **Library books in a zone**: walk into a zone with a book you're missing: one chat line, not again on the next visit.
       Click [Take me there]: Shortest Path's journey goes through that zone's books. Flying over: nothing until you land.
 - [ ] **Portals from a mage**: in a group with a mage of level 40 or higher, Shortest Path's "Ask a mage in my group for portals"

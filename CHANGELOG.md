@@ -12,6 +12,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Library books: how to get each one.** Hover a book on the map or the minimap: which building and floor, what it lies on,
   and what guards it. Shortest Path's stops on the book route say it too. One book, The Liminal and the Arcane, hasn't been
   found in Forever by anyone yet, and its tooltip says so.
+- **Library books: the second copy of Rumi of Gnomeregan.** It lies in Loch Modan as well as in Westfall. Both have an icon now,
+  and the book route goes to one of them: the nearer as it gets there.
 - **Skip a library book for now.** On the book route, Shift-click a book's icon, or type `/mo books skip` for the next one.
   It moves at least two books later where there's room, to where it costs the least extra travel, and stays ahead of the
   books in higher-level zones if it can. A book you reached but didn't pick up counts as the next one.

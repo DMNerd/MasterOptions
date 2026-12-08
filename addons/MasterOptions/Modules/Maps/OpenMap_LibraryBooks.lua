@@ -24,7 +24,7 @@ local ICON = "Interface\\Icons\\INV_Misc_Book_09"
 local NPC_ICON = "Interface\\Icons\\INV_Misc_Book_11"
 local CROP = { 0.08, 0.92, 0.08, 0.92 }
 
--- quest, book, what it looks like, map, x, y, how to get it. Quests: QuestieDB. The last eight (LATE) go to another NPC
+-- quest, book, what it looks like, map, x, y, how to get it, { map, x, y, how } of a second copy. Quests: QuestieDB. The last eight (LATE) go to another NPC
 -- than the rest. Where they are and how to get them is the work of these guides' authors - thank you:
 --   Wowhead, "Collecting Library Books" by Serenal (2026-12-01): the places
 --   Method, "All Library Books Locations and Rewards", and Warcraft Tavern, "Library Books Guide": how to get each one
@@ -94,7 +94,8 @@ local BOOKS = {
     { 78142, "Bewitchments and Glamours", "Spellbook", 1436, 45.4, 70.5,
       "Moonbrook: on a shelf in the first small house. Defias of level 14-15." },
     { 79093, "Rumi of Gnomeregan: The Collected Works", "Gnomish Tome", 1436, 52.7, 53.8,
-      "Sentinel Hill: in the inn, behind the innkeeper. The same book is in Loch Modan too (35.6, 48.9): upstairs in Thelsamar's inn, on the table." },
+      "Sentinel Hill: in the inn, behind the innkeeper. The same book is in Loch Modan too: either one counts.",
+      { 1432, 35.6, 48.9, "Thelsamar: upstairs in the inn, on the table. The same book is in Westfall too: either one counts." } },
     { 78146, "Goaz Scrolls", "Scrolls", 1437, 33.6, 47.9,
       "Whelgar's Excavation Site: the lower level, along the right wall to its end, in the half-buried pottery." },
     { 84396, "Magma or Lava?", nil, 1428, 29.6, 28.2,
@@ -117,6 +118,20 @@ local BOOKS = {
 for i, b in ipairs(BOOKS) do
     BOOKS[i] = { quest = b[1], title = b[2], look = b[3], map = b[4], x = b[5] / 100, y = b[6] / 100, how = b[7],
                  late = b[1] >= 84395 }
+    local second = b[8]
+    if second then -- (the same book elsewhere: its own icon, one of the two on a route)
+        BOOKS[i].also = { quest = b[1], title = b[2], look = b[3], map = second[1], x = second[2] / 100, y = second[3] / 100,
+                          how = second[4], late = BOOKS[i].late }
+    end
+end
+-- every place these books lie
+local function Places(books)
+    local out = {}
+    for _, b in ipairs(books) do
+        out[#out + 1] = b
+        out[#out + 1] = b.also
+    end
+    return out
 end
 -- who takes them: [faction] = { the first 32, the last eight } (QuestieDB's traces: finishedBy, per faction)
 local NPCS = {
@@ -250,8 +265,8 @@ end
 ---------------------------------------------------------------------------
 local PathAPI = S.PathAPI
 
--- the route under way, this character's: { books = { quest, ... in order }, ends = how many librarians }. Saved, as Shortest
--- Path picks its journey up again after a reload
+-- the route under way, this character's: { books = { quest, ... in order }, also = { [quest] = true: to its second copy }, ends =
+-- how many librarians }. Saved, as Shortest Path picks its journey up again after a reload
 local function Saved(new)
     MasterOptionsDB = MasterOptionsDB or {}
     local all = MasterOptionsDB.booksRoute or {}
@@ -346,7 +361,7 @@ local function Draw()
         pin:SetScript("OnLeave", Leave)
         pin.OnClick = Click
     end
-    for _, b in ipairs(missing) do
+    for _, b in ipairs(Places(missing)) do
         Add(b, ICON, 16, (TooHigh(b) or EnemyCity(b)) and { 1, 0.45, 0.45 } or nil)
     end
     if #missing + #carried == 0 then return end -- (all handed in: no librarians either)
@@ -426,7 +441,7 @@ local function DrawMini()
         pins:AddMinimapIconWorld(MINI, pin, instance, x, y)
         pin:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 5)
     end
-    for _, b in ipairs(missing) do Add(b, ICON, 14, (TooHigh(b) or EnemyCity(b)) and { 1, 0.45, 0.45 } or nil) end
+    for _, b in ipairs(Places(missing)) do Add(b, ICON, 14, (TooHigh(b) or EnemyCity(b)) and { 1, 0.45, 0.45 } or nil) end
     for _, npc in ipairs(NPCS[Faction()]) do -- (a librarian only when you carry a book for them)
         npc.carried = {}
         for _, b in ipairs(carried) do if Librarian(b) == npc then table.insert(npc.carried, b) end end
@@ -456,9 +471,13 @@ local function Stops(books, ends)
 end
 local function Start(api, books, ends)
     if not api.NavigateRoute(OWNER, Stops(books, ends)) then return false end
-    local quests = {}
-    for i, b in ipairs(books) do quests[i] = b.quest end
-    Saved({ books = quests, ends = #ends })
+    local quests, also, first = {}, {}, {}
+    for _, b in ipairs(BOOKS) do first[b] = true end
+    for i, b in ipairs(books) do
+        quests[i] = b.quest
+        if not first[b] then also[b.quest] = true end
+    end
+    Saved({ books = quests, also = also, ends = #ends })
     return true
 end
 -- the librarians who take these books
@@ -502,7 +521,12 @@ local function Plan(api, stops, carried, note, here)
         Say("Shortest Path didn't take the library book route (are its journeys turned off?).")
         return
     end
-    if #left > 0 then note[#note + 1] = ("%d with no way there"):format(#left) end
+    local none, seen = 0, {}
+    for _, i in ipairs(left) do
+        if not seen[stops[i].quest] then none = none + 1 end
+        seen[stops[i].quest] = true
+    end
+    if none > 0 then note[#note + 1] = ("%d with no way there"):format(none) end
     Say(("library book route: %d book%s%s%s.%s"):format(#order, #order == 1 and "" or "s",
         total < FAR and (", about " .. Duration(total) .. " of travel") or "",
         ends[1] and (", ending at " .. ends[1].title) or "",
@@ -514,11 +538,15 @@ local function Route(all)
     if not api then Say("the library book route needs Shortest Path Forever.") return end
     local missing, carried, done = Sort()
     if done == #BOOKS then Say("every library book is handed in.") return end
-    local stops, note, high, city = {}, { all = all }, 0, 0
+    local stops, note, high, city, books = {}, { all = all }, 0, 0, 0
     for _, b in ipairs(missing) do
-        if not all and EnemyCity(b) then city = city + 1
-        elseif not all and TooHigh(b) then high = high + 1
-        else stops[#stops + 1] = b end
+        local had = #stops
+        for _, place in ipairs(Places({ b })) do
+            if all or not (EnemyCity(place) or TooHigh(place)) then stops[#stops + 1] = place end
+        end
+        if #stops > had then books = books + 1
+        elseif EnemyCity(b) then city = city + 1
+        else high = high + 1 end
     end
     if high > 0 then note[#note + 1] = ("%d above your level"):format(high) end
     if city > 0 then note[#note + 1] = ("%d in an enemy city"):format(city) end
@@ -526,7 +554,7 @@ local function Route(all)
         Say("no library book left at your level: " .. table.concat(note, ", ") .. " (/mo books route all takes them too).")
         return
     end
-    Say(("working out the shortest way through %d library book%s ..."):format(#stops, #stops == 1 and "" or "s"))
+    Say(("working out the shortest way through %d library book%s ..."):format(books, books == 1 and "" or "s"))
     job.Start(function() Plan(api, stops, carried, note) end)
 end
 
@@ -537,7 +565,7 @@ local LINK = "addon:MasterOptions:books:"
 local told = {} -- [map] = said this session
 local function MissingIn(map)
     local out = {}
-    for _, b in ipairs((Sort())) do
+    for _, b in ipairs(Places((Sort()))) do
         if b.map == map and not (EnemyCity(b) or TooHigh(b)) then out[#out + 1] = b end
     end
     return out
@@ -595,7 +623,10 @@ end
 local function Ahead()
     local route, missing, out = UnderWay(), {}, {}
     for _, b in ipairs((Sort())) do missing[b.quest] = b end
-    for _, quest in ipairs(route and route.books or {}) do out[#out + 1] = missing[quest] end
+    for _, quest in ipairs(route and route.books or {}) do
+        local b = missing[quest]
+        out[#out + 1] = b and route.also and route.also[quest] and b.also or b
+    end
     return out, route
 end
 
@@ -637,7 +668,7 @@ Skip = function(book)
     local rest, on = {}, false
     for _, b in ipairs(ahead) do
         if on then rest[#rest + 1] = b end
-        if b == book then on = true end
+        if b.quest == book.quest then on, book = true, b end -- (its other copy's icon clicked: the one on the route)
     end
     if not on then Say(book.title .. " isn't on the route.") return end
     if #rest == 0 then Say(book.title .. " is the last book on the route already.") return end
