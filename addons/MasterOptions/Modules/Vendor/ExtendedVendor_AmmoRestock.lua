@@ -27,6 +27,9 @@ MasterOptions_Module("ExtendedVendor_AmmoRestock", { "ExtendedVendorForever" }, 
 --     off the list (not put back, until this row is turned off and on)
 --   * change an entry's number in Extended Vendor and it's yours; an entry of your own stays yours
 --   * a spell no longer known, or this row off: its entry goes
+--   * with the Legacy perk Reagent Economy (S.ReagentEconomy) what a vendor sells isn't needed any more: 2 to carry, as the perk
+--     can stop after you die, until you log in again. All of it still: Blinding Powder (made, no vendor has it: the perk leaves
+--     it out) and an Ankh (Reincarnation is cast right after dying)
 
 local S = MasterOptions_Shared
 local _, Check = S.ErrorReporters(ADDON) -- (caught errors to /mo > Problems)
@@ -163,11 +166,12 @@ local function UpdateAmmo(entries)
     return changed
 end
 
--- [class] = { { how many to carry, { { spell IDs (its ranks) }, reagent }, { { a higher spell's IDs }, its reagent } } }
+local SPARE = 2 -- (with Reagent Economy)
+-- always: as many with Reagent Economy. [class] = { { how many to carry, { { spell IDs (its ranks) }, reagent }, { { a higher spell's IDs }, its reagent } } }
 local REAGENTS = {
     ROGUE = {
         { 20, { { 1856, 1857, 26889 }, 5140 } },                                   -- Vanish: Flash Powder
-        { 10, { { 2094 }, 5530 } },                                                -- Blind: Blinding Powder
+        { 10, { { 2094 }, 5530 }, always = true },                                 -- Blind: Blinding Powder
     },
     MAGE = {
         { 40, { { 23028, 27127 }, 17020 } },                                       -- Arcane Brilliance: Arcane Powder
@@ -189,7 +193,7 @@ local REAGENTS = {
             { { 26994 }, 22147 } },                                                -- Rebirth: Maple ... Ironwood, Flintweed Seed
     },
     SHAMAN = {
-        { 5, { { 20608 }, 17030 } },                                               -- Reincarnation: Ankh
+        { 5, { { 20608 }, 17030 }, always = true },                                -- Reincarnation: Ankh
         { 10, { { 131 }, 17057 } },                                                -- Water Breathing: Shiny Fish Scales
         { 10, { { 546 }, 17058 } },                                                -- Water Walking: Fish Oil
     },
@@ -213,10 +217,11 @@ local function ReagentsWanted()
     local want = {}
     if not ReagentsOn() then return want end
     local class = UnitClass and select(2, UnitClass("player"))
+    local perk = S.ReagentEconomy()
     for _, group in ipairs(REAGENTS[class] or {}) do
         local item
         for i = 2, #group do if Known(group[i][1]) then item = group[i][2] end end -- (the highest rank you know)
-        if item then want[item] = math.max(want[item] or 0, group[1]) end
+        if item then want[item] = math.max(want[item] or 0, perk and not group.always and math.min(SPARE, group[1]) or group[1]) end
     end
     return want
 end

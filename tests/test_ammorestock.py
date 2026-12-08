@@ -107,4 +107,12 @@ L('EVF.charDB.restock = {}; MasterOptionsDB = {}; CLASS = "DRUID"; SPELLS = { [2
 check("a druid: Rebirth's highest rank's seed (Ironwood, 5), Gift of the Wild's Wild Berries (20)", sorted(E("List()").split(" ")), ["17021x20", "17038x5"])
 L('SPELLS[26994] = true'); U()
 check("a higher rank learned: Flintweed Seed replaces Ironwood", sorted(E("List()").split(" ")), ["17021x20", "22147x5"])
+# the Legacy perk Reagent Economy: what a vendor sells isn't needed, 2 for when the perk stops after a death
+L('EVF.charDB.restock = {}; MasterOptionsDB = {}; CLASS = "ROGUE"; SPELLS = { [1857] = true, [2094] = true }'); U()
+L('SPELLS[1225503] = true'); U()
+check("Reagent Economy: 2 Flash Powder, Blinding Powder (no vendor has it) as before", E("List()"), "5140x2 5530x10")
+L('MasterOptionsDB.reagentEconomy = { ["Ana Tester-"] = false }'); U()
+check("...said you don't have it: as many as ever", E("List()"), "5140x20 5530x10")
+L('EVF.charDB.restock = {}; MasterOptionsDB = { reagentEconomy = { ["Ana Tester-"] = true } }; CLASS = "SHAMAN"; SPELLS = { [20608] = true, [546] = true }'); U()
+check("...said you do, a shaman: all the Ankhs (cast right after dying), 2 Fish Oil", sorted(E("List()").split(" ")), ["17030x5", "17058x2"])
 check.done()

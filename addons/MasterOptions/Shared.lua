@@ -1105,6 +1105,28 @@ function S.SkillRank(line)
     return 0
 end
 
+-- you know a spell (a passive, a recipe too)
+function S.KnowsSpell(id)
+    local book = _G.C_SpellBook
+    for _, f in pairs({ a = IsPlayerSpell, b = IsSpellKnown, c = type(book) == "table" and book.IsSpellKnown or nil }) do
+        local ok, known = pcall(f, id)
+        if ok and known == true then return true end
+    end
+    return false
+end
+-- The Legacy perk Reagent Economy: "Your class abilities no longer require reagents purchaseable from vendors" - a rogue's
+-- poisons too. The perk's spell, and the one it gives each class that has such reagents; or what you said yourself
+-- (Vendor and bank > Legacy perk Reagent Economy: MasterOptionsDB.reagentEconomy[character] = true | false, nil: found out)
+local REAGENT_ECONOMY = { 1225503, 1262636, 1262638, 1262643, 1262647, 1262650, 1262654, 1262662 }
+function S.ReagentEconomy()
+    local t = MasterOptionsDB and MasterOptionsDB.reagentEconomy
+    local said = nil
+    if type(t) == "table" then said = t[S.CharacterKey()] end
+    if said ~= nil then return said == true end
+    for _, id in ipairs(REAGENT_ECONOMY) do if S.KnowsSpell(id) then return true end end
+    return false
+end
+
 -- What a consumable does beside feeding you, from its tooltip: { use = its Use: line, kinds = { [kind] = how good }, skill =
 -- the First Aid it needs, class = it's made for certain classes: yours (true) or not (false) }. Kinds: "bandages" (the damage
 -- healed), "healthstones" (the health), "poison cures", "disease cures", "bleed cures" (up to which level). Nothing that works
@@ -1199,6 +1221,7 @@ local BUFF_STATS = {
     { "spell arcane damage", "ARCANE_DAMAGE_DONE" }, { "arcane spell damage", "ARCANE_DAMAGE_DONE" },
     { "spell holy damage", "HOLY_DAMAGE_DONE" }, { "holy spell damage", "HOLY_DAMAGE_DONE" },
     { "damage done by magical spells", "SPELL_POWER" }, { "critical hit", "ANY_CRIT" }, { "critically hit", "ANY_CRIT" },
+    { "critical chance on a melee weapon", "CRIT" }, { "spell critical chance", "SPELL_CRIT" },
     { "maximum health", "HEALTH" }, { "maximum mana", "MANA" },
     { "ranged attack power", "RANGED_ATTACK_POWER" }, { "attack power", "AP" },
     { "spell damage and healing", "SPELL_HEALING" }, { "damage and healing", "SPELL_HEALING" },
@@ -1225,6 +1248,8 @@ local function BuffStats(text)
     for sentence in (text .. "."):gmatch("([^%.]+)%.") do
         if sentence:find(" by %d") then
             for phrase, n in sentence:gmatch("([%a%s]+) by (%d+)") do Found(phrase, tonumber(n)) end
+            local mana = sentence:match("restores (%d+) mana [%a%s]*every") -- (a mana oil: "restores 10 mana to the caster every 5 ...")
+            if mana then Found("mana every", tonumber(mana)) end
         else
             for n, phrase in sentence:gmatch("(%d+)([^%d]*)") do Found((phrase:gsub(" for .*", "")), tonumber(n)) end
         end
@@ -1283,8 +1308,8 @@ local function AddMaterials(recipe, spell, name)
     local items = {}
     for _, rg in ipairs(recipe.r) do
         local sold = tonumber(vendor[rg[1]])
-        items[#items + 1] = { itemID = rg[1], quantity = (tonumber(rg[2]) or 1) * crafts, source = sold and "vendor" or "ah",
-            unit = sold or S.AuctionNow.Price(rg[1], scan, at, true) or 0 }
+        items[#items + 1] = { itemID = rg[1], quantity = (tonumber(rg[2]) or 1) * crafts, source = (sold or recipe.vendor) and "vendor" or "ah",
+            unit = sold or (not recipe.vendor and S.AuctionNow.Price(rg[1], scan, at, true)) or 0 }
     end
     local title = (recipe.name or name) .. (crafts > 1 and (" x" .. crafts) or "")
     local added = cj:AddToShopping("calc", title, items, { key = key })

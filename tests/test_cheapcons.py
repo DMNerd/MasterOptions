@@ -242,6 +242,65 @@ check("what a buff gives is read right: schools, healing, both stats, mana, resi
 X('CheapUpgrades = nil; MasterOptions_CheapConsumables.Stale()')
 check("...without CheapUpgrades: by the level they need", E('L("elixir", "best")'), "6203,6201,6204,6205,6202,6206")
 
+# For you: one of each kind for your class, spec and weapon (Forever's tooltips)
+X('''for id, i in pairs({ [6301] = { 25, "Increase sharp weapon damage by 6 for 30 minutes.", 40 }, [6302] = { 25, "Increase the damage of a blunt weapon by 6 for 30 minutes.", 40 },
+    [6303] = { 15, "Increase sharp weapon damage by 4 for 30 minutes.", 10 }, [6304] = { 24, "When applied to a melee weapon it gives a 15% chance of casting Shadowbolt III at the opponent when it hits. Lasts 30 minutes.", 5 },
+    [6305] = { 30, "While applied to target weapon it increases spell damage and healing by up to 16. Lasts for 30 minutes.", 90 },
+    [6306] = { 20, "While applied to target weapon it restores 5 mana to the caster every 5 seconds and increases healing done by up to 10. Lasts for 30 minutes.", 90 } }) do
+    ITEMS[id], TIPS[id], SCAN.items[id] = { 0, 6, i[1] }, { "Use: " .. i[2] }, { minUnit = i[3] } end
+  ITEMS[8001], ITEMS[8002], ITEMS[8003] = { 2, 7, 1 }, { 2, 4, 1 }, { 2, 10, 1 } -- (a sword, a mace, a staff)
+  HANDS = { [16] = 8001 }; GetInventoryItemID = function(_, slot) return HANDS[slot] end; UnitAttackSpeed = function() return 2, HANDS[17] and 1.5 or nil end
+  W = { STRENGTH = 2, AGILITY = 1, ATTACK_POWER = 1, DPS = 5 }
+  CheapUpgrades = { GetWeights = function() return W, "x" end, GetSpec = function() return { key = "ARMS", name = "Arms" } end }
+  SPELLS = {}; IsPlayerSpell = function(id) return SPELLS[id] == true end
+  function As(name, token) UnitClass = function() return name, token end; MasterOptions_CheapConsumables.Stale() end
+  function Pick(label, mode) for _, e in ipairs(MasterOptions_CheapConsumables.Lists("you", mode or "best")) do if e.pick == label then return e.itemID, e end end end
+  function Picked() local o = {} for _, e in ipairs(MasterOptions_CheapConsumables.Lists("you", "best")) do o[#o + 1] = e.pick end return table.concat(o, ",") end
+  MANA = false; As("Warrior", "WARRIOR")''')
+check("For you, a warrior with a sword: one of each kind, nothing worthless (no buff food with Strength here but Stamina's), no mana",
+      E("Picked()"), "Buff food,Elixir,Flask,Scroll,Weapon,Arrows,Health potion,Food,Bandage")
+check("...the first of each list: the best elixir for the spec, potion, food, bandage", (E('(Pick("Elixir"))'), E('(Pick("Health potion"))'), E('(Pick("Food"))'), E('(Pick("Bandage"))')), (6201, 4002, 2003, 6001))
+check("...the sharpening stone for the sword: 6 damage at speed 2, 5 a point; no chance-of-a-Shadowbolt oil", (E('(Pick("Weapon"))'), E('select(2, Pick("Weapon")).score')), (6301, 15))
+X("HANDS = { [16] = 8002 }; MasterOptions_CheapConsumables.Stale()")
+check("...a mace: the weightstone", E('(Pick("Weapon"))'), 6302)
+X("HANDS = { [16] = 8002, [17] = 8001 }; W.DPS = nil; MasterOptions_CheapConsumables.Stale()")
+check("...a mace and a sword, weights without weapon damage: attack power's, the main hand first", (E('(Pick("Weapon"))'), E('select(2, Pick("Weapon")).score')), (6302, 42))
+X("HANDS = {}; MasterOptions_CheapConsumables.Stale()")
+check("...nothing in hand: none", E('(Pick("Weapon"))'), None)
+X('HANDS = { [16] = 8001 }; As("Shaman", "SHAMAN")')
+check("a shaman who fights: no stone over the weapon's own imbue", E('(Pick("Weapon"))'), None)
+X('HANDS = { [16] = 8003 }; MANA = true; W = { HEALING = 1, MP5 = 3, INTELLECT = 0.5 }; As("Priest", "PRIEST")')
+check("a healer: the mana oil (5 mana every 5 at 3, 10 healing) over more spell damage and healing; a mana potion and a drink too",
+      (E('(Pick("Weapon"))'), E('select(2, Pick("Weapon")).score'), E('(Pick("Mana potion"))'), E('(Pick("Drink"))')), (6306, 25, 4004, 2101))
+X('W = { SPELL_POWER = 1, INTELLECT = 0.5 }; As("Mage", "MAGE")')
+check("a mage: the wizard oil; food and drink to buy", (E('(Pick("Weapon"))'), E('Pick("Food") ~= nil and Pick("Drink") ~= nil')), (6305, True))
+X("SPELLS = { [587] = true, [5504] = true }; MasterOptions_CheapConsumables.Stale()")
+check("...who conjures them: neither", (E('(Pick("Food"))'), E('(Pick("Drink"))')), (None, None))
+# a rogue's poisons: made, not bought; free with the Legacy perk Reagent Economy
+X('''NAMES = { [6947] = "Instant Poison", [6949] = "Instant Poison II", [8926] = "Instant Poison IV", [2892] = "Deadly Poison", [3775] = "Crippling Poison" }
+  local own = GetItemInfo; GetItemInfo = function(id) local r = { own(id) }; if r[1] and NAMES[id] then r[1] = NAMES[id] end return table.unpack(r, 1, 10) end
+  for id, lvl in pairs({ [6947] = 20, [6949] = 28, [8926] = 44, [2892] = 30, [3775] = 20 }) do ITEMS[id], TIPS[id] = { 0, 8, lvl }, { "Classes: Rogue", "Use: Coats a weapon with poison that lasts for 30 minutes." } end
+  CraftersJournal.Data.VendorPrices[3372] = 40
+  HANDS, W, MANA, SPELLS = { [16] = 8001 }, { AGILITY = 1, ATTACK_POWER = 0.5, DPS = 5 }, false, {}; As("Rogue", "ROGUE")''')
+check("a rogue who knows no poison yet: a sharpening stone", (E('(Pick("Weapon"))'), E('(Pick("Main hand poison"))')), (6301, None))
+X("SPELLS = { [8681] = true, [8687] = true, [11341] = true, [2835] = true, [3420] = true }; MasterOptions_CheapConsumables.Stale()")
+check("...who makes them: the highest Instant and Deadly Poison usable, no stone, no Crippling", (E('(Pick("Main hand poison"))'), E('(Pick("Off hand poison"))'), E('(Pick("Weapon"))'), "Crippling" in E("Picked()")), (6949, 2892, None, False))
+check("...Class lists all three kinds, each rank", E('L("class", "best")'), "3775,2892,6949,6947")
+check("...a reagent without a known price: what it costs isn't known", E('(function(e) return e.unsure and e.cost == 40 and e.prof == "Poisons" and not e.free and e.make.vendor end)(select(2, Pick("Main hand poison")))'), True)
+X("SPELLS[1262662] = true; MasterOptions_CheapConsumables.Stale()")
+check("...with Reagent Economy: free, nothing to put on a shopping list", E('(function(e) return e.free and e.price == 0 and not e.unsure and e.make == nil end)(select(2, Pick("Main hand poison")))'), True)
+check("...only the poisons: what a profession makes still costs its reagents", E('select(2, Pick("Bandage")).price'), 20)
+X('GetRealmName = GetRealmName or function() return "" end; MasterOptionsDB.reagentEconomy = { [MasterOptions_Shared.CharacterKey()] = false }; MasterOptions_CheapConsumables.Stale()')
+check("...said you don't have it: not free", E('select(2, Pick("Main hand poison")).free'), False)
+X('MasterOptionsDB.reagentEconomy[MasterOptions_Shared.CharacterKey()] = true; SPELLS[1262662] = nil; MasterOptions_CheapConsumables.Stale()')
+check("...said you do: free", E('select(2, Pick("Main hand poison")).free'), True)
+X('CheapUpgrades = nil; MasterOptions_CheapConsumables.Stale()')
+check("without stat weights: nothing that depends on them", E("Picked()"), "Main hand poison,Off hand poison,Arrows,Health potion,Food,Bandage")
+X('''FORYOU = function() CheapUpgrades = { GetWeights = function() return W, "x" end, GetSpec = function() return { name = "Combat" } end }; SPELLS = { [8687] = true, [1225503] = true }; As("Rogue", "ROGUE")
+    C_Item = { GetItemCount = function(id) return id == 6949 and 12 or 0 end } end
+  DONE = function() W = { AGILITY = 1, CRIT = 9, SPIRIT = 0 }; CheapUpgrades, C_Item, MasterOptionsDB.reagentEconomy, SPELLS, MANA, HANDS = nil, nil, nil, {}, true, {}; for id = 6301, 6306 do SCAN.items[id] = nil end; UnitClass = OWNCLASS; MasterOptions_CheapConsumables.Stale() end
+  DONE()''')
+
 # the scans: Auctionator's quick scan (newer than Crafter's Journal's) over it; Crafter's Journal's newer scan after it
 check("Master Options' one feed hooked Auctionator's scans", E("LISTENER ~= nil"), True)
 X('''LISTENER:ReceiveEvent("quick_done", {
@@ -339,7 +398,12 @@ X("KEEPS.keepPotion = 10; KEEPS.keepFood = 20")
 # the tab
 X('Fire("AUCTION_HOUSE_SHOW"); MasterOptions_CheapConsumables.Open()')
 check("at the auction house: a Cheap Consumables tab, opened with its title", E("MasterOptionsCheapConsumables ~= nil and MasterOptionsCheapConsumables.shown and TITLE"), "Cheap Consumables")
+X("FORYOU(); MasterOptionsCheapConsumables.sections.you.scripts.OnClick(); function Row(id) for _, r in ipairs(MasterOptionsCheapConsumables.rows) do if r.entry and r.entry.itemID == id then return r end end end")
+check("For you shown: who for, what it's for, free to make, how many you have", E("""(function(r, h) return h.name.text == "For you: Combat Rogue" and h.value.text == "You have" and r.sub.text:find("Main hand poison") ~= nil
+      and r.sub.text:find("no reagents needed") ~= nil and r.price.text:find("free") ~= nil and r.value.text == "12" end)(Row(6949), MasterOptionsCheapConsumables.headers)"""), True)
+X("DONE()")
 X('MasterOptionsCheapConsumables.sections.food.scripts.OnClick()')
+check("...another section: its own headers again", E("MasterOptionsCheapConsumables.headers.name.text"), "Item")
 check("...Food: its rows, the best first, health per gold", E("MasterOptionsCheapConsumables.rows[1].entry.itemID"), 2002)
 check("...where the prices come from", "Auctionator's full scan" in (E("MasterOptionsCheapConsumables.status.text") or ""), True)
 X('MasterOptionsCheapConsumables.sections.mana.scripts.OnClick()')

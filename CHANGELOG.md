@@ -7,6 +7,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Cheap Consumables: For you.** One pick of each kind for your class, spec and weapon, and how many you have:
+  - The buff food, elixir, flask and scroll worth the most to your spec, by CheapUpgrades' stat weights.
+  - A sharpening stone or weightstone for the weapon you hold, or an oil for a caster or healer. No stone where it wouldn't
+    help: for a rogue with poisons, a shaman, a druid, or a hunter who shoots.
+  - For a rogue, the poisons to make: the best Instant Poison and Deadly Poison you can use.
+  - What's made for your class, ammo, potions, food, drink and a bandage. A mage who conjures food and drink isn't told to buy any.
+- **Rogue poisons in Cheap Consumables.** The Class list has every poison you can make, with its reagents.
+- **The Legacy perk Reagent Economy counts,** for all seven classes it helps: druid, mage, paladin, priest, rogue, shaman and
+  warlock. Poisons are shown as free to make. On Extended Vendor's Restock list, only 2 of each reagent your spells no longer
+  need are kept, because the perk can stop working after you die until you log in again. Ankhs and Blinding Powder stay at
+  their full number. If the perk isn't detected right: Vendor and bank > Legacy perk Reagent Economy.
+
 ## [2.34.0] - 2026-12-08
 
 ### Added

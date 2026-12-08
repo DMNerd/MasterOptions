@@ -279,11 +279,33 @@ local OPTIONS = {
         -- (MasterOptionsDB.reagentRestock: false = off; Modules\Vendor\ExtendedVendor_AmmoRestock.lua)
         kind = "toggle", label = "Restock your class reagents (Extended Vendor)", rec = true, since = 60,
         needs = { "MasterOptions_ExtendedVendor_AmmoRestock" },
-        tip = "Puts the reagents your spells use on Extended Vendor's Restock list, so its Restock button at a vendor that sells them tops you up: Flash Powder for Vanish and Blinding Powder for Blind, Arcane Powder and runes, candles, symbols, Gift of the Wild's and Rebirth's reagent for the highest rank you know, an Ankh, Infernal Stones... (20 Flash Powder, 10 Blinding Powder, 40 Arcane Powder; 5 of the rarely used ones). Nothing is bought until you click Restock. Change an entry's number in Extended Vendor and it's yours; take one off the list and it stays off; an entry of your own stays yours.",
+        tip = "Puts the reagents your spells use on Extended Vendor's Restock list, so its Restock button at a vendor that sells them tops you up: Flash Powder for Vanish and Blinding Powder for Blind, Arcane Powder and runes, candles, symbols, Gift of the Wild's and Rebirth's reagent for the highest rank you know, an Ankh, Infernal Stones... (20 Flash Powder, 10 Blinding Powder, 40 Arcane Powder; 5 of the rarely used ones). With the Legacy perk Reagent Economy only 2 of what your spells no longer need, for when the perk stops after a death (next row). Nothing is bought until you click Restock. Change an entry's number in Extended Vendor and it's yours; take one off the list and it stays off; an entry of your own stays yours.",
         get = function() return not (MasterOptionsDB and MasterOptionsDB.reagentRestock == false) end,
         set = function(v)
             MasterOptionsDB = MasterOptionsDB or {}
             MasterOptionsDB.reagentRestock = v and true or false
+            if _G.MasterOptions_AmmoRestock then pcall(MasterOptions_AmmoRestock.Changed) end
+        end,
+    },
+    {
+        -- (MasterOptionsDB.reagentEconomy[character]: true / false, nil = found out; Shared.lua, S.ReagentEconomy)
+        kind = "choice", label = "Legacy perk Reagent Economy (per char)", choices = { "Detect", "I have it", "I don't" },
+        needs = { "MasterOptions_ExtendedVendor_AmmoRestock" },
+        tip = "With this Legacy perk, class abilities need no reagents a vendor sells: a druid's, mage's, paladin's, priest's, rogue's, shaman's and warlock's - a rogue's poisons too. Master Options then restocks only 2 of each, for when the perk stops after a death (log out and in to get it back), but still all your Ankhs and Blinding Powder, and Cheap Consumables shows poisons as free to make. Detect asks the game whether you have it. If that's wrong for this character, say so here.",
+        get = function()
+            local t = MasterOptionsDB and MasterOptionsDB.reagentEconomy
+            local v = nil
+            if type(t) == "table" then v = t[MasterOptions_Shared.CharacterKey()] end
+            if v == nil then return "Detect" end
+            return v and "I have it" or "I don't"
+        end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            local t = type(MasterOptionsDB.reagentEconomy) == "table" and MasterOptionsDB.reagentEconomy or {}
+            MasterOptionsDB.reagentEconomy = t
+            local said = nil
+            if v ~= "Detect" then said = v == "I have it" end
+            t[MasterOptions_Shared.CharacterKey()] = said
             if _G.MasterOptions_AmmoRestock then pcall(MasterOptions_AmmoRestock.Changed) end
         end,
     },
@@ -1206,7 +1228,7 @@ local MODULES = {
     { "CraftersJournal_CheapDisenchants", "Cheap Disenchants at the auction house", { "CraftersJournal" }, since = 45,
       tip = "A Cheap Disenchants tab in the auction house (next to Auctionator's and CheapUpgrades', in the auction house's own look): a scan reads the auction house and lists the green gear (blues too if you tick it) that disenchants into more than its buyout - by Crafter's Journal's disenchant value (Classic's disenchant table, the materials at its last scan's prices after the cut; Auctionator's for a material it hasn't priced) - the biggest profit first, or as the Cheapest list everything that can be disenchanted, the cheapest first. Click a row to open it in Buy and buy it there; Shift-click links it in chat. With Auctionator its quick and full scans are used." },
     { "CraftersJournal_CheapConsumables", "Cheap Consumables at the auction house", { "CraftersJournal" }, since = 59,
-      tip = "A Cheap Consumables tab in the auction house: the food, drink, buff food, potions (health, mana and the rest), elixirs, flasks and scrolls (by what they're worth to your spec), bandages and cures, consumables for your class (Thistle Tea) and ammo you can use (ammo: what your ranged weapon fires), as two lists - Best (the strongest, the cheapest listing of each) and Best value (what you get per gold among what's at least half as good as the best). Where you know the recipe, whatever the profession: what its reagents cost beside the price, and it's listed even when nobody sells it; Ctrl-click puts the reagents on Crafter's Journal's shopping list. With Cooking, a Cooking section: the recipes you know or can learn now, where to learn them, and what the reagents cost (vendor or auction house, whichever is cheaper) against buying the food. No scan of its own: the prices are Crafter's Journal's last scan and Auctionator's quick scan - the same scans Cheap Disenchants reads. Click a row to open it in Buy." },
+      tip = "A Cheap Consumables tab in the auction house. For you: one of each kind for your class, spec and weapon (the buff food, elixir, flask and scroll worth the most to your spec, a stone or oil for your weapon, a rogue's poisons to make, what's made for your class, ammo, potions, food, a bandage), and how many you have. Then every kind on its own: the food, drink, buff food, potions (health, mana and the rest), elixirs, flasks and scrolls (by what they're worth to your spec), bandages and cures, consumables for your class (Thistle Tea) and ammo you can use (ammo: what your ranged weapon fires), as two lists - Best (the strongest, the cheapest listing of each) and Best value (what you get per gold among what's at least half as good as the best). Where you know the recipe, whatever the profession: what its reagents cost beside the price, and it's listed even when nobody sells it; Ctrl-click puts the reagents on Crafter's Journal's shopping list. With Cooking, a Cooking section: the recipes you know or can learn now, where to learn them, and what the reagents cost (vendor or auction house, whichever is cheaper) against buying the food. No scan of its own: the prices are Crafter's Journal's last scan and Auctionator's quick scan - the same scans Cheap Disenchants reads. Click a row to open it in Buy." },
     { "CraftersJournal_PatternMarket", "Pattern Market at the auction house", { "CraftersJournal" }, since = 59,
       tip = "A Pattern Market tab in the auction house: the recipes, patterns and plans on it that you, or another of your characters with the profession, don't know yet - Crafter's Journal's word, as in its tooltip line. Best: yours to learn now first, then yours that need more skill, then your alts'; Best value: the cheapest first. Each row says who's missing it and where else it comes from (a vendor of your faction and its price, a quest, a drop); one a vendor sells for less goes last, marked. Alts too off: only yours. No scan of its own: Crafter's Journal's last scan and Auctionator's quick scan. Click a row to open it in Buy; Ctrl-click puts the recipe's materials on Crafter's Journal's shopping list." },
     { "CheapUpgrades_Baganator", "Upgrade badges on bag slots", { "CheapUpgrades", "Baganator" }, since = 1,
