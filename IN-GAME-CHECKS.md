@@ -22,6 +22,8 @@ Unreleased:
 - [ ] **One quest icon on the target**: after the restart and one /reload, target a mob a quest needs: one icon on its frame.
 - [ ] **Choices that aren't recommended**: /mo > Look > Minimap look on Action bar, /reload twice: still the action bar frame. Bags > GearMatic
       vendor badge on Gold $, /reload twice: still on. Vendor and bank > Repair waits for upgrades off: the tick stays off.
+- [ ] **GearMatic's travel steps stay quiet**: Annoying mode off, in GearMatic's Drop Map click the map icon of something a flight away,
+      then take the flight: the arrow follows the steps, no "GearMatic: Fly to ..." in party chat or as an emote.
 - [ ] **Reagent Economy detected**: on a character with the perk, /mo > Vendor and bank > Legacy perk Reagent Economy on Detect:
       poisons in Cheap Consumables > Class say "free", and at a vendor Extended Vendor's Restock list has 2 Flash Powder. On one
       without it: no "free", 20 Flash Powder. (If not: pick "I have it", and tell Claude.)

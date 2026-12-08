@@ -976,7 +976,7 @@ local OPTIONS = {
     {
         kind = "toggle", label = "Annoying mode", rec = false, since = 28, scope = "character",
         needs_any = { "GearMatic", "Questie" },
-        tip = "Addons posting in chat as you, for other players to see. Off turns all of these off (and remembers how each was, so On puts it back): GearMatic's upgrade posts to /party, /raid, /guild and battlegrounds, its emotes on equipping and after selling or repairing; Questie's quest progress to your group. Lines only you see in your own chat stay as they are.",
+        tip = "Addons posting in chat as you, for other players to see. Off turns all of these off (and remembers how each was, so On puts it back): GearMatic's upgrade posts to /party, /raid, /guild and battlegrounds, its emotes on equipping and after selling or repairing, the travel steps of its Drop Map arrow (\"Fly to ...\"); Questie's quest progress to your group. Lines only you see in your own chat stay as they are.",
         get = function() return AnnoyingOn() end,
         set = function(v) SetAnnoying(v) end,
     },

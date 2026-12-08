@@ -119,6 +119,21 @@ end
 
 local function AnnoyingOn() return GroupOn(ANNOYING) end
 local function SetAnnoying(on) SetGroup(ANNOYING, "annoyingSaved", on) end
+-- GearMatic's Drop Map arrow says each step of the way (a boat, a flight) in /party, or as an emote when you're alone,
+-- and has no setting for it: left unsaid while Annoying mode is off. The arrow still shows the step. In its travel library
+-- (LibMatic, in GearMatic), whose routes look SpeakHop up at each step, so the wrap is what runs.
+local function QuietRoutes()
+    local lib = LibStub and LibStub("LibMatic-Route-1.0", true)
+    local proto = type(lib) == "table" and lib.proto
+    if type(proto) ~= "table" or type(proto.SpeakHop) ~= "function" or proto.masterOptionsQuiet then return end
+    proto.masterOptionsQuiet = true
+    local speak = proto.SpeakHop
+    proto.SpeakHop = function(...)
+        local ok, on = pcall(AnnoyingOn)
+        if ok and not on then return false end
+        return speak(...)
+    end
+end
 local function ChatLinesOn() return GroupOn(CHAT_LINES) end
 local function SetChatLines(on) SetGroup(CHAT_LINES, "chatLinesSaved", on) end
 
@@ -732,6 +747,7 @@ MO.MATCH_JUNK = MATCH_JUNK
 MO.MatchedArrow = MatchedArrow
 MO.MatchedJunk = MatchedJunk
 MO.QuestieProfile = QuestieProfile
+MO.QuietRoutes = QuietRoutes
 MO.DCIProfile = DCIProfile
 MO.SetAnnoying = SetAnnoying
 MO.SetBagPlugin = SetBagPlugin

@@ -3,6 +3,42 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-12-08 - Master Options 2.34.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 359 | same | ok |
+| Baganator | 872 | same | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
+| CraftersJournal | 0.77.0 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261208.15471.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| ForeverDungeonJournal | 3.0.4 | same | ok |
+| ForeverFishing | 0.9.315 | same | ok |
+| GearMatic | 6.17.3 | **updated** (was 6.17.1) | ok |
+| Chattynator | 246 | same | ok |
+| CheapUpgrades | 0.18.22 | **updated** (was 0.18.21) | ok |
+| LFGForever | 3.5.0 | **updated** (was 2.12.0) | ok |
+| OpenMap | v0.8.17 | same | ok |
+| OpenMap_MiniMap | 1.5.0 | same | ok |
+| Questie | 12.18.0 | same | ok |
+| QuestieDB | 1.1.11 | same | ok |
+| ShortestPathForever | 1.54.2 | same | ok |
+| Sparkles_Forever | 0.6.2-beta | same | ok |
+| Spoken | 3.14.0 | **updated** (was 3.13.2) | ok |
+| Spoken_Bosses | 3.14.0 | **updated** (was 3.13.2) | ok |
+| Spoken_Places | 3.14.0 | **updated** (was 3.13.2) | ok |
+| STBU_OpenMapFlightmap | 1.0.09 | same | ok |
+| Syndicator | 295 | same | ok |
+| WhatsTraining | 11.4.11 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, OpenMap_Tweaks, Pawn, Pawn_Forever.
+
+**Notes:** GearMatic 6.17.2 ranks your owned gear once per bag change again: an item without an item ID (a caged pet) made it rebuild the ranking on every question. Master Options asks the same functions, so it gains too. 6.17.3: windows bigger than the screen shrink to fit. Its LibMatic was read whole for the first time: LibMatic-Route (since 6.13.0) posts each travel step of the Drop Map arrow in /party or as an emote, with no setting - Annoying mode off stops that now (AddonSettings.lua, QuietRoutes). LibMatic is All Rights Reserved: called where GearMatic loads it, never copied. LFGForever 3.4.0 and 3.5.0: filters, settings and ratings rearranged; the window, rows and filter panel Master Options uses are as they were. Its auto-whispers go out only on your click, so Annoying mode leaves them. CheapUpgrades 0.18.22 and Spoken 3.14.0 come without notes: every name is still there.
+
 ## 2026-12-08 - Master Options 2.33.0
 
 | Addon | Version | Since the last check | Names |

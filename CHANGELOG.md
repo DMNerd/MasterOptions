@@ -53,6 +53,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   - **Upgrade % per spec and Auction price:** picking CheapUpgrades for one could turn on its line for the other.
   - **Annoying mode:** on did nothing when everything it covers had been off before, or with only Questie installed.
   - Choices that can't work without an addon you don't have, such as Pawn's arrow without Pawn, are no longer offered.
+- **Annoying mode off also stops GearMatic's travel steps.** While you followed its Drop Map arrow, GearMatic posted each step
+  ("Fly to ...", "Take the boat to ...") to your party, or as an emote when you were alone. It has no setting for that. The arrow
+  still shows the step.
 - **One quest icon on your target's frame.** Questie draws its icon there even with its nameplate icons off, so with BetterBlizzFrames'
   a mob had two, and Master Options didn't notice. Where both are on, Questie's goes off once. A choice you made stays.
 - **Bag sorting can't take an item for junk by mistake.** When judging an item ran into an error, Baganator's sort put it with the

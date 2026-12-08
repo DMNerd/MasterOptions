@@ -139,6 +139,7 @@ ev:SetScript("OnEvent", function()
 
     -- Options > AddOns > Master Options: the same settings as the game's own controls
     pcall(RegisterSettingsPanel)
+    pcall(MO.QuietRoutes) -- (Annoying mode: GearMatic's travel steps)
 
     -- WoW Forever: UnitName gives first and last name and the realm name is empty, so "Name-Realm"
     -- was the same key ("Testchar-") for every character sharing a first name. Key on the full name;

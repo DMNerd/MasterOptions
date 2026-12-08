@@ -262,6 +262,24 @@ annoy = {
     "on from another character: as it was (party still off)": lua.eval("OTHER_GM") == "truefalse",
     "on with nothing remembered: the addons' defaults (on)": lua.eval("FRESH") == "truetrue",
 }
+# GearMatic's travel steps (LibMatic-Route): said only while Annoying mode is on, wrapped once however many logins
+lua.execute(r"""
+  local real, SAID = LibStub, {}
+  local route = { proto = {} }
+  function route.proto:SpeakHop(hop) SAID[#SAID + 1] = self.name .. ":" .. hop.text return true end
+  LibStub = function(name) if name == "LibMatic-Route-1.0" then return route end end
+  Fire("PLAYER_LOGIN"); RunTimers(); RunTimers()
+  local wrapped = route.proto.SpeakHop
+  Fire("PLAYER_LOGIN"); RunTimers(); RunTimers()
+  ROUTE_ONCE = route.proto.SpeakHop == wrapped
+  local r = setmetatable({ name = "gm" }, { __index = route.proto })
+  ANNOY.set(false); ROUTE_OFF = r:SpeakHop({ text = "Fly to A" }) == false and #SAID == 0
+  ANNOY.set(true); ROUTE_ON = r:SpeakHop({ text = "Fly to B" }) == true and #SAID == 1 and SAID[1] == "gm:Fly to B"
+  LibStub = real
+""")
+annoy["off: GearMatic's travel steps not posted"] = lua.eval("ROUTE_OFF") is True
+annoy["on: they are, as GearMatic does"] = lua.eval("ROUTE_ON") is True
+annoy["travel steps: wrapped once"] = lua.eval("ROUTE_ONCE") is True
 print("annoying mode:", annoy)
 if not all(annoy.values()):
     lua.execute('ERRORS[#ERRORS+1] = "Annoying mode wrong"')
