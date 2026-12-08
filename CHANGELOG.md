@@ -7,6 +7,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [2.34.0] - 2026-12-08
+
 ### Added
 
 - **Library books: how to get each one.** Hover a book on the map or the minimap: which building and floor, what it lies on,
@@ -41,7 +43,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   mage in your group for a portal, but only while that mage is level 40 or higher: Shortest Path by itself asks any mage.
 - **Three more settings from your addons in `/mo`:** Mark what you can't use in red (Baganator) and Dungeon Journal: track
   Reals, both on by default, and Nearby services: only my professions (Shortest Path), which is left as you have it.
-
 - **Bandages, cures, buff food and your class's consumables are kept too** (Vendor and bank). They aren't sold or offered for
   deletion, the best first, up to 20 of each unless you pick another number:
   - Bandages you have the First Aid for, a healthstone, and what cures poisons, diseases or bleeds.
@@ -1315,7 +1316,8 @@ Not released on its own: part of 2.6.0.
   them work together (until now separate `MasterOptions_<Addon>_<Addon>` addons). Each module runs only when the
   addons it works with are loaded.
 
-[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.33.0...HEAD
+[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.34.0...HEAD
+[2.34.0]: https://github.com/DMNerd/MasterOptions/compare/v2.33.0...v2.34.0
 [2.33.0]: https://github.com/DMNerd/MasterOptions/compare/v2.32.1...v2.33.0
 [2.32.1]: https://github.com/DMNerd/MasterOptions/compare/v2.32.0...v2.32.1
 [2.32.0]: https://github.com/DMNerd/MasterOptions/compare/v2.31.0...v2.32.0

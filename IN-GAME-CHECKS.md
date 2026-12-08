@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased:
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.34.0:
 
 - [ ] **Running low** (needs a game restart, a new file): carry at least half your keep number of something (10 Thistle Tea), close a
       vendor, use or bank it down to under a quarter, leave the city and come back: a chat line names it, with what's in the bank.
@@ -67,8 +71,6 @@ Unreleased:
 - [ ] **Skipping a library book**: /mo books route, then /mo books skip: chat says which book moved, after which one, and what's
       next; Shortest Path leads to that one. Shift-click another book's icon on the map: the same for it. After a /reload
       with the route still there, /mo books skip still works.
-
-Released, not confirmed yet:
 
 2.33.0:
 
