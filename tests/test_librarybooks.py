@@ -13,6 +13,8 @@ lua.execute(r'''
   function Said(s) for _, l in ipairs(SAID) do if l:find(s, 1, true) then return true end end return false end
   function UnitFactionGroup() return FACTION end
   function UnitLevel() return LEVEL end
+  function UnitName() return "Testchar", "Alpha" end
+  function GetRealmName() return "" end
   function InCombatLockdown() return COMBAT end
   NUM_BAG_SLOTS = 0
   C_QuestLog = { IsQuestFlaggedCompleted = function(q) return DONE[q] or false end }
@@ -60,6 +62,7 @@ lua.execute(r'''
       if ALLBLOCKED or NOWAY[m2] then return nil, "unreachable" end
       return Seconds(m1, x1, y1, m2, x2, y2) end,
     NavigateRoute = function(owner, stops) if COMBAT then return false end OWNER, ROUTE = owner, stops; return true end,
+    CurrentStop = function(owner) return ROUTE ~= nil and owner == OWNER and 1 or nil end,
     Cancel = function(owner) local had = ROUTE ~= nil and owner == OWNER; ROUTE = nil; return had end } }
   local registered = {}
   MasterOptions_Modules = { RegisterCommand = function(w, fn) registered[w] = fn end }
@@ -74,7 +77,7 @@ check("40 books, each quest and title once", E('''(function() local q, t, n = {}
     q[b.quest], t[b.title] = true, true end return n end)()'''), 40)
 check("a pin for each book and the two librarians", E("#SET.pins"), 42)
 L('Pin("Undead Potatoes"):OnEnter()')
-check("its tooltip: zone, levels, the later books' librarian", E('Tip("Zone 1422 (level 51-58)") and Tip("Jennea Cannon")'), True)
+check("its tooltip: zone, levels, the later books' librarian", E('Tip("Zone 1422 (level 51-58)") and Tip("Jennea Cannon") and Tip("Felstone Field: upstairs")'), True)
 L('DONE[79948] = true; BAG = { "Goaz Scrolls", "Hearthstone" }; Fire("BAG_UPDATE_DELAYED"); Run(2)')
 check("handed in and carried: gone from the map", E('#SET.pins == 40 and not Pin("Defensive Magics 101") and not Pin("Goaz Scrolls")'), True)
 L('Pin("Garion Wendell"):OnEnter()')
@@ -189,6 +192,41 @@ L('BAG = { "Goaz Scrolls" }; Cmd("route"); Run(2000); NOWAY = {}')
 check("...but with a book in the bags: to the one who takes it", E("#ROUTE == 1 and ROUTE[1].npc == 211033"), True)
 L('ROUTE = nil; Cmd("route"); Run(5); Cmd("stop"); Run(2000)')
 check("stopped while it's worked out: no journey", E('ROUTE == nil and Said("route stopped")'), True)
+
+# skipping: six books left, in a line by level, each a step further
+L('''KEPT = { {}, OpenMap.MapLevels, Seconds, ShortestPathForever.API.Estimate, LEVEL }
+  for _, b in ipairs(M.BOOKS) do DONE[b.quest] = true end
+  LINE = { "Conjurer's Codex", "Demons and You", "Goaz Scrolls", "Ka-Boom!", "Undead Potatoes", "Necromancy 101" }
+  SPOT, LEVEL, OpenMap.MapLevels = {}, 60, {}
+  for i, t in ipairs(LINE) do for _, b in ipairs(M.BOOKS) do if b.title == t then DONE[b.quest] = nil; SPOT[b.map .. b.x] = i end end end
+  ShortestPathForever.API.Estimate = function(m1, x1, _, m2, x2)
+    local a, b = m1 == "player" and 0 or SPOT[m1 .. x1] or 7, SPOT[m2 .. x2] or 7
+    return 600 * math.abs(a - b) end
+  function Levels(...) for i, l in ipairs({ ... }) do for _, b in ipairs(M.BOOKS) do if b.title == LINE[i] then OpenMap.MapLevels[b.map] = { l, l + 9 } end end end end
+  function Order() local t = {} for _, s in ipairs(ROUTE) do for i, l in ipairs(LINE) do if s.title == l then t[#t + 1] = i end end end return table.concat(t) end
+  function Find(i) for _, b in ipairs(M.BOOKS) do if b.title == LINE[i] then return b end end end
+  ROUTE = nil; BAG = {}; Cmd("skip")''')
+check("skip with no route: said", E('ROUTE == nil and Said("no library book route under way")'), True)
+L('Levels(20, 20, 20, 20, 55, 55); Cmd("route"); Run(2000)')
+check("the line in its order (two zones shared: the same level)", E("Order()"), "123456")
+L('Cmd("skip"); Run(2000)')
+check("skip: two later, the rest as it was, the librarians still last", E('Order() == "231456" and ROUTE[#ROUTE].npc ~= nil'), True)
+check("...said: what moved, after what, what's next", E('''Said("Conjurer's Codex skipped for now: it comes after Goaz Scrolls. Next: Demons and You")'''), True)
+L('Levels(20, 20, 55, 55, 55, 55); Cmd("route"); Run(2000); Cmd("skip"); Run(2000)')
+check("a higher-level book two on: before it", E("Order()"), "213456")
+L('Levels(20, 55, 55, 55, 55, 55); Cmd("route"); Run(2000); Cmd("skip"); Run(2000)')
+check("only higher-level ones left: just after the next", E("Order()"), "213456")
+L('Levels(20, 24, 24, 24, 24, 24); Cmd("route"); Run(2000); SHIFT = true; function IsShiftKeyDown() return SHIFT end; M.Draw(); Pin(LINE[2]):OnEnter(); Pin(LINE[2]):OnClick(); Run(2000)')
+check("Shift-click on an icon: that one, those before it stay", E('Order() == "134256" and Tip("Shift-click: skip it")'), True)
+L('DONE[Find(1).quest] = true; Cmd("skip"); Run(2000)')
+check("...the book you have is off the route, every other still on it", E('''#Order() == 5 and not Order():find("1") and Order():sub(1, 1) ~= "3"'''), True)
+L('DONE = {}; for _, b in ipairs(M.BOOKS) do DONE[b.quest] = b.title ~= LINE[6] end; Cmd("skip"); Run(2000)')
+check("the last one: can't go later, said", E('Said("is the last book on the route already")'), True)
+L('SHIFT = false; Pin(LINE[2]):OnClick(); Cmd("skip")')
+check("a plain click replaces the route: nothing to skip", E('Said("no library book route under way")'), True)
+L('''OpenMap.MapLevels, ShortestPathForever.API.Estimate, LEVEL = KEPT[2], KEPT[4], KEPT[5]; DONE = {}; ROUTE = nil''')
+check("every book says how to get it; no line breaks in it", E('''(function() for _, b in ipairs(M.BOOKS) do if type(b.how) ~= "string" or #b.how < 20 or b.how:find("\\n") then return b.title end end return 40 end)()'''), 40)
+
 L('for _, b in ipairs(M.BOOKS) do DONE[b.quest] = true end; BAG = {}; Cmd("route"); M.Draw()')
 check("all handed in: said, no pins at all", E('Said("every library book is handed in") and #SET.pins == 0'), True)
 L('FACTION = "Horde"; DONE = {}; M.Draw()')

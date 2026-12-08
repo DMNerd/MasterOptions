@@ -77,6 +77,18 @@ joshborke), CallbackHandler and AceSerializer (the Ace3 team), LibDataBroker (te
 (plusmouse) and LibDeflate (Haoqian He) - each under its own license, listed with its source in `Libs/LICENSES.txt` -
 and to the WoWSims Forever and Wowhead Forever data GearMatic and CheapUpgrades are built on.
 
+And to the authors of the library book guides, who found out where the 40 books are and how to get them:
+
+| Guide | By |
+|---|---|
+| [Collecting Library Books](https://www.wowhead.com/forever/guide/library-book-locations-and-rewards) | Serenal, Wowhead |
+| [All Library Books Locations and Rewards](https://www.method.gg/wow-forever/wow-forever-all-library-books-locations-and-rewards) | Method |
+| [Library Books Guide](https://www.warcrafttavern.com/forever/guides/library-books/) | Warcraft Tavern |
+| [Library books](https://foreverchanges.pro/library-books) | Vektor, ForeverChanges |
+| [Library Books Map & Tracker](https://foreverspec.com/secrets/hidden-library-books/) | Geery, ForeverSpec |
+| [Library Books](https://warcraftmaps.com/guides/library-books) | Miisuto, WarcraftMaps |
+| [WoW Forever Library Books](https://space4games.com/en/games-en/wow-forever-library-books/) | Kevin Link, SPACE4GAMES |
+
 ## Releases
 
 GitHub Actions (`.github/workflows/release.yml`) runs the tests on every push to `main` and on pull requests.
@@ -125,7 +137,7 @@ purpose (no `.pkgmeta`).
 | ShortestPathForever / OpenMapMiniMap | ShortestPathForever, OpenMap_MiniMap | Shortest Path's journey goal stays visible on OpenMap's painted minimap (stands aside with OpenMap_MiniMap 1.4.0+, which does it itself) |
 | Questie / Chattynator | Questie, Chattynator | Shift-clicking a Questie quest link in Chattynator's chat puts Questie's fresh link in the chat box, keeping what you typed |
 | OpenMap / QuestieTownsfolk | OpenMap, Questie | One townsfolk menu: the kinds Questie's menu has too are taken out of OpenMap's Townsfolk menu, so none shows twice (back with Town NPC icons on OpenMap + game's tracking) |
-| OpenMap / LibraryBooks | OpenMap | The 40 library books you still miss as icons on OpenMap's map (where, what it looks like, who takes it); click: Shortest Path's journey there. `/mo books route`: the shortest way through them by Shortest Path's travel times, as one journey ending at your librarian. A book you carry: a question mark on its slot in Baganator's bags, who takes it in its tooltip |
+| OpenMap / LibraryBooks | OpenMap | The 40 library books you still miss as icons on OpenMap's map (where, how to get it, what it looks like, who takes it); click: Shortest Path's journey there. `/mo books route`: the shortest way through them by Shortest Path's travel times, as one journey ending at your librarian; Shift-click a book on it, or `/mo books skip`, to have it later. A book you carry: a question mark on its slot in Baganator's bags, who takes it in its tooltip |
 | CraftersJournal / Keep | CraftersJournal | What the routes and the Earn money batch you started in Crafter's Journal and your shopping lists there need: kept from GearMatic's selling (SellGuard) and DeleteCheapestItem (Protect), and a cog in Dungeon Journal's loot |
 | CraftersJournal / BankMats | CraftersJournal | Take mats at the bank (beside Baganator's Deposit Reagents, else under the bank window): what your Crafter's Journal plans still need and you don't carry, out of the bank; a stack split when only part of it goes. With Syndicator, Crafter's Journal counts your bank: its routes have you take from it before buying, and its Shopping list notes what your other characters have (Vendor and bank > Crafter's Journal counts your bank) |
 | CraftersJournal / Baganator | Baganator, CraftersJournal | What Crafter's Journal's Inventory tab says to do with each item you carry, as an icon on Baganator's bag slots: kept for a route, disenchant, auction house, vendor (Bags > Crafter's Journal advice in bags); GearMatic's best-gold badges off - one verdict per slot |
@@ -152,7 +164,7 @@ off takes its command with it.
 | `/mo never [remove] <item>` | The never-sell list (no item: list it) |
 | `/mo story` | Why a dungeon's story did or didn't show beside the world map |
 | `/mo whispers` | Which addon whispered whom (the hidden "No player named" lines) |
-| `/mo books [route \| route all \| stop \| show \| hide]` | Library books: what's left, and the shortest way through them |
+| `/mo books [route \| route all \| skip \| stop \| show \| hide]` | Library books: what's left, and the shortest way through them |
 | `/mo arrow` | Unlock or lock Shortest Path's direction arrow |
 | `/mo minimap`, `/mo options`, `/mo errors` | The minimap button; Master Options in the game's Options; caught errors, to copy |
 

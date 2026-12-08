@@ -42,6 +42,7 @@ OpenMap|function|function S.SetPinSetOn(|OpenMap_LibraryBooks.lua
 OpenMap|function|function S.IsBuilt(|OpenMap_LibraryBooks.lua
 ShortestPathForever|function|function API.Estimate(|OpenMap_LibraryBooks.lua (travel times)
 ShortestPathForever|function|function API.NavigateRoute(|OpenMap_LibraryBooks.lua (the route)
+ShortestPathForever|function|function API.CurrentStop(owner)|OpenMap_LibraryBooks.lua (is the route under way: skipping a book)
 
 GearMatic|function|function pins:AddMinimapIconWorld(ref, icon, instanceID, x, y, floatOnEdge)|OpenMap_LibraryBooks.lua (HereBeDragons, through LibStub: the books on the minimap)
 Questie|text|QuestieLoader:CreateModule("HBDPins")|OpenMap_LibraryBooks.lua (the same library, Questie's own copy)

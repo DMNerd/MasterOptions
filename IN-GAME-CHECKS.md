@@ -8,7 +8,13 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased: nothing yet.
+Unreleased:
+
+- [ ] **Library books: how to get them**: hover a book on the map and on the minimap: "How to get it" fits on the screen and
+      wraps. At a book you visit: it's where the text says.
+- [ ] **Skipping a library book**: /mo books route, then /mo books skip: chat says which book moved, after which one, and what's
+      next; Shortest Path leads to that one. Shift-click another book's icon on the map: the same for it. After a /reload
+      with the route still there, /mo books skip still works.
 
 Released, not confirmed yet:
 

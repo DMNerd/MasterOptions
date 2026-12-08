@@ -10,6 +10,7 @@ MasterOptions_Module("OpenMap_LibraryBooks", { "OpenMap" }, function(ADDON)
 --   * the route (right-click on the Library books button on OpenMap's map, or /mo books route): Shortest Path's own
 --     travel times between the books (walks, flights, boats, zeppelins), the order worked out here - its own stop
 --     ordering isn't in its API - and handed to it as one journey with numbered stops, ending at the librarian.
+--   * skip one (Shift-click its icon, or /mo books skip for the next): later on the route, before the higher-level books
 --   * a book you carry: the hand-in question mark on its slot in Baganator's bags, and who takes it in its tooltip
 -- The switches are in OpenMap's menu (Show > Master Options), saved in MasterOptionsDB.booksHidden (both maps) and
 -- booksMiniHidden (the minimap's).
@@ -22,54 +23,98 @@ local ICON = "Interface\\Icons\\INV_Misc_Book_09"
 local NPC_ICON = "Interface\\Icons\\INV_Misc_Book_11"
 local CROP = { 0.08, 0.92, 0.08, 0.92 }
 
--- quest, book, what it looks like, map, x, y, where exactly. Places: Wowhead's "Collecting Library Books" (2026-12-01);
--- quests: QuestieDB. The last eight (LATE) go to another NPC than the rest.
+-- quest, book, what it looks like, map, x, y, how to get it. Quests: QuestieDB. The last eight (LATE) go to another NPC
+-- than the rest. Where they are and how to get them is the work of these guides' authors - thank you:
+--   Wowhead, "Collecting Library Books" by Serenal (2026-12-01): the places
+--   Method, "All Library Books Locations and Rewards", and Warcraft Tavern, "Library Books Guide": how to get each one
+--   ForeverChanges (Vektor), ForeverSpec (Geery), WarcraftMaps (Miisuto), SPACE4GAMES (Kevin Link): where those two differ,
+--   and the two books neither has
 local BOOKS = {
-    { 79948, "Defensive Magics 101", "Manual", 1416, 48.4, 57.6 },
-    { 79949, "A Web of Lies: Debunking Myths and Legends", "Scrolls", 1417, 73.6, 65.2 },
-    { 81952, "Everyday Etiquette", "Book", 1447, 20.7, 62.0 },
-    { 79951, "Mummies: A Guide to the Unsavory Undead", "Scrolls", 1418, 56.7, 39.9 },
-    { 78145, "Arcanic Systems Manual", "Manual", 1413, 56.3, 8.8 },
-    { 79097, "Baxtan: On Destructive Magics", "Goblin Tome", 1413, 62.7, 36.3 },
+    { 79948, "Defensive Magics 101", "Manual", 1416, 48.4, 57.6,
+      "The ogre tower at Gallows' Corner: the manual is on a crate inside. Ogres of level 35-40; alone, wait behind the crate until the one in the room walks off." },
+    { 79949, "A Web of Lies: Debunking Myths and Legends", "Scrolls", 1417, 73.6, 65.2,
+      "Witherbark Village, east side: scrolls on the ground by the tent against the mountain. Trolls of level 32-34; you can loot them through the tent's wall." },
+    { 81952, "Everyday Etiquette", "Book", 1447, 20.7, 62.0,
+      "Haldarr Encampment, west side: on a box. Satyrs of level 45-46." },
+    { 79951, "Mummies: A Guide to the Unsavory Undead", "Scrolls", 1418, 56.7, 39.9,
+      "A crypt in the butte southeast of Angor Fortress: climb to the camp with two dwarves and follow the path in. Scrolls beside two bodies." },
+    { 78145, "Arcanic Systems Manual", "Manual", 1413, 56.3, 8.8,
+      "The Sludge Fen: the control room at the top of the oil rig, on the chair behind Supervisor Lugwizzle." },
+    { 79097, "Baxtan: On Destructive Magics", "Goblin Tome", 1413, 62.7, 36.3,
+      "Ratchet: upstairs in the engineering shop, on the table between Gagsprocket and Gazlowe." },
     -- (52.8, 54.7 on the map of the cave outside the dungeon, uiMap 11: here as a point of The Barrens, the map
     -- OpenMap and Shortest Path both know)
-    { 78143, "Secrets of the Dreamers", "Scrolls", 1413, 47.6, 34.2, "Wailing Caverns: in the cave, outside the dungeon" },
-    { 81956, "Conjurer's Codex", "Book", 1419, 55.4, 32.2 },
-    { 81953, "Stonewrought Design", "Book", 1428, 29.0, 28.9 },
-    { 78124, "Nar'thalas Almanac, Vol. 74", "Scrolls", 1439, 59.6, 22.2 },
-    { 79950, "Demons and You", "Mysterious Book", 1443, 55.1, 26.2 },
-    { 78147, "Crimes Against Anatomy", "Spellbook", 1431, 16.6, 28.5 },
-    { 79952, "RwlRwlRwlRwl!", "Waterlogged Book", 1445, 57.2, 20.8 },
-    { 79092, "Archmage Theocritus' Research Journal", "Library Book", 1429, 65.4, 70.1, "Tower of Azora" },
-    { 81951, "The Liminal and the Arcane", "Book", 1444, 50.6, 15.7 },
-    { 81954, "Venomous Journeys", "Book", 1425, 36.0, 72.8 },
-    { 79091, "Archmage Antonidas: The Unabridged Autobiography", "Library Book", 1455, 75.7, 10.5 },
-    { 78148, "Runes of the Sorcerer-Kings", "Scrolls", 1432, 77.4, 14.0 },
-    { 79094, "The Lessons of Ta'zo", nil, 1454, 38.7, 78.4 },
-    { 81955, "A Mind of Metal", "Book", 1427, 37.8, 49.3 },
-    { 79096, "Ataeric: On Arcane Curiosities", nil, 1421, 43.4, 41.2 },
-    { 78127, "The Dalaran Digest, Vol. 23", "Dalaran Digest", 1421, 63.5, 63.1 },
-    { 78149, "Fury of the Land", "Scrolls", 1442, 74.4, 85.7 },
-    { 79535, "Basilisks: Should Petrification be Feared?", "Research Notes", 1434, 41.4, 50.9 },
-    { 79953, "A Luddite's Guide to Caring for Your Demonic Pet", nil, 1435, 61.4, 22.4 },
-    { 81947, "Sanguine Sorcery", "Book", 1435, 70.0, 51.0 },
-    { 81949, "Legends of the Tidesages", "Book", 1446, 72.7, 47.8 },
-    { 79947, "Geomancy: The Stone-Cold Truth", "Scrolls", 1441, 34.4, 40.1 },
-    { 79095, "The Apothecary's Metaphysical Primer", "Apothecary Society Primer", 1420, 59.4, 52.3 },
-    { 78142, "Bewitchments and Glamours", "Spellbook", 1436, 45.4, 70.5 },
-    { 79093, "Rumi of Gnomeregan: The Collected Works", "Gnomish Tome", 1436, 52.7, 53.8 },
-    { 78146, "Goaz Scrolls", "Scrolls", 1437, 33.6, 47.9 },
-    { 84396, "Magma or Lava?", nil, 1428, 29.6, 28.2, "Blackrock Mountain" },
-    { 84398, "A Study of the Light", nil, 1423, 71.8, 48.2 },
-    { 84401, "Scourge: Undead Menace or Misunderstood?", nil, 1423, 31.3, 21.0 },
-    { 84400, "The Knight and the Lady", nil, 1423, 47.3, 42.3 },
-    { 84397, "Northern Kalimdor - A Comprehensive Guide", nil, 1448, 65.2, 3.3, "Inside Timbermaw Hold" },
-    { 84402, "Necromancy 101", nil, 1422, 69.4, 72.8 },
-    { 84395, "Undead Potatoes", nil, 1422, 38.3, 54.6 },
-    { 84399, "Ka-Boom!", nil, 1452, 60.7, 37.7, "Everlook: the shelf behind the alchemy vendor" },
+    { 78143, "Secrets of the Dreamers", "Scrolls", 1413, 47.6, 34.2,
+      "Wailing Caverns: the last room of the cave outside the dungeon (way in at 46.0, 36.5). Don't go through the dungeon's portal." },
+    { 81956, "Conjurer's Codex", "Book", 1419, 55.4, 32.2,
+      "On the ground in the rubble by the road." },
+    { 81953, "Stonewrought Design", "Book", 1428, 29.0, 28.9,
+      "Blackrock Mountain: down the chain to the island in the middle, then downstairs in the tomb, by Franclorn Forgewright. Outside the dungeons." },
+    { 78124, "Nar'thalas Almanac, Vol. 74", "Scrolls", 1439, 59.6, 22.2,
+      "Ruins of Mathystra: down the stairs in the middle, on the landing before the water. Naga of level 19-21." },
+    { 79950, "Demons and You", "Mysterious Book", 1443, 55.1, 26.2,
+      "Thunder Axe Fortress: on the table in the main room of the large building. Enemies of level 30-32." },
+    { 78147, "Crimes Against Anatomy", "Spellbook", 1431, 16.6, 28.5,
+      "Raven Hill Cemetery: the westernmost crypt, down the stairs to the last room, on the table at its far end. Undead of level 27-28, many of them." },
+    { 79952, "RwlRwlRwlRwl!", "Waterlogged Book", 1445, 57.2, 20.8,
+      "The murloc camp by Witch Hill, east side: on the ground by the fire. Murlocs of level 35-36." },
+    { 79092, "Archmage Theocritus' Research Journal", "Library Book", 1429, 65.4, 70.1,
+      "Tower of Azora: the top floor, on the low table by the stairs." },
+    { 81951, "The Liminal and the Arcane", "Book", 1444, 50.6, 15.7,
+      "Nobody has reported finding it in Forever: in Season of Discovery it lay behind a Nightmare Incursion portal." },
+    { 81954, "Venomous Journeys", "Book", 1425, 36.0, 72.8,
+      "Shadra'Alor, the eastern pyramid: on the floor inside. Trolls and spiders of level 44-45; you can pull the one on top and loot through the wall." },
+    { 79091, "Archmage Antonidas: The Unabridged Autobiography", "Library Book", 1455, 75.7, 10.5,
+      "The Hall of Explorers: on the large table in the small room at the back." },
+    { 78148, "Runes of the Sorcerer-Kings", "Scrolls", 1432, 77.4, 14.0,
+      "Mo'grosh Stronghold: the middle cave (way in at 74.5, 19.6), in the small side room on the left, by the wall. Elite ogres of level 19-20." },
+    { 79094, "The Lessons of Ta'zo", nil, 1454, 38.7, 78.4,
+      "Valley of Spirits, Darkbriar Lodge: click the large painted stone by the mage trainer (Mural of Ta'zo)." },
+    { 81955, "A Mind of Metal", "Book", 1427, 37.8, 49.3,
+      "The Cauldron, northwest camp: on the table in the tent apart from the others. Dark Iron dwarves of level 45-46." },
+    { 79096, "Ataeric: On Arcane Curiosities", nil, 1421, 43.4, 41.2,
+      "The Sepulcher: the main building's ground floor, on the shelf by Sebastian Meloche (Arcane Secrets)." },
+    { 78127, "The Dalaran Digest, Vol. 23", "Dalaran Digest", 1421, 63.5, 63.1,
+      "Ambermill: the shelf in the main hall of the town hall. Mages of level 17-18, neutral to the Alliance." },
+    { 78149, "Fury of the Land", "Scrolls", 1442, 74.4, 85.7,
+      "Grimtotem Post, east side: on a barrel in the small tent by the large totem. Grimtotem of level 16-18." },
+    { 79535, "Basilisks: Should Petrification be Feared?", "Research Notes", 1434, 41.4, 50.9,
+      "Crystalvein Mine: on the table outside the cave (the path up starts at 37.1, 48.8). Basilisks of level 40-41." },
+    { 79953, "A Luddite's Guide to Caring for Your Demonic Pet", nil, 1435, 61.4, 22.4,
+      "Fallow Sanctuary: in a locked cage. The Rusted Cage Key is a rare drop from Lost One Hunters and Riftseekers and says Mage only; some loot the book through the bars." },
+    { 81947, "Sanguine Sorcery", "Book", 1435, 70.0, 51.0,
+      "The Temple of Atal'Hakkar: on the ground at the back of its top level, outside. Swim across the Pool of Tears; don't go into the dungeon." },
+    { 81949, "Legends of the Tidesages", "Book", 1446, 72.7, 47.8,
+      "Lost Rigger Cove: the bookshelf in the middle one of the three buildings. Pirates of level 44-45." },
+    { 79947, "Geomancy: The Stone-Cold Truth", "Scrolls", 1441, 34.4, 40.1,
+      "Darkcloud Pinnacle, over the rope bridges: the large hut at the top, on the left. One Grimtotem of level 28 inside, a few outside." },
+    { 79095, "The Apothecary's Metaphysical Primer", "Apothecary Society Primer", 1420, 59.4, 52.3,
+      "Brill: the alchemist's small house by the stables, on the shelf as you walk in." },
+    { 78142, "Bewitchments and Glamours", "Spellbook", 1436, 45.4, 70.5,
+      "Moonbrook: on a shelf in the first small house. Defias of level 14-15." },
+    { 79093, "Rumi of Gnomeregan: The Collected Works", "Gnomish Tome", 1436, 52.7, 53.8,
+      "Sentinel Hill: in the inn, behind the innkeeper. The same book is in Loch Modan too (35.6, 48.9): upstairs in Thelsamar's inn, on the table." },
+    { 78146, "Goaz Scrolls", "Scrolls", 1437, 33.6, 47.9,
+      "Whelgar's Excavation Site: the lower level, along the right wall to its end, in the half-buried pottery." },
+    { 84396, "Magma or Lava?", nil, 1428, 29.6, 28.2,
+      "Blackrock Mountain: down the chains, past Lothos Riftwaker, on the floor as you come into the quarry. Outside Blackrock Depths." },
+    { 84398, "A Study of the Light", nil, 1423, 71.8, 48.2,
+      "Light's Hope Chapel: on the floor inside, at the back on the left." },
+    { 84401, "Scourge: Undead Menace or Misunderstood?", nil, 1423, 31.3, 21.0,
+      "Plaguewood: on a table. Undead of level 54-55 and a patrolling elite: let it walk on first. Not there? Some guides have it on a box before the bridge to Stratholme (26.6, 14.5)." },
+    { 84400, "The Knight and the Lady", nil, 1423, 47.3, 42.3,
+      "Blackwood Lake, east side: on the floor of the burnt-down house. Bats and plaguehounds of level 54-55." },
+    { 84397, "Northern Kalimdor - A Comprehensive Guide", nil, 1448, 65.2, 3.3,
+      "Timbermaw Hold's tunnel, about halfway: beside the bridge, on the left. Furbolgs of level 52-55, unless they're friendly to you." },
+    { 84402, "Necromancy 101", nil, 1422, 69.4, 72.8,
+      "Caer Darrow: in the ruined keep above Scholomance, turn right and go upstairs, on a table. Not behind the dungeon's locked door." },
+    { 84395, "Undead Potatoes", nil, 1422, 38.3, 54.6,
+      "Felstone Field: upstairs in the house by the barn. Undead of level 50-52 around it, one in the room." },
+    { 84399, "Ka-Boom!", nil, 1452, 60.7, 37.7,
+      "Everlook: the alchemy shop, on the shelf behind the vendor." },
 }
 for i, b in ipairs(BOOKS) do
-    BOOKS[i] = { quest = b[1], title = b[2], look = b[3], map = b[4], x = b[5] / 100, y = b[6] / 100, where = b[7],
+    BOOKS[i] = { quest = b[1], title = b[2], look = b[3], map = b[4], x = b[5] / 100, y = b[6] / 100, how = b[7],
                  late = b[1] >= 84395 }
 end
 -- who takes them: [faction] = { the first 32, the last eight } (QuestieDB's traces: finishedBy, per faction)
@@ -221,9 +266,32 @@ local function PathAPI()
     if type(api) == "table" and type(api.Estimate) == "function" and type(api.NavigateRoute) == "function" then return api end
 end
 
+-- the route under way, this character's: { books = { quest, ... in order }, ends = how many librarians }. Saved, as Shortest
+-- Path picks its journey up again after a reload
+local function Saved(new)
+    MasterOptionsDB = MasterOptionsDB or {}
+    local all = MasterOptionsDB.booksRoute or {}
+    MasterOptionsDB.booksRoute = all
+    local me = S.CharacterKey() or "?"
+    if new ~= nil then all[me] = new or nil end
+    return all[me]
+end
+local function UnderWay()
+    local api = PathAPI()
+    return api and type(api.CurrentStop) == "function" and api.CurrentStop(OWNER) and Saved() or nil
+end
+local function OnRoute(book)
+    local route = UnderWay()
+    for _, quest in ipairs(route and route.books or {}) do if quest == book.quest then return true end end
+    return false
+end
+
 local function GoTo(spot)
     local api = PathAPI()
-    if api and api.NavigateRoute(OWNER, { { map = spot.map, x = spot.x, y = spot.y, title = spot.title } }) then return end
+    if api and api.NavigateRoute(OWNER, { { map = spot.map, x = spot.x, y = spot.y, title = spot.title, tooltip = spot.how } }) then
+        Saved(false) -- (in the route's place)
+        return
+    end
     local mod = S.OpenMapWorldMap() -- (no Shortest Path, or it said no: OpenMap follows the spot)
     if mod and type(mod.TrackPoint) == "function" then mod.TrackPoint(spot.map, spot.x, spot.y, spot.title) end
 end
@@ -247,7 +315,7 @@ local function Enter(pin)
         local low, high = ZoneLevels(spot.map)
         lines[1] = ZoneName(spot.map) .. (low and (" (level %d-%d)"):format(low, high) or "")
             .. (" - %.1f, %.1f"):format(spot.x * 100, spot.y * 100)
-        if spot.where then lines[#lines + 1] = spot.where end
+        lines[#lines + 1] = "|cffffd200How to get it:|r " .. spot.how
         if spot.look then lines[#lines + 1] = "Looks like: " .. spot.look end
         lines[#lines + 1] = HandInTo(spot)
         if EnemyCity(spot) then lines[#lines + 1] = "|cffff5555In an enemy city|r"
@@ -255,10 +323,16 @@ local function Enter(pin)
     end
     lines[#lines + 1] = Progress(handed)
     lines[#lines + 1] = NextReward(handed)
-    S.MarkerTooltip(pin, spot.title, lines, PathAPI() and "Click: journey there (Shortest Path)" or "Click: follow it", "Library books")
+    local hint = PathAPI() and "Click: journey there (Shortest Path)" or "Click: follow it"
+    if not spot.npc and OnRoute(spot) then hint = hint .. "\nShift-click: skip it for now (later on the route)" end
+    S.MarkerTooltip(pin, spot.title, lines, hint, "Library books")
 end
 local function Leave() GameTooltip:Hide() end
-local function Click(pin) Check("going to a library book", pcall(GoTo, pin.data)) end
+local Skip -- (below, with the route)
+local function Click(pin)
+    if IsShiftKeyDown and IsShiftKeyDown() and not pin.data.npc then Check("skipping a library book", pcall(Skip, pin.data))
+    else Check("going to a library book", pcall(GoTo, pin.data)) end
+end
 
 -- what the icons depend on: which books are missing and carried, and your level
 local function State(missing, carried)
@@ -463,6 +537,33 @@ local function Time(api, from, to)
     end
 end
 
+-- the journey's stops: books in order, then the librarians
+local function Stops(books, ends)
+    local route = {}
+    for _, b in ipairs(books) do
+        route[#route + 1] = { map = b.map, x = b.x, y = b.y, title = b.title, tooltip = b.how }
+    end
+    for _, npc in ipairs(ends) do
+        route[#route + 1] = { map = npc.map, x = npc.x, y = npc.y, title = npc.title .. " (hand in)", npc = npc.npc }
+    end
+    return route
+end
+local function Start(api, books, ends)
+    if not api.NavigateRoute(OWNER, Stops(books, ends)) then return false end
+    local quests = {}
+    for i, b in ipairs(books) do quests[i] = b.quest end
+    Saved({ books = quests, ends = #ends })
+    return true
+end
+-- the librarians who take these books
+local function Takers(books, carried)
+    local wanted, ends = {}, {}
+    for _, b in ipairs(books) do wanted[Librarian(b)] = true end
+    for _, b in ipairs(carried) do wanted[Librarian(b)] = true end
+    for _, npc in ipairs(NPCS[Faction()]) do if wanted[npc] then ends[#ends + 1] = npc end end
+    return ends
+end
+
 local function Plan(api, stops, carried, note)
     local times = {}
     local function Cost(a, b) return times[a] and times[a][b] or times[b] and times[b][a] or FAR end
@@ -493,10 +594,9 @@ local function Plan(api, stops, carried, note)
         order[#order + 1] = at
     end
     -- the librarians who take what you'll have by then (a book there's no way to doesn't count)
-    local wanted, ends = {}, {}
-    for _, i in ipairs(order) do wanted[Librarian(stops[i])] = true end
-    for _, b in ipairs(carried) do wanted[Librarian(b)] = true end
-    for _, npc in ipairs(NPCS[Faction()]) do if wanted[npc] then ends[#ends + 1] = npc end end
+    local found = {}
+    for k, i in ipairs(order) do found[k] = stops[i] end
+    local ends = Takers(found, carried)
     local last = ends[1] and "end" or nil
     if last then
         local reach = false
@@ -506,19 +606,15 @@ local function Plan(api, stops, carried, note)
     end
     Improve(order, Cost, last, function() coroutine.yield(0) end)
 
-    local route, total, from = {}, 0, 0
-    for _, i in ipairs(order) do
-        local b = stops[i]
+    local books, total, from = {}, 0, 0
+    for k, i in ipairs(order) do
+        books[k] = stops[i]
         total, from = total + Cost(from, i), i
-        route[#route + 1] = { map = b.map, x = b.x, y = b.y, title = b.title, tooltip = b.where or b.look }
     end
     if last then total = total + Cost(from, last) end
-    for _, npc in ipairs(ends) do
-        route[#route + 1] = { map = npc.map, x = npc.x, y = npc.y, title = npc.title .. " (hand in)", npc = npc.npc }
-    end
-    if #route == 0 then Say("Shortest Path finds no way to any of the library books left.") return end
+    if #books + #ends == 0 then Say("Shortest Path finds no way to any of the library books left.") return end
     while InCombatLockdown() do coroutine.yield(1) end
-    if not api.NavigateRoute(OWNER, route) then
+    if not Start(api, books, ends) then
         Say("Shortest Path didn't take the library book route (are its journeys turned off?).")
         return
     end
@@ -562,9 +658,80 @@ local function Route(all)
     Step(co)
 end
 
+-- Skipping a book: later on the route, but not behind the higher-level ones. At least LATER books further on where there's room,
+-- at the spot that costs the least extra travel, and before the first book whose zone starts more than HIGHER levels
+-- above its own (when that one is next anyway: right after it). The rest of the order stays.
+local LATER, HIGHER = 2, 5
+
+-- how many of the books after it (in order) it may go behind: from, to
+local function SkipRange(book, rest)
+    local low, to = ZoneLevels(book.map), #rest
+    for i = 2, #rest do
+        local level = ZoneLevels(rest[i].map)
+        if low and level and level > low + HIGHER then to = i - 1 break end
+    end
+    return math.min(LATER, to), to
+end
+
+-- the route's books you still miss, in order
+local function Ahead()
+    local route, missing, out = UnderWay(), {}, {}
+    for _, b in ipairs((Sort())) do missing[b.quest] = b end
+    for _, quest in ipairs(route and route.books or {}) do out[#out + 1] = missing[quest] end
+    return out, route
+end
+
+local function PutLater(api, book, rest, last)
+    local best, least = nil, nil
+    local from, to = SkipRange(book, rest)
+    for i = from, to do
+        local a, b = rest[i], rest[i + 1] or last
+        local extra = Time(api, a, book)
+        if b then extra = extra + Time(api, book, b) - Time(api, a, b) end
+        if not least or extra < least then best, least = i, extra end
+    end
+    while InCombatLockdown() do coroutine.yield(1) end
+    local ahead, route = Ahead() -- (as it is by now: a fight may have been waited out)
+    local after, books, had = rest[best], {}, false
+    for _, b in ipairs(ahead) do
+        if b == book then had = true else books[#books + 1] = b end
+    end
+    if not (route and had) then return end
+    local at = #books + 1
+    for i, b in ipairs(books) do if b == after then at = i + 1 end end
+    table.insert(books, at, book)
+    local _, carried = Sort()
+    if not Start(api, books, route.ends > 0 and Takers(books, carried) or {}) then
+        Say("Shortest Path didn't take the changed library book route.")
+        return
+    end
+    Say(("%s skipped for now: it comes after %s. Next: %s."):format(book.title, after.title, books[1].title))
+end
+
+-- book: nil for the next one (one you've reached but not picked up is still next)
+Skip = function(book)
+    local api = PathAPI()
+    local ahead, route = Ahead()
+    if job then Say("the library book route is still being worked out.") return end
+    if not (api and route) then Say("no library book route under way (/mo books route starts one).") return end
+    book = book or ahead[1]
+    if not book then Say("no book left to skip on the route.") return end
+    local rest, on = {}, false
+    for _, b in ipairs(ahead) do
+        if on then rest[#rest + 1] = b end
+        if b == book then on = true end
+    end
+    if not on then Say(book.title .. " isn't on the route.") return end
+    if #rest == 0 then Say(book.title .. " is the last book on the route already.") return end
+    local co = coroutine.create(function() PutLater(api, book, rest, route.ends > 0 and Librarian(book) or nil) end)
+    job = co
+    Step(co)
+end
+
 local function Stop()
     local was = job ~= nil
     job = nil
+    Saved(false)
     local api = PathAPI()
     if api and type(api.Cancel) == "function" and api.Cancel(OWNER) then was = true end
     Say(was and "library book route stopped." or "no library book route under way.")
@@ -624,6 +791,7 @@ end
 local function Command(rest)
     local word, more = (rest or ""):lower():match("^%s*(%S*)%s*(%S*)")
     if word == "route" then Check("the library book route", pcall(Route, more == "all"))
+    elseif word == "skip" then Check("skipping a library book", pcall(Skip))
     elseif word == "stop" then Check("stopping the library book route", pcall(Stop))
     elseif word == "minimap" or word == "show" or word == "hide" then
         if word == "minimap" then
@@ -637,10 +805,11 @@ local function Command(rest)
     else
         local missing, carried, done = Sort()
         Say(("library books: %d of %d handed in, %d in your bags, %d to find. %s."):format(done, #BOOKS, #carried, #missing, NextReward(done)))
-        print("  /mo books route - the shortest way through the ones at your level (route all: every one), /mo books stop, show, hide, minimap")
+        print("  /mo books route - the shortest way through the ones at your level (route all: every one), /mo books skip (the next one later), stop, show, hide, minimap")
+        print("  Where the books are and how to get them: thanks to the guides of Wowhead, Method, Warcraft Tavern, ForeverChanges, ForeverSpec, WarcraftMaps and SPACE4GAMES.")
     end
 end
-S.Command("books", Command, "books [route | route all | stop | show | hide | minimap] - library books: what's left, and the shortest way through them")
+S.Command("books", Command, "books [route | route all | skip | stop | show | hide | minimap] - library books: what's left, and the shortest way through them")
 
 -- where the librarians stand, by QuestieDB (they moved, or our spot is off): ours when it doesn't know
 local function Librarians()
