@@ -220,6 +220,28 @@ X('''UnitClass = function() return "Druid", "DRUID" end; Reread(6007); Reread(60
 check("...a druid: rage potions too, still among the other potions", (E('L("class", "best")'), E("tostring(ALIAS[6008])") in E('L("potion", "best")')), (E("ALIAS[6007] .. ',' .. ALIAS[6008]"), True))
 X('UnitClass = OWNCLASS; for id in pairs(ALIAS) do SCAN.items[ALIAS[id]] = nil end; SCAN.items[6007], SCAN.items[6008] = nil, nil; MasterOptions_CheapConsumables.Stale()')
 
+# elixirs, flasks and scrolls (Forever's tooltips)
+X("""for id, i in pairs({ [6201] = { 2, 27, "Increases Agility by 15 for 1 hour. (3 Sec Cooldown)", 300 }, [6202] = { 2, 20, "Increases Agility by 8 and chance to get a critical hit by 2%. Lasts for 30 min.", 900 },
+    [6203] = { 3, 30, "Increases the player's maximum health by 1200 for 2 hrs. You can only have the effect of one flask at a time.", 9000 }, [6204] = { 4, 25, "Increases the target's Agility by 9 for 30 min.", 30 },
+    [6205] = { 4, 20, "Increases the target's Spirit by 7 for 30 min.", 5 }, [6206] = { 2, 8, "Allows the Imbiber to breathe water for 30 min.", 10 }, [6207] = { 2, 38, "Increases Agility by 25 for 1 hour.", 1 } }) do
+    ITEMS[id], TIPS[id], SCAN.items[id] = { 0, i[1], i[2] }, { "Use: " .. i[3] }, { minUnit = i[4] } end
+  SCAN.items[4008] = nil; W = { AGILITY = 1, CRIT = 9, SPIRIT = 0 }; CheapUpgrades = { GetWeights = function() return W, "x" end }; MasterOptions_CheapConsumables.Stale()""")
+check("Elixirs: elixirs, flasks and scrolls by what they're worth to your spec; worthless ones and those without stats last, none above your level",
+      E('L("elixir", "best")'), "6202,6201,6203,6204,6205,6206")
+check("...Best value: worth per gold, each against the best of its kind; nothing worthless", E('L("elixir", "value")'), "6204,6201,6202,6203")
+check("...water breathing: no stats to rate; not among the other potions",
+      E('(function(e) return e.unrated and e.score == nil and e.brew == "Elixir" end)(Find(MasterOptions_CheapConsumables.Lists("elixir", "best"), 6206)) and not L("potion", "best"):find("62")'), True)
+def worth(use, w): return E('MasterOptions_Shared.BuffWorth("%s", { %s })' % (use, w))
+check("what a buff gives is read right: schools, healing, both stats, mana, resistance", (
+      worth("Increases spell fire damage by up to 10 for 30 min.", "FIRE_DAMAGE_DONE = 1, SPELL_POWER = 5"), worth("Drink to increase nature spell damage by up to 40. Lasts for 30 min.", "NATURE_DAMAGE_DONE = 1, SPELL_POWER = 5"),
+      worth("Drink to increase healing done by spells and effects by up to 30. Lasts 30 min.", "HEALING = 1"), worth("Increases damage done by magical spells and effects by up to 150 for 2 hrs.", "SPELL_POWER = 1"),
+      worth("Increases Strength and Stamina by 18 for 1 hour.", "STRENGTH = 1, STAMINA = 0.5"), worth("Drink to gain 400 Maximum Health and 500 Armor. Lasts for 30 min.", "STAMINA = 1, ARMOR = 0.1"),
+      worth("Drink to restore 9 health and 10 mana every 5 sec. Lasts for 30 min.", "MP5 = 2"), worth("Drink to increase your Intellect by 25 and chance to critically hit by 2%. Lasts for 30 min.", "INTELLECT = 1, SPELL_CRIT = 10"),
+      worth("Increases the player's maximum Mana by 2000 for 2 hrs.", "INTELLECT = 0.15"), worth("Increases your resistance to all schools of magic by 25 for 2 hrs.", "STAMINA = 1")),
+      (10, 40, 30, 150, 27, 90, 20, 45, 20, None))
+X('CheapUpgrades = nil; MasterOptions_CheapConsumables.Stale()')
+check("...without CheapUpgrades: by the level they need", E('L("elixir", "best")'), "6203,6201,6204,6205,6202,6206")
+
 # the scans: Auctionator's quick scan (newer than Crafter's Journal's) over it; Crafter's Journal's newer scan after it
 check("Master Options' one feed hooked Auctionator's scans", E("LISTENER ~= nil"), True)
 X('''LISTENER:ReceiveEvent("quick_done", {
@@ -333,6 +355,9 @@ X('''SAIDR, print0 = {}, print; print = function(s) SAIDR[#SAIDR + 1] = s end
   Auctionator.API = { v1 = { ConvertToSearchString = function(_, t) return t.searchString .. "x" .. t.quantity end, CreateShoppingList = function(_, n, s) RLIST = n .. ": " .. table.concat(s, ", ") end } }
   MasterOptionsCheapConsumables.restock.scripts.OnClick(); print = print0''')
 check("Restock's click: Auctionator's list, said in chat", (E("RLIST"), "12x Item 2002" in (E("SAIDR[1]") or "")), ("Consumables: Item 2002x12, Item 4002x10, Item 4004x10", True))
+X('CheapUpgrades = { GetWeights = function() return W, "x" end }; MasterOptions_CheapConsumables.Stale(); MasterOptionsCheapConsumables.sections.elixir.scripts.OnClick()')
+check("Elixirs shown: the effect, its worth, its kind", E("(function(r, h) return r.stat.text:find('Agility by 8') ~= nil and r.value.text == '26.0' and r.sub.text:find('Elixir') ~= nil and h.value.text == 'Worth to your spec' end)(MasterOptionsCheapConsumables.rows[1], MasterOptionsCheapConsumables.headers)"), True)
+X('CheapUpgrades = nil; MasterOptions_CheapConsumables.Stale()')
 X('MasterOptionsCheapConsumables.sections.aid.scripts.OnClick()')
 check("First aid shown: what it does, who makes it", E("(function(r) return r.entry.itemID == 6001 and r.stat.text:find('Heals 1000') ~= nil and r.sub.text:find('you make it') ~= nil end)(MasterOptionsCheapConsumables.rows[1])"), True)
 X('''TIPLINES = {}; GameTooltip = { SetOwner = function() end, SetHyperlink = function() end, Show = function() end, Hide = function() end,

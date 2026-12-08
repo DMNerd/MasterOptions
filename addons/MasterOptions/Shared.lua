@@ -1188,8 +1188,18 @@ end
 -- 1% (as CheapUpgrades_GearMatic converts them). "gain 8 Stamina and Spirit", "gain 20 Agility and 20 Spirit",
 -- "increases your attack power by 40 and your Spirit by 20", "restores 8 mana every 5 seconds". Longest name first,
 -- each taken out of the phrase once matched. AP: attack power (melee or ranged, whichever your spec weighs more);
--- SPELL_HEALING: spell damage and healing (the larger of the two weights, not both).
+-- SPELL_HEALING: spell damage and healing (the larger of the two weights, not both). Elixirs too: "spell fire damage by up
+-- to 10", "chance to get a critical hit by 2%" (ANY_CRIT: melee or spell, whichever your spec weighs more), "maximum health by
+-- 120" and "maximum mana" (HEALTH, MANA: as the Stamina and Intellect that give as much).
 local BUFF_STATS = {
+    { "spell fire damage", "FIRE_DAMAGE_DONE" }, { "fire spell damage", "FIRE_DAMAGE_DONE" },
+    { "spell frost damage", "FROST_DAMAGE_DONE" }, { "frost spell damage", "FROST_DAMAGE_DONE" },
+    { "spell shadow damage", "SHADOW_DAMAGE_DONE" }, { "shadow spell damage", "SHADOW_DAMAGE_DONE" },
+    { "spell nature damage", "NATURE_DAMAGE_DONE" }, { "nature spell damage", "NATURE_DAMAGE_DONE" },
+    { "spell arcane damage", "ARCANE_DAMAGE_DONE" }, { "arcane spell damage", "ARCANE_DAMAGE_DONE" },
+    { "spell holy damage", "HOLY_DAMAGE_DONE" }, { "holy spell damage", "HOLY_DAMAGE_DONE" },
+    { "damage done by magical spells", "SPELL_POWER" }, { "critical hit", "ANY_CRIT" }, { "critically hit", "ANY_CRIT" },
+    { "maximum health", "HEALTH" }, { "maximum mana", "MANA" },
     { "ranged attack power", "RANGED_ATTACK_POWER" }, { "attack power", "AP" },
     { "spell damage and healing", "SPELL_HEALING" }, { "damage and healing", "SPELL_HEALING" },
     { "spell power", "SPELL_HEALING" }, { "spell damage", "SPELL_POWER" }, { "healing", "HEALING" },
@@ -1239,6 +1249,9 @@ local function BuffWeight(w, k)
     if k == "AP" then return math.max(N("ATTACK_POWER"), N("RANGED_ATTACK_POWER")) end
     if k == "SPELL_HEALING" then return math.max(N("SPELL_POWER"), N("HEALING")) end
     if k == "STAMINA" then return math.max(N(k), STAMINA_FLOOR) end
+    if k == "ANY_CRIT" then return math.max(N("CRIT"), N("SPELL_CRIT")) end
+    if k == "HEALTH" then return math.max(N("STAMINA"), STAMINA_FLOOR) / 10 end
+    if k == "MANA" then return N("INTELLECT") / 15 end
     return N(k)
 end
 local function BuffScore(stats, w)
@@ -1248,6 +1261,11 @@ local function BuffScore(stats, w)
 end
 -- a food's buff at these weights (after S.FoodBuff has read it)
 function S.FoodWorth(id, w) return BuffScore(BuffStats(fedLine[id]), w) end
+-- an elixir's, flask's or scroll's, by its Use: line; nil: it gives no stat that has a weight (water breathing, resistance)
+function S.BuffWorth(use, w)
+    local stats = BuffStats(use)
+    return next(stats) and BuffScore(stats, w) or nil
+end
 
 -- a recipe's materials on Crafter's Journal's shopping list, for one craft - one more than its list is for, when it has
 -- one already (found by its key). What a vendor sells is bought there. True when it's on it

@@ -51,7 +51,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   normally carry and have nearly used up: "Thistle Tea: 3 left (you keep 20, 40 in your bank)". It goes by your keep numbers
   for food, drink, potions, ammo, bandages and the rest, and stops about something you don't restock. Switch: Vendor and
   bank > Tell me when I'm running low.
-- **Cheap Consumables: First aid and Your class.** Two new lists at the auction house, for those bandages and cures, and for
+- **Cheap Consumables: elixirs, flasks and scrolls.** The new Elixirs list ranks them by what they're worth to your spec, as buff
+  food is. What gives no stats, like water breathing, comes last.
+- **Cheap Consumables: First aid and Class.** Two new lists at the auction house, for those bandages and cures, and for
   Thistle Tea and the like.
 - **Cheap Consumables: what making it yourself costs.** For everything listed whose recipe you know, from any profession, you see
   what the reagents cost beside the price, and the cheaper one counts. What you can make is listed even when nobody sells it.

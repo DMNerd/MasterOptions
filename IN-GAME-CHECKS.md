@@ -14,8 +14,10 @@ Unreleased:
       vendor, use or bank it down to under a quarter, leave the city and come back: a chat line names it, with what's in the bank.
 - [ ] **Keep how many, and sorting**: set GearMatic's Keep how many on an item you carry several stacks of and that it would sell:
       sorting the bags in Baganator ends, and none of its stacks has the junk coin.
-- [ ] **First aid and Your class in Cheap Consumables**: ten buttons in one row inside the window, no name cut off. First aid:
-      bandages, then cures. Your class: Thistle Tea on a rogue. An item you know the recipe for says "you make it" or
+- [ ] **Elixirs in Cheap Consumables**: elixirs, flasks and scrolls in one list, the ones with your spec's main stats first, water
+      breathing and the like last with "no stats". The kind is under each name.
+- [ ] **First aid and Class in Cheap Consumables**: eleven buttons in one row inside the window, no name cut off. First aid:
+      bandages, then cures. Class: Thistle Tea on a rogue. An item you know the recipe for says "you make it" or
       "making it: ...", and its tooltip lists the reagents. Ctrl-click: they're on Crafter's Journal's shopping list.
 - [ ] **Bandages and Thistle Tea kept**: their tooltips say they're your best bandages or Rogue consumables. DeleteCheapestItem
       doesn't offer them.

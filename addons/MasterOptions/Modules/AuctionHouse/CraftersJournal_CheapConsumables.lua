@@ -12,7 +12,8 @@ MasterOptions_Module("CraftersJournal_CheapConsumables", { "CraftersJournal" }, 
 -- one that restores both is in both), Other potions (Swiftness, Free Action, protection ...: by the level they need),
 -- Ammo (the kinds your ranged weapon fires, by the damage per second it adds - KeepFood's), First aid (bandages by what they
 -- heal, then what cures poisons, diseases and bleeds by the level it works up to: what your First Aid can use), Your class
--- (what's made for your class: Thistle Tea, rage potions), Cooking.
+-- (what's made for your class: Thistle Tea, rage potions), Elixirs (flasks and scrolls too: by what they're worth to your
+-- spec, as buff food; what gives no stats last), Cooking.
 -- A recipe you know for any of them, whatever the profession: what its reagents cost is beside the auction house's price,
 -- the cheaper of the two counts, and what isn't on the auction house is listed too. Ctrl-click: the reagents on Crafter's
 -- Journal's shopping list.
@@ -39,12 +40,13 @@ local POTION_SUBCLASS = 1 -- (of FOOD_CLASS: Consumable)
 local AMMO_KIND = { [2] = "arrow", [3] = "bullet" }
 local COOKING = 185
 local VALUE_SHARE = 0.5 -- Best value: among what's at least this share as good as the best
-local SECTIONS = { "food", "drink", "buff", "health", "mana", "potion", "aid", "class", "ammo", "cook" }
+local SECTIONS = { "food", "drink", "buff", "health", "mana", "potion", "elixir", "aid", "class", "ammo", "cook" }
 local SECTION_NAME = { food = "Food", drink = "Drink", buff = "Buff food", health = "Health potions", mana = "Mana potions",
-    potion = "Other potions", aid = "Bandages and cures", class = "Consumables for your class", ammo = "Ammo", cook = "Cooking" }
--- (the buttons: ten in one row)
-local SECTION_BUTTON = { health = "Health", mana = "Mana", potion = "Potions", aid = "First aid", class = "Your class" }
-local SECTION_WIDTH = { food = 52, drink = 54, buff = 80, health = 62, mana = 54, potion = 66, aid = 74, class = 82, ammo = 58, cook = 72 }
+    potion = "Other potions", elixir = "Elixirs, flasks and scrolls", aid = "Bandages and cures", class = "Consumables for your class", ammo = "Ammo", cook = "Cooking" }
+-- (the buttons: eleven in one row)
+local SECTION_BUTTON = { health = "Health", mana = "Mana", potion = "Potions", elixir = "Elixirs", aid = "First aid", class = "Class" }
+local SECTION_WIDTH = { food = 50, drink = 52, buff = 76, health = 60, mana = 52, potion = 64, elixir = 60, aid = 70, class = 52, ammo = 54,
+    cook = 66 }
 
 local function DB()
     if type(MasterOptionsDB) ~= "table" then return {} end
@@ -64,16 +66,18 @@ S.AuctionFeed.Hook() -- (Auctionator and Crafter's Journal, if they weren't ther
 ---------------------------------------------------------------------------
 -- What an item is: food and drink, potions, arrows, bullets; what it restores, whether it makes you Well Fed
 ---------------------------------------------------------------------------
-local kindCache = {}
-local function Kind(id) -- "food" | "potion" | "other" (consumables) | "arrow" | "bullet" | false
+local BREW = { [2] = "Elixir", [3] = "Flask", [4] = "Scroll" } -- (of FOOD_CLASS)
+local kindCache, brew = {}, {} -- brew[id]: which of these
+local function Kind(id) -- "food" | "potion" | "elixir" | "other" (consumables) | "arrow" | "bullet" | false
     local k = kindCache[id]
     if k ~= nil then return k end
     local f = (C_Item and C_Item.GetItemInfoInstant) or _G.GetItemInfoInstant
     local classID, subclassID
     if f then classID, subclassID = select(6, f(id)) end
-    k = (classID == FOOD_CLASS and (subclassID == FOOD_SUBCLASS and "food" or subclassID == POTION_SUBCLASS and "potion" or "other"))
+    k = (classID == FOOD_CLASS and (subclassID == FOOD_SUBCLASS and "food" or subclassID == POTION_SUBCLASS and "potion"
+        or BREW[subclassID] and "elixir" or "other"))
         or (classID == PROJECTILE_CLASS and AMMO_KIND[subclassID]) or false
-    if classID then kindCache[id] = k end
+    if classID then kindCache[id], brew[id] = k, k == "elixir" and BREW[subclassID] or nil end
     return k
 end
 
@@ -142,7 +146,7 @@ end
 ---------------------------------------------------------------------------
 -- The lists
 ---------------------------------------------------------------------------
--- { food = {...}, drink, buff, health, mana, potion, aid, class, ammo }: entries { itemID, link, name, quality, texture, level,
+-- { food = {...}, drink, buff, health, mana, potion, elixir, aid, class, ammo }: entries { itemID, link, name, quality, texture, level,
 -- price, src, stat, buff }. price: the cheaper of buy (the auction house's; nil: not listed) and cost (making it: Make's
 -- fields); unsure: not listed, and a reagent has no price
 local lists
@@ -154,14 +158,14 @@ local function Collect()
     local mana = not kf or kf.UsesMana()
     local kinds = kf and kf.AmmoKinds() or {}
     local weights, weightsName = S.SpecWeights()
-    local out = { food = {}, drink = {}, buff = {}, health = {}, mana = {}, potion = {}, aid = {}, class = {}, ammo = {},
+    local out = { food = {}, drink = {}, buff = {}, health = {}, mana = {}, potion = {}, elixir = {}, aid = {}, class = {}, ammo = {},
         weights = weightsName }
     local seen = {}
     local function Consider(id)
         if seen[id] then return end
         seen[id] = true
         local k = Kind(id)
-        if not k or (k ~= "food" and k ~= "potion" and k ~= "other" and not kinds[k]) then return end
+        if not k or (k ~= "food" and k ~= "potion" and k ~= "elixir" and k ~= "other" and not kinds[k]) then return end
         local price, src = Now.Price(id, items, at)
         local make = Make(id, items, at)
         if not (price or make) then return end
@@ -177,9 +181,9 @@ local function Collect()
             for key, v in pairs(extra or {}) do e[key] = v end
             return e
         end
-        if k == "food" or k == "potion" or k == "other" then
+        if k == "food" or k == "potion" or k == "elixir" or k == "other" then
             local aid = S.Aid(id)
-            if not aid and k == "other" then return Load(id) end
+            if not aid and (k == "other" or k == "elixir") then return Load(id) end
             aid = aid or { kinds = {} }
             if S.AidUsable(aid) then
                 for i, kind in ipairs(S.AID_KINDS) do
@@ -190,7 +194,12 @@ local function Collect()
                 end
                 if aid.class then out.class[#out.class + 1] = Entry(minLevel, { buff = aid.use, group = S.RankGroup(name) }) end
             end
-            if k == "other" or (k == "food" and aid.class ~= nil) then return end
+            if k == "elixir" and aid.class ~= false then
+                local score = weights and S.BuffWorth(aid.use, weights)
+                out.elixir[#out.elixir + 1] = Entry(weights and (score or 0) or minLevel,
+                    { buff = aid.use, score = score, unrated = weights and not score, brew = brew[id] })
+            end
+            if k == "elixir" or k == "other" or (k == "food" and aid.class ~= nil) then return end
         end
         if k == "potion" then
             local p = S.Potion(id)
@@ -228,7 +237,8 @@ end
 -- Best: the strongest first (the same: the cheapest). Best value: what you get per gold, among what's at least half as
 -- good as the best listed. Buff food: worth to your spec (its score) the same way; without CheapUpgrades' weights,
 -- Best by the level it needs, Best value the cheapest of what needs a level within ten of the best. Other potions: by
--- level, Best value the cheapest - each does something else. First aid and Your class: bandages, poison cures ... (Thistle
+-- level, Best value the cheapest - each does something else. Elixirs: as buff food, Best value against the best of its kind (a
+-- flask doesn't push every scroll out) and only what's worth something. First aid and Your class: bandages, poison cures ... (Thistle
 -- Tea, rage potions ...) one after the other, each in that order - a class consumable by its level
 local function Rank(list, mode, section, weighted)
     local out = {}
@@ -244,16 +254,17 @@ local function Rank(list, mode, section, weighted)
         end
         return out
     end
-    local byLevel = section == "rank" or (section == "buff" and not weighted)
+    local byLevel = section == "rank" or ((section == "buff" or section == "elixir") and not weighted)
     local function Unsure(a, b) return (a.unsure or false) ~= (b.unsure or false) end -- (what it costs isn't known: last)
     if mode == "value" then
-        local top = 0
-        for _, e in ipairs(list) do if e.stat > top then top = e.stat end end
+        local tops = {} -- (by kind: elixirs, flasks and scrolls; anything else is one kind)
+        for _, e in ipairs(list) do tops[e.brew or ""] = math.max(tops[e.brew or ""] or 0, e.stat) end
         for _, e in ipairs(list) do
             local good
+            local top = tops[e.brew or ""]
             if section == "potion" then good = true
             elseif byLevel then good = e.stat >= top - 10
-            else good = e.stat >= top * VALUE_SHARE end
+            else good = e.stat >= top * VALUE_SHARE and (section ~= "elixir" or e.stat > 0) end
             if good then out[#out + 1] = e end
         end
         if byLevel or section == "potion" then
@@ -456,6 +467,7 @@ local HEADERS = {
     health = { stat = "Restores", price = "Price each", value = "Health per 1g" },
     mana = { stat = "Restores", price = "Price each", value = "Mana per 1g" },
     potion = { stat = "Effect", price = "Price each", value = "5 of them" },
+    elixir = { stat = "Effect", price = "Price each", value = "5 of them" },
     aid = { stat = "Does", price = "Price each", value = "10 of them" },
     class = { stat = "Effect", price = "Price each", value = "10 of them" },
     ammo = { stat = "Damage per second", price = "Price each", value = "1000 of them" },
@@ -523,6 +535,7 @@ local SECTION_HELP = {
     health = "Potions you can use at your level, by the health they restore (the middle of their range).",
     mana = "Potions you can use at your level, by the mana they restore (the middle of their range).",
     potion = "Every other potion you can use at your level (Swiftness, Free Action, protection ...), by the level it needs. Hover one for all it does.",
+    elixir = "Elixirs, flasks and scrolls you can use at your level, by what they're worth to your spec - CheapUpgrades' stat weights (GearMatic's, with Master Options). What gives no stats (water breathing, resistance) comes last. Without CheapUpgrades: by the level they need.",
     aid = "Bandages you have the First Aid for, by what they heal; then what cures poisons, diseases and bleeds, by the level it works up to.",
     class = "What's made for your class (a rogue's Thistle Tea, a warrior's rage potions), the highest rank of each first.",
     ammo = "The ammo your ranged weapon fires, by the damage per second it adds.",
@@ -543,7 +556,7 @@ local function Controls(h)
         "The strongest first - the cheapest listing of each. Cooking: the strongest food first.")
     h.best:SetPoint("TOPLEFT", LEFT, -(TITLE_H + 32))
     h.value = S.AuctionButton(h, 84, "Best value", function() DB().mode = "value"; Changed() end,
-        "What you get per gold, among what's at least half as good as the best (buff food: worth to your spec per gold; other potions: the cheapest). Cooking: the most saved against buying.")
+        "What you get per gold, among what's at least half as good as the best (buff food and elixirs: worth to your spec per gold; other potions: the cheapest). Cooking: the most saved against buying.")
     h.value:SetPoint("LEFT", h.best, "RIGHT", 2, 0)
     h.stack = S.AuctionButton(h, 78, "Per stack", function() DB().perStack = not DB().perStack or nil; Changed() end,
         "Prices for a whole stack (20 bread, 200 arrows - however many the item stacks to) instead of one. The order stays the same.")
@@ -564,7 +577,7 @@ local function Build()
         changed = Changed,
         click = function(e) return S.MaterialsClick(Check, e.make, e.spellID or e.itemID, e.name) end,
         searchText = function(e) -- (a buff's stat, a recipe's name, where to learn it)
-            return table.concat({ e.buff or "", e.recipe or "", e.learn or "" }, "\n")
+            return table.concat({ e.buff or "", e.brew or "", e.recipe or "", e.learn or "" }, "\n")
         end,
     })
     if not h then return nil end
@@ -612,6 +625,7 @@ local function Fill(r, e, section)
         elseif not e.partial and e.cost < e.buy then notes[1] = "|cff4dff4dyou make it|r, buying: " .. Money(e.buy * n)
         else notes[1] = "making it: " .. cost end
     end
+    notes[#notes + 1] = e.brew
     if e.level and e.level > 0 then notes[#notes + 1] = "Requires level " .. e.level end
     notes[#notes + 1] = stackNote
     r.sub:SetText(table.concat(notes, "  -  "))
@@ -622,6 +636,11 @@ local function Fill(r, e, section)
     elseif section == "potion" then
         r.stat:SetText(e.buff or "")
         r.value:SetText(Money(e.price * 5))
+    elseif section == "elixir" then
+        r.stat:SetText(e.buff or "")
+        if e.unrated then r.value:SetText("|cff9d9d9dno stats|r")
+        elseif e.score then r.value:SetText(e.score > 0 and ("%.1f"):format(e.score) or "|cff9d9d9dnothing|r")
+        else r.value:SetText(Money(e.price * 5)) end
     elseif section == "aid" or section == "class" then
         r.stat:SetText(e.buff or "")
         r.value:SetText(Money(e.price * 10))
@@ -646,7 +665,7 @@ Refresh = function()
     local why
     results, why = Shown()
     for key, text in pairs(HEADERS[section]) do host.headers[key]:SetText(text) end
-    if section == "buff" and lists and lists.weights then host.headers.value:SetText("Worth to your spec") end
+    if (section == "buff" or section == "elixir") and lists and lists.weights then host.headers.value:SetText("Worth to your spec") end
     if PerStack() then
         host.headers.price:SetText(section == "cook" and "Cook (stack)" or "Price per stack")
         if section == "cook" then host.headers.value:SetText("Buy (stack)") end
