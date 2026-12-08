@@ -211,6 +211,11 @@ OpenMap_MiniMap|frame|edge.texture|OpenMapMiniMap_Border.lua
 OpenMap_MiniMap|frame|bar.texture|OpenMapMiniMap_Border.lua
 OpenMap_MiniMap|config-value|HEADER_H = 23|OpenMapMiniMap_Border.lua
 OpenMap_MiniMap|event|LibDBIcon_IconCreated|OpenMapMiniMap_Border.lua
+CheapUpgrades|frame|"CheapUpgradesMinimapButton"|MinimapButtons.lua
+OpenMap|frame|"OpenMapMinimapButton"|MinimapButtons.lua
+Sparkles_Forever|frame|"SparklesMinimapButton"|MinimapButtons.lua
+ForeverDungeonJournal|frame|button.fdjWhite|MinimapButtons.lua (its RPG mode's pale icon)
+BetterBlizzFrames|function|function BBF.TintForeverMinimap()|MinimapButtons.lua (the rings' colour)
 OpenMap_MiniMap|config-key|minimapShowPlayerCoords|OpenMapMiniMap_Border.lua
 OpenMap_MiniMap|function|ScanOthers|ShortestPathForever_OpenMapMiniMap.lua (why the goal texture needs our help)
 ForeverDungeonJournal|global|ForeverDungeonJournal_NS|DungeonJournal_OpenMap.lua

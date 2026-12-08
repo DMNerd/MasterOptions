@@ -42,6 +42,7 @@ Modules\Maps\OpenMap_LibraryBooks.lua
 Modules\Maps\OpenMap_ExploreRoute.lua
 Modules\Vendor\DeleteCheapestItem_Protect.lua
 Modules\Maps\OpenMapMiniMap_Border.lua
+Modules\Maps\MinimapButtons.lua
 Modules\Maps\ShortestPathForever_OpenMapMiniMap.lua
 Modules\Maps\ShortestPathForever_OpenMapFlightmap.lua
 Modules\Maps\ShortestPathForever_NpcMark.lua

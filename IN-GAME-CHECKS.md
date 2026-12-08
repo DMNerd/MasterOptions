@@ -8,7 +8,12 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased: nothing yet.
+Unreleased:
+
+- [ ] **Matching minimap buttons** (needs a game restart, new file): point at the minimap: every button has the same gold ring, the icon
+      in its middle with no square corners and no gap (look at DeleteCheapestItem, Spoken, Crafter's Journal, Sparkles and CheapUpgrades).
+      The gear, GearMatic's armour and Questie's ! aren't cut off. Click, right-click and drag one. /mo > Look > Minimap button style on
+      Each addon's own: as before at once, and back again with Matching.
 
 Released, not confirmed yet:
 

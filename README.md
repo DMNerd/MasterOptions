@@ -130,6 +130,7 @@ purpose (no `.pkgmeta`).
 | DialogKey / Pawn | DialogKey | Pre-selects the best quest reward (Pawn / GearMatic) |
 | DeleteCheapestItem / Protect | DeleteCheapestItem | Never offers upgrades, sets, tools or needed materials |
 | OpenMapMiniMap / Border | OpenMap_MiniMap | Square minimap framed with the action bar buttons' border (rounded corners), and a coordinates plate on its edge that moves clear of minimap buttons |
+| MinimapButtons | — | Every addon's minimap button in the same ring, its icon centred and cut round (Look > Minimap button style) |
 | ShortestPathForever / OpenMapPins | ShortestPathForever, OpenMap | One trip, one pin: every journey has an OpenMap pin at its destination, cleared however the trip ends; Shortest Path's own goal marker hidden meanwhile; Shift-click on an OpenMap pin journeys there (chat box open: shares it) |
 | DungeonJournal / SpokenBosses | ForeverDungeonJournal, Spoken_Bosses | Spoken_Bosses' dungeon and boss stories beside Dungeon Journal's map on the world map; `/mo story` tells what the last try did |
 | DungeonJournal / OpenMap | ForeverDungeonJournal, OpenMap | Map inside dungeons (OpenMap's own switch); Dungeon entrance click: Dungeon Journal's map, its page, or OpenMap's map (written to OpenMap's option too), closed again when the world map moves on |

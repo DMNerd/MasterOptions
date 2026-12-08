@@ -1079,6 +1079,19 @@ local OPTIONS = {
         get = MO.ButtonsGet, set = MO.ButtonsSet,
     },
     {
+        -- (MasterOptionsDB.buttonStyle: "own" = left alone; Modules\Maps\MinimapButtons.lua)
+        kind = "choice", label = "Minimap button style", rec = "Matching", since = 73,
+        needs = "MasterOptions_MinimapButtons", choices = { "Matching", "Each addon's own" }, off = "Each addon's own",
+        tip = "Addons draw their minimap buttons in different sizes, some with a square icon in the round ring. Matching: the same ring on every button, with the icon centred and cut round. Each addon keeps its own picture, clicks and tooltip. Each addon's own: as the addons draw them. Changes at once.",
+        get = function() return (MasterOptionsDB and MasterOptionsDB.buttonStyle == "own") and "Each addon's own" or "Matching" end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB.buttonStyle = (v == "Each addon's own") and "own" or nil
+            local b = _G.MasterOptions_MinimapButtons
+            if b and b.Apply then b.Apply() end
+        end,
+    },
+    {
         -- (since 51: WoW classic, OpenMap_MiniMap's own "WOW Default" border - the classic round minimap - is the
         -- default; Master Options' action-bar frame round the square map stays a choice)
         kind = "choice", label = "Minimap look", rec = "WoW classic", since = 51, reload = true,
@@ -1189,6 +1202,8 @@ local MODULES = {
       tip = "Shift-click on the map is Shortest Path's journey, but on a Questie quest giver it asked whether to hide the quest. Now it's a journey there too, on the world map and the minimap. To hide the quest in Questie: Alt-Shift-click. With a chat box open, the quest is still linked. Nothing changes if Alt is your journey key in Shortest Path." },
     { "OpenMapMiniMap_Border", "Action bar border round the minimap", { "OpenMap_MiniMap" }, since = 19,
       tip = "OpenMap's square minimap framed with the action bar buttons' border (Look > Minimap border)." },
+    { "MinimapButtons", "Matching minimap buttons", {}, since = 73,
+      tip = "Every addon's minimap button gets the same ring, with its icon centred and cut round. Switch: Look > Minimap button style." },
     { header = "Modules: gear (on / off after a reload)" },
     { "DungeonJournal_Upgrades", "Upgrade marks in Dungeon Journal's loot", { "ForeverDungeonJournal" }, since = 29,
       tip = "Dungeon Journal's loot marked: an upgrade arrow and how big (+23%) by whoever judges upgrades - Pawn with Pawn Forever, else GearMatic with CheapUpgrades' size - GearMatic's skull on what's best in slot for you, a cog on what your Crafter's Journal routes and shopping lists need, and a scroll on a recipe you don't know yet (greyed when only one of your other characters is missing it). Its dungeon cards and boss list show the arrow and how many upgrades for you their loot holds (with the skull when one is best in slot) - which runs and rolls are worth it. What's an upgrade for your off-spec only (Upgrades > Your off-spec) is in blue. No more hovering every item." },

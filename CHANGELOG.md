@@ -7,6 +7,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Matching minimap buttons.** Addons drew their minimap buttons in different sizes, and some put a square icon in the round ring.
+  Now every button has the same ring, with its icon centred and cut round. Each addon keeps its own picture, clicks and tooltip.
+  To have them as before: Look > Minimap button style > Each addon's own. It changes at once.
+
 ## [2.35.0] - 2026-12-08
 
 ### Added
