@@ -62,7 +62,7 @@ local BOOKS = {
     { 79092, "Archmage Theocritus' Research Journal", "Library Book", 1429, 65.4, 70.1,
       "Tower of Azora: the top floor, on the low table by the stairs." },
     { 81951, "The Liminal and the Arcane", "Book", 1444, 50.6, 15.7,
-      "Nobody has reported finding it in Forever: in Season of Discovery it lay behind a Nightmare Incursion portal." },
+      "At this spot: found there in Forever." },
     { 81954, "Venomous Journeys", "Book", 1425, 36.0, 72.8,
       "Shadra'Alor, the eastern pyramid: on the floor inside. Trolls and spiders of level 44-45; you can pull the one on top and loot through the wall." },
     { 79091, "Archmage Antonidas: The Unabridged Autobiography", "Library Book", 1455, 75.7, 10.5,
