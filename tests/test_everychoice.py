@@ -124,11 +124,11 @@ check("CheapUpgrades' tooltips off, its upgrade lines picked: those only, no sec
       E('CUD.tooltip and CUD.tooltipUpgrades and not CUD.tooltipPrice'), True)
 
 # UI style and one addon's skin changed in that addon: not set back at every login, but a new character gets the style
-L('Row("Same choices on every character").set(true); MO.ApplyShared(); Row("UI style").set("WoW"); MO.Remember(Row("UI style"))')
+L('Row("Same choices on every character").set(true); MO.ApplyShared(); Row("UI style").set("WoW classic"); MO.Remember(Row("UI style"))')
 L('SpokenEnv.Addon.db.profile.Frame.MinimalBackground = "dark"; Login()')
 check("a skin changed in its addon stays (the row: Mixed)", (E('SpokenEnv.Addon.db.profile.Frame.MinimalBackground'), E('Row("UI style").get()')), ("dark", "Mixed"))
 L('PLAYER[2] = "Beta"; Login()')
-check("...a character that never had the style gets it", E('Row("UI style").get()'), "WoW")
+check("...a character that never had the style gets it", E('Row("UI style").get()'), "WoW classic")
 
 # GearMatic's badges and Crafter's Journal's advice icons
 L(r'''ADVICE, BADGE = Row("Crafter's Journal advice in bags"), Row("GearMatic vendor badge")

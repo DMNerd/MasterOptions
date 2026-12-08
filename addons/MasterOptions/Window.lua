@@ -82,8 +82,48 @@ local function IsConflict(opt)
     return ok and v == "Both (conflict)"
 end
 
+-- Our windows' frame, as UI style has it (MasterOptionsDB.windowLook): the plain grey one they're made with, or
+-- "bronze", the frame WoW Forever draws its own windows with (DefaultPanelFlatTemplate), laid over it. Only the art
+-- changes: the close button, title text and content stay the window's own.
+local skinned = {}
+local function ShowLook(w)
+    local bronze = MasterOptionsDB ~= nil and MasterOptionsDB.windowLook == "bronze"
+    if bronze and w.bronze == nil then
+        local ok, f = pcall(CreateFrame, "Frame", nil, w.frame, "DefaultPanelFlatTemplate")
+        w.bronze = ok and f or false -- (a client without it: the grey one stays)
+        if w.bronze then
+            f:SetAllPoints(w.frame)
+            f:SetFrameLevel(w.frame:GetFrameLevel())
+            local bar = f.TitleContainer -- (its border is above our own title: the text in its title bar instead)
+            w.barTitle = type(bar) == "table" and type(bar.TitleText) == "table" and bar.TitleText or nil
+            if w.barTitle then w.barTitle:SetText(w.title:GetText()) end
+        end
+    end
+    bronze = bronze and w.bronze and true or false
+    if w.bronze then w.bronze:SetShown(bronze) end
+    for _, r in ipairs(w.art) do r:SetShown(not bronze) end
+    w.title:SetShown(not (bronze and w.barTitle))
+    if w.close then w.close:SetFrameLevel((w.frame:GetFrameLevel() or 1) + (bronze and 520 or w.closeUp)) end -- (its border: level 500)
+end
+-- art: the template's own textures that were showing, read before anything of ours is added
+local function TemplateArt(frame)
+    local art = {}
+    for _, r in ipairs({ frame:GetRegions() }) do
+        if type(r) == "table" and r.IsShown and r:IsShown() then art[#art + 1] = r end
+    end
+    return art
+end
+local function Skin(frame, title, art)
+    local close = type(frame.CloseButton) == "table" and frame.CloseButton or nil
+    local w = { frame = frame, title = title, art = art, close = close, closeUp = close and (close:GetFrameLevel() or 2) - (frame:GetFrameLevel() or 1) or 1 }
+    skinned[#skinned + 1] = w
+    ShowLook(w)
+end
+MO.ApplyWindowLook = function() for _, w in ipairs(skinned) do ShowLook(w) end end
+
 -- Standalone window
 local win = CreateFrame("Frame", "MasterOptionsFrame", UIParent, "BasicFrameTemplateWithInset")
+local winArt = TemplateArt(win)
 win:SetSize(WIN_W, WIN_H)
 win:SetPoint("CENTER")
 win:SetMovable(true)
@@ -102,6 +142,7 @@ tinsert(UISpecialFrames, "MasterOptionsFrame")
 win.title = win:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 win.title:SetPoint("TOP", 0, -5)
 win.title:SetText((select(3, MasterOptions_Shared.About()))) -- ("Master Options 2.8.1  by DMNerd", from the .toc)
+Skin(win, win.title, winArt)
 
 -- left: the sections
 local side = CreateFrame("Frame", nil, win)
@@ -538,6 +579,7 @@ local errWin
 MO.ShowErrorText = function()
     if not errWin then
         errWin = CreateFrame("Frame", "MasterOptionsErrorFrame", UIParent, "BasicFrameTemplateWithInset")
+        local art = TemplateArt(errWin)
         errWin:SetSize(560, 380)
         errWin:SetPoint("CENTER")
         -- (above the /mo window - DIALOG too, so the rows' buttons showed through - and a solid background of its
@@ -557,6 +599,7 @@ MO.ShowErrorText = function()
         local title = errWin:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         title:SetPoint("TOP", 0, -5)
         title:SetText("Master Options - errors (Ctrl+C to copy)")
+        Skin(errWin, title, art)
         local sf = CreateFrame("ScrollFrame", nil, errWin, "UIPanelScrollFrameTemplate")
         sf:SetPoint("TOPLEFT", 12, -32)
         sf:SetPoint("BOTTOMRIGHT", -32, 12)
@@ -781,7 +824,7 @@ note:SetPoint("RIGHT", reloadBtn, "LEFT", -12, 0)
 note:SetJustifyH("LEFT")
 note:SetText("|cffff5555Red|r = two addons doing the same job.  * = recommended.  Hover a setting for more.")
 
-win:SetScript("OnShow", RefreshAll)
+win:SetScript("OnShow", function() MO.ApplyWindowLook(); RefreshAll() end) -- (saved settings: read after this file ran)
 
 local function OpenWindow()
     if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end

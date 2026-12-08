@@ -74,6 +74,7 @@ local function Import(code)
     local known = {}
     for _, opt in ipairs(OPTIONS) do
         local want = opt.label and data.rows[opt.label]
+        if opt.renamed and opt.renamed[want] then want = opt.renamed[want] end -- (a code from before the rename)
         if want ~= nil then
             known[opt.label] = true
             if Available(opt) and Fits(opt, want) then

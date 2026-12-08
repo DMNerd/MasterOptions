@@ -14,6 +14,10 @@ Unreleased:
       in its middle with no square corners and no gap (look at DeleteCheapestItem, Spoken, Crafter's Journal, Sparkles and CheapUpgrades).
       The gear, GearMatic's armour and Questie's ! aren't cut off. Click, right-click and drag one. /mo > Look > Minimap button style on
       Each addon's own: as before at once, and back again with Matching.
+- [ ] **UI style: Blizzard bronze**: /mo > Look > UI style says WoW classic (not Mixed). Pick Blizzard bronze: the /mo window turns
+      bronze at once, with its title readable, the close button clickable and nothing under the border. After a `/reload` the
+      action bars, cast bars, DeleteCheapestItem and Spoken are bronze, and Details' bars have the game's font.
+- [ ] **...and back**: pick WoW classic: the /mo window is grey at once, the rest after a `/reload`. `/mo errors` has the same frame.
 
 Released, not confirmed yet:
 

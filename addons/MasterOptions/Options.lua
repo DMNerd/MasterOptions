@@ -1030,8 +1030,9 @@ local OPTIONS = {
 
     { header = "Look" },
     {
-        kind = "choice", label = "UI style", rec = "WoW", reload = true, scope = "character",
-        needs = "MasterOptions", choices = { "WoW", "Dark" },
+        kind = "choice", label = "UI style", rec = "Blizzard bronze", reload = true, scope = "character",
+        needs = "MasterOptions", choices = { "Blizzard bronze", "WoW classic", "Dark" },
+        renamed = { WoW = "WoW classic" }, -- (its name until 2.35.0: a kept choice or a shared code has it)
         tip = UIStyleTip, get = UIStyleGet, set = UIStyleSet,
     },
     {

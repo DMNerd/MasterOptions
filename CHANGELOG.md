@@ -12,6 +12,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Matching minimap buttons.** Addons drew their minimap buttons in different sizes, and some put a square icon in the round ring.
   Now every button has the same ring, with its icon centred and cut round. Each addon keeps its own picture, clicks and tooltip.
   To have them as before: Look > Minimap button style > Each addon's own. It changes at once.
+- **UI style: Blizzard bronze.** The bronze frames WoW Forever draws its own windows with, in every addon that lets you choose:
+  BetterBlizzFrames' action bars and cast bars, DeleteCheapestItem, Spoken, and Master Options' own windows. It's the
+  recommended style for a new setup; the style you have stays until you pick another under /mo > Look.
+
+### Changed
+
+- **UI style WoW is now called WoW classic.** The same older grey look, and your choice is kept. The game's own windows stay bronze.
+- **Details' bars get the game's font** when you pick Blizzard bronze or WoW classic. Change it in Details and it stays changed.
 
 ## [2.35.0] - 2026-12-08
 

@@ -88,8 +88,15 @@ local function ApplyShared()
         SeedShared() -- just turned on: this character (after its recommended setup) is the template
         return 0
     end
-    SeedShared(true) -- rows added since: start from this character
     local store, n = SharedStore(), 0
+    for _, opt in ipairs(OPTIONS) do -- (a choice kept under its old name)
+        local new = opt.renamed and opt.renamed[store[opt.label]]
+        if new then
+            if Had(opt.label) == store[opt.label] then Had(opt.label, new) end
+            store[opt.label] = new
+        end
+    end
+    SeedShared(true) -- rows added since: start from this character
     for _, opt in ipairs(OPTIONS) do
         local want = opt.scope and store[opt.label]
         if want ~= nil and Available(opt) and ChoiceWorks(opt, want) then
