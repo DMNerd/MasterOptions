@@ -22,6 +22,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Your journey's flight on OpenMap Flightmap** (with Shortest Path Forever; module ShortestPathForever_OpenMapFlightmap). At
   a flight master, its map shows the flight your journey wants next: the destination lit and named, the route drawn, both
   ends in view. Until now Shortest Path marked it only on the game's own flight map.
+- **The NPC your journey goes to is marked** (module ShortestPathForever_NpcMark). Shortest Path has two arrows for that NPC's
+  nameplate, but friendly NPCs usually have none. Within 60 yards their nameplates are turned on now, and off again when the
+  journey ends or you walk away. BetterBlizzPlates doesn't save it as your choice. With Questie, its waypoints to an NPC are
+  marked too.
 - **A level up says which gear you can wear now** (module LevelUpGear). If gear in your bags needed this level and is an
   upgrade, a chat line links it and says how big: "(upgrade +12%)", or "(+8% Resto)" for your off-spec. Switch: Upgrade
   markers > Tell me which gear a new level unlocks.

@@ -601,3 +601,11 @@ ShortestPathForever|config-key|partyMagePortals|AddonSettings.lua (Portals from 
 Baganator|config-key|icon_mark_unusable|Options.lua (Mark what you can't use in red)
 ForeverDungeonJournal|function|function FDJ.SetRealTrack(on)|Options.lua (Dungeon Journal: track Reals)
 ForeverDungeonJournal|config-key|trackReals|Options.lua (Dungeon Journal: track Reals)
+ShortestPathForever|literal|ns.db.npcArrows == true|ShortestPathForever_NpcMark.lua (its arrows at the NPC's nameplate)
+ShortestPathForever|literal|point.npc = stop.npc|ShortestPathForever_NpcMark.lua (the NPC a stop names)
+ShortestPathForever|literal|return API.NavigateRoute(WaypointOwner(uid), {|ShortestPathForever_NpcMark.lua (TomTom waypoints go through the public call)
+ShortestPathForever|function|function API.Navigate(owner, map, x, y, title, kind)|ShortestPathForever_NpcMark.lua (wrapped)
+BetterBlizzPlates|literal|if BBP.CVarTrackingDisabled then return end|ShortestPathForever_NpcMark.lua (our change of the nameplates not saved as yours)
+BetterBlizzPlates|config-key|nameplateShowFriendlyNpcs|ShortestPathForever_NpcMark.lua
+Questie|literal|QuestieDB.NPCPointers = |ShortestPathForever_NpcMark.lua (every NPC's ID)
+Questie|literal|QuestieDB.QueryNPCSingle = |ShortestPathForever_NpcMark.lua (name, friendlyToFaction, spawns)

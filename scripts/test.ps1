@@ -49,6 +49,7 @@ $tests = @(
     @("ShortestPathForever_OpenMapPins (one trip, one pin)", "test_spfpins.py", @((F "MasterOptions_ShortestPathForever_OpenMapPins"))),
     @("ShortestPathForever_OpenMapMiniMap", "test_spfgoal.py", @((F "MasterOptions_ShortestPathForever_OpenMapMiniMap"))),
     @("ShortestPathForever_OpenMapFlightmap (the journey's flight)", "test_spfflightmap.py", @((F "MasterOptions_ShortestPathForever_OpenMapFlightmap"))),
+    @("ShortestPathForever_NpcMark (the journey's NPC marked)", "test_spfnpcmark.py", @((F "MasterOptions_ShortestPathForever_NpcMark"))),
     @("NeverSell (shared never-sell list)", "test_neversell.py", @((F "MasterOptions_NeverSell"))),
     @("DialogKey_Pawn (quest reward picked)", "test_questreward.py", @((F "MasterOptions_DialogKey_Pawn"))),
     @("KeepFood (your best food kept)", "test_keepfood.py", @((F "MasterOptions_KeepFood"))),

@@ -10,6 +10,10 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- [ ] **The journey's NPC marked** (needs a game restart, a new file): friendly NPC nameplates off, start a Nearby services journey:
+      within 60 yards the nameplates come on, and the NPC has two bouncing arrows. On arrival (about 15 yards) or when
+      you clear the journey both are gone. The same for a Questie waypoint to a quest giver. Afterwards BetterBlizzPlates'
+      Show Friendly NPC Nameplates is still off, also after a /reload halfway.
 - [ ] **The journey's flight on OpenMap Flightmap** (needs a game restart, a new file): start a Shortest Path journey that flies,
       go to the flight master: the map opens with both ends in view, the destination lit and named, the route drawn. Point
       at another flight point and away again: the journey's is back. The same after pointing at a dungeon icon. Without a
