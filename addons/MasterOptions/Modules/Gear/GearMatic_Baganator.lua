@@ -19,7 +19,8 @@ local gm = _G.GearMatic
 local api = _G.Baganator and _G.Baganator.API
 if type(gm) ~= "table" or type(api) ~= "table" then return end
 
-local _, Check = MasterOptions_Shared.ErrorReporters(ADDON) -- (caught errors to /mo > Problems)
+local S = MasterOptions_Shared
+local _, Check = S.ErrorReporters(ADDON) -- (caught errors to /mo > Problems)
 
 local function Settings() return gm.db and gm.db.profile end
 
@@ -28,25 +29,60 @@ local function Settings() return gm.db and gm.db.profile end
 ---------------------------------------------------------------------------
 local GetQuality = (C_Item and C_Item.GetItemQualityByID) or function(id) return select(3, GetItemInfo(id)) end
 
+local GetCount = (C_Item and C_Item.GetItemCount) or GetItemCount
+
+-- Kept back from any sale (its keepBlocks): TSM's vendor ignore list, or your keep amount. Stacks go in the bags' order
+-- until the next one would leave fewer than that.
+local function KeepsBack(bagID, slotID, itemID, link)
+    local rules, bg = gm.TsmRules, gm.BestGold
+    if rules and rules.IsVendorIgnored and rules.IsVendorIgnored(link) then return true end
+    local keep = bg and bg.KeepFor and bg.KeepFor(itemID, link)
+    if not keep then return false end
+    local left = GetCount(itemID, false) or 0
+    for bag = 0, 4 do
+        for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
+            local info = C_Container.GetContainerItemInfo(bag, slot)
+            if info and info.itemID == itemID then
+                local after = left - (info.stackCount or 1)
+                if bag == bagID and slot == slotID then return after < keep end
+                if after >= keep then left = after end
+            end
+        end
+    end
+    return true -- (not in the bags it sells from)
+end
+
 if api.RegisterJunkPlugin then
     api.RegisterJunkPlugin("GearMatic", "gearmatic", function(bagID, slotID, itemID)
         local VA, s = gm.VendorAutomation, Settings()
         if not (VA and s and itemID) then return false end
         if VA.IsSellIgnored and VA.IsSellIgnored(itemID) then return false end
+        local link = C_Container.GetContainerItemLink(bagID, slotID)
+        -- what it picks by itself: not what a quest needs, starts one or teaches you something (its ruleKept)
+        local function Picked() return not S.QuestKeeps(link, bagID, slotID) and not KeepsBack(bagID, slotID, itemID, link) end
         -- greys and the junk list (kept when the item is in an equipment set)
-        if GetQuality(itemID) == 0 or (VA.IsJunk and VA.IsJunk(itemID)) then
-            return not (VA.InEquipmentSet and VA.InEquipmentSet(bagID, slotID, itemID))
+        local listed = VA.IsJunk and VA.IsJunk(itemID)
+        if listed or GetQuality(itemID) == 0 then
+            if VA.InEquipmentSet and VA.InEquipmentSet(bagID, slotID, itemID) then return false end
+            if listed or (VA.IsSellMarked and VA.IsSellMarked(itemID)) then return not KeepsBack(bagID, slotID, itemID, link) end
+            return Picked()
         end
         -- items you marked to sell
-        if VA.MarkSellCheck and VA.MarkSellCheck(bagID, slotID, itemID) then return true end
+        if VA.MarkSellCheck and VA.MarkSellCheck(bagID, slotID, itemID) then return not KeepsBack(bagID, slotID, itemID, link) end
         -- what Crafter's Journal says to vendor and Master Options has GearMatic sell (CraftersJournal_VendorSell; marked
         -- only at the vendor, so asked here)
         local cjv = _G.MasterOptions_CraftersJournalVendorSell
-        if cjv and cjv.WouldSell and cjv.WouldSell(bagID, slotID, itemID) then return true end
+        if cjv and cjv.WouldSell and cjv.WouldSell(bagID, slotID, itemID) then
+            return not KeepsBack(bagID, slotID, itemID, link)
+        end
         if VA.IsSellMarked and VA.IsSellMarked(itemID) then return false end
-        -- outgrown gear (only with GearMatic's "sell gear" on) and the low-value rule (has its own threshold)
-        if s.autoSellGear == true and VA.GearSellCheck and VA.GearSellCheck(bagID, slotID) then return true end
-        if VA.ValueSellCheck and VA.ValueSellCheck(bagID, slotID) then return true end
+        -- outgrown gear (only with GearMatic's "sell gear" on) and the low-value rule (has its own threshold); never a
+        -- profession tool you need
+        if (s.autoSellGear == true and VA.GearSellCheck and VA.GearSellCheck(bagID, slotID))
+            or (VA.ValueSellCheck and VA.ValueSellCheck(bagID, slotID)) then
+            local bg = gm.BestGold
+            return not (bg and bg.ToolKept and bg.ToolKept(itemID)) and Picked()
+        end
         return false
     end)
 end
@@ -79,7 +115,7 @@ end
 
 local function Changed()
     byItem, names = nil, nil
-    MasterOptions_Shared.RefreshBagButtons()
+    S.RefreshBagButtons()
 end
 
 if api.RegisterItemSetSource then

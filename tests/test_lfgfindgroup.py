@@ -9,9 +9,10 @@ lua = module_test(sys.argv[1])
 fake_frames(lua)
 check, run, ev = Checks(), lua.execute, lua.eval
 run(r'''-- the group finder, LFG Forever's window and panel, Dungeon Journal's eye and overlay
-  ACTS = { [799] = { fullName = "The Deadmines", categoryID = 2 }, [2001] = { fullName = "Brand New Keep", categoryID = 2 } }
+  ACTS = { [799] = { fullName = "The Deadmines", categoryID = 2 }, [2001] = { fullName = "Brand New Keep", categoryID = 2 },
+    [2003] = { fullName = "High Keep", categoryID = 2 } }
   C_LFGList = { GetActivityInfoTable = function(id) return ACTS[id] end,
-    GetAvailableActivities = function() return { 799, 2001 } end }
+    GetAvailableActivities = function() return { 799, 2001, 2003 } end }
   SHIFT, COMBAT, NOW, SAID = false, false, 0, {}
   function IsShiftKeyDown() return SHIFT end
   function InCombatLockdown() return COMBAT end
@@ -24,8 +25,17 @@ run(r'''-- the group finder, LFG Forever's window and panel, Dungeon Journal's e
   SEARCHES, MENUS = {}, 0
   PANEL = { selectedCategoryID = 5, selectedActivityIDs = { 7, 8 }, selectionRestored = false, searching = false,
     CategoryDropdown = { GenerateMenu = function() MENUS = MENUS + 1 end } }
-  function PANEL:SetupActivityMenu() end
-  function PANEL:UpdateActivityHeader() end
+  -- as LFG Forever's: what the menu doesn't offer (High Keep, above your level) is unticked; every change of the ticks is
+  -- saved, unless it's picking for you
+  SAVED = "5:7,8"
+  function PANEL:SetupActivityMenu()
+    local kept = {}
+    for _, id in ipairs(self.selectedActivityIDs) do if id ~= 2003 then kept[#kept + 1] = id end end
+    if #kept < #self.selectedActivityIDs then self.selectedActivityIDs = kept; self:UpdateActivityHeader() end
+  end
+  function PANEL:UpdateActivityHeader()
+    if self.selectionRestored and not self.autoPicking then SAVED = self.selectedCategoryID .. ":" .. table.concat(self.selectedActivityIDs, ",") end
+  end
   function PANEL:UpdateSearchState() end
   function PANEL:RequestSearch()
     if self.searching then return false end
@@ -69,6 +79,7 @@ run("Click('LeftButton')")
 check("shift-click: Dungeon Journal's action swapped for none", ev("OVERLAY.attrs.type"), "mofindgroup")
 check("...LFG Forever opened, the dungeon's category and only it ticked, searched once", ev("TOGGLES .. '|' .. table.concat(SEARCHES, ';')"), "1|2:799")
 check("...its saved pick not put back over it", ev("PANEL.selectionRestored"), True)
+check("...your own pick there still the saved one, the next you make saved again", ev("SAVED .. tostring(PANEL.autoPicking)"), "5:7,8false")
 check("...the category dropdown redrawn", ev("MENUS"), 1)
 check("...Dungeon Journal closed, as it does for the group finder", ev("JOURNAL_SHOWN"), False)
 run("SHIFT = false; Click('LeftButton')")
@@ -80,6 +91,10 @@ check("window open: left open; a dungeon matched by name", ev("TOGGLES .. '|' ..
 run("PANEL.searching = true; ForeverDungeonJournal_NS.UpdateLFGButton({ lfgButton = EYE }, 'The Deadmines'); Click('LeftButton')")
 check("a search running: picked, not sent", ev("#SEARCHES .. '|' .. PANEL.selectedActivityIDs[1]"), "2|799")
 run("PANEL.searching = false")
+# a dungeon outside your level: LFG Forever's menu leaves it out
+run("ForeverDungeonJournal_NS.UpdateLFGButton({ lfgButton = EYE }, 'High Keep'); Click('LeftButton')")
+check("a dungeon above your level: searched, not every dungeon", ev("SEARCHES[3]"), "2:2003")
+run("table.remove(SEARCHES)")
 # a dungeon the group finder doesn't have
 run("ForeverDungeonJournal_NS.UpdateLFGButton({ lfgButton = EYE }, 'Nowhere Keep'); Click('LeftButton')")
 check("an unknown dungeon: said, no search", (ev("#SEARCHES") == 2) and "no Nowhere Keep" in (ev("SAID[#SAID]") or ""), True)

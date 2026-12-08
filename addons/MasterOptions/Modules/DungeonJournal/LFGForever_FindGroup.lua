@@ -12,7 +12,8 @@ MasterOptions_Module("LFGForever_FindGroup", { "LFGForever", "ForeverDungeonJour
 -- swaps it for one that does nothing (as Dungeon Journal's own "fdjnone"), and the PostClick - still the player's
 -- click, which a search needs - opens LFG Forever (LFGForever_ToggleWindow) and searches through its filter panel
 -- (LFGForeverFrame.Content.FilterPanel: its selection, menus and RequestSearch). The selection isn't saved as your
--- choice in LFG Forever: what you picked there comes back next session. In combat the overlay is hidden, so a
+-- choice in LFG Forever (its own mark for a pick that isn't yours, autoPicking): what you picked there comes back next
+-- session. In combat the overlay is hidden, so a
 -- shift-click is Dungeon Journal's (it says not in combat).
 
 local _, Check = MasterOptions_Shared.ErrorReporters(ADDON)
@@ -57,6 +58,20 @@ end
 
 local function Say(text) print("|cff33ff99Master Options:|r " .. text) end
 
+-- the dungeon ticked, and nothing else. LFG Forever's menu unticks what it doesn't offer as it's built - a dungeon outside
+-- your level, unless you have it show all - and a search with nothing ticked is for every dungeon: ticked after the menu
+local function Pick(panel, id, category)
+    panel.selectedCategoryID = category
+    panel.selectedActivityIDs = {}
+    if type(panel.SetupActivityMenu) == "function" then panel:SetupActivityMenu() end
+    panel.selectedActivityIDs = { id }
+    for _, m in ipairs({ "UpdateActivityHeader", "UpdateSearchState" }) do
+        if type(panel[m]) == "function" then panel[m](panel) end
+    end
+    local dd = panel.CategoryDropdown
+    if type(dd) == "table" and type(dd.GenerateMenu) == "function" then dd:GenerateMenu() end
+end
+
 -- open LFG Forever on a dungeon and search it. True when the search went out (false: one still running - the
 -- dungeon is picked, Search does it - or LFG Forever's panel isn't there)
 local function FindGroup(djName)
@@ -66,15 +81,10 @@ local function FindGroup(djName)
     if not panel then Say("LFG Forever's window couldn't be opened."); return false end
     -- its saved pick isn't put back over this one later (it is still saved for next session)
     panel.selectionRestored = true
-    panel.selectedCategoryID = category
-    local sel = panel.selectedActivityIDs
-    for i = #sel, 1, -1 do sel[i] = nil end
-    sel[1] = id
-    for _, m in ipairs({ "SetupActivityMenu", "UpdateActivityHeader", "UpdateSearchState" }) do
-        if type(panel[m]) == "function" then panel[m](panel) end
-    end
-    local dd = panel.CategoryDropdown
-    if type(dd) == "table" and type(dd.GenerateMenu) == "function" then dd:GenerateMenu() end
+    panel.autoPicking = true -- (or its saved pick, yours, would be this one)
+    local ok, err = pcall(Pick, panel, id, category)
+    panel.autoPicking = false
+    if not ok then error(err, 0) end
     local journal = _G.ForeverDungeonJournalFrame -- (as Dungeon Journal does when it opens the group finder)
     if journal and journal.IsShown and journal:IsShown() then journal:Hide() end
     return panel:RequestSearch() == true

@@ -82,5 +82,16 @@ do("UPGRADES['The Deadmines'] = 2; ROW1.LFGFZone.shown = true; ROW1.LFGFZone.tex
 check("after LFG Forever's zone and playstyle", val("MasterOptions_LFGForeverUpgrades.Region(ROW1).after == ROW1.LFGFPlaystyle"), True)
 do("ROW1.LFGFPlaystyle.shown = false; Fill(ROW1, 1, 'The Deadmines')")
 check("...after the zone when there's no playstyle", val("MasterOptions_LFGForeverUpgrades.Region(ROW1).after == ROW1.LFGFZone"), True)
+# loot not judged yet: one look a second for the whole list, as long as ten seconds
+do('''LATER = {}; C_Timer.After = function(s, fn) LATER[#LATER + 1] = fn end
+  function Second() local l = LATER; LATER = {}; for _, fn in ipairs(l) do fn() end return #l end
+  Fire('LFG_LIST_SEARCH_RESULTS_RECEIVED'); Second(); LATER = {}
+  MasterOptions_DungeonJournalUpgrades.Count = function(names) local n, s = COUNT(names); return n, s, true end
+  Fill(ROW1, 1, 'The Deadmines'); Fill(ROW2, 3, 'New Keep')''')
+check("two rows waiting: one look, not one each", val("#LATER"), 1)
+do("for _ = 1, 8 do Second() end; UPGRADES['The Deadmines'] = 5; Second()")
+check("...still looking nine seconds later", Label("ROW1"), "|cff1eff005 upgrades|r")
+do("for _ = 1, 5 do Second() end")
+check("...then no more", val("#LATER"), 0)
 check("no errors", val("ERRS"), 0)
 check.done()

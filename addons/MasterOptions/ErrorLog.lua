@@ -47,6 +47,12 @@ local function Add(e)
     while #list > MAX do table.remove(list) end
 end
 
+local function Say(addon)
+    if said or type(MasterOptionsDB) ~= "table" then return end
+    said = true
+    print(("|cffffd200Master Options:|r %s hit an error. /mo > Problems shows it (Copy gives the text for a bug report)."):format(addon or "a patch"))
+end
+
 local function Record(addon, where, msg, stack)
     if recording then return end
     recording = true
@@ -55,10 +61,7 @@ local function Record(addon, where, msg, stack)
         -- (version: Master Options' own - a module has no .toc of its own)
         Add({ addon = addon or "?", where = where, msg = tostring(msg or "?"), stack = stack, count = 1,
               first = now, last = now, version = (addon and Meta(addon, "Version")) or Meta("MasterOptions", "Version") })
-        if not said and type(MasterOptionsDB) == "table" then
-            said = true
-            print(("|cffffd200Master Options:|r %s hit an error. /mo > Problems shows it (Copy gives the text for a bug report)."):format(addon or "a patch"))
-        end
+        Say(addon)
         if Log.OnChange then pcall(Log.OnChange) end
     end)
     recording = false
@@ -143,6 +146,7 @@ f:SetScript("OnEvent", function(_, _, name)
     end
     local early = pending
     pending = {}
-    for i = #early, 1, -1 do Add(early[i]) end
+    for _, e in ipairs(early) do Add(e) end -- (oldest first: the latest ends on top)
+    if early[1] then Say(early[1].addon) end
     f:UnregisterEvent("ADDON_LOADED")
 end)

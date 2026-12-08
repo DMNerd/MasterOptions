@@ -30,8 +30,9 @@ local function Relink(link, button)
     local fresh = QuestieLink.GetQuestLinkStringById(questId)
     if type(fresh) ~= "string" or fresh == "" then return end
     local text = box:GetText() or ""
-    -- the link the game just put in: the last one with this link data
-    local pattern = "|c%x%x%x%x%x%x%x%x|H" .. Escape(link) .. "|h.-|h|r"
+    -- the link the game just put in: the last one with this link data. (Questie's have their colours inside, "|Hquestie:..|h
+    -- |cFF..[|r..|h": with one round it, as the game's own links, that goes too)
+    local pattern = "|H" .. Escape(link) .. "|h.-|h"
     local at, last = 1, nil
     while true do
         local s, e = text:find(pattern, at)
@@ -39,6 +40,9 @@ local function Relink(link, button)
         last, at = { s, e }, e + 1
     end
     if last then
+        if text:sub(1, last[1] - 1):find("|c%x%x%x%x%x%x%x%x$") and text:sub(last[2] + 1, last[2] + 2) == "|r" then
+            last = { last[1] - 10, last[2] + 2 }
+        end
         box:SetText(text:sub(1, last[1] - 1) .. fresh .. text:sub(last[2] + 1))
     else
         ChatEdit_InsertLink(fresh)

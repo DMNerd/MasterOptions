@@ -62,6 +62,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Cheap Disenchants, smaller ones:** sorting by item could fail with several items of the same name; a scan that came in
   during another one wasn't read until you opened the tab again; values didn't follow Crafter's Journal's new prices for up
   to 10 minutes.
+- **Baganator's junk coin on things GearMatic doesn't sell.** With GearMatic as the junk source, items it keeps still had the
+  coin: greys a quest needs, recipes you can learn, profession tools you need, and what your keep amounts hold back. The
+  coin is now only on what it will sell.
+- **Shift-click on Dungeon Journal's eye, for a dungeon outside your level,** searched every dungeon in LFG Forever. It searches
+  that one now. And the dungeon no longer replaces what you had picked in LFG Forever for your next session.
+- **Questie's quest links, Shift-clicked in Chattynator:** the new link was added next to the old one instead of replacing it.
+- **Upgrades in LFG Forever's list** could stay too low: with several groups waiting for item data it stopped looking after one
+  second. It now looks for up to ten.
+- **Problems:** errors from the moment Master Options loads were listed oldest first, and chat didn't mention them.
 - **Take mats in the game's own bank window** always looked in your bank, also with the account's bank open.
 - **To Auctionator** wasn't placed on Auctionator's page when Crafter's Journal's own buttons weren't there.
 

@@ -153,6 +153,9 @@ GearMatic|function|function VA.InEquipmentSet|DeleteCheapestItem_Protect.lua
 GearMatic|function|VA.MarkSellCheck =|GearMatic_Baganator.lua
 GearMatic|function|VA.GearSellCheck =|GearMatic_Baganator.lua
 GearMatic|function|VA.ValueSellCheck =|GearMatic_Baganator.lua
+GearMatic|function|function BG.KeepFor(itemID, link)|GearMatic_Baganator.lua (your keep amounts: no junk coin)
+GearMatic|function|function BG.ToolKept(itemID, leaving)|GearMatic_Baganator.lua (a profession tool you need: no junk coin)
+GearMatic|function|function TsmRules.IsVendorIgnored(link)|GearMatic_Baganator.lua (TSM's vendor ignore list: no junk coin)
 GearMatic|function|MarkerVerdict|DialogKey_Pawn.lua, DeleteCheapestItem_Protect.lua
 GearMatic|function|function Pawn.ImportAllScales|MasterOptions.lua
 GearMatic|function|function SI.IsBuiltinChosen|MasterOptions.lua
@@ -426,6 +429,7 @@ ShortestPathForever|config-key|"ShortestPathForever_" ..|AddonSettings.lua, Opti
 Sparkles_Forever|config-key|corpseEnemyPlates|Problems.lua (corpse enemy plates vs BetterBlizzPlates' nameplate toggles)
 BetterBlizzPlates|config-key|avoidCVarPickup|Problems.lua (corpse enemy plates: BBP not picking up nameplate CVar changes)
 BetterBlizzPlates|config-key|nameplateToggles_|Problems.lua (its nameplate toggle sets: enemy plates off somewhere)
+Questie|text|:" .. questId .. ":" .. senderGUID .. "|Questie_Chattynator.lua (its link, found in the chat box)
 Questie|function|GetQuestLinkStringById|Questie_Chattynator.lua (a quest link rebuilt on shift-click)
 Chattynator|function|GetHyperlinkHandler|Questie_Chattynator.lua (its chat's link clicks)
 # --- CheapUpgrades badge (Shared.lua)
@@ -587,6 +591,7 @@ LFGForever|text|function panel:RequestSearch()|LFGForever_FindGroup.lua (the Sea
 LFGForever|text|panel.selectedActivityIDs|LFGForever_FindGroup.lua (the ticked dungeons)
 LFGForever|text|panel.selectedCategoryID = categoryID|LFGForever_FindGroup.lua (the category)
 LFGForever|text|panel.selectionRestored|LFGForever_FindGroup.lua (its saved pick not put back over ours)
+LFGForever|text|if not panel.selectionRestored or panel.autoPicking then|LFGForever_FindGroup.lua (our pick not saved as yours)
 # --- unreleased (STBU_OpenMapFlightmap 1.0.09, ShortestPathForever 1.54.2): the journey's flight, portals, professions, Reals
 STBU_OpenMapFlightmap|global|_G[AddonName] = Addon|ShortestPathForever_OpenMapFlightmap.lua
 STBU_OpenMapFlightmap|function|function TM.SetExternalHoveredNode(node)|ShortestPathForever_OpenMapFlightmap.lua (the flight shown as if pointed at)

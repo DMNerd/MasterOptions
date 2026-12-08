@@ -34,6 +34,14 @@ L(r'''
 ''')
 res["shift-click: the link replaced by Questie's fresh one, the typed text kept"] = (
     E("BOX.text") == "need help with |cffffff00|Hquestie:123:0|h[[30] The Fresh Title]|h|r anyone?")
+# as Questie really makes them (Link.lua: GetQuestHyperLink, GetQuestLinkStringById)
+L(r'''
+  REAL = "|Hquestie:123:Player-1-0A|h|cFFffff00[|r|cFFffff00[29] Old Title|r|cFFffff00]|r|h"
+  BOX.text = "need " .. REAL .. " and |cffffffffthis|r"
+  HANDLER.scripts.OnHyperlinkClick(HANDLER, "questie:123:Player-1-0A", REAL, "LeftButton")
+''')
+res["...Questie's own link, its colours inside: replaced, not left beside the fresh one"] = (
+    E("BOX.text") == "need |cffffff00|Hquestie:123:0|h[[30] The Fresh Title]|h|r and |cffffffffthis|r")
 L('SHIFT = false; BOX.text = "x"; HANDLER.scripts.OnHyperlinkClick(HANDLER, "questie:123:0", "", "LeftButton"); SHIFT = true')
 res["a plain click (no Shift): the chat box left alone"] = E("BOX.text") == "x"
 L('BOX.text = "hi"; HANDLER.scripts.OnHyperlinkClick(HANDLER, "item:6948", "", "LeftButton")')

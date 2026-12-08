@@ -27,10 +27,13 @@ def check(name, cond):
     if not cond: fails.append(name)
 
 # before MasterOptionsDB exists: kept, then moved in
+L('MasterOptions_ReportError("MasterOptions_NeverSell", "learning", "NeverSell.lua:5: first")')
 L('MasterOptions_ReportError("MasterOptions_NeverSell", "learning", "NeverSell.lua:10: boom")')
-check("early report kept until the DB loads", E("MasterOptions_ErrorLog.Count()") == 1)
+check("early reports kept until the DB loads", E("MasterOptions_ErrorLog.Count()") == 2)
 L('Fire("ADDON_LOADED", "MasterOptions")')
-check("moved into MasterOptionsDB.errors", E("#MasterOptionsDB.errors") == 1)
+check("moved into MasterOptionsDB.errors", E("#MasterOptionsDB.errors") == 2)
+check("...the latest first, and said in chat", E("MasterOptionsDB.errors[1].msg") == "NeverSell.lua:10: boom" and E("#PRINTS") == 1)
+L('table.remove(MasterOptionsDB.errors)')
 
 # the same error counted, not repeated
 L('MasterOptions_ReportError("MasterOptions_NeverSell", "learning", "NeverSell.lua:10: boom")')

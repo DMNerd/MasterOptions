@@ -60,7 +60,7 @@ local function Text(resultID)
 end
 
 local labels = setmetatable({}, { __mode = "k" }) -- row -> its count
-local retries = 0
+local retries, waiting = 0, false -- (one look a second for all rows, ten at most)
 local Refresh
 
 local function Paint(row)
@@ -80,9 +80,9 @@ local function Paint(row)
     l:ClearAllPoints()
     l:SetPoint("BOTTOMLEFT", after, "BOTTOMRIGHT", 6, 0)
     l:SetText(text)
-    if pending and retries < 10 and C_Timer and C_Timer.After then
-        retries = retries + 1
-        C_Timer.After(1, function() Refresh() end)
+    if pending and not waiting and retries < 10 and C_Timer and C_Timer.After then
+        retries, waiting = retries + 1, true
+        C_Timer.After(1, function() waiting = false; Refresh() end)
     end
 end
 

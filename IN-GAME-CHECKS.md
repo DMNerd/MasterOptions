@@ -10,6 +10,12 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- [ ] **Junk coin as GearMatic sells**: Baganator's junk on GearMatic: a grey item a quest needs, or one you set a keep amount for in
+      GearMatic, has no coin. Ordinary greys still have it, and at a vendor exactly the ones with a coin are sold.
+- [ ] **Shift-click the eye outside your level**: on a dungeon above your level in Dungeon Journal: LFG Forever shows that dungeon
+      picked and lists only its groups. After a /reload LFG Forever has your own earlier pick again.
+- [ ] **A Questie link in Chattynator**: type a few words, Shift-click a Questie quest link in chat: one link is added, your words
+      stay, and the message can be sent.
 - [ ] **Fishing without GearMatic alerts** (needs a game restart, a new file): open Forever Fishing so it puts your pole on, then close
       it: no GearMatic banner, chat line or sound, either way. Then put on another weapon: the banner is there as before.
 - [ ] **Cheap Disenchants after closing the auction house mid-scan**: Quick scan, close the auction house, open it again: Quick scan
