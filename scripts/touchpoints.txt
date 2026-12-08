@@ -640,3 +640,4 @@ ForeverFishing|text|self.db.gearSwapActive = true|GearMatic_FishingQuiet.lua (it
 ForeverFishing|text|self.db.gearRestore = CaptureRestoreSlots(slots)|GearMatic_FishingQuiet.lua (what goes back: [slot].id)
 ForeverFishing|text|self.pendingGearRestore = snapshot|GearMatic_FishingQuiet.lua (what's going back now)
 Auctionator|literal|AUCTION_HOUSE_CLOSED|CraftersJournal_CheapDisenchants.lua (closing the auction house ends its scans)
+WhatsTraining|literal|IsIgnored = function(spellId)|TrainerSpells.lua (no star on an ignored spell)

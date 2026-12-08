@@ -21,6 +21,9 @@ Unreleased:
       [Take me there] starts a journey to a trainer who teaches it.
 - [ ] **Shift-click on a Questie icon** (needs the restart too): on a yellow ! on the world map and on the minimap a journey starts and
       Questie doesn't ask to hide the quest; Alt-Shift-click asks, and starts no journey.
+- [ ] **Stars at the class trainer** (needs the restart too): the star sits on the corner of the spell's icon, stays right while you
+      scroll and after you train something; the tooltip names your spec. On the rogue, Combat: Sinister Strike, Eviscerate and Slice
+      and Dice have one, Expose Armor and Pick Pocket don't. With an off-spec, blue ones too.
 - [ ] **Poisons really free**: with the perk, make a poison with none of its reagents in your bags.
 
 Released, not confirmed yet:

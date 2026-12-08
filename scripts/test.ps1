@@ -52,6 +52,7 @@ $tests = @(
     @("ShortestPathForever_NpcMark (the journey's NPC marked)", "test_spfnpcmark.py", @((F "MasterOptions_ShortestPathForever_NpcMark"))),
     @("ShortestPathForever_Questie (Shift-click on a Questie icon)", "test_spfquestie.py", @((F "MasterOptions_ShortestPathForever_Questie"))),
     @("ForeverFishing_Training (the next Fishing rank)", "test_fishingtraining.py", @((F "MasterOptions_ForeverFishing_Training"))),
+    @("TrainerSpells (your spec's spells at the trainer)", "test_trainerspells.py", @((F "MasterOptions_TrainerSpells"))),
     @("NeverSell (shared never-sell list)", "test_neversell.py", @((F "MasterOptions_NeverSell"))),
     @("DialogKey_Pawn (quest reward picked)", "test_questreward.py", @((F "MasterOptions_DialogKey_Pawn"))),
     @("RunningLow (what you normally carry, nearly used up)", "test_runninglow.py", @((F "MasterOptions_RunningLow"))),

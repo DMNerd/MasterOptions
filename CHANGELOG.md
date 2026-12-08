@@ -21,6 +21,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   next rank needs.
 - **Shift-click on a Questie icon starts a journey there,** as on the map around it. Before, it asked whether to hide the quest.
   To hide a quest in Questie: Alt-Shift-click.
+- **Spells for your spec marked at the class trainer,** for every class and spec: a yellow star on what your spec uses, a blue one
+  on what only your off-spec uses. Their tooltips say so too. The lists come from Method's and Warcraft Tavern's WoW Forever
+  guides, plus what the whole class wants (armour, resurrection, cures). A spell you ignore in What's Training gets no star.
 - **Rogue poisons in Cheap Consumables.** The Class list has every poison you can make, with its reagents.
 - **The Legacy perk Reagent Economy counts,** for all seven classes it helps: druid, mage, paladin, priest, rogue, shaman and
   warlock. Poisons are shown as free to make. On Extended Vendor's Restock list, only 2 of each reagent your spells no longer
