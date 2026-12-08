@@ -256,6 +256,14 @@ local OPTIONS = {
         end,
     },
     {
+        -- (MasterOptionsDB.runningLow: false = off; Modules\Vendor\RunningLow.lua)
+        kind = "toggle", label = "Tell me when I'm running low", rec = true, since = 70,
+        needs = { "MasterOptions_RunningLow", "MasterOptions_KeepFood" },
+        tip = "A chat line when you come into a city or open the auction house and something you normally carry is nearly used up: \"Thistle Tea: 3 left (you keep 20, 40 in your bank)\". It goes by the numbers above (food, drink, potions, buff food, bandages and cures, your class's consumables, ammo): you once carried at least half of one, and less than a quarter is left. The same things aren't said again for half an hour, and after three times without restocking no more, until you stock up again.",
+        get = function() return not (MasterOptionsDB and MasterOptionsDB.runningLow == false) end,
+        set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.runningLow = v and true or false end,
+    },
+    {
         -- (MasterOptionsDB.ammoRestock: false = off; Modules\Vendor\ExtendedVendor_AmmoRestock.lua)
         kind = "toggle", label = "Restock your best ammo (Extended Vendor)", rec = true, since = 58,
         needs = { "MasterOptions_ExtendedVendor_AmmoRestock", "MasterOptions_KeepFood" },
@@ -1165,6 +1173,8 @@ local MODULES = {
       tip = "One never-sell list, kept the same in GearMatic (never auto-sold), Crafter's Journal (never offered for selling) and DeleteCheapestItem (never offered for deletion): add or remove an item in any of them, or with /mo never <item>, and it changes in all. /mo never lists it." },
     { "KeepFood", "Your best food, drink, ammo, potions, bandages and class consumables are kept from selling and deleting", {}, since = 48,
       tip = "Your best food (how much: Vendor and bank > Keep your best food) isn't sold by GearMatic (with GearMatic_SellGuard) or by Crafter's Journal's vendor selling, isn't offered for deletion by DeleteCheapestItem (with DeleteCheapestItem_Protect), and shows as kept in Crafter's Journal's bag icons and tooltips. A worse food you carry more of than of every better one is kept too. The same for drinks, buff food, potions, ammo, bandages and cures, and what's made for your class (Thistle Tea), each with its own number." },
+    { "RunningLow", "A chat line when you're running low on what you normally carry", {}, since = 70,
+      tip = "In a city, or at the auction house: which of your food, drink, potions, bandages, class consumables (Thistle Tea) and ammo are nearly used up, against how many you keep, and how many are in your bank. Switch: Vendor and bank > Tell me when I'm running low." },
     { "ExtendedVendor_AmmoRestock", "Your best ammo and class reagents on Extended Vendor's Restock list", { "ExtendedVendorForever" }, since = 58,
       tip = "Extended Vendor Forever's Restock list keeps an entry for your ammo (Vendor and bank > Restock your best ammo): the best ammo the vendor you're at sells for your ranged weapon and level, up to Keep your best ammo's number. And one for each reagent your spells use (Restock your class reagents): Flash Powder for Vanish, Blinding Powder for Blind, Arcane Powder, runes, candles, symbols, seeds, an Ankh. Its Restock button buys them; nothing is bought without that click." },
     { "WhatsTraining_TotalCost", "What's Training shows what everything left to train costs", { "WhatsTraining" }, since = 61,

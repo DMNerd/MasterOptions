@@ -53,6 +53,7 @@ Modules\CraftersJournal\CraftersJournal_Auctionator.lua
 Modules\CraftersJournal\CraftersJournal_VendorSell.lua
 Modules\Vendor\NeverSell.lua
 Modules\Vendor\KeepFood.lua
+Modules\Vendor\RunningLow.lua
 Modules\Vendor\KeepRecipes.lua
 Modules\Vendor\KeepCooking.lua
 Modules\Vendor\ExtendedVendor_SellGuard.lua

@@ -47,6 +47,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   - Bandages you have the First Aid for, a healthstone, and what cures poisons, diseases or bleeds.
   - Food whose buff helps your spec: Triage Tea for a healer.
   - What's made for your class: Thistle Tea for a rogue or druid, rage potions, a rogue's poisons.
+- **A chat line when you're running low** (module RunningLow). Come into a city or open the auction house, and it names what you
+  normally carry and have nearly used up: "Thistle Tea: 3 left (you keep 20, 40 in your bank)". It goes by your keep numbers
+  for food, drink, potions, ammo, bandages and the rest, and stops about something you don't restock. Switch: Vendor and
+  bank > Tell me when I'm running low.
 - **Cheap Consumables: First aid and Your class.** Two new lists at the auction house, for those bandages and cures, and for
   Thistle Tea and the like.
 - **Cheap Consumables: what making it yourself costs.** For everything listed whose recipe you know, from any profession, you see

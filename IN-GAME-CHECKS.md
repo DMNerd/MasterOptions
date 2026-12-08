@@ -10,6 +10,8 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- [ ] **Running low** (needs a game restart, a new file): carry at least half your keep number of something (10 Thistle Tea), close a
+      vendor, use or bank it down to under a quarter, leave the city and come back: a chat line names it, with what's in the bank.
 - [ ] **Keep how many, and sorting**: set GearMatic's Keep how many on an item you carry several stacks of and that it would sell:
       sorting the bags in Baganator ends, and none of its stacks has the junk coin.
 - [ ] **First aid and Your class in Cheap Consumables**: ten buttons in one row inside the window, no name cut off. First aid:
