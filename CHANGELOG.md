@@ -15,6 +15,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
     help: for a rogue with poisons, a shaman, a druid, or a hunter who shoots.
   - For a rogue, the poisons to make: the best Instant Poison and Deadly Poison you can use.
   - What's made for your class, ammo, potions, food, drink and a bandage. A mage who conjures food and drink isn't told to buy any.
+- **The next Fishing rank, and the way there** (with Forever Fishing). A chat line says when you can learn it, and again when
+  you're at your cap: a trainer, the Expert book in Booty Bay, or Nat Pagle's quest with the fish still to catch. Click
+  [Take me there] for a Shortest Path journey, to the trainer you reach soonest. `/mo fishing` says where you are and what the
+  next rank needs.
+- **Shift-click on a Questie icon starts a journey there,** as on the map around it. Before, it asked whether to hide the quest.
+  To hide a quest in Questie: Alt-Shift-click.
 - **Rogue poisons in Cheap Consumables.** The Class list has every poison you can make, with its reagents.
 - **The Legacy perk Reagent Economy counts,** for all seven classes it helps: druid, mage, paladin, priest, rogue, shaman and
   warlock. Poisons are shown as free to make. On Extended Vendor's Restock list, only 2 of each reagent your spells no longer

@@ -60,6 +60,17 @@ CraftersJournal|function|function Shopping.RouteDone(profKey)|CraftersJournal_Ke
 ForeverFishing|function|_G.ForeverFishing = FF|Shared.lua (FishingKeep)
 ForeverFishing|config-key|gearItems|Shared.lua (FishingKeep: db.gearItems[slot].id)
 ForeverFishing|function|function FF:IsKnownFishingLure(|Shared.lua (FishingKeep)
+ForeverFishing|literal|FF.fishingRankInfo = {|ForeverFishing_Training.lua (the ranks, by cap)
+ForeverFishing|literal|[150] = {name="Journeyman", minSkill=50, minLevel=10, nextCap=225}|ForeverFishing_Training.lua (a rank's fields)
+ForeverFishing|function|function FF:GetJournalSkills()|ForeverFishing_Training.lua (Fishing.base, .trainedCap)
+ForeverFishing|literal|return { base = rank, trainedCap = trainedCap|ForeverFishing_Training.lua
+ForeverFishing|function|function FF:GetFishingTrainingSources(rank, faction)|ForeverFishing_Training.lua (the trainers: mapID, x, y, name, label)
+ForeverFishing|function|function FF:OpenGuideMapPoint(target)|ForeverFishing_Training.lua (without Shortest Path)
+ShortestPathForever|literal|if not IsAltKeyDown() or IsShiftKeyDown() then|ShortestPathForever_Questie.lua (Alt-Shift-click on a Questie icon left to Questie)
+Questie|literal|newFrame.frameId = frameId|ShortestPathForever_Questie.lua (its icons recognised)
+Questie|literal|newFrame:SetScript("OnClick", _QuestieFrame.OnClick)|ShortestPathForever_Questie.lua (its click, ours in front)
+Questie|literal|frameData.Type == "available" and IsShiftKeyDown()|ShortestPathForever_Questie.lua (hiding a quest: gone or moved, ours may go too)
+Questie|literal|icon.miniMapIcon = false|ShortestPathForever_Questie.lua
 
 # --- OpenMap_Tweaks (1.5.5)
 OpenMap_Tweaks|global|OpenMapTweaksDB|MasterOptions.lua

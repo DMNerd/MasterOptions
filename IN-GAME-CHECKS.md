@@ -16,6 +16,11 @@ Unreleased:
 - [ ] **Reagent Economy detected**: on a character with the perk, /mo > Vendor and bank > Legacy perk Reagent Economy on Detect:
       poisons in Cheap Consumables > Class say "free", and at a vendor Extended Vendor's Restock list has 2 Flash Powder. On one
       without it: no "free", 20 Flash Powder. (If not: pick "I have it", and tell Claude.)
+- [ ] **The next Fishing rank** (needs a game restart, new files): `/mo fishing` says your skill as on Forever Fishing's button and
+      what the next rank needs. When it can be learned: a chat line a few seconds after login, not again after a /reload, and
+      [Take me there] starts a journey to a trainer who teaches it.
+- [ ] **Shift-click on a Questie icon** (needs the restart too): on a yellow ! on the world map and on the minimap a journey starts and
+      Questie doesn't ask to hide the quest; Alt-Shift-click asks, and starts no journey.
 - [ ] **Poisons really free**: with the perk, make a poison with none of its reagents in your bags.
 
 Released, not confirmed yet:

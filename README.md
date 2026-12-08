@@ -139,6 +139,8 @@ purpose (no `.pkgmeta`).
 | ShortestPathForever / OpenMapMiniMap | ShortestPathForever, OpenMap_MiniMap | Shortest Path's journey goal stays visible on OpenMap's painted minimap, and its route line fills the whole minimap when zoomed far out |
 | ShortestPathForever / OpenMapFlightmap | ShortestPathForever, STBU_OpenMapFlightmap | At a flight master, OpenMap Flightmap shows the flight your journey wants next: destination lit and named, route drawn, both ends in view |
 | ShortestPathForever / NpcMark | ShortestPathForever (Questie finds more NPCs) | Shortest Path's arrows at the NPC your journey goes to, seen with friendly nameplates off: they're turned on near that NPC and off again when the journey ends; Questie's waypoints to an NPC are marked too |
+| ShortestPathForever / Questie | ShortestPathForever, Questie | Shift-click on a Questie icon starts a journey there, as on the map around it, instead of asking to hide the quest (that's Alt-Shift-click now) |
+| ForeverFishing / Training | ForeverFishing (ShortestPathForever for the journey) | A chat line when the next Fishing rank can be learned and at your cap: trainer, Expert book or Nat Pagle's quest, with a link to a journey there |
 | Questie / Chattynator | Questie, Chattynator | Shift-clicking a Questie quest link in Chattynator's chat puts Questie's fresh link in the chat box, keeping what you typed |
 | OpenMap / QuestieTownsfolk | OpenMap, Questie | One townsfolk menu: the kinds Questie's menu has too are taken out of OpenMap's Townsfolk menu, so none shows twice (back with Town NPC icons on OpenMap + game's tracking) |
 | OpenMap / LibraryBooks | OpenMap | The 40 library books you still miss as icons on OpenMap's map (where, how to get it, what it looks like, who takes it); click: Shortest Path's journey there. `/mo books route`: the shortest way through them by Shortest Path's travel times, as one journey ending at your librarian; Shift-click a book on it, or `/mo books skip`, to have it later. A book you carry: a question mark on its slot in Baganator's bags, who takes it in its tooltip. Coming into a zone with books you miss: a chat line with a link to a journey through them |
@@ -171,6 +173,7 @@ off takes its command with it.
 | `/mo story` | Why a dungeon's story did or didn't show beside the world map |
 | `/mo whispers` | Which addon whispered whom (the hidden "No player named" lines) |
 | `/mo books [route \| route all \| skip \| stop \| show \| hide]` | Library books: what's left, and the shortest way through them |
+| `/mo fishing [go]` | Your Fishing skill and what the next rank needs; `go`: the journey there |
 | `/mo explore [stop]` | The shortest way through what you haven't explored in the zone you're in |
 | `/mo arrow` | Unlock or lock Shortest Path's direction arrow |
 | `/mo minimap`, `/mo options`, `/mo errors` | The minimap button; Master Options in the game's Options; caught errors, to copy |
