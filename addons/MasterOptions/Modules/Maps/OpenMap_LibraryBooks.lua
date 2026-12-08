@@ -1,7 +1,7 @@
 -- Master Options module: runs when OpenMap is loaded.
 MasterOptions_Module("OpenMap_LibraryBooks", { "OpenMap" }, function(ADDON)
 
--- The library books (40, each handed in once to your faction's librarian) on OpenMap's world map, and the shortest
+-- The library books (39, each handed in once to your faction's librarian) on OpenMap's world map, and the shortest
 -- trip through the ones you're missing.
 --   * a book icon where each one lies, gone once you carry the book or have handed it in (each is a quest of its own);
 --     and the librarians. Questie knows these quests but keeps them off its map, so nothing shows twice.
@@ -29,7 +29,9 @@ local CROP = { 0.08, 0.92, 0.08, 0.92 }
 --   Wowhead, "Collecting Library Books" by Serenal (2026-12-01): the places
 --   Method, "All Library Books Locations and Rewards", and Warcraft Tavern, "Library Books Guide": how to get each one
 --   ForeverChanges (Vektor), ForeverSpec (Geery), WarcraftMaps (Miisuto), SPACE4GAMES (Kevin Link): where those two differ,
---   and the two books neither has
+--   and the book neither has
+-- Left out: The Liminal and the Arcane (quest 81951, Feralas 50.6, 15.7). No guide has it for Forever, and it isn't there (looked for in game,
+-- 2026-12-08)
 local BOOKS = {
     { 79948, "Defensive Magics 101", "Manual", 1416, 48.4, 57.6,
       "The ogre tower at Gallows' Corner: the manual is on a crate inside. Ogres of level 35-40; alone, wait behind the crate until the one in the room walks off." },
@@ -61,8 +63,6 @@ local BOOKS = {
       "The murloc camp by Witch Hill, east side: on the ground by the fire. Murlocs of level 35-36." },
     { 79092, "Archmage Theocritus' Research Journal", "Library Book", 1429, 65.4, 70.1,
       "Tower of Azora: the top floor, on the low table by the stairs." },
-    { 81951, "The Liminal and the Arcane", "Book", 1444, 50.6, 15.7,
-      "At this spot: found there in Forever." },
     { 81954, "Venomous Journeys", "Book", 1425, 36.0, 72.8,
       "Shadra'Alor, the eastern pyramid: on the floor inside. Trolls and spiders of level 44-45; you can pull the one on top and loot through the wall." },
     { 79091, "Archmage Antonidas: The Unabridged Autobiography", "Library Book", 1455, 75.7, 10.5,
@@ -133,7 +133,7 @@ local function Places(books)
     end
     return out
 end
--- who takes them: [faction] = { the first 32, the last eight } (QuestieDB's traces: finishedBy, per faction)
+-- who takes them: [faction] = { the first 31, the last eight } (QuestieDB's traces: finishedBy, per faction)
 local NPCS = {
     Alliance = { { npc = 211033, title = "Garion Wendell", map = 1453, x = 0.488, y = 0.866, where = "Mage Quarter, Stormwind" },
                  { npc = 5497, title = "Jennea Cannon", map = 1453, x = 0.376, y = 0.808, where = "Mage Quarter, Stormwind" } },

@@ -77,7 +77,7 @@ joshborke), CallbackHandler and AceSerializer (the Ace3 team), LibDataBroker (te
 (plusmouse) and LibDeflate (Haoqian He) - each under its own license, listed with its source in `Libs/LICENSES.txt` -
 and to the WoWSims Forever and Wowhead Forever data GearMatic and CheapUpgrades are built on.
 
-And to the authors of the library book guides, who found out where the 40 books are and how to get them:
+And to the authors of the library book guides, who found out where the 39 books are and how to get them:
 
 | Guide | By |
 |---|---|
@@ -144,7 +144,7 @@ purpose (no `.pkgmeta`).
 | ForeverFishing / Training | ForeverFishing (ShortestPathForever for the journey) | A chat line when the next Fishing rank can be learned and at your cap: trainer, Expert book or Nat Pagle's quest, with a link to a journey there |
 | Questie / Chattynator | Questie, Chattynator | Shift-clicking a Questie quest link in Chattynator's chat puts Questie's fresh link in the chat box, keeping what you typed |
 | OpenMap / QuestieTownsfolk | OpenMap, Questie | One townsfolk menu: the kinds Questie's menu has too are taken out of OpenMap's Townsfolk menu, so none shows twice (back with Town NPC icons on OpenMap + game's tracking) |
-| OpenMap / LibraryBooks | OpenMap | The 40 library books you still miss as icons on OpenMap's map (where, how to get it, what it looks like, who takes it); click: Shortest Path's journey there. `/mo books route`: the shortest way through them by Shortest Path's travel times, as one journey ending at your librarian; Shift-click a book on it, or `/mo books skip`, to have it later. A book you carry: a question mark on its slot in Baganator's bags, who takes it in its tooltip. Coming into a zone with books you miss: a chat line with a link to a journey through them |
+| OpenMap / LibraryBooks | OpenMap | The 39 library books you still miss as icons on OpenMap's map (where, how to get it, what it looks like, who takes it); click: Shortest Path's journey there. `/mo books route`: the shortest way through them by Shortest Path's travel times, as one journey ending at your librarian; Shift-click a book on it, or `/mo books skip`, to have it later. A book you carry: a question mark on its slot in Baganator's bags, who takes it in its tooltip. Coming into a zone with books you miss: a chat line with a link to a journey through them |
 | OpenMap / ExploreRoute | OpenMap, ShortestPathForever | `/mo explore` (or Explore this zone in OpenMap's menu): the shortest way through the places the zone's Explore achievement still wants, by Shortest Path's travel times, as one journey; a place is off it as soon as it's explored |
 | CraftersJournal / Keep | CraftersJournal | What the routes and the Earn money batch you started in Crafter's Journal and your shopping lists there need: kept from GearMatic's selling (SellGuard) and DeleteCheapestItem (Protect), and a cog in Dungeon Journal's loot |
 | CraftersJournal / BankMats | CraftersJournal | Take mats at the bank (beside Baganator's Deposit Reagents, else under the bank window): what your Crafter's Journal plans still need and you don't carry, out of the bank; a stack split when only part of it goes. With Syndicator, Crafter's Journal counts your bank: its routes have you take from it before buying, and its Shopping list notes what your other characters have (Vendor and bank > Crafter's Journal counts your bank) |

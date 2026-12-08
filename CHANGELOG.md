@@ -30,6 +30,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   need are kept, because the perk can stop working after you die until you log in again. Ankhs and Blinding Powder stay at
   their full number. If the perk isn't detected right: Vendor and bank > Legacy perk Reagent Economy.
 
+### Removed
+
+- **Library books: The Liminal and the Arcane** (Feralas). It isn't in the game, so it's off the map, the route and the count: 39
+  books now.
+
 ## [2.34.0] - 2026-12-08
 
 ### Added

@@ -74,23 +74,23 @@ lua.eval("function(s) return load(s, '=librarybooks') end")(module_source(sys.ar
 E, L, check = lua.eval, lua.execute, Checks()
 L('M = MasterOptions_LibraryBooks; Fire("PLAYER_LOGIN"); MAPSHOW(); Run(3)')
 
-check("40 books, each quest and title once", E('''(function() local q, t, n = {}, {}, 0
+check("39 books, each quest and title once", E('''(function() local q, t, n = {}, {}, 0
   for _, b in ipairs(M.BOOKS) do if not q[b.quest] and not t[b.title] and b.x > 0 and b.x < 1 and b.y > 0 and b.y < 1 then n = n + 1 end
-    q[b.quest], t[b.title] = true, true end return n end)()'''), 40)
-check("a pin for each book, one book's second copy and the two librarians", E("#SET.pins"), 43)
+    q[b.quest], t[b.title] = true, true end return n end)()'''), 39)
+check("a pin for each book, one book's second copy and the two librarians", E("#SET.pins"), 42)
 L('RUMI = "Rumi of Gnomeregan: The Collected Works"; function Copies(pins) local t = {} for k, p in pairs(pins) do local d = (p.data or k.data); if d.title == RUMI then t[#t + 1] = d.map end end table.sort(t) return table.concat(t, " ") end')
 check("...Rumi of Gnomeregan in Loch Modan and in Westfall", E("Copies(SET.pins)"), "1432 1436")
 L('Pin("Undead Potatoes"):OnEnter()')
 check("its tooltip: zone, levels, the later books' librarian", E('Tip("Zone 1422 (level 51-58)") and Tip("Jennea Cannon") and Tip("Felstone Field: upstairs")'), True)
 L('DONE[79948] = true; BAG = { "Goaz Scrolls", "Hearthstone" }; Fire("BAG_UPDATE_DELAYED"); Run(2)')
-check("handed in and carried: gone from the map", E('#SET.pins == 41 and not Pin("Defensive Magics 101") and not Pin("Goaz Scrolls")'), True)
+check("handed in and carried: gone from the map", E('#SET.pins == 40 and not Pin("Defensive Magics 101") and not Pin("Goaz Scrolls")'), True)
 L('Pin("Garion Wendell"):OnEnter()')
-check("the librarian's tooltip lists what you carry, and the count", E('Tip("Goaz Scrolls") and Tip("Handed in: 1 of 40")'), True)
+check("the librarian's tooltip lists what you carry, and the count", E('Tip("Goaz Scrolls") and Tip("Handed in: 1 of 39")'), True)
 check("in the bags: marked when it's a book still to hand in", E('MARK_ID == "masteroptions_library_book" and Marked(209848) and not Marked(2589) and not Marked(215815)'), True)
 check("...by the link's name; a name not loaded yet is asked again", E('''(function() local before = Marked(1)
   NAMES[1] = "Demons and You"; return before == nil and Marked(1) and Marked(2, "|Hitem:2|h[Ka-Boom!]|h") end)()'''), True)
 L("Hover(209848)")
-check("its item tooltip: who takes it, the count", E('#TIP == 4 and Tip("Hand in to: Garion Wendell, Mage Quarter") and Tip("Handed in: 1 of 40")'), True)
+check("its item tooltip: who takes it, the count", E('#TIP == 4 and Tip("Hand in to: Garion Wendell, Mage Quarter") and Tip("Handed in: 1 of 39")'), True)
 check("...and the next reward", E("Tip('Next reward at 10: Scholarly Pendant or')"), True)
 check("the next reward by how many you've handed in, none after 35",
       [E("M.NextReward(%d)" % n)[:17] for n in (9, 10, 24, 25, 34, 35, 40)],
@@ -108,7 +108,7 @@ check("a click: a journey there", E("#ROUTE == 1 and ROUTE[1].map == 1419"), Tru
 L("TOGGLE.set(false)")
 check("the switch off: no pins, saved", E("SET.on == false and #SET.pins == 0 and MasterOptionsDB.booksHidden == true and TOGGLE.get() == false"), True)
 L('Cmd("show")')
-check("/mo books show: back, OpenMap's button told", E("SET.on and #SET.pins == 41 and REFRESHED and MasterOptionsDB.booksHidden == nil"), True)
+check("/mo books show: back, OpenMap's button told", E("SET.on and #SET.pins == 40 and REFRESHED and MasterOptionsDB.booksHidden == nil"), True)
 
 # which of the next rewards is an upgrade for you
 L('''
@@ -150,13 +150,13 @@ L('''
   Fire("PLAYER_LEVEL_UP"); Run(3)
 ''')
 check("minimap: each book you miss, the librarian you carry one for only; one on a map it doesn't know left out",
-      E('MiniCount() == 39 and Mini("Garion Wendell") ~= nil and Mini("Jennea Cannon") == nil and Mini("Goaz Scrolls") == nil and Mini("Ka-Boom!") == nil'), True)
+      E('MiniCount() == 38 and Mini("Garion Wendell") ~= nil and Mini("Jennea Cannon") == nil and Mini("Goaz Scrolls") == nil and Mini("Ka-Boom!") == nil'), True)
 check("...where it is in the world, over the minimap, red above your level", E('''ONMINI[Mini("Conjurer's Codex")] == "0:554.0" and Mini("Conjurer's Codex").level == 8 and Mini("Undead Potatoes").icon.red
   and not Mini("Conjurer's Codex").icon.red'''), True)
 L('''Mini("Conjurer's Codex"):OnEnter(); ROUTE = nil; Mini("Conjurer's Codex"):OnClick()''')
 check("...its tooltip and click as on the map", E('Tip("Zone 1419") and #ROUTE == 1 and ROUTE[1].map == 1419'), True)
 L('WAS = MADE; BAG[#BAG + 1] = "Demons and You"; Fire("BAG_UPDATE_DELAYED"); Run(3)')
-check("...picked up: gone, with the world map closed or not; the pins used again", E('Mini("Demons and You") == nil and MiniCount() == 38 and MADE == WAS'), True)
+check("...picked up: gone, with the world map closed or not; the pins used again", E('Mini("Demons and You") == nil and MiniCount() == 37 and MADE == WAS'), True)
 L('''READ, SORTED = 0, 0
   IDS = { ["Linen Cloth"] = 2589, ["Goaz Scrolls"] = 209848, ["Demons and You"] = 77, Hearthstone = 6948 }
   C_Container.GetContainerItemID = function(_, s) return IDS[BAG[s]] end
@@ -166,28 +166,28 @@ L('''READ, SORTED = 0, 0
   Fire("BAG_UPDATE_DELAYED"); Run(3); READ, SORTED = 0, 0
   for _ = 1, 5 do Fire("BAG_UPDATE_DELAYED"); Run(3) end''')
 check("looting no book: no name read, no quest asked about, nothing drawn", E("READ + SORTED"), 0)
-check("...the books carried known by item ID", E('Mini("Demons and You") == nil and Mini("Goaz Scrolls") == nil and MiniCount() == 38'), True)
+check("...the books carried known by item ID", E('Mini("Demons and You") == nil and Mini("Goaz Scrolls") == nil and MiniCount() == 37'), True)
 L("MINITOGGLE.set(false)")
 check("its own switch off: only the minimap's gone", E("MiniCount() == 0 and #SET.pins > 0 and MasterOptionsDB.booksMiniHidden == true"), True)
 L("TOGGLE.set(false); MINITOGGLE.set(true)")
-check("...on again while the map's are off: both on", E("MiniCount() == 38 and SET.on and MasterOptionsDB.booksHidden == nil"), True)
+check("...on again while the map's are off: both on", E("MiniCount() == 37 and SET.on and MasterOptionsDB.booksHidden == nil"), True)
 L("TOGGLE.set(false)")
 check("the map's switch off: both gone", E("MiniCount() == 0 and SET.on == false"), True)
 L('TOGGLE.set(true); table.remove(BAG); Fire("BAG_UPDATE_DELAYED"); Run(3)')
 
 # the route
 L('ROUTE = nil; Cmd("route"); Run(2000)')
-check("the route: without those above your level (5) and Orgrimmar", E('#ROUTE'), 40 - 2 - 5 - 1 + 2)
+check("the route: without those above your level (5) and Orgrimmar", E('#ROUTE'), 39 - 2 - 5 - 1 + 2)
 check("...said, with the librarian it ends at", E('Said("5 above your level") and Said("1 in an enemy city") and Said("ending at Garion Wendell")'), True)
 check("...the librarians last", E("ROUTE[#ROUTE - 1].npc == 211033 and ROUTE[#ROUTE].npc == 5497"), True)
 L('ROUTE = nil; Cmd("route all"); Run(2000)')
 check("route all: every book you miss, once", E('''(function() local t, n = {}, 0 for _, s in ipairs(ROUTE) do if not t[s.title] then n = n + 1 end t[s.title] = true end
-  return n == #ROUTE and n end)()'''), 40)
+  return n == #ROUTE and n end)()'''), 39)
 
 L('ROUTE = nil; COMBAT = true; Cmd("route"); Run(20); IDLE = ROUTE == nil; COMBAT = false; Run(2000)')
 check("a fight: waited out", E("IDLE and ROUTE ~= nil"), True)
 L('NOWAY[1419] = true; Cmd("route"); Run(2000); NOWAY = {}')
-check("no way to one: left out and said", E('#ROUTE == 33 and Said("1 with no way there")'), True)
+check("no way to one: left out and said", E('#ROUTE == 32 and Said("1 with no way there")'), True)
 L('ROUTE = nil; BAG = {}; ALLBLOCKED = true; Cmd("route"); Run(2000)')
 check("no way to any: no journey", E('ROUTE == nil and Said("finds no way")'), True)
 L('ALLBLOCKED = false; for _, b in ipairs(M.BOOKS) do NOWAY[b.map] = true end; Cmd("route"); Run(2000)')
