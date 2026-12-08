@@ -13,6 +13,10 @@ Unreleased:
 - [ ] **For you in Cheap Consumables**: the first button of the second row; everything in that row still fits beside "Prices: ...". On the
       rogue: "For you: Combat Rogue" over the list, buff food and an elixir with Agility or attack power, an Instant and a Deadly
       Poison of the highest rank you can use, Thistle Tea, arrows, no sharpening stone. The last column is how many you have.
+- [ ] **Restock everything you keep**: with fewer bandages or Thistle Tea than you keep (and once half of it carried), `/mo restock`: within
+      a few seconds chat says what's on Auctionator's list "Consumables", what's in the bank, what to buy from a vendor and to make.
+      The numbers fit your bags and bank, and Auctionator's Shopping tab finds each item. The running low line ends with
+      [Restock list], and a click does the same.
 - [ ] **Reagent Economy detected**: on a character with the perk, /mo > Vendor and bank > Legacy perk Reagent Economy on Detect:
       poisons in Cheap Consumables > Class say "free", and at a vendor Extended Vendor's Restock list has 2 Flash Powder. On one
       without it: no "free", 20 Flash Powder. (If not: pick "I have it", and tell Claude.)

@@ -15,6 +15,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
     help: for a rogue with poisons, a shaman, a druid, or a hunter who shoots.
   - For a rogue, the poisons to make: the best Instant Poison and Deadly Poison you can use.
   - What's made for your class, ammo, potions, food, drink and a bandage. A mage who conjures food and drink isn't told to buy any.
+- **Restock everything you keep.** Restock in Cheap Consumables had food, drink and potions. Now it also has the buff food, bandages,
+  cures and class consumables (Thistle Tea) you normally carry, up to the numbers in Vendor and bank:
+  - What's in your bank isn't bought again. Chat says what to take out.
+  - Where making it yourself is cheaper, or nobody sells it, Auctionator's list has the reagents you're missing. Chat says what
+    to buy from a vendor and what to make.
+  - It works anywhere: type `/mo restock`, or click [Restock list] at the end of the running low line.
 - **The next Fishing rank, and the way there** (with Forever Fishing). A chat line says when you can learn it, and again when
   you're at your cap: a trainer, the Expert book in Booty Bay, or Nat Pagle's quest with the fish still to catch. Click
   [Take me there] for a Shortest Path journey, to the trainer you reach soonest. `/mo fishing` says where you are and what the

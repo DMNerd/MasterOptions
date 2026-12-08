@@ -120,7 +120,9 @@ lua.execute(r'''
       NPCs = { [10] = { "Horde Vendor", "H" }, [11] = { "Ally Vendor", "A" } },
     },
   }
-  function hooksecurefunc(t, k, fn) local o = t[k]; t[k] = function(...) local r = o(...); fn(...); return r end end
+  function SetItemRef() end
+  MasterOptions_Modules = { RegisterCommand = function(w, fn) if w == 'restock' then RESTOCKCMD = fn end end }
+  function hooksecurefunc(t, k, fn) if type(t) == 'string' then t, k, fn = _G, t, k end local o = t[k]; t[k] = function(...) local r = o(...); fn(...); return r end end
   Auctionator = {
     EventBus = { Register = function(_, obj, events) LISTENER = obj end },
     IncrementalScan = { Events = { ScanComplete = "quick_done" } }, FullScan = { Events = { ScanComplete = "full_done" } },
@@ -393,6 +395,40 @@ X("MANA = false")
 check("...no mana: no drink, no mana potions", E("Stock()"), "12x2002 10x4002|")
 X("MANA = true; KEEPS.keepPotion = 0; KEEPS.keepFood = 5")
 check("...Off, or enough carried: nothing", E("Stock()"), "|")
+# ...and what you normally carry beside these; the bank; making it
+X('''function Rest() local l, none, r = MasterOptions_CheapConsumables.Restock(); local o = {}
+    for _, w in ipairs({ { "buy", l }, { "make", r.make }, { "vendor", r.vendor }, { "bank", r.bank } }) do for _, e in ipairs(w[2]) do o[#o + 1] = w[1] .. " " .. e.quantity .. "x" .. e.itemID end end
+    return table.concat(o, ", ") .. "|" .. table.concat(none, ",") end
+  KEEPS.keepFood, KEEPS.keepDrink, KEEPS.keepAid, KEEPS.keepClass, KEEPS.keepBuff = 0, 0, 20, 20, 0
+  HABITS, MORE, BAGS, VAULT = {}, {}, {}, {}
+  MasterOptions_RunningLow = { Habits = function() return HABITS end }
+  C_Item = { GetItemCount = function(id, bank) return (BAGS[id] or 0) + (bank and VAULT[id] or 0) end }
+  MasterOptions_KeepFood.Lists = function() return CARRY.food, CARRY.drink, {}, { health = CARRY.health, mana = CARRY.mana }, MORE end''')
+check("bandages you don't normally carry: not restocked", E("Rest()"), "|")
+X('HABITS.bandages = { name = "bandages", option = "keepAid", value = 1000, ids = { 6001 } }; MORE.bandages = { { id = 6001, count = 4, value = 1000 }, { id = 6010, count = 50, value = 161 } }')
+check("...normally carried, making them is cheaper: the reagents; far weaker ones don't count", E("Rest()"), "buy 16x7003, make 16x6001|")
+X("VAULT[6001] = 6; BAGS[7003] = 3; VAULT[7003] = 2")
+check("...less what the bank has, and the reagents you have", E("Rest()"), "buy 5x7003, make 10x6001, bank 6x6001, bank 2x7003|")
+X("VAULT[6001] = 60")
+check("...all of it in the bank: nothing to buy or make", E("Rest()"), "bank 16x6001|")
+X("VAULT, BAGS = {}, {}; KNOWN[300] = nil; MasterOptions_CheapConsumables.Stale()")
+check("...you can't make them: bought", E("Rest()"), "buy 16x6001|")
+X("HABITS.bandages.value = 2504; MORE.bandages = nil; SCAN6001 = SCAN.items[6001]; SCAN.items[6001] = nil; MasterOptions_CheapConsumables.Stale()")
+check("...nothing near as good to be had: said, no worse ones", E("Rest()"), "|bandages")
+X("SCAN.items[6001] = SCAN6001; SCAN.items[6005].minUnit = 500; KNOWN[300] = true; HABITS = { ['poison cures'] = { name = 'poison cures', option = 'keepAid', value = 25, ids = {} }, ['disease cures'] = { name = 'disease cures', option = 'keepAid', value = 35, ids = {} } }; MasterOptions_CheapConsumables.Stale()")
+check("a cure for both: bought once", E("Rest()"), "buy 20x6006|")
+X('''HABITS = { ["class:Instant Poison"] = { name = "Instant Poison", option = "keepClass", value = 28, ids = { 6949 } } }; MORE = { ["class:Instant Poison"] = { { id = 6949, count = 15, value = 28 } } }
+  SPELLS = { [8687] = true }; ITEMS[2928], ITEMS[3372] = { 7, 0, 0 }, { 7, 0, 0 }; BAGS[3372] = 1; As("Rogue", "ROGUE")''')
+check("a rogue's poisons: made, their reagents a vendor's", E("Rest()"), "make 5x6949, vendor 15x2928, vendor 4x3372|")
+X("SPELLS[1262662] = true; MasterOptions_CheapConsumables.Stale()")
+check("...free with Reagent Economy: only made", E("Rest()"), "make 5x6949|")
+X('''SAIDR, print0 = {}, print; print = function(s) SAIDR[#SAIDR + 1] = s end; TIMERS = {}
+  ITEMS6949 = ITEMS[6949]; GAVE = GetItemInfo; GetItemInfo = function(id) if id == 6949 and not CAME then return nil end return GAVE(id) end
+  MasterOptions_CheapConsumables.Stale(); SetItemRef("addon:MasterOptions:restock"); EARLY = #SAIDR; CAME = true; Run()
+  ONCE = table.concat(SAIDR, "/"); SAIDR = {}; RESTOCKCMD(""); Run(); TWICE = table.concat(SAIDR, "/"); print = print0; GetItemInfo = GAVE''')
+check("the link: waits for the item's data, then says it; /mo restock the same", (E("EARLY"), "then make: 5x Instant Poison II." in E("ONCE"), E("ONCE == TWICE")), (0, True, True))
+X('''DONE(); HABITS, MORE, BAGS = {}, {}, {}; MasterOptions_RunningLow = nil; KEEPS.keepDrink = 20
+  MasterOptions_CheapConsumables.Stale()''')
 X("KEEPS.keepPotion = 10; KEEPS.keepFood = 20")
 
 # the tab
@@ -417,7 +453,7 @@ X('MasterOptionsCheapConsumables.rows[1].scripts.OnClick(MasterOptionsCheapConsu
 check("...a row's click: searched in Buy by its name", (E("SEARCHED") or "").startswith('"Item '), True)
 X('''SAIDR, print0 = {}, print; print = function(s) SAIDR[#SAIDR + 1] = s end
   Auctionator.API = { v1 = { ConvertToSearchString = function(_, t) return t.searchString .. "x" .. t.quantity end, CreateShoppingList = function(_, n, s) RLIST = n .. ": " .. table.concat(s, ", ") end } }
-  MasterOptionsCheapConsumables.restock.scripts.OnClick(); print = print0''')
+  MasterOptionsCheapConsumables.restock.scripts.OnClick(); Run(); print = print0''')
 check("Restock's click: Auctionator's list, said in chat", (E("RLIST"), "12x Item 2002" in (E("SAIDR[1]") or "")), ("Consumables: Item 2002x12, Item 4002x10, Item 4004x10", True))
 X('CheapUpgrades = { GetWeights = function() return W, "x" end }; MasterOptions_CheapConsumables.Stale(); MasterOptionsCheapConsumables.sections.elixir.scripts.OnClick()')
 check("Elixirs shown: the effect, its worth, its kind", E("(function(r, h) return r.stat.text:find('Agility by 8') ~= nil and r.value.text == '26.0' and r.sub.text:find('Elixir') ~= nil and h.value.text == 'Worth to your spec' end)(MasterOptionsCheapConsumables.rows[1], MasterOptionsCheapConsumables.headers)"), True)

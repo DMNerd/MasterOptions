@@ -35,8 +35,11 @@ MasterOptions_Module("CraftersJournal_CheapConsumables", { "CraftersJournal" }, 
 -- quick scan as it completes, taken in once for every tab. A reagent neither has priced: at Auctionator's price. A
 -- row's click searches for the item in the auction house's own Buy view (nothing is bought here).
 -- Crafter's Journal has no API for other addons: its addon table is read, every call guarded; nothing of it is changed.
--- Restock: what you're short of - food, drink, health and mana potions, up to your "keep" numbers (KeepFood's) - as
--- Auctionator's shopping list "Consumables": the first item of each section, in the order picked (Best or Best value).
+-- Restock (the button, /mo restock, the link in RunningLow's line): what you're short of, up to your "keep" numbers (KeepFood's),
+-- as Auctionator's shopping list "Consumables": food, drink, health and mana potions, and the buff food, bandages, cures and class
+-- consumables you normally carry - the first of each, in the order picked (Best or Best value). Less what's in the bank; the missing
+-- reagents instead where making it is cheaper or the only way. Chat has the rest: bank, vendor, what to make. Not ammo and class
+-- reagents: ExtendedVendor_AmmoRestock's.
 -- MasterOptionsDB.cheapConsumables = { section = "you" (the first time) | "food" ..., mode = "best" | "value" }
 
 local S = MasterOptions_Shared
@@ -90,7 +93,8 @@ end
 
 -- items whose data the client hasn't got yet: loaded, then the lists worked out again (once, a moment later)
 local Later = S.Debounce(function() dirty = true; if Refresh then Refresh() end end, 0.5)
-local function Load(id) S.LoadItem(id, Later) end
+local waiting = 0 -- (how often something wasn't there yet)
+local function Load(id) waiting = waiting + 1; S.LoadItem(id, Later) end
 
 ---------------------------------------------------------------------------
 -- Making it yourself: every profession's recipes, by what they make
@@ -234,6 +238,7 @@ local lists
 
 local function Collect()
     local kf = KF()
+    local before = waiting
     local items, at, live = Now.Snapshot()
     local level = Level()
     local mana = not kf or kf.UsesMana()
@@ -314,6 +319,7 @@ local function Collect()
     for id in pairs(items) do if type(id) == "number" then Consider(id) end end
     for id in pairs(live) do Consider(id) end
     for id in pairs(CJ() and Makers(CJ()) or {}) do Consider(id) end -- (not listed, but you can make it)
+    out.waiting = waiting - before
     return out
 end
 
@@ -554,56 +560,187 @@ local function Shown()
     return Rank(lists[section] or {}, mode, section, lists.weights ~= nil)
 end
 
--- What to buy to be back at your keep numbers: { { itemID, name, quantity, section } }, and the sections with nothing
--- listed. What you carry counts when it's at least half as good as what would be bought (old bread doesn't)
+-- What's missing up to your keep numbers: food, drink, health and mana potions always; buff food, each kind of bandage and cure and
+-- each of your class's consumables when you normally carry it (RunningLow remembers that). What you carry or have in the bank
+-- counts when it's at least half as good as what would be bought (old bread doesn't)
+local function Count(id)
+    local count = (C_Item and C_Item.GetItemCount) or _G.GetItemCount
+    return count and tonumber(count(id, false)) or 0
+end
 local RESTOCK = { { "food", "keepFood" }, { "drink", "keepDrink", true }, { "health", "keepPotion" }, { "mana", "keepPotion", true } }
-local function Listed(list) -- (Restock buys: only what's on the auction house, at its price)
+-- { { name, option, section (how it's ranked), pool = what could be bought or made, carried, value and ids = what you normally carry } }
+local function Kinds(kf)
+    local foods, drinks, _, potions, more = kf.Lists()
+    local carried = { food = foods, drink = drinks, health = potions.health, mana = potions.mana }
     local out = {}
-    for _, e in ipairs(list or {}) do
-        if e.buy then out[#out + 1] = { itemID = e.itemID, name = e.name, stat = e.stat, price = e.buy } end
+    for _, r in ipairs(RESTOCK) do
+        local section = r[1]
+        if (not r[3] or kf.UsesMana()) and not (CONJURE[section] and Conjures(section)) then
+            out[#out + 1] = { name = SECTION_NAME[section]:lower(), option = r[2], section = section, pool = lists[section], carried = carried[section] }
+        end
     end
+    local low = _G.MasterOptions_RunningLow
+    local usual = {}
+    for kind, h in pairs(type(low) == "table" and low.Habits() or {}) do
+        local k = { name = h.name, option = h.option, pool = {}, carried = more and more[kind] or {}, ids = h.ids, value = h.value }
+        local group = kind:match("^class:(.+)")
+        if h.option == "keepBuff" then
+            k.section, k.value = "buff", nil -- (another spec values it otherwise: whatever is the best now)
+            for _, e in ipairs(lists.buff) do if not lists.weights or (e.score or 0) > 0 then table.insert(k.pool, e) end end
+        elseif h.option == "keepClass" and group then
+            k.section = "rank"
+            for _, e in ipairs(lists.class) do if e.group == group then table.insert(k.pool, e) end end
+        elseif h.option == "keepAid" and kind ~= "healthstones" then
+            k.section = "cure"
+            for _, e in ipairs(lists.aid) do
+                local aid = S.Aid(e.itemID)
+                local stat = aid and aid.kinds[kind] -- (one that cures two things: as this one)
+                if stat then table.insert(k.pool, setmetatable({ stat = stat }, { __index = e })) end
+            end
+        end
+        if k.section and k.name then usual[#usual + 1] = k end
+    end
+    table.sort(usual, function(a, b) return a.name < b.name end)
+    for _, k in ipairs(usual) do out[#out + 1] = k end
     return out
 end
+
+-- the one to get: the first in the order lit (your class's: the highest rank), not much worse than what you normally carry
+local function ToGet(k)
+    local fits = {}
+    for _, e in ipairs(k.pool) do
+        if (not e.unsure or poisonRole[e.itemID] ~= nil) and e.stat >= (k.value or 0) * VALUE_SHARE then fits[#fits + 1] = e end
+    end
+    return Rank(fits, k.section == "rank" and "best" or Mode(), k.section, lists.weights ~= nil)[1]
+end
+
+-- how many of these the bank has that are good enough, up to n: each into take
+local function FromBank(k, least, n, take)
+    local ids, seen = {}, {}
+    local function Add(id) if not seen[id] then seen[id] = true; ids[#ids + 1] = id end end
+    for _, e in ipairs(k.carried) do if e.value >= least then Add(e.id) end end
+    for _, id in ipairs(k.ids or {}) do Add(id) end
+    for _, e in ipairs(k.pool) do if e.stat >= least then Add(e.itemID) end end
+    local found = 0
+    for _, id in ipairs(ids) do
+        local some = math.min(S.BankCount(id) or 0, n - found)
+        if some > 0 then
+            take[id] = math.max(take[id] or 0, some) -- (food that's drink too: once)
+            found = found + some
+        end
+    end
+    return found
+end
+
+-- The auction house's part: { { itemID, name, quantity } } - the item itself, or the reagents still missing where making it is
+-- cheaper or nobody sells it; the kinds with nothing to get; and the rest: { make, vendor, bank = lists like the first, waiting = the
+-- game hasn't got every item's data yet }
 local function Restock()
     local kf = KF()
     if not (kf and type(kf.Lists) == "function" and type(kf.Amount) == "function") then return nil end
     Shown() -- (the prices and lists as they are now)
     lists = lists or Collect()
-    local foods, drinks, _, potions = kf.Lists()
-    local carried = { food = foods, drink = drinks, health = potions.health, mana = potions.mana }
-    local out, none = {}, {}
-    for _, r in ipairs(RESTOCK) do
-        local section, keep = r[1], kf.Amount(r[2])
-        if keep > 0 and (not r[3] or kf.UsesMana()) then
-            local pick = Rank(Listed(lists[section]), Mode(), section, false)[1]
-            local have = 0
-            for _, c in ipairs(carried[section]) do
-                if not pick or c.value >= pick.stat * VALUE_SHARE then have = have + c.count end
-            end
-            if have < keep then
-                if pick then out[#out + 1] = { itemID = pick.itemID, name = pick.name, quantity = keep - have, section = section }
-                else none[#none + 1] = SECTION_NAME[section]:lower() end
+    local none, take, order, want = {}, {}, {}, {}
+    for _, k in ipairs(Kinds(kf)) do
+        local keep = kf.Amount(k.option) or 0
+        if keep > 0 then
+            local pick = ToGet(k)
+            local least = (pick and pick.stat or k.value or 0) * VALUE_SHARE
+            local short = keep
+            for _, c in ipairs(k.carried) do if c.value >= least then short = short - c.count end end
+            if short > 0 then short = short - FromBank(k, least, short, take) end
+            if short > 0 and not pick then none[#none + 1] = k.name
+            elseif short > 0 then
+                local id = pick.itemID
+                if not want[id] then order[#order + 1] = id; want[id] = { e = pick, n = 0 } end
+                want[id].n = math.max(want[id].n, short)
             end
         end
     end
-    return out, none
+    local rest = { waiting = lists.waiting > 0 }
+    local function Add(list, id, n)
+        for _, e in ipairs(list) do if e.itemID == id then e.quantity = e.quantity + n return end end
+        local name = Info(id)
+        if not name then Load(id); rest.waiting = true end
+        list[#list + 1] = { itemID = id, name = name or ("item " .. id), quantity = n }
+    end
+    local buy, make, vendor, bank, reagents, needed = {}, {}, {}, {}, {}, {}
+    for _, id in ipairs(order) do
+        local e, n = want[id].e, want[id].n
+        if e.reagents and (not e.buy or (not e.partial and e.cost < e.buy)) then
+            local each = e.make and tonumber(e.make.out[2]) or 1
+            local crafts = math.ceil(n / math.max(1, each))
+            Add(make, id, crafts * each)
+            for _, rg in ipairs(e.free and {} or e.reagents) do
+                if not needed[rg.itemID] then
+                    needed[rg.itemID] = 0
+                    reagents[#reagents + 1] = rg
+                end
+                needed[rg.itemID] = needed[rg.itemID] + rg.count * crafts
+            end
+        else
+            Add(buy, id, n)
+        end
+    end
+    for _, rg in ipairs(reagents) do
+        local id = rg.itemID
+        local n = needed[id] - Count(id)
+        local some = math.min(math.max(0, n), S.BankCount(id) or 0)
+        if some > 0 then take[id] = (take[id] or 0) + some end
+        if n > some then Add((rg.vendor or rg.from == "vendor") and vendor or buy, id, n - some) end
+    end
+    for id, n in pairs(take) do Add(bank, id, n) end
+    table.sort(bank, function(a, b) return a.name < b.name end)
+    rest.make, rest.vendor, rest.bank = make, vendor, bank
+    return buy, none, rest
 end
 
-local RESTOCK_LIST = "Consumables"
+local RESTOCK_LIST, RESTOCK_LINK = "Consumables", "addon:MasterOptions:restock"
 local function Say(text) print("|cff4da6ffMaster Options|r: " .. text) end
-local function RestockToAuctionator()
-    local list, none = Restock()
-    if not list then Say("Restock needs the module KeepFood (/mo > Modules).") return end
-    local missing = #none > 0 and (" Not on the auction house (at the last scan): " .. table.concat(none, ", ") .. ".") or ""
-    if #list == 0 then
-        Say((#none > 0 and "nothing to put on the list." or "you carry as much food, drink and potions as you keep (/mo > Vendor and bank).") .. missing)
-        return
-    end
-    if not S.AuctionatorList(RESTOCK_LIST, list) then Say("Restock needs Auctionator, for its shopping lists.") return end
+local function Names(list)
     local names = {}
     for _, e in ipairs(list) do names[#names + 1] = ("%dx %s"):format(e.quantity, e.name) end
-    Say(("%s in Auctionator's shopping list \"%s\" - its Shopping tab searches them.%s"):format(table.concat(names, ", "), RESTOCK_LIST, missing))
+    return table.concat(names, ", ")
 end
+local TRIES = 4 -- (a second apart, while the game loads items it hasn't seen this session)
+local trying = false
+local RestockNow
+local function RestockToAuctionator(try)
+    local list, none, rest = Restock()
+    if not list then Say("Restock needs the module KeepFood (/mo > Modules).") return end
+    if rest.waiting and try < TRIES then
+        trying = true
+        C_Timer.After(1, function() trying, dirty = false, true; RestockNow(try + 1) end)
+        return
+    end
+    if #list + #none + #rest.make + #rest.bank == 0 then
+        Say("nothing to restock: you carry as many consumables as you keep (/mo > Vendor and bank).")
+        return
+    end
+    if #list > 0 then
+        if S.AuctionatorList(RESTOCK_LIST, list) then
+            Say(("%s in Auctionator's shopping list \"%s\" - its Shopping tab searches them."):format(Names(list), RESTOCK_LIST))
+        else
+            Say("to buy on the auction house: " .. Names(list) .. ". (With Auctionator: as a shopping list.)")
+        end
+    end
+    if #rest.bank > 0 then Say("in your bank: " .. Names(rest.bank) .. ".") end
+    if #rest.vendor > 0 then Say("from a vendor: " .. Names(rest.vendor) .. ".") end
+    if #rest.make > 0 then Say("then make: " .. Names(rest.make) .. ".") end
+    if #none > 0 then
+        Say(Now.Source() and ("not on the auction house (at the last scan): " .. table.concat(none, ", ") .. ".")
+            or ("no auction house prices yet for " .. table.concat(none, ", ") .. ": scan it first."))
+    end
+end
+RestockNow = function(try)
+    if not trying then Check("restocking consumables", pcall(RestockToAuctionator, try or 1)) end
+end
+-- (the link is RunningLow's, at the end of its line. Away from the window the lists may be old: your bags and level have changed)
+local function RestockFresh() dirty = true; RestockNow() end
+if type(SetItemRef) == "function" then
+    hooksecurefunc("SetItemRef", function(link) if link == RESTOCK_LINK then RestockFresh() end end)
+end
+S.Command("restock", RestockFresh, "restock - what you're short of, up to how many you keep, as Auctionator's shopping list")
 
 ---------------------------------------------------------------------------
 -- The window: a "Cheap Consumables" tab of the auction house, in its look (as Cheap Disenchants')
@@ -727,8 +864,8 @@ local function Controls(h)
     h.stack = S.AuctionButton(h, 78, "Per stack", function() DB().perStack = not DB().perStack or nil; Changed() end,
         "Prices for a whole stack (20 bread, 200 arrows - however many the item stacks to) instead of one. The order stays the same.")
     h.stack:SetPoint("LEFT", h.value, "RIGHT", 12, 0)
-    h.restock = S.AuctionButton(h, 72, "Restock", function() Check("restocking consumables", pcall(RestockToAuctionator)) end,
-        "What you're short of - food, drink, health and mana potions, up to how many you keep (/mo > Vendor and bank) - as Auctionator's shopping list \"Consumables\": the first of each section, in the order lit here (Best or Best value). You buy it in Auctionator's Shopping tab.")
+    h.restock = S.AuctionButton(h, 72, "Restock", RestockFresh,
+        "What you're short of, up to how many you keep (/mo > Vendor and bank), as Auctionator's shopping list \"Consumables\": food, drink and potions, and the buff food, bandages, cures and class consumables you normally carry. The first of each in the order lit here (Best or Best value). What's in your bank isn't bought again. Where making it yourself is cheaper, or nobody sells it, the list has the reagents you're missing. Chat says what to take from the bank, buy from a vendor and make. Also: /mo restock.")
     h.restock:SetPoint("LEFT", h.stack, "RIGHT", 2, 0)
     return h.restock
 end
@@ -763,8 +900,7 @@ local function Many(e) return PerStack() and (e.stack or 1) or 1 end
 
 -- how many you have: "12", "12 (+40 in the bank)"
 local function Have(id)
-    local count = (C_Item and C_Item.GetItemCount) or _G.GetItemCount
-    local n, bank = count and tonumber(count(id, false)) or 0, S.BankCount(id)
+    local n, bank = Count(id), S.BankCount(id)
     return (n > 0 and tostring(n) or "|cff9d9d9dnone|r") .. (bank > 0 and (" |cff9d9d9d(+%d in the bank)|r"):format(bank) or "")
 end
 

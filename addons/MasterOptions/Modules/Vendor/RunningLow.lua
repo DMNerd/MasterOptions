@@ -11,6 +11,8 @@ MasterOptions_Module("RunningLow", {}, function(ADDON)
 --   * Low: less than a quarter of your keep number in your bags.
 --   * Said once: the same things not again for half an hour (also after a /reload), and after three times without
 --     restocking it's taken as something you don't use any more - until you carry half your number again.
+--   * [Restock list] at its end (with Cheap Consumables): what's missing as Auctionator's shopping list, as /mo restock. It goes
+--     by what's remembered here, also with the line switched off.
 --
 -- MasterOptionsDB.runningLow: false = off. MasterOptionsDB.usuallyCarried[character] = { habits = { [kind] = { name, option,
 -- value, ids, told } }, said = what was said last, at = time() }
@@ -20,6 +22,7 @@ local _, Check = S.ErrorReporters(ADDON)
 local PLENTY, LOW, AS_GOOD = 1 / 2, 1 / 4, 1 / 2
 local QUIET = 30 * 60 -- seconds
 local TIMES = 3
+local LINK = "addon:MasterOptions:restock" -- (CraftersJournal_CheapConsumables')
 local CITIES = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
 
 local function On() return not (MasterOptionsDB and MasterOptionsDB.runningLow == false) end
@@ -102,10 +105,10 @@ end
 
 local function Look(say)
     local kf = KF()
-    if not (kf and On()) then return end
+    if not kf then return end
     local mine, carried = Mine(), Carried(kf)
     Learn(kf, mine, carried)
-    if not say then return end
+    if not (say and On()) then return end
     local low = Low(kf, mine, carried)
     local kinds, texts = {}, {}
     local before = (time() - (tonumber(mine.at) or 0) < QUIET) and type(mine.said) == "table" and mine.said or {}
@@ -117,7 +120,8 @@ local function Look(say)
     if not new then return end
     for kind in pairs(kinds) do mine.habits[kind].told = (mine.habits[kind].told or 0) + 1 end
     mine.said, mine.at = kinds, time()
-    print("|cff4da6ffMaster Options|r: running low - " .. table.concat(texts, "; ") .. ".")
+    print("|cff4da6ffMaster Options|r: running low - " .. table.concat(texts, "; ") .. "."
+        .. (_G.MasterOptions_CheapConsumables and (" |cff71d5ff|H" .. LINK .. "|h[Restock list]|h|r") or ""))
 end
 local function SafeLook(say) Check("looking what you're running low on", pcall(Look, say)) end
 
@@ -146,4 +150,6 @@ for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_
     "AUCTION_HOUSE_CLOSED", "MERCHANT_CLOSED", "MAIL_CLOSED", "BANKFRAME_CLOSED", "TRADE_SKILL_CLOSE", "PLAYER_UPDATE_RESTING" }) do
     pcall(f.RegisterEvent, f, e)
 end
+
+MasterOptions_RunningLow = { Habits = function() return Mine().habits end } -- what you normally carry (Cheap Consumables' Restock)
 end)
