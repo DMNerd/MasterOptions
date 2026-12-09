@@ -105,6 +105,9 @@ res["WoW classic: classic unit frames and cast bars"] = (E("Row('Unit frames').g
 L('Row("Unit frames").set("No portrait"); STYLE.set("WoW classic")')
 res["...No portrait: left alone by a preset"] = E("Row('Unit frames').get()") == "No portrait"
 L('Row("Unit frames").set("Blizzard"); STYLE.set("WoW classic", true)')
+L('Row("Unit frames").set("Blizzard"); BBF.bigHealthbars = true; STYLE.set("WoW classic")')
+res["...big healthbars on: left alone (classic frames would turn them off)"] = E("Row('Unit frames').get()") == "Blizzard"
+L('BBF.bigHealthbars = false')
 res["...and a login doesn't change the unit frames"] = E("Row('Unit frames').get()") == "Blizzard"
 # kept for every character: the preset and one skin, whichever was picked last
 L('Pick("Details windows", "Serenity"); MO.ApplyShared()')

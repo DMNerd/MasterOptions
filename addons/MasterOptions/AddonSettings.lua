@@ -591,7 +591,7 @@ local CLASSIC_CASTBARS = { "classicCastbars", "classicCastbarsPlayer", "classicC
 -- Every style there is: what the presets (UI style) set it to, and its own row under /mo > Style.
 --   bronze / wow / dark   the preset's value; nil: the preset leaves it
 --   pickOnly              set when you pick a preset, never at a login, and not counted for which preset is on
---   keep                  a value a preset leaves alone
+--   keep                  a value a preset leaves alone, or a function: true when the preset leaves this one alone now
 --   label, choices, tip   its row: choices = { { value, its name in the menu }, ... }; without choices it has no row here
 local STYLES = {
     -- (WoW classic greys the game's windows from the day you pick it: a style kept from before this row leaves them)
@@ -702,9 +702,11 @@ local STYLES = {
       get = function() local f = SpokenFrame(); return f and (f.MinimalBackground or "parchment") end,
       set = function(v) local f = SpokenFrame(); if f then f.MinimalBackground = v; SpokenRefresh() end end },
     -- BetterBlizzFrames. Its classic frames and cast bars change more than a colour: only as you pick a preset
-    { name = "BetterBlizzFrames", label = "Unit frames", bronze = "blizzard", wow = "classic", reload = true, pickOnly = true, keep = "noportrait",
+    { name = "BetterBlizzFrames", label = "Unit frames", bronze = "blizzard", wow = "classic", reload = true, pickOnly = true,
+      -- (its classic frames switch off big healthbars and retail textures: with those on, or No portrait, presets leave them)
+      keep = function() local db = BBF(); return db ~= nil and (db.noPortraitModes == true or db.bigHealthbars == true or db.retailTextures == true) end,
       choices = { { "blizzard", "Blizzard" }, { "classic", "Classic" }, { "classicbronze", "Classic, bronze" }, { "noportrait", "No portrait" } },
-      tip = "The player, target and focus frames (BetterBlizzFrames). Blizzard: the game's own. Classic: the old frames from before Dragonflight, grey or with a bronze tint. No portrait: bars only; UI style leaves that one alone. Takes a reload.",
+      tip = "The player, target and focus frames (BetterBlizzFrames). Blizzard: the game's own. Classic: the old frames from before Dragonflight, grey or with a bronze tint. No portrait: bars only. Classic frames turn off BetterBlizzFrames' big healthbars and retail textures, so with those (or No portrait) on, UI style leaves this row alone. Class colours and its other options stay as they are. Takes a reload.",
       get = function()
           local db = BBF(); if not db then return nil end
           if db.classicFrames then
@@ -821,7 +823,7 @@ UIStyleSet = function(v, atLogin)
         if want ~= nil and not (atLogin and PickOnly(s)) and StyleAvailable(s) then
             local cur = s.get()
             -- (Game windows: the pick itself is kept, also when it's what they already are)
-            if (cur ~= want or type(s.pickOnly) == "function") and not (s.keep and cur == s.keep) then pcall(s.set, want) end
+            if (cur ~= want or type(s.pickOnly) == "function") and not (s.keep and (type(s.keep) == "function" and s.keep() or cur == s.keep)) then pcall(s.set, want) end
         end
     end
 end
