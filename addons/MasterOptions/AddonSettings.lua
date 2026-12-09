@@ -268,7 +268,8 @@ local function JunkState(p)
 end
 
 ---------------------------------------------------------------------------
--- UI style: each addon's own skin setting, WoW (Blizzard-like) or Dark. nil = leave that addon as it is.
+-- UI style: each addon's own skin setting - Blizzard bronze (WoW Forever's own frames), WoW classic (the older grey) or
+-- Dark. nil = leave that addon as it is.
 ---------------------------------------------------------------------------
 local function DetailsInstances()
     local d = _G.Details
@@ -553,15 +554,204 @@ end
 local function SpokenRefresh()
     local env = rawget(_G, "SpokenEnv")
     local pf = type(env) == "table" and rawget(env, "PlayerFrame")
-    if type(pf) == "table" and type(pf.RefreshConfig) == "function" then pcall(pf.RefreshConfig, pf) end
+    local tr = type(env) == "table" and rawget(env, "Transcript") -- (the subtitles)
+    for _, part in ipairs({ pf or false, tr or false }) do
+        if type(part) == "table" and type(part.RefreshConfig) == "function" then pcall(part.RefreshConfig, part) end
+    end
 end
 
+local GAME_FONT = "Friz Quadrata TT" -- (its name in LibSharedMedia)
+local GREY = { { "bronze", "Bronze" }, { "classic", "Classic grey" } }
+
+-- BetterBlizzFrames' saved settings, nil when it isn't loaded
+local function BBF()
+    local db = Loaded("BetterBlizzFrames") and _G.BetterBlizzFramesDB
+    return type(db) == "table" and db or nil
+end
+-- BetterBlizzFrames takes Forever's bronze off with one switch (removeBronzeTint) and a part for each: grey while both are on
+local function BronzeOff(part, other)
+    return function()
+        local db = BBF(); if not db then return nil end
+        return (db.removeBronzeTint == true and db[part] ~= false) and "classic" or "bronze"
+    end, function(v)
+        local db = BBF(); if not db then return end
+        if v == "classic" then
+            if db.removeBronzeTint ~= true then db.removeBronzeTint = true; db[other] = false end
+            db[part] = true
+        elseif db.removeBronzeTint == true then
+            db[part] = false
+            if db[other] == false then db.removeBronzeTint = false end
+        end
+    end
+end
+local barsGet, barsSet = BronzeOff("removeBronzeTintActionBars", "removeBronzeTintCastbars")
+local castGet, castSet = BronzeOff("removeBronzeTintCastbars", "removeBronzeTintActionBars")
+local CLASSIC_CASTBARS = { "classicCastbars", "classicCastbarsPlayer", "classicCastbarsParty" }
+
+-- Every style there is: what the presets (UI style) set it to, and its own row under /mo > Style.
+--   bronze / wow / dark   the preset's value; nil: the preset leaves it
+--   pickOnly              set when you pick a preset, never at a login, and not counted for which preset is on
+--   keep                  a value a preset leaves alone, or a function: true when the preset leaves this one alone now
+--   label, choices, tip   its row: choices = { { value, its name in the menu }, ... }; without choices it has no row here
 local STYLES = {
+    -- (WoW classic greys the game's windows from the day you pick it: a style kept from before this row leaves them)
+    { name = "MasterOptions_GameWindows", label = "Game windows", bronze = "bronze", wow = "classic", choices = GREY,
+      tip = "The metal border of the game's own windows (character, spellbook, merchant ...), and of the addons that use the game's frame: OpenMap, Baganator's Blizzard skin, Shortest Path Forever. Bronze: as WoW Forever draws it. Classic grey: the same border without the colour. Changes at once.",
+      pickOnly = function() return not (MasterOptionsDB and MasterOptionsDB.gameWindows) end,
+      get = function() return MasterOptionsDB and MasterOptionsDB.gameWindows or "bronze" end,
+      set = function(v)
+          MasterOptionsDB = MasterOptionsDB or {}
+          MasterOptionsDB.gameWindows = v
+          local g = _G.MasterOptions_GameWindows
+          if g then g.Apply() end
+      end },
+    -- (Modules\Style\AddonWindows.lua; as Game windows: a style kept from before this row leaves them)
+    { name = "MasterOptions_AddonWindows", label = "Addon windows", bronze = "own", wow = "classic",
+      choices = { { "own", "Their own" }, { "classic", "Classic grey" } },
+      tip = "Addons that paint their windows themselves and have no skin setting: Dungeon Journal, Crafter's Journal, the flight map (STBU OpenMap Flightmap), Forever Fishing, Sparkles and GearMatic. Their own: their gold and bronze borders and brown backgrounds. Classic grey: each of those colours as the grey of the same brightness, so what's picked or pointed at still stands out; Forever Fishing's bronze edge and parchment, its fishing bar's gold border and dark surfaces, and GearMatic's bronze bag frame without their colour. Dungeon Journal keeps each dungeon's background colour. Changes at once.",
+      pickOnly = function() return not (MasterOptionsDB and MasterOptionsDB.addonWindows) end,
+      get = function() return MasterOptionsDB and MasterOptionsDB.addonWindows or "own" end,
+      set = function(v)
+          MasterOptionsDB = MasterOptionsDB or {}
+          MasterOptionsDB.addonWindows = v
+          local a = _G.MasterOptions_AddonWindows
+          if a then a.Apply() end
+      end },
+    -- (Window.lua, changed at once)
+    { name = "MasterOptions", label = "Master Options windows", bronze = "bronze", wow = "classic", choices = GREY,
+      tip = "The frame of this window. Bronze: the one WoW Forever draws its own windows with. Classic grey: the older plain one. Changes at once.",
+      get = function() return MasterOptionsDB and MasterOptionsDB.windowLook == "bronze" and "bronze" or "classic" end,
+      set = function(v)
+          MasterOptionsDB = MasterOptionsDB or {}
+          MasterOptionsDB.windowLook = v == "bronze" and v or nil
+          if MO.ApplyWindowLook then MO.ApplyWindowLook() end
+      end },
+    { name = "Baganator", label = "Baganator windows", bronze = "blizzard", wow = "blizzard", dark = "dark", reload = true,
+      choices = { { "blizzard", "Blizzard" }, { "blizzard_black", "Blizzard black" }, { "dark", "Dark" } },
+      tip = "Baganator's skin for your bags and bank. Blizzard: the game's frame, bronze or grey as Game windows says. Blizzard black: the same on a black background. Dark: flat and dark. Takes a reload.",
+      get = function() local p = BAG(); return p and (p.current_skin or "blizzard") end,
+      set = function(v) local p = BAG(); if p then p.current_skin = v end end },
+    { name = "Chattynator", label = "Chattynator windows", bronze = "blizzard", wow = "blizzard", dark = "dark", reload = true,
+      choices = { { "blizzard", "Blizzard" }, { "boxed", "Boxed" }, { "dark", "Dark" } },
+      tip = "Chattynator's skin for the chat windows: Blizzard's tabs and buttons, Boxed or Dark. Takes a reload.",
+      get = function() local p = CHAT(); return p and p.current_skin end,
+      set = function(v) local p = CHAT(); if p then p.current_skin = v end end },
+    { name = "Details", label = "Details windows", bronze = "WoW Interface", wow = "WoW Interface", dark = "Minimalistic", scope = "character",
+      choices = { { "WoW Interface" }, { "Minimalistic" }, { "Minimalistic v2" }, { "Serenity" }, { "Forced Square" }, { "Dark Theme" },
+          { "New Gray" }, { "ElvUI Frame Style" }, { "ElvUI Style II" } },
+      tip = "Details' skin, for every one of its windows. WoW Interface goes with the game's own frames. A skin brings its own bars, colours and font, so changes you made to those in Details are lost. Changes at once.",
+      get = function()
+          local list = DetailsInstances()
+          if #list == 0 then return nil end
+          local s = list[1].skin
+          for _, inst in ipairs(list) do if inst.skin ~= s then return "Mixed" end end
+          return s
+      end,
+      set = function(v) for _, inst in ipairs(DetailsInstances()) do pcall(inst.ChangeSkin, inst, v) end end },
+    -- (after the skin, which brings its own font: the game's font on the bars)
+    { name = "Details", label = "Details: font on the bars", bronze = GAME_FONT, wow = GAME_FONT, pickOnly = true,
+      get = function()
+          local font
+          for _, inst in ipairs(DetailsInstances()) do
+              local f = type(inst.row_info) == "table" and inst.row_info.font_face
+              if not f or not inst.SetBarTextFontFace then return nil end
+              if font and font ~= f then return "Mixed" end
+              font = f
+          end
+          return font
+      end,
+      set = function(v) for _, inst in ipairs(DetailsInstances()) do pcall(inst.SetBarTextFontFace, inst, v) end end },
+    { name = "DeleteCheapestItem", label = "DeleteCheapestItem windows", bronze = "bronze", wow = "classic", reload = true, scope = "character", choices = GREY,
+      tip = "The frame of DeleteCheapestItem's windows (its Hide bronze theme). Takes a reload.",
+      get = function() local p = DCIProfile(); return p and (p.HideBronzeTheme == true and "classic" or "bronze") end,
+      set = function(v) local p = DCIProfile(); if p then p.HideBronzeTheme = v == "classic" end end },
+    -- (ForeverDungeonJournalDB.darkMode, through its SetDarkMode. pickOnly: a Dark kept from before this row isn't Mixed)
+    { name = "ForeverDungeonJournal", label = "Dungeon Journal windows", bronze = "parchment", wow = "parchment", dark = "dark", pickOnly = true,
+      choices = { { "parchment", "Parchment" }, { "dark", "Dark" } },
+      tip = "Dungeon Journal's pages: light parchment, or its dark mode. Changes at once.",
+      get = function() local db = _G.ForeverDungeonJournalDB; return type(db) == "table" and db.darkMode == true and "dark" or "parchment" end,
+      set = function(v)
+          local fdj, db = _G.ForeverDungeonJournal_NS, _G.ForeverDungeonJournalDB
+          if type(fdj) == "table" and type(fdj.SetDarkMode) == "function" then pcall(fdj.SetDarkMode, v == "dark")
+          elseif type(db) == "table" then db.darkMode = v == "dark" or nil end
+      end },
+    -- (ExtendedVendorForever's profile.vendorView; how it's laid out, so no preset sets it)
+    { name = "ExtendedVendorForever", label = "Vendor window", reload = true,
+      choices = { { "classic", "Game's own" }, { "evf", "Extended" } },
+      tip = "Extended Vendor Forever at a vendor. Game's own: the game's merchant window with its additions. Extended: its own larger window. The button on the vendor's window switches it too. Takes a reload.",
+      get = function()
+          local db = _G.ExtendedVendorForeverDB
+          local p = type(db) == "table" and db.profile
+          return type(p) == "table" and (p.vendorView == "evf" and "evf" or "classic") or nil
+      end,
+      set = function(v) _G.ExtendedVendorForeverDB.profile.vendorView = v end },
+    -- Spoken (Frame settings of its profile, in its private SpokenEnv; redrawn at once, as its own options do)
+    { name = "Spoken", label = "Spoken window",
+      choices = { { "subtitle", "Subtitles" }, { "minimal", "Small window" }, { "classic", "Large window" }, { "dialogueui", "DialogueUI" }, { "none", "Voice only" } },
+      choiceNeeds = { DialogueUI = "DialogueUI" },
+      tip = "How Spoken shows who is speaking: subtitles, a small or a large window, in DialogueUI's style (with that addon), or nothing but the voice. Changes at once.",
+      get = function() local f = SpokenFrame(); return f and (f.Style or "subtitle") end,
+      set = function(v) local f = SpokenFrame(); if f then f.Style = v; SpokenRefresh() end end },
+    { name = "Spoken", label = "Spoken colour", bronze = "bronze", wow = "classic", choices = GREY,
+      tip = "Spoken's frames with WoW Forever's bronze tint, or without it. Changes at once.",
+      get = function() local f = SpokenFrame(); return f and (f.BronzeTint ~= false and "bronze" or "classic") end,
+      set = function(v) local f = SpokenFrame(); if f then f.BronzeTint = v == "bronze"; SpokenRefresh() end end },
+    { name = "Spoken", label = "Spoken small window", bronze = "parchment", wow = "parchment", dark = "dark",
+      choices = { { "parchment", "Parchment" }, { "dark", "Dark" } },
+      tip = "The background of Spoken's small window (Spoken window: Small window). Changes at once.",
+      get = function() local f = SpokenFrame(); return f and (f.MinimalBackground or "parchment") end,
+      set = function(v) local f = SpokenFrame(); if f then f.MinimalBackground = v; SpokenRefresh() end end },
+    -- BetterBlizzFrames. Its classic frames and cast bars change more than a colour: only as you pick a preset
+    { name = "BetterBlizzFrames", label = "Unit frames", bronze = "blizzard", wow = "classic", reload = true, pickOnly = true,
+      -- (its classic frames switch off big healthbars and retail textures: with those on, or No portrait, presets leave them)
+      keep = function() local db = BBF(); return db ~= nil and (db.noPortraitModes == true or db.bigHealthbars == true or db.retailTextures == true) end,
+      choices = { { "blizzard", "Blizzard" }, { "classic", "Classic" }, { "classicbronze", "Classic, bronze" }, { "noportrait", "No portrait" } },
+      tip = "The player, target and focus frames (BetterBlizzFrames). Blizzard: the game's own. Classic: the old frames from before Dragonflight, grey or with a bronze tint. No portrait: bars only. Classic frames turn off BetterBlizzFrames' big healthbars and retail textures, so with those (or No portrait) on, UI style leaves this row alone. Class colours and its other options stay as they are. Takes a reload.",
+      get = function()
+          local db = BBF(); if not db then return nil end
+          if db.classicFrames then
+              return (db.classicFramesBronzeTint and db.classicFramesBronzeTintUnitFrames ~= false) and "classicbronze" or "classic"
+          end
+          return db.noPortraitModes and "noportrait" or "blizzard"
+      end,
+      set = function(v)
+          local db = BBF(); if not db then return end
+          db.classicFrames = v == "classic" or v == "classicbronze"
+          db.noPortraitModes = v == "noportrait"
+          if v ~= "noportrait" then db.noPortraitPixelBorder = false end
+          if db.classicFrames then db.classicFramesBronzeTint = v == "classicbronze" end
+          if v == "classicbronze" then db.classicFramesBronzeTintUnitFrames = true end
+      end },
+    { name = "BetterBlizzFrames", label = "Cast bars", bronze = "blizzard", wow = "classic", reload = true, pickOnly = true,
+      choices = { { "blizzard", "Blizzard" }, { "classic", "Classic" } },
+      tip = "The cast bars of you, your target, focus and party (BetterBlizzFrames): the game's own, or the old ones with the classic border. Their size and place stay as you have them. Takes a reload.",
+      get = function()
+          local db = BBF(); if not db then return nil end
+          local n = 0
+          for _, k in ipairs(CLASSIC_CASTBARS) do if db[k] then n = n + 1 end end
+          return (n == 0 and "blizzard") or (n == #CLASSIC_CASTBARS and "classic") or "Mixed"
+      end,
+      set = function(v)
+          local db = BBF(); if not db then return end
+          for _, k in ipairs(CLASSIC_CASTBARS) do db[k] = v == "classic" end
+          if v == "classic" then db.castbarPixelBorder = nil end -- (as its own tick boxes do)
+      end },
+    -- Forever's bronze. Without it they're plain Blizzard frames, not dark ones, so Dark leaves these alone
+    { name = "BetterBlizzFrames", label = "Action bar colour", bronze = "bronze", wow = "classic", reload = true, choices = GREY,
+      tip = "The action bars' art with WoW Forever's bronze, or grey (BetterBlizzFrames' Gray action bars). Takes a reload.",
+      get = barsGet, set = barsSet },
+    { name = "BetterBlizzFrames", label = "Cast bar colour", bronze = "bronze", wow = "classic", reload = true, choices = GREY,
+      tip = "The cast bars' border with WoW Forever's bronze, or grey (BetterBlizzFrames). Takes a reload.",
+      get = castGet, set = castSet },
+    { name = "BetterBlizzFrames", label = "BetterBlizzFrames dark mode", bronze = false, wow = false, dark = true, reload = true,
+      choices = { { false, "Off" }, { true, "On" } },
+      tip = "BetterBlizzFrames' dark mode: its darker unit frames, action bars and more, as ticked in its own options. It goes over the bronze and the grey. Takes a reload.",
+      get = function() local db = BBF(); if db then return db.darkModeUi == true end end,
+      set = function(v) local db = BBF(); if db then db.darkModeUi = v end end },
     -- (OpenMap's minimap: WoW = its classic round minimap (its "WOW Default" border: the ring, name plate and clock),
-    -- Dark = square with the thin dark border, its default. Look > Minimap look can put Master Options' action-bar
-    -- frame round a square one instead: a row of its own, so the minimap doesn't count for which style is on, and only your
-    -- pick of a style moves it, never a login)
-    { name = "OpenMap_MiniMap", label = "OpenMap minimap (shape / border)", wow = "round / wow", dark = "square / dark", reload = true, ownRow = true,
+    -- Dark = square with the thin dark border, its default. Its row is Style > Minimap look, which can put Master Options'
+    -- action-bar frame round a square one instead. Blizzard bronze leaves the minimap as it is)
+    { name = "OpenMap_MiniMap", label = "OpenMap minimap (shape / border)", wow = "round / wow", dark = "square / dark", reload = true, pickOnly = true,
       get = function()
           local p = OMM(); if not p then return nil end
           return (p.shape or "square") .. " / " .. (p.border or "dark")
@@ -571,62 +761,48 @@ local STYLES = {
           local shape, border = v:match("^(%a+) / (%a+)$")
           if shape then p.shape, p.border = shape, border end
       end },
-    { name = "Baganator", wow = "blizzard", dark = "dark", reload = true,
-      get = function() local p = BAG(); return p and p.current_skin end,
-      set = function(v) local p = BAG(); if p then p.current_skin = v end end },
-    { name = "Chattynator", wow = "blizzard", dark = "dark", reload = true,
-      get = function() local p = CHAT(); return p and p.current_skin end,
-      set = function(v) local p = CHAT(); if p then p.current_skin = v end end },
-    { name = "Details", wow = "WoW Interface", dark = "Minimalistic",
-      get = function()
-          local list = DetailsInstances()
-          if #list == 0 then return nil end
-          local s = list[1].skin
-          for _, inst in ipairs(list) do if inst.skin ~= s then return "mixed" end end
-          return s
-      end,
-      set = function(v) for _, inst in ipairs(DetailsInstances()) do pcall(inst.ChangeSkin, inst, v) end end },
-    { name = "BetterBlizzFrames", label = "BetterBlizzFrames dark mode", wow = false, dark = true, reload = true,
-      get = function()
-          local db = _G.BetterBlizzFramesDB
-          if not (Loaded("BetterBlizzFrames") and type(db) == "table") then return nil end
-          return db.darkModeUi == true
-      end,
-      set = function(v) local db = _G.BetterBlizzFramesDB; if type(db) == "table" then db.darkModeUi = v end end },
-    -- WoW is the classic look, not Forever's newer bronze: where an addon lets the bronze go, WoW takes it off. The
-    -- alternatives are plain Blizzard frames, not dark ones, so Dark leaves these alone.
-    -- (BetterBlizzFrames' Forever build: "Gray action bars" - its removeBronzeTint, for action bars and cast bars)
-    { name = "BetterBlizzFrames", label = "BetterBlizzFrames: Forever's bronze off (action bars, cast bars)", wow = true, dark = nil, reload = true,
-      get = function()
-          local db = _G.BetterBlizzFramesDB
-          if not (Loaded("BetterBlizzFrames") and type(db) == "table") then return nil end
-          return db.removeBronzeTint == true and db.removeBronzeTintActionBars ~= false and db.removeBronzeTintCastbars ~= false
-      end,
-      set = function(v)
-          local db = _G.BetterBlizzFramesDB; if type(db) ~= "table" then return end
-          db.removeBronzeTint = v
-          if v then db.removeBronzeTintActionBars, db.removeBronzeTintCastbars = true, true end
-      end },
-    { name = "DeleteCheapestItem", label = "DeleteCheapestItem: bronze frame off", wow = true, dark = nil, reload = true,
-      get = function() local p = DCIProfile(); if p then return p.HideBronzeTheme == true end end,
-      set = function(v) local p = DCIProfile(); if p then p.HideBronzeTheme = v end end },
-    -- Spoken (Frame settings of its profile, in its private SpokenEnv; redrawn at once, as its own options do)
-    { name = "Spoken", label = "Spoken bronze tint", wow = false, dark = nil,
-      get = function() local f = SpokenFrame(); if f then return f.BronzeTint ~= false end end,
-      set = function(v) local f = SpokenFrame(); if f then f.BronzeTint = v; SpokenRefresh() end end },
-    { name = "Spoken", label = "Spoken: small window background", wow = "parchment", dark = "dark",
-      get = function() local f = SpokenFrame(); if f then return f.MinimalBackground or "parchment" end end,
-      set = function(v) local f = SpokenFrame(); if f then f.MinimalBackground = v; SpokenRefresh() end end },
 }
 
 local function StyleAvailable(s) return Loaded(s.name) and s.get() ~= nil end
+local function PickOnly(s)
+    if type(s.pickOnly) == "function" then return s.pickOnly() end
+    return s.pickOnly
+end
+-- a value as its row's menu has it
+local function StyleText(s, v)
+    for _, c in ipairs(s.choices or {}) do if c[1] == v then return c[2] or c[1] end end
+    return tostring(v)
+end
 
+-- the rows of Style, one for each style with choices (Options.lua). No recommendation of their own: UI style has it
+local UI_STYLE = "UI style"
+local function StyleRow(label)
+    for _, s in ipairs(STYLES) do
+        if s.label == label and s.choices then
+            local names, values = {}, {}
+            for i, c in ipairs(s.choices) do names[i] = c[2] or c[1]; values[names[i]] = c[1] end
+            return {
+                kind = "choice", label = label, since = 73, reload = s.reload, scope = s.scope, needs = s.name, preset = UI_STYLE,
+                choices = names, choiceNeeds = s.choiceNeeds, tip = s.tip,
+                get = function()
+                    local v = s.get()
+                    if v == nil then return nil end
+                    return StyleText(s, v)
+                end,
+                set = function(name) if values[name] ~= nil then s.set(values[name]) end end,
+            }
+        end
+    end
+    error("no style " .. tostring(label))
+end
+
+local LOOKS = { ["Blizzard bronze"] = "bronze", ["WoW classic"] = "wow", Dark = "dark" }
 local UIStyleGet, UIStyleSet, UIStyleTip
 local function styleMatches(look)
     local any = false
     for _, s in ipairs(STYLES) do
         local want = s[look]
-        if want ~= nil and not s.ownRow and StyleAvailable(s) then
+        if want ~= nil and not PickOnly(s) and StyleAvailable(s) then
             any = true
             if s.get() ~= want then return false end
         end
@@ -634,24 +810,28 @@ local function styleMatches(look)
     return any
 end
 UIStyleGet = function()
-    if styleMatches("wow") then return "WoW" end
+    if styleMatches("bronze") then return "Blizzard bronze" end
+    if styleMatches("wow") then return "WoW classic" end
     if styleMatches("dark") then return "Dark" end
     return "Mixed"
 end
 UIStyleSet = function(v, atLogin)
-    local look = (v == "Dark") and "dark" or "wow"
+    local look = LOOKS[v]
+    if not look then return end
     for _, s in ipairs(STYLES) do
         local want = s[look]
-        if want ~= nil and not (atLogin and s.ownRow) and StyleAvailable(s) and s.get() ~= want then pcall(s.set, want) end
+        if want ~= nil and not (atLogin and PickOnly(s)) and StyleAvailable(s) then
+            local cur = s.get()
+            -- (Game windows: the pick itself is kept, also when it's what they already are)
+            if (cur ~= want or type(s.pickOnly) == "function") and not (s.keep and (type(s.keep) == "function" and s.keep() or cur == s.keep)) then pcall(s.set, want) end
+        end
     end
 end
 UIStyleTip = function()
-    local lines = { "Switches every addon that has its own skin to the classic Blizzard look (WoW) or its dark one. WoW is the classic look, not Forever's newer bronze: where an addon lets it go (BetterBlizzFrames' action bars and cast bars, DeleteCheapestItem's frame, Spoken's windows), WoW takes the bronze off; Dark leaves it as it is. Baganator, Chattynator, BetterBlizzFrames, DeleteCheapestItem and OpenMap's minimap (WoW: the classic round one; Dark: square with the thin dark border; Minimap look below picks another) change after a reload; Details and Spoken at once. Addons without a skin setting (Auctionator, Questie, OpenMap, Pawn, GearMatic, CheapUpgrades) already use Blizzard frames.", " " }
+    local lines = { "A preset: sets the rows below in one go, and each can then be changed on its own (this row says Mixed). Blizzard bronze: the bronze frames WoW Forever draws its own windows with. WoW classic: the older grey everywhere, with BetterBlizzFrames' classic unit frames and cast bars. Dark: each addon's dark skin. Some change after a reload. Now:" }
     for _, s in ipairs(STYLES) do
-        if StyleAvailable(s) then
-            local cur = s.get()
-            local tag = (cur == s.wow) and "|cff88ff88WoW|r" or (s.dark ~= nil and cur == s.dark) and "|cffaaaaffDark|r" or ("|cffffcc00" .. tostring(cur) .. "|r")
-            lines[#lines + 1] = (s.label or s.name) .. ": " .. tag
+        if (s.bronze ~= nil or s.wow ~= nil) and StyleAvailable(s) then
+            lines[#lines + 1] = s.label .. ": |cffffffff" .. StyleText(s, s.get()) .. "|r"
         end
     end
     return table.concat(lines, "\n")
@@ -765,6 +945,7 @@ MO.TownSet = TownSet
 MO.UIStyleGet = UIStyleGet
 MO.UIStyleSet = UIStyleSet
 MO.UIStyleTip = UIStyleTip
+MO.StyleRow = StyleRow
 MO.gmOn = gmOn
 MO.ChatLinesOn = ChatLinesOn
 MO.SetChatLines = SetChatLines

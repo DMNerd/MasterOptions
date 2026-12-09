@@ -7,6 +7,37 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Matching minimap buttons.** Addons drew their minimap buttons in different sizes, and some put a square icon in the round ring.
+  Now every button has the same ring, with its icon centred and cut round. Each addon keeps its own picture, clicks and tooltip.
+  To have them as before: Style > Minimap button style > Each addon's own. It changes at once.
+- **One page for styles: /mo > Style** (it was Look). UI style is now a preset, and under it every addon's window style has a row
+  of its own:
+  - Windows: the game's, Master Options, Baganator, Chattynator, Details, DeleteCheapestItem, Dungeon Journal, Extended Vendor Forever and Spoken.
+  - BetterBlizzFrames: unit frames, cast bars, the colour of the action bars and cast bars, and its dark mode.
+  - Pick a preset and change what you like after it. UI style then says Mixed, and your change stays.
+- **UI style: Blizzard bronze.** The bronze frames WoW Forever draws its own windows with, in every addon that lets you choose.
+  It's the recommended style for a new setup; the style you have stays until you pick another.
+- **The game's windows in classic grey.** Style > Game windows takes the bronze off the border of the game's own windows, and of addons
+  that use the game's frame (OpenMap, Baganator's Blizzard skin, Shortest Path Forever). It changes at once.
+- **Classic grey for addons without a skin setting.** Style > Addon windows turns the gold, bronze and brown that Dungeon Journal,
+  Crafter's Journal, the flight map, Forever Fishing and Sparkles paint into grey. What's picked or pointed at still stands out.
+  Dungeon Journal keeps each dungeon's background colour. It changes at once, and WoW classic picks it.
+  Also Forever Fishing's fishing bar (its gold border and dark blue surfaces; the coloured status stripe stays) and the bronze
+  bag frame round GearMatic's windows.
+
+- **Item level and durability on your gear slots.** The character window shows each item's level at the bottom of its slot, in its
+  quality colour, and a bar up the slot's edge once it's worn: green, yellow below half, red below a quarter. An inspected
+  player's slots show the item levels too. Your average item level sits after your level at the top of the window.
+  Choose what shows under /mo > Upgrade markers > Gear slots show.
+
+### Changed
+
+- **UI style WoW is now called WoW classic,** and your choice is kept. Pick it again to also get the grey game windows and
+  BetterBlizzFrames' classic unit frames and cast bars.
+- **Details' bars get the game's font** when you pick Blizzard bronze or WoW classic. Change it in Details and it stays changed.
+
 ## [2.35.0] - 2026-12-08
 
 ### Added

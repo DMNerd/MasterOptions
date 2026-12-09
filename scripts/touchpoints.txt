@@ -211,6 +211,11 @@ OpenMap_MiniMap|frame|edge.texture|OpenMapMiniMap_Border.lua
 OpenMap_MiniMap|frame|bar.texture|OpenMapMiniMap_Border.lua
 OpenMap_MiniMap|config-value|HEADER_H = 23|OpenMapMiniMap_Border.lua
 OpenMap_MiniMap|event|LibDBIcon_IconCreated|OpenMapMiniMap_Border.lua
+CheapUpgrades|frame|"CheapUpgradesMinimapButton"|MinimapButtons.lua
+OpenMap|frame|"OpenMapMinimapButton"|MinimapButtons.lua
+Sparkles_Forever|frame|"SparklesMinimapButton"|MinimapButtons.lua
+ForeverDungeonJournal|frame|button.fdjWhite|MinimapButtons.lua (its RPG mode's pale icon)
+BetterBlizzFrames|function|function BBF.TintForeverMinimap()|MinimapButtons.lua (the rings' colour)
 OpenMap_MiniMap|config-key|minimapShowPlayerCoords|OpenMapMiniMap_Border.lua
 OpenMap_MiniMap|function|ScanOthers|ShortestPathForever_OpenMapMiniMap.lua (why the goal texture needs our help)
 ForeverDungeonJournal|global|ForeverDungeonJournal_NS|DungeonJournal_OpenMap.lua
@@ -264,14 +269,16 @@ Details|config-key|chat_tab_embed|MasterOptions.lua (Problems)
 Details|method|SetTabSettings|MasterOptions.lua (Problems)
 Details|config-value|"WoW Interface"|MasterOptions.lua (UI style)
 Details|config-value|"Minimalistic"|MasterOptions.lua (UI style)
+Details|method|function Details:SetBarTextFontFace|AddonSettings.lua (UI style: the game's font)
+Details|config-key|font_face|AddonSettings.lua (UI style)
 DeleteCheapestItem|global|DCI_ProfilesDB|MasterOptions.lua
 DeleteCheapestItem|config-key|"HideBronzeTheme"|MasterOptions.lua
-BetterBlizzFrames|config-key|removeBronzeTint|AddonSettings.lua (UI style WoW: Forever's bronze off)
+BetterBlizzFrames|config-key|removeBronzeTint|AddonSettings.lua (UI style: on with WoW classic, off with Blizzard bronze)
 BetterBlizzFrames|config-key|removeBronzeTintActionBars|AddonSettings.lua (UI style)
 BetterBlizzFrames|config-key|removeBronzeTintCastbars|AddonSettings.lua (UI style)
 Spoken|global|SpokenEnv = setmetatable|AddonSettings.lua (UI style: Spoken's private environment)
 Spoken|function|function Addon:Profile(|AddonSettings.lua (its db.profile.Frame)
-Spoken|config-key|BronzeTint|AddonSettings.lua (UI style WoW: off)
+Spoken|config-key|BronzeTint|AddonSettings.lua (UI style: on with Blizzard bronze, off with WoW classic)
 Spoken|config-key|MinimalBackground|AddonSettings.lua (UI style: parchment / dark)
 Spoken|function|RefreshConfig|AddonSettings.lua (PlayerFrame redrawn)
 DeleteCheapestItem|global|DCI_CharDB|DeleteCheapestItem_Protect.lua, NeverSell.lua
@@ -648,3 +655,38 @@ ForeverFishing|text|self.db.gearRestore = CaptureRestoreSlots(slots)|GearMatic_F
 ForeverFishing|text|self.pendingGearRestore = snapshot|GearMatic_FishingQuiet.lua (what's going back now)
 Auctionator|literal|AUCTION_HOUSE_CLOSED|CraftersJournal_CheapDisenchants.lua (closing the auction house ends its scans)
 WhatsTraining|literal|IsIgnored = function(spellId)|TrainerSpells.lua (no star on an ignored spell)
+# --- unreleased (Style: each addon's window style on its own row)
+Baganator|config-value|"blizzard_black"|AddonSettings.lua (Baganator windows)
+Chattynator|config-value|"boxed"|AddonSettings.lua (Chattynator windows)
+Details|config-value|"Minimalistic v2"|AddonSettings.lua (Details windows)
+Details|config-value|"Serenity"|AddonSettings.lua (Details windows)
+Details|config-value|"Forced Square"|AddonSettings.lua (Details windows)
+Details|config-value|"Dark Theme"|AddonSettings.lua (Details windows)
+Details|config-value|"New Gray"|AddonSettings.lua (Details windows)
+Details|config-value|"ElvUI Frame Style"|AddonSettings.lua (Details windows)
+Details|config-value|"ElvUI Style II"|AddonSettings.lua (Details windows)
+BetterBlizzFrames|config-key|classicFrames|AddonSettings.lua (Unit frames)
+BetterBlizzFrames|config-key|classicFramesBronzeTintUnitFrames|AddonSettings.lua (Unit frames: Classic, bronze)
+BetterBlizzFrames|config-key|noPortraitModes|AddonSettings.lua (Unit frames: No portrait)
+BetterBlizzFrames|config-key|noPortraitPixelBorder|AddonSettings.lua (Unit frames)
+BetterBlizzFrames|config-key|classicCastbarsPlayer|AddonSettings.lua (Cast bars)
+BetterBlizzFrames|config-key|classicCastbarsParty|AddonSettings.lua (Cast bars)
+BetterBlizzFrames|config-key|castbarPixelBorder|AddonSettings.lua (Cast bars)
+ExtendedVendorForever|literal|self.profile.vendorView ~= "evf"|AddonSettings.lua (Vendor window)
+Spoken|literal|self.db.profile.Frame.Style = style|AddonSettings.lua (Spoken window)
+Spoken|literal|Transcript:RefreshConfig()|AddonSettings.lua (Spoken window: the subtitles redrawn)
+ForeverDungeonJournal|function|function FDJ.SetDarkMode(on)|AddonSettings.lua (Dungeon Journal windows)
+ForeverDungeonJournal|literal|ForeverDungeonJournalDB.darkMode == true|AddonSettings.lua (Dungeon Journal windows)
+ForeverDungeonJournal|literal|"ForeverDungeonJournalFrame",|AddonWindows.lua (its window, by name)
+CraftersJournal|literal|"CraftersJournalMainFrame"|AddonWindows.lua
+CraftersJournal|literal|"CraftersJournalOptionsFrame"|AddonWindows.lua
+STBU_OpenMapFlightmap|literal|"STBU_OpenMapFlightContainer"|AddonWindows.lua
+ForeverFishing|literal|"ForeverFishingJournal"|AddonWindows.lua
+ForeverFishing|literal|"ForeverFishingSettings"|AddonWindows.lua
+ForeverFishing|literal|"ForeverFishingBar"|AddonWindows.lua (its fishing bar, by name)
+ForeverFishing|literal|"Interface\\DialogFrame\\UI-DialogBox-Gold-Border"|AddonWindows.lua (the bar's border: a backdrop's pieces, greyed)
+GearMatic|function|function lib:BagBorder(frame, opts)|AddonWindows.lua (LibMatic-UI-1.0: its bag frame's pieces, greyed)
+GearMatic|literal|frame.bagBorder = border|AddonWindows.lua (the bag frame, read off its window)
+ForeverFishing|literal|Media\\Journal\\Layout\\|AddonWindows.lua (its frame pictures, greyed)
+ForeverFishing|literal|"QuestBG-Parchment"|AddonWindows.lua (its parchment, greyed)
+Sparkles_Forever|literal|"SparklesOptionsFrame"|AddonWindows.lua

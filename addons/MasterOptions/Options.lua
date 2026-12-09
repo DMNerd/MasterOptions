@@ -830,6 +830,22 @@ local OPTIONS = {
         set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.levelUpGear = v and true or false end,
     },
     {
+        -- (MasterOptionsDB.gearSlots: nil = both; Modules\Gear\GearSlots.lua)
+        kind = "choice", label = "Gear slots show", rec = "Item level and durability", since = 73,
+        needs = "MasterOptions_GearSlots", choices = { "Item level and durability", "Item level", "Durability", "Nothing" }, off = "Nothing",
+        tip = "On the gear slots of your character window: each item's level at the bottom of its slot, in its quality colour, and a bar up the slot's left edge once it's worn below full (green, yellow below half, red below a quarter). With the item levels, your average item level after your level at the top of the window. An inspected player's slots show the item levels. GearMatic's best-in-slot skull keeps its corner. Changes at once.",
+        get = function()
+            local m = MasterOptionsDB and MasterOptionsDB.gearSlots
+            return (m == "ilvl" and "Item level") or (m == "durability" and "Durability") or (m == "off" and "Nothing") or "Item level and durability"
+        end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB.gearSlots = (v == "Item level" and "ilvl") or (v == "Durability" and "durability") or (v == "Nothing" and "off") or nil
+            local g = _G.MasterOptions_GearSlots
+            if g then g.Refresh() end
+        end,
+    },
+    {
         -- (Dungeon Journal 3.0.4's Track Reals: ForeverDungeonJournalDB.trackReals, through its FDJ.SetRealTrack)
         kind = "toggle", label = "Dungeon Journal: track Reals", rec = true, since = 66, needs = "ForeverDungeonJournal",
         tip = "Dungeon Journal shows on its dungeon cards how many Tarnished Undermine Reals you've looted there today, and in each boss list which bosses still have one for you (faded: looted). It starts over at the daily reset. The same as Track Reals on its Tarnished Undermine Real page.",
@@ -1028,12 +1044,31 @@ local OPTIONS = {
         end,
     },
 
-    { header = "Look" },
+    { header = "Style" },
     {
-        kind = "choice", label = "UI style", rec = "WoW", reload = true, scope = "character",
-        needs = "MasterOptions", choices = { "WoW", "Dark" },
+        kind = "choice", label = "UI style", rec = "Blizzard bronze", reload = true, scope = "character",
+        needs = "MasterOptions", choices = { "Blizzard bronze", "WoW classic", "Dark" },
+        renamed = { WoW = "WoW classic" }, -- (its name until 2.35.0: a kept choice or a shared code has it)
         tip = UIStyleTip, get = UIStyleGet, set = UIStyleSet,
     },
+    -- each addon's own style (AddonSettings.lua STYLES), as the preset above sets them
+    MO.StyleRow("Game windows"),
+    MO.StyleRow("Addon windows"),
+    MO.StyleRow("Master Options windows"),
+    MO.StyleRow("Baganator windows"),
+    MO.StyleRow("Chattynator windows"),
+    MO.StyleRow("Details windows"),
+    MO.StyleRow("DeleteCheapestItem windows"),
+    MO.StyleRow("Dungeon Journal windows"),
+    MO.StyleRow("Vendor window"),
+    MO.StyleRow("Spoken window"),
+    MO.StyleRow("Spoken colour"),
+    MO.StyleRow("Spoken small window"),
+    MO.StyleRow("Unit frames"),
+    MO.StyleRow("Cast bars"),
+    MO.StyleRow("Action bar colour"),
+    MO.StyleRow("Cast bar colour"),
+    MO.StyleRow("BetterBlizzFrames dark mode"),
     {
         -- BetterBlizzFrames' minimap options move, re-skin or hide the same Minimap / MinimapCluster pieces
         -- OpenMap_MiniMap does (its classic minimap is applied as it loads: forever\modules\classicMinimap.lua)
@@ -1077,6 +1112,19 @@ local OPTIONS = {
         needs = "OpenMap_MiniMap", choices = { "On mouse-over", "Round the edge", "In a tray" },
         tip = "Other addons' minimap buttons (Questie, GearMatic, WhatsTraining...) on OpenMap_MiniMap's map: laid round its edge and shown only while the mouse is over the map, always round the edge, or gathered in a tray (one button that opens them). Takes a reload.",
         get = MO.ButtonsGet, set = MO.ButtonsSet,
+    },
+    {
+        -- (MasterOptionsDB.buttonStyle: "own" = left alone; Modules\Maps\MinimapButtons.lua)
+        kind = "choice", label = "Minimap button style", rec = "Matching", since = 73,
+        needs = "MasterOptions_MinimapButtons", choices = { "Matching", "Each addon's own" }, off = "Each addon's own",
+        tip = "Addons draw their minimap buttons in different sizes, some with a square icon in the round ring. Matching: the same ring on every button, with the icon centred and cut round. Each addon keeps its own picture, clicks and tooltip. Each addon's own: as the addons draw them. Changes at once.",
+        get = function() return (MasterOptionsDB and MasterOptionsDB.buttonStyle == "own") and "Each addon's own" or "Matching" end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB.buttonStyle = (v == "Each addon's own") and "own" or nil
+            local b = _G.MasterOptions_MinimapButtons
+            if b and b.Apply then b.Apply() end
+        end,
     },
     {
         -- (since 51: WoW classic, OpenMap_MiniMap's own "WOW Default" border - the classic round minimap - is the
@@ -1188,7 +1236,9 @@ local MODULES = {
     { "ShortestPathForever_Questie", "Shift-click on a Questie icon starts a journey there", { "ShortestPathForever", "Questie" }, since = 71,
       tip = "Shift-click on the map is Shortest Path's journey, but on a Questie quest giver it asked whether to hide the quest. Now it's a journey there too, on the world map and the minimap. To hide the quest in Questie: Alt-Shift-click. With a chat box open, the quest is still linked. Nothing changes if Alt is your journey key in Shortest Path." },
     { "OpenMapMiniMap_Border", "Action bar border round the minimap", { "OpenMap_MiniMap" }, since = 19,
-      tip = "OpenMap's square minimap framed with the action bar buttons' border (Look > Minimap border)." },
+      tip = "OpenMap's square minimap framed with the action bar buttons' border (Style > Minimap look: Action bar)." },
+    { "MinimapButtons", "Matching minimap buttons", {}, since = 73,
+      tip = "Every addon's minimap button gets the same ring, with its icon centred and cut round. Switch: Style > Minimap button style." },
     { header = "Modules: gear (on / off after a reload)" },
     { "DungeonJournal_Upgrades", "Upgrade marks in Dungeon Journal's loot", { "ForeverDungeonJournal" }, since = 29,
       tip = "Dungeon Journal's loot marked: an upgrade arrow and how big (+23%) by whoever judges upgrades - Pawn with Pawn Forever, else GearMatic with CheapUpgrades' size - GearMatic's skull on what's best in slot for you, a cog on what your Crafter's Journal routes and shopping lists need, and a scroll on a recipe you don't know yet (greyed when only one of your other characters is missing it). Its dungeon cards and boss list show the arrow and how many upgrades for you their loot holds (with the skull when one is best in slot) - which runs and rolls are worth it. What's an upgrade for your off-spec only (Upgrades > Your off-spec) is in blue. No more hovering every item." },
@@ -1212,6 +1262,8 @@ local MODULES = {
       tip = "When you level up, a chat line names the gear in your bags that needed this level and is an upgrade for you, or for your off-spec, and how big. Needs GearMatic, or Pawn with Pawn Forever, to judge it. Switch: Upgrade markers > Tell me which gear a new level unlocks." },
     { "DialogKey_Pawn", "Best quest reward pre-selected", { "DialogKey_Numy" }, since = 7,
       tip = "Pre-selects the best quest reward so DialogKey's key takes it (pick whose choice under Quests)." },
+    { "GearSlots", "Item level and durability on your gear slots", {}, since = 73,
+      tip = "Each item's level on the gear slots of your character window and of an inspected player's, and a durability bar on yours once an item is worn. What shows: Upgrade markers > Gear slots show." },
     { header = "Modules: selling (on / off after a reload)" },
     { "NeverSell", "One never-sell list for every addon", {}, since = 24,
       tip = "One never-sell list, kept the same in GearMatic (never auto-sold), Crafter's Journal (never offered for selling) and DeleteCheapestItem (never offered for deletion): add or remove an item in any of them, or with /mo never <item>, and it changes in all. /mo never lists it." },
@@ -1272,6 +1324,10 @@ local MODULES = {
       tip = "/mo explore, or Explore this zone in OpenMap's menu (Show): the places the zone's Explore achievement still wants from you, in the shortest order by Shortest Path's travel times, as one journey with numbered stops. A place is off the journey as soon as the game counts it as explored, often at its edge. OpenMap's Show places to explore draws them on the map, but plans no way through them. It takes the place of the journey under way. /mo explore stop ends it." },
     { "AuctionHouse_TabOverflow", "Auction house tabs fit the window: a More tab", {}, since = 44,
       tip = "The auction house's tab row - the game's Buy, Sell and Auctions and every addon's (Auctionator, CheapUpgrades, Cheap Disenchants) - kept to the window's width: the tabs that would reach past its right edge go into a last tab, More, which lists them. Click one there to open it; while it's open, the More tab bears its name." },
+    { "GameWindows", "The game's windows in classic grey", {}, since = 73,
+      tip = "Takes the bronze off the metal border of the game's own windows, and of addons that use the game's frame. Only while Style > Game windows says Classic grey." },
+    { "AddonWindows", "Classic grey for addons' own windows", {}, since = 73,
+      tip = "Dungeon Journal, Crafter's Journal, the flight map, Forever Fishing and Sparkles paint their windows gold, bronze and brown themselves: each of those colours as the grey of the same brightness. Only while Style > Addon windows says Classic grey." },
     { "Chat_AddonWhispers","Hide not-online lines from addons' whispers", {}, since = 33,
       tip = "Hides \"No player named ... is currently playing\" when an addon's hidden whisper (OpenMap's map sharing, Questie's sync ...) went to someone who just logged off - you sent nothing. Your own whispers' answers always show. /mo whispers lists which addon whispered whom." },
 }
