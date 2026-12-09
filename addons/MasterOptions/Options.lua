@@ -833,7 +833,7 @@ local OPTIONS = {
         -- (MasterOptionsDB.gearSlots: nil = both; Modules\Gear\GearSlots.lua)
         kind = "choice", label = "Gear slots show", rec = "Item level and durability", since = 73,
         needs = "MasterOptions_GearSlots", choices = { "Item level and durability", "Item level", "Durability", "Nothing" }, off = "Nothing",
-        tip = "On the gear slots of your character window: each item's level at the bottom of its slot, in its quality colour, and a bar up the slot's left edge once it's worn below full (green, yellow below half, red below a quarter). An inspected player's slots show the item levels. GearMatic's best-in-slot skull keeps its corner. Changes at once.",
+        tip = "On the gear slots of your character window: each item's level at the bottom of its slot, in its quality colour, and a bar up the slot's left edge once it's worn below full (green, yellow below half, red below a quarter). With the item levels, your average item level after your level at the top of the window. An inspected player's slots show the item levels. GearMatic's best-in-slot skull keeps its corner. Changes at once.",
         get = function()
             local m = MasterOptionsDB and MasterOptionsDB.gearSlots
             return (m == "ilvl" and "Item level") or (m == "durability" and "Durability") or (m == "off" and "Nothing") or "Item level and durability"

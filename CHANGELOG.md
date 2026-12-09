@@ -24,10 +24,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Classic grey for addons without a skin setting.** Style > Addon windows turns the gold, bronze and brown that Dungeon Journal,
   Crafter's Journal, the flight map, Forever Fishing and Sparkles paint into grey. What's picked or pointed at still stands out.
   Dungeon Journal keeps each dungeon's background colour. It changes at once, and WoW classic picks it.
+  Also Forever Fishing's fishing bar (its gold border and dark blue surfaces; the coloured status stripe stays) and the bronze
+  bag frame round GearMatic's windows.
 
 - **Item level and durability on your gear slots.** The character window shows each item's level at the bottom of its slot, in its
   quality colour, and a bar up the slot's edge once it's worn: green, yellow below half, red below a quarter. An inspected
-  player's slots show the item levels too. Choose what shows under /mo > Upgrade markers > Gear slots show.
+  player's slots show the item levels too. Your average item level sits after your level at the top of the window.
+  Choose what shows under /mo > Upgrade markers > Gear slots show.
 
 ### Changed
 

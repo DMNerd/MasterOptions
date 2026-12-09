@@ -7,6 +7,9 @@ MasterOptions_Module("GearSlots", {}, function(ADDON)
 -- Item level: the number at the bottom of the slot, in the item's quality colour. Durability: a bar up the slot's left
 -- edge once the item is worn below full - green, yellow below half, red below a quarter (the game reddens a broken one
 -- itself). GearMatic's best-in-slot skull keeps the top right corner. Nothing on the slot is changed: ours lies over it.
+-- With the item levels: your average item level after your level in the window's header ("Level 34 Human Warrior  iLvl
+-- 31"), the game's own number where it has one (GetAverageItemLevel), else the average of what you wear, a two-hander
+-- counted twice with nothing in the off hand. Only while it's your header: GearMatic's view of an alt has its own.
 
 local S = MasterOptions_Shared
 local _, Check = S.ErrorReporters(ADDON)
@@ -77,6 +80,45 @@ local function Show(button, unit, slot)
     end
 end
 
+-- your average item level, rounded down as the game shows it; nil when nothing worn has one
+local function AverageLevel()
+    local avg = _G.GetAverageItemLevel
+    if type(avg) == "function" then
+        local ok, overall, equipped = pcall(avg)
+        local v = ok and (equipped or overall)
+        if type(v) == "number" and v > 0 then return math.floor(v) end
+    end
+    local sum, n = 0, 0
+    for _, slot in pairs(SLOTS) do
+        local link = GetInventoryItemLink("player", slot)
+        local level = link and ItemLevel(link)
+        if level then
+            sum, n = sum + level, n + 1
+            if slot == 16 and not GetInventoryItemLink("player", 17) and select(9, GetItemInfo(link)) == "INVTYPE_2HWEAPON" then
+                sum, n = sum + level, n + 1
+            end
+        end
+    end
+    return n > 0 and math.floor(sum / n) or nil
+end
+local AVG = "  |cffc8c8c8iLvl " -- (what starts ours: found again and replaced)
+local function Header()
+    local text = _G.CharacterLevelText
+    if not text or not text.GetText then return end
+    local line = text:GetText()
+    if type(line) ~= "string" then return end
+    local at = line:find(AVG, 1, true)
+    local base = at and line:sub(1, at - 1) or line
+    -- (your header: your name in the name line - GearMatic's view of an alt puts the alt's there)
+    local nameText = _G.CharacterNameText
+    local name = nameText and nameText.GetText and nameText:GetText()
+    local me = UnitName and UnitName("player")
+    local mine = type(name) == "string" and type(me) == "string" and name:find(me, 1, true) ~= nil
+    local level = mine and ShowLevel() and AverageLevel()
+    local want = level and (base .. AVG .. level .. "|r") or base
+    if want ~= line then text:SetText(want) end
+end
+
 local function Refresh(prefix, unit)
     local parent = prefix == "Character" and _G.PaperDollFrame or _G.InspectFrame
     if not (parent and parent:IsVisible()) or not unit then return end
@@ -88,6 +130,7 @@ end
 local function InspectUnit() local f = _G.InspectFrame; return f and f.unit or "target" end
 local function RefreshAll()
     Check("the character window's slots", pcall(Refresh, "Character", "player"))
+    if _G.PaperDollFrame and _G.PaperDollFrame:IsVisible() then Check("the character window's header", pcall(Header)) end
     Check("the inspect window's slots", pcall(Refresh, "Inspect", InspectUnit()))
 end
 
@@ -104,6 +147,10 @@ for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_EQUIPMENT_CHANGED", "UPDATE_INVENTO
 ev:SetScript("OnEvent", function(_, event, arg)
     if event == "PLAYER_LOGIN" then
         if _G.PaperDollFrame then _G.PaperDollFrame:HookScript("OnShow", RefreshAll) end
+        -- (the game writes the level line again on a level up, and as the window opens)
+        if type(_G.PaperDollFrame_SetLevel) == "function" then
+            hooksecurefunc("PaperDollFrame_SetLevel", function() Check("the character window's header", pcall(Header)) end)
+        end
         HookInspect()
     elseif event == "ADDON_LOADED" then
         if arg == "Blizzard_InspectUI" then HookInspect() end

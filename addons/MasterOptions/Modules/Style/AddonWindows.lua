@@ -9,7 +9,9 @@ MasterOptions_Module("AddonWindows", {}, function(ADDON)
 --
 -- Fix: every colour they give a border (and, where it's set below, a background) turned into the grey of the same
 -- brightness, as they set it - a selected or pointed-at row stays brighter than the rest. Forever Fishing's bronze edge
--- and parchment are its own pictures: those lose their colour. Their windows are found by their names (the frame or one
+-- and parchment are its own pictures: those lose their colour, as do its fishing bar's gold border and its dark colour
+-- fills (bright ones, such as the status stripe, say something by their colour and keep it). GearMatic's windows have
+-- LibMatic's copy of WoW Forever's bronze bag frame: its pieces lose their colour. Their windows are found by their names (the frame or one
 -- it lies in). The colours they asked for are kept, and go back at once with "Their own". While that's picked nothing
 -- is hooked or looked at.
 
@@ -22,12 +24,18 @@ local WINDOWS = {
     { prefix = "ForeverDungeonJournal" },
     { prefix = "CraftersJournal", background = true },
     { prefix = "STBU_OpenMapFlight", background = true },
-    { prefix = "ForeverFishing", background = true, art = { "foreverfishing\\media\\journal\\layout\\" }, atlas = { "questbg-parchment" } },
+    { prefix = "ForeverFishing", background = true, art = { "foreverfishing\\media\\journal\\layout\\" }, atlas = { "questbg-parchment" },
+      edges = true, colours = true },
     { prefix = "Sparkles", background = true },
 }
 -- the windows that exist before anything in them is coloured (looked for at a pick and at login)
 local ROOTS = { "ForeverDungeonJournalFrame", "CraftersJournalMainFrame", "CraftersJournalOptionsFrame", "STBU_OpenMapFlightContainer",
-    "ForeverFishingJournal", "ForeverFishingSettings", "SparklesOptionsFrame" }
+    "ForeverFishingJournal", "ForeverFishingSettings", "ForeverFishingBar", "SparklesOptionsFrame" }
+-- edges: the pieces of a backdrop's border, coloured art of their own (Forever Fishing's bar: the gold dialog border)
+local EDGES = { "TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner", "TopEdge", "BottomEdge", "LeftEdge", "RightEdge" }
+-- colours: their flat colour fills (SetColorTexture) as grey, only the dark ones - backgrounds and surfaces; the bright
+-- ones (a status stripe, a bar's fill, a highlight) say something by their colour and keep it
+local DARK = 0.3
 
 local function On() return MasterOptionsDB ~= nil and MasterOptionsDB.addonWindows == "classic" end
 
@@ -60,6 +68,13 @@ local asked = { border = setmetatable({}, { __mode = "k" }), back = setmetatable
 local SETTER = { border = "SetBackdropBorderColor", back = "SetBackdropColor" }
 local GETTER = { border = "GetBackdropBorderColor", back = "GetBackdropColor" }
 local busy
+local greyArt = setmetatable({}, { __mode = "k" }) -- textures we took the colour from
+local function GreyArt(t)
+    if type(t) == "table" and t.SetDesaturated and not greyArt[t] then t:SetDesaturated(true); greyArt[t] = true end
+end
+local function GreyEdges(frame)
+    for _, k in ipairs(EDGES) do GreyArt(rawget(frame, k)) end
+end
 
 local function Paint(frame, kind, r, g, b, a)
     busy = true
@@ -74,6 +89,7 @@ local function Follow(kind)
         if not w or (kind == "back" and not w.background) then return end
         asked[kind][frame] = { r, g, b, a }
         Paint(frame, kind, Grey(r, g, b, a))
+        if kind == "border" and w.edges then GreyEdges(frame) end
     end
 end
 local followBorder, followBack = Follow("border"), Follow("back")
@@ -88,7 +104,6 @@ local function HookFrame(f)
     if plain.back and rawget(f, SETTER.back) == plain.back then hooksecurefunc(f, SETTER.back, followBack) end
 end
 
-local greyArt = setmetatable({}, { __mode = "k" })
 local function IsArt(w, t)
     local file = t.GetTexture and t:GetTexture()
     if type(file) == "string" then
@@ -122,14 +137,12 @@ local function Sweep(f, w, depth)
     if f[GETTER.border] then
         HookFrame(f)
         Take(f, "border")
+        if w.edges then GreyEdges(f) end
         if w.background then Take(f, "back") end
     end
     if w.art or w.atlas then
         for _, t in ipairs({ f:GetRegions() }) do
-            if type(t) == "table" and t.SetDesaturated and not greyArt[t] and IsArt(w, t) then
-                t:SetDesaturated(true)
-                greyArt[t] = true
-            end
+            if type(t) == "table" and t.SetDesaturated and not greyArt[t] and IsArt(w, t) then GreyArt(t) end
         end
     end
     for _, c in ipairs({ f:GetChildren() }) do Sweep(c, w, depth + 1) end
@@ -147,6 +160,52 @@ local function SweepRoot(root)
     Sweep(root, w, 0)
 end
 
+-- flat colour fills: hooked on every texture (their metatable), so the fills a window is made with are seen too - put
+-- in place as Master Options' saved settings are read, before the addons build their windows at login
+local fills = setmetatable({}, { __mode = "k" }) -- texture -> the colour they set
+local fillsHooked
+local function Fill(t, r, g, b, a)
+    if busy or not On() or type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then return end
+    local parent = t.GetParent and t:GetParent()
+    local w = parent and WindowOf(parent)
+    if not w or not w.colours then return end
+    fills[t] = { r, g, b, a }
+    if 0.3 * r + 0.59 * g + 0.11 * b >= DARK then return end
+    busy = true
+    pcall(t.SetColorTexture, t, Grey(r, g, b, a))
+    busy = false
+end
+local function HookFills()
+    if fillsHooked or not UIParent or not UIParent.CreateTexture then return end
+    local mt = getmetatable(UIParent:CreateTexture())
+    local api = type(mt) == "table" and mt.__index
+    if type(api) ~= "table" or type(api.SetColorTexture) ~= "function" then return end
+    fillsHooked = true
+    hooksecurefunc(api, "SetColorTexture", Fill)
+end
+
+-- LibMatic's bag window border (GearMatic's windows, WoW Forever's bronze backpack frame drawn by the library): its
+-- eight pieces without their colour, on every window it borders
+local function GreyBag(frame)
+    local border = type(frame) == "table" and rawget(frame, "bagBorder")
+    if type(border) ~= "table" or type(border.pieces) ~= "table" then return end
+    for _, t in pairs(border.pieces) do GreyArt(t) end
+end
+local bagHooked
+local function HookBags()
+    local stub = _G.LibStub
+    local lib = stub and stub.GetLibrary and stub:GetLibrary("LibMatic-UI-1.0", true)
+    if not bagHooked and type(lib) == "table" and type(lib.BagBorder) == "function" then
+        bagHooked = true
+        hooksecurefunc(lib, "BagBorder", function(_, frame) if On() then Check("a bag window's border", pcall(GreyBag, frame)) end end)
+    end
+    local f = EnumerateFrames and EnumerateFrames()
+    while f do
+        if not (f.IsForbidden and f:IsForbidden()) and rawget(f, "bagBorder") then GreyBag(f) end
+        f = EnumerateFrames(f)
+    end
+end
+
 local hooked
 local function Apply()
     if not On() then
@@ -158,8 +217,15 @@ local function Apply()
         local art = {}
         for t in pairs(greyArt) do art[#art + 1] = t end
         for _, t in ipairs(art) do greyArt[t] = nil; t:SetDesaturated(false) end
+        local list = {}
+        for t, c in pairs(fills) do list[#list + 1] = { t, c } end
+        busy = true
+        for _, tc in ipairs(list) do fills[tc[1]] = nil; pcall(tc[1].SetColorTexture, tc[1], unpack(tc[2])) end
+        busy = false
         return
     end
+    HookFills()
+    HookBags()
     local mixin = _G.BackdropTemplateMixin
     if not hooked and type(mixin) == "table" then
         hooked = true
@@ -183,6 +249,9 @@ local function Apply()
 end
 
 MasterOptions_AddonWindows = { Apply = function() Check("addons' windows", pcall(Apply)) end }
+
+-- (modules start as our saved settings are read: the fills hooked now, before the addons build their windows at login)
+if On() then Check("addons' windows", pcall(HookFills)) end
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_LOGIN")

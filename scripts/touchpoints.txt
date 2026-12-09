@@ -683,6 +683,10 @@ CraftersJournal|literal|"CraftersJournalOptionsFrame"|AddonWindows.lua
 STBU_OpenMapFlightmap|literal|"STBU_OpenMapFlightContainer"|AddonWindows.lua
 ForeverFishing|literal|"ForeverFishingJournal"|AddonWindows.lua
 ForeverFishing|literal|"ForeverFishingSettings"|AddonWindows.lua
+ForeverFishing|literal|"ForeverFishingBar"|AddonWindows.lua (its fishing bar, by name)
+ForeverFishing|literal|"Interface\\DialogFrame\\UI-DialogBox-Gold-Border"|AddonWindows.lua (the bar's border: a backdrop's pieces, greyed)
+GearMatic|function|function lib:BagBorder(frame, opts)|AddonWindows.lua (LibMatic-UI-1.0: its bag frame's pieces, greyed)
+GearMatic|literal|frame.bagBorder = border|AddonWindows.lua (the bag frame, read off its window)
 ForeverFishing|literal|Media\\Journal\\Layout\\|AddonWindows.lua (its frame pictures, greyed)
 ForeverFishing|literal|"QuestBG-Parchment"|AddonWindows.lua (its parchment, greyed)
 Sparkles_Forever|literal|"SparklesOptionsFrame"|AddonWindows.lua

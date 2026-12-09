@@ -1,6 +1,7 @@
 # AddonWindows: the colours Dungeon Journal, Crafter's Journal, the flight map, Forever Fishing and Sparkles paint as the grey
 # of the same brightness while Style > Addon windows says Classic grey - frames there before the pick and frames made after
-# it - backgrounds only where set, Forever Fishing's own pictures without colour, other addons' frames left; Their own:
+# it - backgrounds only where set, Forever Fishing's own pictures, its bar's gold border and dark fills without colour,
+# GearMatic's bag border (LibMatic) without colour, other addons' frames left; Their own:
 # the colours they asked for back.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # (the tests' folder, for -I)
@@ -44,6 +45,22 @@ ROW = Win(nil, DJ); ROW:SetBackdropBorderColor(1, 0.82, 0.25, 1)
 EDGE, PAPER, ICON = Tex("Interface\\AddOns\\ForeverFishing\\Media\\Journal\\Layout\\Frames\\E06_Clean_Bronze_Edge.tga"), Tex(nil, "QuestBG-Parchment"), Tex("Interface\\Icons\\INV_Fish")
 FISH = Win("ForeverFishingJournal", nil, { EDGE, PAPER, ICON }); FISH:SetBackdropColor(0.2, 0.12, 0.05, 1)
 OTHER = Win("DetailsBaseFrame1"); OTHER:SetBackdropBorderColor(1, 0.82, 0, 1)
+-- the textures' shared functions (their metatable), as a flat colour fill sets them
+TEXAPI = { SetColorTexture = function(self, r, g, b, a) self.fill = { r, g, b, a } end,
+  SetDesaturated = function(self, v) self.grey = v end, GetParent = function(self) return self.parent end }
+function Fill(parent) return setmetatable({ parent = parent, grey = false }, { __index = TEXAPI }) end
+UIParent = { CreateTexture = function(self) return Fill(self) end }
+-- LibMatic's bag border on a GearMatic window, and the frames the game lists
+LIBMATIC = { BagBorder = function(self, frame)
+  frame.bagBorder = frame.bagBorder or { pieces = { TL = Tex("bag-frame-corners"), Top = Tex("bag-frame-edges-h") } }
+  return frame.bagBorder end }
+LibStub = { GetLibrary = function(self, name) if name == "LibMatic-UI-1.0" then return LIBMATIC end end }
+ALL = {}
+function EnumerateFrames(f) if not f then return ALL[1] end for i, x in ipairs(ALL) do if x == f then return ALL[i + 1] end end end
+GM = Win("GearMaticSettingsWindow"); LIBMATIC:BagBorder(GM); ALL[#ALL + 1] = GM
+-- Forever Fishing's bar: its gold dialog border (a backdrop's pieces) on a frame in it
+BAR = Win("ForeverFishingBar"); ORNATE = Win(nil, BAR); ORNATE.TopEdge, ORNATE.LeftEdge = Tex(), Tex()
+ORNATE:SetBackdropBorderColor(0.95, 0.76, 0.43, 0.95)
 ''')
 lua.execute(open(sys.argv[1], encoding="utf-8").read())
 L, E = lua.execute, lua.eval
@@ -67,7 +84,19 @@ L('''CJ = Win("CraftersJournalMainFrame"); for k, v in pairs(BackdropTemplateMix
 check("a window made after the pick: its borders and background grey", (E("PAGE.border[1] == PAGE.border[3]"), E("CJ.back[1] == CJ.back[3]")), (True, True))
 L('PAGE.border = { 0.9, 0.5, 0.1, 1 }; CJ:Show()')
 check("...looked over again as it opens", E("PAGE.border[1] == PAGE.border[3]"), True)
+check("Forever Fishing's bar: its gold border's pieces without colour", (E("ORNATE.TopEdge.grey"), E("ORNATE.LeftEdge.grey")), (True, True))
+check("GearMatic's bag border (LibMatic): its pieces without colour", (E("GM.bagBorder.pieces.TL.grey"), E("GM.bagBorder.pieces.Top.grey")), (True, True))
+L('GM2 = Win("GearMaticDropMap"); LIBMATIC:BagBorder(GM2)')
+check("...a bag window made after the pick too", E("GM2.bagBorder.pieces.TL.grey"), True)
+L('''SURFACE, STRIPE, ELSEWHERE = Fill(BAR), Fill(BAR), Fill(OTHER)
+  SURFACE:SetColorTexture(0.035, 0.105, 0.15, 0.98); STRIPE:SetColorTexture(0.18, 0.78, 0.82, 1); ELSEWHERE:SetColorTexture(0.035, 0.105, 0.15, 1)''')
+s_ = round(0.3 * 0.035 + 0.59 * 0.105 + 0.11 * 0.15, 3)
+check("the bar's dark surface: grey", c("unpack(SURFACE.fill)"), (s_, s_, s_, 0.98))
+check("...its bright status stripe keeps its colour", c("unpack(STRIPE.fill)"), (0.18, 0.78, 0.82, 1))
+check("...a fill in another addon's frame left", c("unpack(ELSEWHERE.fill)"), (0.035, 0.105, 0.15, 1))
 L('MasterOptionsDB.addonWindows = "own"; MasterOptions_AddonWindows.Apply()')
+check("Their own: the bar's surface its colour, the borders' pieces their colour",
+      (c("unpack(SURFACE.fill)"), E("ORNATE.TopEdge.grey"), E("GM.bagBorder.pieces.TL.grey")), ((0.035, 0.105, 0.15, 0.98), False, False))
 check("Their own: the colours they asked for back", (c("unpack(DJ.border)"), c("unpack(ROW.border)"), c("unpack(FISH.back)")),
       ((0.57, 0.43, 0.2, 1), (0.48, 0.4, 0.27, 1), (0.2, 0.12, 0.05, 1)))
 check("...the pictures their colour", (E("EDGE.grey"), E("PAPER.grey")), (False, False))

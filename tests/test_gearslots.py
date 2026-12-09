@@ -1,5 +1,5 @@
 # GearSlots: each item's level on the character window's slots in its quality colour, a durability bar once worn (its
-# length and colour), the inspected player's levels, and what Gear slots show picks.
+# length and colour), the inspected player's levels, your average item level in the header, and what Gear slots show picks.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # (the tests' folder, for -I)
 from shared_lua import module_test, fake_frames, Checks
@@ -8,9 +8,10 @@ fake_frames(lua)
 lua.execute(r'''
 MasterOptionsDB = {}
 local plain = CreateFrame
-local function Region()
+function Region()
   local r = { shown = true }
   function r:SetText(t) self.text = t end
+  function r:GetText() return self.text end
   function r:SetTextColor(...) self.colour = { ... } end
   function r:SetColorTexture(...) self.colour = { ... } end
   function r:SetShown(v) self.shown = v end
@@ -70,5 +71,23 @@ check("an inspected player's item levels", E("Find('60') ~= nil"), True)
 check("...without durability bars (theirs isn't known)", E("Find('60').tex[2].shown"), False)
 L('PaperDollFrame.shown = false; GEAR.player[5] = "item:16"; Fire("PLAYER_EQUIPMENT_CHANGED")')
 check("the window closed: left as it was until it's shown", E(chest + ".fs.text"), "25")
+# the header: the game's level line, your average item level after it
+L('''PaperDollFrame.shown = true; GEAR.player[5] = "item:5"
+  CharacterLevelText = Region(); CharacterNameText = Region(); CharacterNameText.text = "Sir Adam"
+  function UnitName() return "Adam" end
+  function PaperDollFrame_SetLevel() CharacterLevelText:SetText("Level 34 Human Warrior") end
+  function hooksecurefunc(name, fn) local orig = _G[name]; _G[name] = function(...) orig(...); fn(...) end end
+  Fire("PLAYER_LOGIN"); PaperDollFrame_SetLevel()''')
+check("your average item level after your level (30, 25, 34: 29)", E("CharacterLevelText.text"), "Level 34 Human Warrior  |cffc8c8c8iLvl 29|r")
+L('Fire("PLAYER_EQUIPMENT_CHANGED")')
+check("...written once, not again on each change", E("CharacterLevelText.text"), "Level 34 Human Warrior  |cffc8c8c8iLvl 29|r")
+L('ITEMS["item:16"] = { 34, 4, "INVTYPE_2HWEAPON" }; function GetItemInfo(link) local i = ITEMS[link]; if i then return "x", link, i[2], i[1], nil, nil, nil, nil, i[3] end end; Fire("PLAYER_EQUIPMENT_CHANGED")')
+check("...a two-hander with nothing in the off hand counted twice (30, 25, 34, 34: 30)", E("CharacterLevelText.text"), "Level 34 Human Warrior  |cffc8c8c8iLvl 30|r")
+L('function GetAverageItemLevel() return 41.7, 40.6 end; Fire("PLAYER_EQUIPMENT_CHANGED")')
+check("...the game's own number where it has one (what you wear)", E("CharacterLevelText.text"), "Level 34 Human Warrior  |cffc8c8c8iLvl 40|r")
+L('CharacterNameText.text = "Thrall"; CharacterLevelText.text = "Level 60 Orc Shaman"; Fire("PLAYER_EQUIPMENT_CHANGED")')
+check("GearMatic's view of an alt: its header left", E("CharacterLevelText.text"), "Level 60 Orc Shaman")
+L('CharacterNameText.text = "Adam"; MasterOptionsDB.gearSlots = "durability"; PaperDollFrame_SetLevel(); MasterOptions_GearSlots.Refresh()')
+check("Durability only: no average", E("CharacterLevelText.text"), "Level 34 Human Warrior")
 check("no errors", E("ERRS"), 0)
 check.done()
