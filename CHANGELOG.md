@@ -11,14 +11,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 - **Matching minimap buttons.** Addons drew their minimap buttons in different sizes, and some put a square icon in the round ring.
   Now every button has the same ring, with its icon centred and cut round. Each addon keeps its own picture, clicks and tooltip.
-  To have them as before: Look > Minimap button style > Each addon's own. It changes at once.
-- **UI style: Blizzard bronze.** The bronze frames WoW Forever draws its own windows with, in every addon that lets you choose:
-  BetterBlizzFrames' action bars and cast bars, DeleteCheapestItem, Spoken, and Master Options' own windows. It's the
-  recommended style for a new setup; the style you have stays until you pick another under /mo > Look.
+  To have them as before: Style > Minimap button style > Each addon's own. It changes at once.
+- **One page for styles: /mo > Style** (it was Look). UI style is now a preset, and under it every addon's window style has a row
+  of its own:
+  - Windows: the game's, Master Options, Baganator, Chattynator, Details, DeleteCheapestItem, Dungeon Journal, Extended Vendor Forever and Spoken.
+  - BetterBlizzFrames: unit frames, cast bars, the colour of the action bars and cast bars, and its dark mode.
+  - Pick a preset and change what you like after it. UI style then says Mixed, and your change stays.
+- **UI style: Blizzard bronze.** The bronze frames WoW Forever draws its own windows with, in every addon that lets you choose.
+  It's the recommended style for a new setup; the style you have stays until you pick another.
+- **The game's windows in classic grey.** Style > Game windows takes the bronze off the border of the game's own windows, and of addons
+  that use the game's frame (OpenMap, Baganator's Blizzard skin, Shortest Path Forever). It changes at once.
 
 ### Changed
 
-- **UI style WoW is now called WoW classic.** The same older grey look, and your choice is kept. The game's own windows stay bronze.
+- **UI style WoW is now called WoW classic,** and your choice is kept. Pick it again to also get the grey game windows and
+  BetterBlizzFrames' classic unit frames and cast bars.
 - **Details' bars get the game's font** when you pick Blizzard bronze or WoW classic. Change it in Details and it stays changed.
 
 ## [2.35.0] - 2026-12-08

@@ -1028,13 +1028,30 @@ local OPTIONS = {
         end,
     },
 
-    { header = "Look" },
+    { header = "Style" },
     {
         kind = "choice", label = "UI style", rec = "Blizzard bronze", reload = true, scope = "character",
         needs = "MasterOptions", choices = { "Blizzard bronze", "WoW classic", "Dark" },
         renamed = { WoW = "WoW classic" }, -- (its name until 2.35.0: a kept choice or a shared code has it)
         tip = UIStyleTip, get = UIStyleGet, set = UIStyleSet,
     },
+    -- each addon's own style (AddonSettings.lua STYLES), as the preset above sets them
+    MO.StyleRow("Game windows"),
+    MO.StyleRow("Master Options windows"),
+    MO.StyleRow("Baganator windows"),
+    MO.StyleRow("Chattynator windows"),
+    MO.StyleRow("Details windows"),
+    MO.StyleRow("DeleteCheapestItem windows"),
+    MO.StyleRow("Dungeon Journal windows"),
+    MO.StyleRow("Vendor window"),
+    MO.StyleRow("Spoken window"),
+    MO.StyleRow("Spoken colour"),
+    MO.StyleRow("Spoken small window"),
+    MO.StyleRow("Unit frames"),
+    MO.StyleRow("Cast bars"),
+    MO.StyleRow("Action bar colour"),
+    MO.StyleRow("Cast bar colour"),
+    MO.StyleRow("BetterBlizzFrames dark mode"),
     {
         -- BetterBlizzFrames' minimap options move, re-skin or hide the same Minimap / MinimapCluster pieces
         -- OpenMap_MiniMap does (its classic minimap is applied as it loads: forever\modules\classicMinimap.lua)
@@ -1202,9 +1219,9 @@ local MODULES = {
     { "ShortestPathForever_Questie", "Shift-click on a Questie icon starts a journey there", { "ShortestPathForever", "Questie" }, since = 71,
       tip = "Shift-click on the map is Shortest Path's journey, but on a Questie quest giver it asked whether to hide the quest. Now it's a journey there too, on the world map and the minimap. To hide the quest in Questie: Alt-Shift-click. With a chat box open, the quest is still linked. Nothing changes if Alt is your journey key in Shortest Path." },
     { "OpenMapMiniMap_Border", "Action bar border round the minimap", { "OpenMap_MiniMap" }, since = 19,
-      tip = "OpenMap's square minimap framed with the action bar buttons' border (Look > Minimap border)." },
+      tip = "OpenMap's square minimap framed with the action bar buttons' border (Style > Minimap look: Action bar)." },
     { "MinimapButtons", "Matching minimap buttons", {}, since = 73,
-      tip = "Every addon's minimap button gets the same ring, with its icon centred and cut round. Switch: Look > Minimap button style." },
+      tip = "Every addon's minimap button gets the same ring, with its icon centred and cut round. Switch: Style > Minimap button style." },
     { header = "Modules: gear (on / off after a reload)" },
     { "DungeonJournal_Upgrades", "Upgrade marks in Dungeon Journal's loot", { "ForeverDungeonJournal" }, since = 29,
       tip = "Dungeon Journal's loot marked: an upgrade arrow and how big (+23%) by whoever judges upgrades - Pawn with Pawn Forever, else GearMatic with CheapUpgrades' size - GearMatic's skull on what's best in slot for you, a cog on what your Crafter's Journal routes and shopping lists need, and a scroll on a recipe you don't know yet (greyed when only one of your other characters is missing it). Its dungeon cards and boss list show the arrow and how many upgrades for you their loot holds (with the skull when one is best in slot) - which runs and rolls are worth it. What's an upgrade for your off-spec only (Upgrades > Your off-spec) is in blue. No more hovering every item." },
@@ -1288,6 +1305,8 @@ local MODULES = {
       tip = "/mo explore, or Explore this zone in OpenMap's menu (Show): the places the zone's Explore achievement still wants from you, in the shortest order by Shortest Path's travel times, as one journey with numbered stops. A place is off the journey as soon as the game counts it as explored, often at its edge. OpenMap's Show places to explore draws them on the map, but plans no way through them. It takes the place of the journey under way. /mo explore stop ends it." },
     { "AuctionHouse_TabOverflow", "Auction house tabs fit the window: a More tab", {}, since = 44,
       tip = "The auction house's tab row - the game's Buy, Sell and Auctions and every addon's (Auctionator, CheapUpgrades, Cheap Disenchants) - kept to the window's width: the tabs that would reach past its right edge go into a last tab, More, which lists them. Click one there to open it; while it's open, the More tab bears its name." },
+    { "GameWindows", "The game's windows in classic grey", {}, since = 73,
+      tip = "Takes the bronze off the metal border of the game's own windows, and of addons that use the game's frame. Only while Style > Game windows says Classic grey." },
     { "Chat_AddonWhispers","Hide not-online lines from addons' whispers", {}, since = 33,
       tip = "Hides \"No player named ... is currently playing\" when an addon's hidden whisper (OpenMap's map sharing, Questie's sync ...) went to someone who just logged off - you sent nothing. Your own whispers' answers always show. /mo whispers lists which addon whispered whom." },
 }

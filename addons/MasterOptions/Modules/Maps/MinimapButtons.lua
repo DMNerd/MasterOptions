@@ -1,7 +1,7 @@
 -- Master Options module: runs always (needs no other addon).
 MasterOptions_Module("MinimapButtons", {}, function(ADDON)
 
--- One frame for every addon's minimap button (Look > Minimap button style).
+-- One frame for every addon's minimap button (Style > Minimap button style).
 --
 -- Problem: most addons' buttons come from LibDBIcon (an 18 px icon in a 50 px ring), but some are hand-made (17 or 24 px
 -- in a 53 px ring), square icons sit in the round hole with gaps at the sides, and BetterBlizzFrames tints the rings

@@ -10,10 +10,10 @@ check = Checks()
 MODULES = ["GearMatic_RepairGuard", "KeepFood", "RunningLow", "ExtendedVendor_AmmoRestock", "ExtendedVendor_SellGuard", "WhatsTraining_TotalCost",
            "CraftersJournal_BankMats", "KeepCooking", "KeepRecipes", "GearMatic_SellGuard", "CraftersJournal_VendorSell",
            "DungeonJournal_OpenMap", "OpenMap_LibraryBooks", "CheapUpgrades_GearMatic", "GearMatic_LootRolls", "LevelUpGear",
-           "CraftersJournal_Baganator", "GearMatic_Baganator", "DialogKey_Pawn", "OpenMapMiniMap_Border", "MinimapButtons"]
+           "CraftersJournal_Baganator", "GearMatic_Baganator", "DialogKey_Pawn", "OpenMapMiniMap_Border", "MinimapButtons", "GameWindows"]
 ADDONS = ["ShortestPathForever", "ExtendedVendorForever", "ForeverDungeonJournal", "ForeverFishing", "CraftersJournal", "OpenMap",
           "OpenMap_MiniMap", "OpenMap_Tweaks", "Questie", "Pawn", "Pawn_Forever", "Auctionator", "CheapUpgrades", "Syndicator",
-          "BetterBlizzFrames", "BetterBlizzPlates", "DeleteCheapestItem", "Spoken", "Spoken_Bosses", "LFGForever"]
+          "BetterBlizzFrames", "BetterBlizzPlates", "DeleteCheapestItem", "Spoken", "Spoken_Bosses", "LFGForever", "Chattynator", "Details", "DialogueUI"]
 SETUP = r'''
 for _, n in ipairs(GONE) do LOADED[n] = false end
 Baganator = { API = { RequestItemButtonsRefresh = function() end } }
@@ -41,6 +41,11 @@ SpokenEnv = { Addon = { db = { profile = { Frame = {} } } }, PlayerFrame = {} }
 local dciDB = { sv = DCI_ProfilesDB, profile = DCI_ProfilesDB.profiles["Testchar Alpha"] }
 LibStub = function(name) if name == "AceDB-3.0" then return { db_registry = { [dciDB] = true } } end end
 function GetTime() return 0 end
+CHATTYNATOR_CONFIG, CHATTYNATOR_CURRENT_PROFILE = { Profiles = { DEFAULT = { current_skin = "dark" } } }, "DEFAULT"
+local dwin = { ativa = true, skin = "Minimalistic", row_info = { font_face = "Accidental Presidency" } }
+function dwin:ChangeSkin(v) self.skin = v end
+function dwin:SetBarTextFontFace(v) self.row_info.font_face = v end
+Details = { GetAllInstances = function() return { dwin } end }
 '''
 WALK = r'''
 OUT = {}
@@ -72,8 +77,9 @@ for _, o in ipairs(MO.OPTIONS) do
           Say(o.label, tostring(v), "changes " .. label .. ": " .. b .. " to " .. tostring(after[label])) end
       end
       Login()
+      local later = All()
       for label, a in pairs(after) do
-        local now = All()[label]
+        local now = later[label]
         if now ~= a then Say(o.label, tostring(v), "after a login " .. label .. ": " .. a .. " to " .. tostring(now)) end
       end
     end
@@ -85,6 +91,11 @@ end
 ALONG = ["UI style > Minimap look", "Minimap pins from > World map pins from",
          "World map pins from > Minimap pins from", "Map inside dungeons > Dungeon entrance click",
          "Crafter's Journal advice in bags > GearMatic vendor badge"]
+# UI style is a preset over the rows of Style
+STYLE_ROWS = ["Game windows", "Master Options windows", "Baganator windows", "Chattynator windows", "Details windows",
+              "DeleteCheapestItem windows", "Dungeon Journal windows", "Spoken colour", "Spoken small window", "Unit frames", "Cast bars", "Action bar colour",
+              "Cast bar colour", "BetterBlizzFrames dark mode"]
+ALONG += ["UI style > " + r for r in STYLE_ROWS] + [r + " > UI style" for r in STYLE_ROWS]
 
 
 def walk(gone=()):

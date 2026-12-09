@@ -100,7 +100,12 @@ local function ShowLook(w)
         end
     end
     bronze = bronze and w.bronze and true or false
-    if w.bronze then w.bronze:SetShown(bronze) end
+    if w.bronze then
+        -- (its colour is Style > Master Options windows', not Game windows')
+        local g = _G.MasterOptions_GameWindows
+        if g then g.Keep(w.bronze.NineSlice) end
+        w.bronze:SetShown(bronze)
+    end
     for _, r in ipairs(w.art) do r:SetShown(not bronze) end
     w.title:SetShown(not (bronze and w.barTitle))
     if w.close then w.close:SetFrameLevel((w.frame:GetFrameLevel() or 1) + (bronze and 520 or w.closeUp)) end -- (its border: level 500)
@@ -764,6 +769,7 @@ local function BuildWindow()
         SideButton(s, i)
     end
     local want = MasterOptionsDB and MasterOptionsDB.lastSection
+    if want == "Look" then want = "Style" end -- (the page's name until 2.35.0)
     local first = sections[2] or sections[1]
     for _, s in ipairs(sections) do if s.name == want then first = s end end
     -- the list changed (in another addon, or by /mo never): shown again if it's open

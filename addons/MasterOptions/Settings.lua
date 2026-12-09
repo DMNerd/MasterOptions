@@ -67,14 +67,22 @@ Remember = function(opt) -- after the player changed a row: keep it for the acco
         MasterOptionsDB.seedPending = nil
         SeedShared()
     end
-    if not (opt.scope and MasterOptionsDB and MasterOptionsDB.syncChars) then return end
-    local ok, v = pcall(opt.get)
-    if ok and v ~= nil and v ~= "Both (conflict)" and v ~= "Mixed" then SharedStore()[opt.label] = v; Had(opt.label, v) end
+    if not (MasterOptionsDB and MasterOptionsDB.syncChars) then return end
+    -- (a preset and its rows - opt.preset, the preset's label - move each other: kept together, so an older choice of one
+    -- doesn't undo the other at the next login)
+    local preset = opt.preset or opt.label
+    for _, o in ipairs(OPTIONS) do
+        if o.scope and (o == opt or o.label == preset or o.preset == preset) and Available(o) then
+            local ok, v = pcall(o.get)
+            if ok and v ~= nil and v ~= "Both (conflict)" and v ~= "Mixed" then SharedStore()[o.label] = v; Had(o.label, v) end
+        end
+    end
 end
 SeedShared = function(onlyMissing)
     local store = SharedStore()
     for _, opt in ipairs(OPTIONS) do
-        if opt.scope and Available(opt) and not (onlyMissing and store[opt.label] ~= nil) then
+        -- (a preset's rows aren't started from a character the kept preset may not have reached yet: from your first pick)
+        if opt.scope and Available(opt) and not (onlyMissing and (store[opt.label] ~= nil or opt.preset)) then
             local ok, v = pcall(opt.get)
             if ok and v ~= nil and v ~= "Both (conflict)" and v ~= "Mixed" then store[opt.label] = v end
         end

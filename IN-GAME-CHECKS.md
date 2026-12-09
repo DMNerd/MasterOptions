@@ -12,12 +12,18 @@ Unreleased:
 
 - [ ] **Matching minimap buttons** (needs a game restart, new file): point at the minimap: every button has the same gold ring, the icon
       in its middle with no square corners and no gap (look at DeleteCheapestItem, Spoken, Crafter's Journal, Sparkles and CheapUpgrades).
-      The gear, GearMatic's armour and Questie's ! aren't cut off. Click, right-click and drag one. /mo > Look > Minimap button style on
+      The gear, GearMatic's armour and Questie's ! aren't cut off. Click, right-click and drag one. /mo > Style > Minimap button style on
       Each addon's own: as before at once, and back again with Matching.
-- [ ] **UI style: Blizzard bronze**: /mo > Look > UI style says WoW classic (not Mixed). Pick Blizzard bronze: the /mo window turns
+- [ ] **UI style: Blizzard bronze**: /mo > Style > UI style says WoW classic (not Mixed). Pick Blizzard bronze: the /mo window turns
       bronze at once, with its title readable, the close button clickable and nothing under the border. After a `/reload` the
       action bars, cast bars, DeleteCheapestItem and Spoken are bronze, and Details' bars have the game's font.
 - [ ] **...and back**: pick WoW classic: the /mo window is grey at once, the rest after a `/reload`. `/mo errors` has the same frame.
+- [ ] **Style > Game windows** (needs a game restart, new file): Classic grey: the character window, spellbook, merchant, OpenMap and the
+      bags lose the bronze at once, also windows opened for the first time after it. Tooltips and gold dialog borders are as they
+      were. Bronze: back at once. Open the same windows in combat: no "action blocked" message.
+- [ ] **The WoW classic preset**: after a `/reload` the unit frames and cast bars are the classic ones and sit where they should (target of
+      target, target's cast bar). Set Unit frames back to Blizzard: UI style still says WoW classic, also after a `/reload`.
+- [ ] **One row alone**: Style > Spoken window, Chattynator windows and Vendor window on something else: it shows in that addon.
 
 Released, not confirmed yet:
 
@@ -33,7 +39,7 @@ Released, not confirmed yet:
 - [ ] **Dead keys**: /mo > Problems names the key still bound to LFG - How It Should Be (and Pawn's two). Click Rebind: the key
       opens its window, also after a /reload. Free it: the row goes.
 - [ ] **One quest icon on the target**: after the restart and one /reload, target a mob a quest needs: one icon on its frame.
-- [ ] **Choices that aren't recommended**: /mo > Look > Minimap look on Action bar, /reload twice: still the action bar frame. Bags > GearMatic
+- [ ] **Choices that aren't recommended**: /mo > Style > Minimap look on Action bar, /reload twice: still the action bar frame. Bags > GearMatic
       vendor badge on Gold $, /reload twice: still on. Vendor and bank > Repair waits for upgrades off: the tick stays off.
 - [ ] **GearMatic's travel steps stay quiet**: Annoying mode off, in GearMatic's Drop Map click the map icon of something a flight away,
       then take the flight: the arrow follows the steps, no "GearMatic: Fly to ..." in party chat or as an emote.
@@ -311,7 +317,7 @@ Released, not confirmed yet:
       "Keep 1 - a recipe <alt> doesn't know yet; the other 1 can go". At a vendor one copy stays; with a copy in the bank, both
       can go. DeleteCheapestItem doesn't offer it.
 - [ ] **Classic round minimap by default**: after `/reload` (the recommended setup asks for one), the minimap is round
-      with the classic ring, the zone's name plate and the clock; /mo > Look > Minimap look says WoW classic. Switch to
+      with the classic ring, the zone's name plate and the clock; /mo > Style > Minimap look says WoW classic. Switch to
       Action bar and reload: the square map with the action-bar frame and the coordinates tab, as before.
 - [ ] **Extended Vendor Forever**: at a vendor your bags stay open. Its Bags tab preview of Sell Uncommon counts a
       Pawn or GearMatic upgrade as skipped; selling skips it with "kept by Master Options: ...". Shift-click an item

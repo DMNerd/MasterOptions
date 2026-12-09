@@ -77,7 +77,7 @@ res["Dark: the dark looks (BetterBlizzFrames' dark mode, Spoken's dark small win
     "BBF.darkModeUi == true and SP.MinimalBackground == 'dark' and REDRAWN > 0") is True
 res["...the bronze left as it was"] = E("BBF.removeBronzeTint == true and DCI().HideBronzeTheme == true and SP.BronzeTint == false") is True
 res["...and the row says Dark"] = E("STYLE.get()") == "Dark"
-# Look > Minimap look: WoW classic (the default) or Master Options' action-bar frame round the square map
+# Style > Minimap look: WoW classic (the default) or Master Options' action-bar frame round the square map
 L('for _, o in ipairs(MO.OPTIONS) do if o.label == "Minimap look" then LOOK = o end end')
 res["Minimap look: WoW classic recommended"] = E("LOOK.rec") == "WoW classic"
 L('LOOK.set("Action bar")')
@@ -90,6 +90,29 @@ res["...WoW classic: round, WOW Default, our frame off"] = (E("LOOK.get()"), E("
 L('''MasterOptionsDB.syncChars, MasterOptionsDB.seedPending = true, nil; STYLE.set("Dark")
   MasterOptionsDB.shared = { ["UI style"] = "WoW" }; MO.ApplyShared()''')
 res["a kept choice from before the rename: WoW classic"] = (E("STYLE.get()"), E('MasterOptionsDB.shared["UI style"]')) == ("WoW classic", "WoW classic")
+# the rows under the preset: each addon's style on its own
+L('''function Row(l) for _, o in ipairs(MO.OPTIONS) do if o.label == l then return o end end end
+  function Pick(l, v) Row(l).set(v); MO.Remember(Row(l)) end
+  MasterOptionsDB.gameWindows = nil; BBF.classicFrames, BBF.noPortraitModes = nil, nil; Pick("UI style", "Blizzard bronze")''')
+res["no recommendation of their own: an update sets none of them"] = E("Row('Game windows').rec == nil and Row('Unit frames').rec == nil") is True
+L('Pick("Action bar colour", "Classic grey")')
+res["Action bar colour alone: the cast bars stay bronze, UI style says Mixed"] = (E("Row('Action bar colour').get()"), E("Row('Cast bar colour').get()"), E("STYLE.get()")) == ("Classic grey", "Bronze", "Mixed")
+res["...as BetterBlizzFrames reads it"] = E("BBF.removeBronzeTint and BBF.removeBronzeTintActionBars and not BBF.removeBronzeTintCastbars") is True
+L('Pick("Action bar colour", "Bronze")')
+res["...and back: Blizzard bronze"] = (E("STYLE.get()"), E("BBF.removeBronzeTint")) == ("Blizzard bronze", False)
+L('Pick("UI style", "WoW classic")')
+res["WoW classic: classic unit frames and cast bars"] = (E("Row('Unit frames').get()"), E("Row('Cast bars').get()"), E("BBF.classicFrames")) == ("Classic", "Classic", True)
+L('Row("Unit frames").set("No portrait"); STYLE.set("WoW classic")')
+res["...No portrait: left alone by a preset"] = E("Row('Unit frames').get()") == "No portrait"
+L('Row("Unit frames").set("Blizzard"); STYLE.set("WoW classic", true)')
+res["...and a login doesn't change the unit frames"] = E("Row('Unit frames').get()") == "Blizzard"
+# kept for every character: the preset and one skin, whichever was picked last
+L('Pick("Details windows", "Serenity"); MO.ApplyShared()')
+res["one skin picked after the preset: stays at a login"] = E("DWIN.skin") == "Serenity"
+L('Pick("UI style", "Blizzard bronze"); MO.ApplyShared()')
+res["a preset picked after that: the old skin doesn't come back"] = (E("DWIN.skin"), E("STYLE.get()")) == ("WoW Interface", "Blizzard bronze")
+L('''MasterOptionsDB.shared["Details windows"] = nil; DWIN.skin = "Minimalistic"; MasterOptionsDB.sharedHad = nil; MO.ApplyShared()''')
+res["a character that never had the style: the preset wins over its own skin"] = E("DWIN.skin") == "WoW Interface"
 L('SpokenEnv.Addon.db = nil')
 res["Spoken before its settings are set up: left out, no error"] = E("pcall(STYLE.get) and pcall(STYLE.set, 'WoW classic')") is True
 for k, v in res.items():
