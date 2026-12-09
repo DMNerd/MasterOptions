@@ -2,11 +2,8 @@
 # length and colour), the inspected player's levels, your average item level in the header, and what Gear slots show picks.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # (the tests' folder, for -I)
-from shared_lua import module_test, fake_frames, Checks
-lua = module_test(sys.argv[1])
-fake_frames(lua)
-lua.execute(r'''
-MasterOptionsDB = {}
+from shared_lua import frames_test, Checks
+lua = frames_test(sys.argv[1], r'''
 local plain = CreateFrame
 function Region()
   local r = { shown = true }

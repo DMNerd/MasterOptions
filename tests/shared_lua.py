@@ -99,6 +99,7 @@ def module_test(tested_path, **runtime_args):
 # frames with events (FRAMES, CreateFrame, Fire), timers (queued: RunTimers() runs one round, Run(n) up to n rounds;
 # or run at once with timers_now), and errors counted (ERRS).
 FAKE_FRAMES = r'''
+unpack = unpack or table.unpack
 FRAMES, TIMERS, ERRS = {}, {}, 0
 function CreateFrame() local f = { ev = {} }
   function f:RegisterEvent(e) self.ev[e] = true end
@@ -115,6 +116,15 @@ function MasterOptions_ReportError(_, _, e) ERRS = ERRS + 1; io.write("ERR ", to
 def fake_frames(lua, timers_now=False):
     lua.globals().TIMERS_NOW = timers_now
     lua.execute(FAKE_FRAMES)
+
+def frames_test(tested_path, setup=None):
+    """module_test with the small fakes (fake_frames) and an empty MasterOptionsDB already in, then setup (Lua) run."""
+    lua = module_test(tested_path)
+    fake_frames(lua)
+    lua.execute("MasterOptionsDB = {}")
+    if setup:
+        lua.execute(setup)
+    return lua
 
 
 # GameTooltip, as the hidden reads use it: lines LEFT[i] / RIGHT[i] (RIGHTCOL[i]: a right text's colour), its

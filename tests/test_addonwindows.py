@@ -5,12 +5,8 @@
 # the colours they asked for back.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # (the tests' folder, for -I)
-from shared_lua import module_test, fake_frames, Checks
-lua = module_test(sys.argv[1])
-fake_frames(lua)
-lua.execute(r'''
-unpack = unpack or table.unpack
-MasterOptionsDB = {}
+from shared_lua import frames_test, Checks
+lua = frames_test(sys.argv[1], r'''
 function hooksecurefunc(t, k, fn) local orig = t[k]; t[k] = function(...) local r = { orig(...) }; fn(...); return unpack(r) end end
 -- the backdrop template's two colours; a frame copies the mixin's functions when it's made (Mixin)
 BackdropTemplateMixin = {
