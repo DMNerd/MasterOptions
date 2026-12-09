@@ -10,7 +10,7 @@ check = Checks()
 MODULES = ["GearMatic_RepairGuard", "KeepFood", "RunningLow", "ExtendedVendor_AmmoRestock", "ExtendedVendor_SellGuard", "WhatsTraining_TotalCost",
            "CraftersJournal_BankMats", "KeepCooking", "KeepRecipes", "GearMatic_SellGuard", "CraftersJournal_VendorSell",
            "DungeonJournal_OpenMap", "OpenMap_LibraryBooks", "CheapUpgrades_GearMatic", "GearMatic_LootRolls", "LevelUpGear",
-           "CraftersJournal_Baganator", "GearMatic_Baganator", "DialogKey_Pawn", "OpenMapMiniMap_Border", "MinimapButtons", "GameWindows"]
+           "CraftersJournal_Baganator", "GearMatic_Baganator", "DialogKey_Pawn", "OpenMapMiniMap_Border", "MinimapButtons", "GameWindows", "AddonWindows"]
 ADDONS = ["ShortestPathForever", "ExtendedVendorForever", "ForeverDungeonJournal", "ForeverFishing", "CraftersJournal", "OpenMap",
           "OpenMap_MiniMap", "OpenMap_Tweaks", "Questie", "Pawn", "Pawn_Forever", "Auctionator", "CheapUpgrades", "Syndicator",
           "BetterBlizzFrames", "BetterBlizzPlates", "DeleteCheapestItem", "Spoken", "Spoken_Bosses", "LFGForever", "Chattynator", "Details", "DialogueUI"]
@@ -92,7 +92,7 @@ ALONG = ["UI style > Minimap look", "Minimap pins from > World map pins from",
          "World map pins from > Minimap pins from", "Map inside dungeons > Dungeon entrance click",
          "Crafter's Journal advice in bags > GearMatic vendor badge"]
 # UI style is a preset over the rows of Style
-STYLE_ROWS = ["Game windows", "Master Options windows", "Baganator windows", "Chattynator windows", "Details windows",
+STYLE_ROWS = ["Game windows", "Addon windows", "Master Options windows", "Baganator windows", "Chattynator windows", "Details windows",
               "DeleteCheapestItem windows", "Dungeon Journal windows", "Spoken colour", "Spoken small window", "Unit frames", "Cast bars", "Action bar colour",
               "Cast bar colour", "BetterBlizzFrames dark mode"]
 ALONG += ["UI style > " + r for r in STYLE_ROWS] + [r + " > UI style" for r in STYLE_ROWS]

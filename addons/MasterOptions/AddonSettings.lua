@@ -605,6 +605,18 @@ local STYLES = {
           local g = _G.MasterOptions_GameWindows
           if g then g.Apply() end
       end },
+    -- (Modules\Style\AddonWindows.lua; as Game windows: a style kept from before this row leaves them)
+    { name = "MasterOptions_AddonWindows", label = "Addon windows", bronze = "own", wow = "classic",
+      choices = { { "own", "Their own" }, { "classic", "Classic grey" } },
+      tip = "Addons that paint their windows themselves and have no skin setting: Dungeon Journal, Crafter's Journal, the flight map (STBU OpenMap Flightmap), Forever Fishing and Sparkles. Their own: their gold and bronze borders and brown backgrounds. Classic grey: each of those colours as the grey of the same brightness, so what's picked or pointed at still stands out; Forever Fishing's bronze edge and parchment without their colour. Dungeon Journal keeps each dungeon's background colour. Changes at once.",
+      pickOnly = function() return not (MasterOptionsDB and MasterOptionsDB.addonWindows) end,
+      get = function() return MasterOptionsDB and MasterOptionsDB.addonWindows or "own" end,
+      set = function(v)
+          MasterOptionsDB = MasterOptionsDB or {}
+          MasterOptionsDB.addonWindows = v
+          local a = _G.MasterOptions_AddonWindows
+          if a then a.Apply() end
+      end },
     -- (Window.lua, changed at once)
     { name = "MasterOptions", label = "Master Options windows", bronze = "bronze", wow = "classic", choices = GREY,
       tip = "The frame of this window. Bronze: the one WoW Forever draws its own windows with. Classic grey: the older plain one. Changes at once.",

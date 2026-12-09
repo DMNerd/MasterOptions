@@ -21,6 +21,9 @@ Unreleased:
 - [ ] **Style > Game windows** (needs a game restart, new file): Classic grey: the character window, spellbook, merchant, OpenMap and the
       bags lose the bronze at once, also windows opened for the first time after it. Tooltips and gold dialog borders are as they
       were. Bronze: back at once. Open the same windows in combat: no "action blocked" message.
+- [ ] **Style > Addon windows: Classic grey**: open Dungeon Journal, Crafter's Journal (and a page in it), a flight master's map,
+      the Forever Fishing journal and Sparkles' options: grey borders, no gold or bronze edges; the selected row and the one
+      under the mouse still stand out; text and icons keep their colours. Their own: back at once, also in a window opened after.
 - [ ] **The WoW classic preset**: after a `/reload` the unit frames and cast bars are the classic ones and sit where they should (target of
       target, target's cast bar). Set Unit frames back to Blizzard: UI style still says WoW classic, also after a `/reload`.
 - [ ] **One row alone**: Style > Spoken window, Chattynator windows and Vendor window on something else: it shows in that addon.

@@ -40,6 +40,7 @@ $tests = @(
     @("OpenMapMiniMap_Border",       "test_border.py", @((F "MasterOptions_OpenMapMiniMap_Border"))),
     @("MinimapButtons (one frame for every button)", "test_minimapbuttons.py", @((F "MasterOptions_MinimapButtons"))),
     @("GameWindows (the bronze off the game's windows)", "test_gamewindows.py", @((F "MasterOptions_GameWindows"))),
+    @("AddonWindows (classic grey for addons' own windows)", "test_addonwindows.py", @((F "MasterOptions_AddonWindows"))),
     @("DungeonJournal_ShowOnMap pins", "test_djpin.py",  @((F "MasterOptions_DungeonJournal_ShowOnMap"))),
     @("DungeonJournal_OpenMap map",  "test_dmap.py",   @((F "MasterOptions_DungeonJournal_OpenMap"))),
     @("DungeonJournal_Upgrades (loot marks)", "test_djupgrades.py", @((F "MasterOptions_DungeonJournal_Upgrades"))),

@@ -44,6 +44,7 @@ Modules\Vendor\DeleteCheapestItem_Protect.lua
 Modules\Maps\OpenMapMiniMap_Border.lua
 Modules\Maps\MinimapButtons.lua
 Modules\Style\GameWindows.lua
+Modules\Style\AddonWindows.lua
 Modules\Maps\ShortestPathForever_OpenMapMiniMap.lua
 Modules\Maps\ShortestPathForever_OpenMapFlightmap.lua
 Modules\Maps\ShortestPathForever_NpcMark.lua

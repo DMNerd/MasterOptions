@@ -21,6 +21,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   It's the recommended style for a new setup; the style you have stays until you pick another.
 - **The game's windows in classic grey.** Style > Game windows takes the bronze off the border of the game's own windows, and of addons
   that use the game's frame (OpenMap, Baganator's Blizzard skin, Shortest Path Forever). It changes at once.
+- **Classic grey for addons without a skin setting.** Style > Addon windows turns the gold, bronze and brown that Dungeon Journal,
+  Crafter's Journal, the flight map, Forever Fishing and Sparkles paint into grey. What's picked or pointed at still stands out.
+  Dungeon Journal keeps each dungeon's background colour. It changes at once, and WoW classic picks it.
 
 ### Changed
 

@@ -677,3 +677,12 @@ Spoken|literal|self.db.profile.Frame.Style = style|AddonSettings.lua (Spoken win
 Spoken|literal|Transcript:RefreshConfig()|AddonSettings.lua (Spoken window: the subtitles redrawn)
 ForeverDungeonJournal|function|function FDJ.SetDarkMode(on)|AddonSettings.lua (Dungeon Journal windows)
 ForeverDungeonJournal|literal|ForeverDungeonJournalDB.darkMode == true|AddonSettings.lua (Dungeon Journal windows)
+ForeverDungeonJournal|literal|"ForeverDungeonJournalFrame",|AddonWindows.lua (its window, by name)
+CraftersJournal|literal|"CraftersJournalMainFrame"|AddonWindows.lua
+CraftersJournal|literal|"CraftersJournalOptionsFrame"|AddonWindows.lua
+STBU_OpenMapFlightmap|literal|"STBU_OpenMapFlightContainer"|AddonWindows.lua
+ForeverFishing|literal|"ForeverFishingJournal"|AddonWindows.lua
+ForeverFishing|literal|"ForeverFishingSettings"|AddonWindows.lua
+ForeverFishing|literal|Media\\Journal\\Layout\\|AddonWindows.lua (its frame pictures, greyed)
+ForeverFishing|literal|"QuestBG-Parchment"|AddonWindows.lua (its parchment, greyed)
+Sparkles_Forever|literal|"SparklesOptionsFrame"|AddonWindows.lua

@@ -1037,6 +1037,7 @@ local OPTIONS = {
     },
     -- each addon's own style (AddonSettings.lua STYLES), as the preset above sets them
     MO.StyleRow("Game windows"),
+    MO.StyleRow("Addon windows"),
     MO.StyleRow("Master Options windows"),
     MO.StyleRow("Baganator windows"),
     MO.StyleRow("Chattynator windows"),
@@ -1307,6 +1308,8 @@ local MODULES = {
       tip = "The auction house's tab row - the game's Buy, Sell and Auctions and every addon's (Auctionator, CheapUpgrades, Cheap Disenchants) - kept to the window's width: the tabs that would reach past its right edge go into a last tab, More, which lists them. Click one there to open it; while it's open, the More tab bears its name." },
     { "GameWindows", "The game's windows in classic grey", {}, since = 73,
       tip = "Takes the bronze off the metal border of the game's own windows, and of addons that use the game's frame. Only while Style > Game windows says Classic grey." },
+    { "AddonWindows", "Classic grey for addons' own windows", {}, since = 73,
+      tip = "Dungeon Journal, Crafter's Journal, the flight map, Forever Fishing and Sparkles paint their windows gold, bronze and brown themselves: each of those colours as the grey of the same brightness. Only while Style > Addon windows says Classic grey." },
     { "Chat_AddonWhispers","Hide not-online lines from addons' whispers", {}, since = 33,
       tip = "Hides \"No player named ... is currently playing\" when an addon's hidden whisper (OpenMap's map sharing, Questie's sync ...) went to someone who just logged off - you sent nothing. Your own whispers' answers always show. /mo whispers lists which addon whispered whom." },
 }
