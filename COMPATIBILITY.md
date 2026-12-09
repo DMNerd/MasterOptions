@@ -3,6 +3,42 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-12-10 - Master Options 2.35.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 359 | same | ok |
+| Baganator | 872 | same | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
+| CraftersJournal | 0.77.0 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261208.15471.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| ForeverDungeonJournal | 3.0.4 | same | ok |
+| ForeverFishing | 0.9.315 | same | ok |
+| GearMatic | 6.17.5 | **updated** (was 6.17.3) | ok |
+| Chattynator | 246 | same | ok |
+| CheapUpgrades | 0.18.22 | same | ok |
+| LFGForever | 3.6.0 | **updated** (was 3.5.0) | ok |
+| OpenMap | v0.8.17 | same | ok |
+| OpenMap_MiniMap | 1.5.0 | same | ok |
+| Questie | 12.19.0 | **updated** (was 12.18.0) | ok |
+| QuestieDB | 1.1.12 | **updated** (was 1.1.11) | ok |
+| ShortestPathForever | 1.56.2 | **updated** (was 1.54.2) | ok |
+| Sparkles_Forever | 0.6.2-beta | same | ok |
+| Spoken | 3.14.0 | same | ok |
+| Spoken_Bosses | 3.14.0 | same | ok |
+| Spoken_Places | 3.14.0 | same | ok |
+| STBU_OpenMapFlightmap | 1.0.10 | **updated** (was 1.0.09) | ok |
+| Syndicator | 295 | same | ok |
+| WhatsTraining | 11.4.11 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, OpenMap_Tweaks, Pawn, Pawn_Forever.
+
+**Notes:** Nothing to change. GearMatic 6.17.4 and 6.17.5: a fix for its RepMatic window, new Forever best-in-slot lists (Retribution, Subtlety, Enhancement, Feral) and Enhancement's stat order - the skull Master Options shows in bags and Dungeon Journal is GearMatic's, so it follows. LFGForever 3.6.0: hide a player or group, an armory link; the rows and filter panel Master Options reads are as they were. ShortestPathForever 1.55.0 to 1.56.2: cooking fires in Nearby services, boat countdowns from Voyager Forever, routes along walked trails, and a new RegisterPortalProvider for addons. Nothing Master Options calls changed. Questie 12.19.0, QuestieDB 1.1.12 and STBU_OpenMapFlightmap 1.0.10 come without notes: every name is still there.
+
 ## 2026-12-08 - Master Options 2.34.0
 
 | Addon | Version | Since the last check | Names |
