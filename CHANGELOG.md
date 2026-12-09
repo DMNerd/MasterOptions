@@ -25,6 +25,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   Crafter's Journal, the flight map, Forever Fishing and Sparkles paint into grey. What's picked or pointed at still stands out.
   Dungeon Journal keeps each dungeon's background colour. It changes at once, and WoW classic picks it.
 
+- **Item level and durability on your gear slots.** The character window shows each item's level at the bottom of its slot, in its
+  quality colour, and a bar up the slot's edge once it's worn: green, yellow below half, red below a quarter. An inspected
+  player's slots show the item levels too. Choose what shows under /mo > Upgrade markers > Gear slots show.
+
 ### Changed
 
 - **UI style WoW is now called WoW classic,** and your choice is kept. Pick it again to also get the grey game windows and

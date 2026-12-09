@@ -10,7 +10,7 @@ check = Checks()
 MODULES = ["GearMatic_RepairGuard", "KeepFood", "RunningLow", "ExtendedVendor_AmmoRestock", "ExtendedVendor_SellGuard", "WhatsTraining_TotalCost",
            "CraftersJournal_BankMats", "KeepCooking", "KeepRecipes", "GearMatic_SellGuard", "CraftersJournal_VendorSell",
            "DungeonJournal_OpenMap", "OpenMap_LibraryBooks", "CheapUpgrades_GearMatic", "GearMatic_LootRolls", "LevelUpGear",
-           "CraftersJournal_Baganator", "GearMatic_Baganator", "DialogKey_Pawn", "OpenMapMiniMap_Border", "MinimapButtons", "GameWindows", "AddonWindows"]
+           "CraftersJournal_Baganator", "GearMatic_Baganator", "DialogKey_Pawn", "OpenMapMiniMap_Border", "MinimapButtons", "GameWindows", "AddonWindows", "GearSlots"]
 ADDONS = ["ShortestPathForever", "ExtendedVendorForever", "ForeverDungeonJournal", "ForeverFishing", "CraftersJournal", "OpenMap",
           "OpenMap_MiniMap", "OpenMap_Tweaks", "Questie", "Pawn", "Pawn_Forever", "Auctionator", "CheapUpgrades", "Syndicator",
           "BetterBlizzFrames", "BetterBlizzPlates", "DeleteCheapestItem", "Spoken", "Spoken_Bosses", "LFGForever", "Chattynator", "Details", "DialogueUI"]

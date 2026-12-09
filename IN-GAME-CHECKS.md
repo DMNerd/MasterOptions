@@ -24,6 +24,10 @@ Unreleased:
 - [ ] **Style > Addon windows: Classic grey**: open Dungeon Journal, Crafter's Journal (and a page in it), a flight master's map,
       the Forever Fishing journal and Sparkles' options: grey borders, no gold or bronze edges; the selected row and the one
       under the mouse still stand out; text and icons keep their colours. Their own: back at once, also in a window opened after.
+- [ ] **Gear slots** (needs a game restart, new file): open the character window: each slot's item level at the bottom, in the
+      item's colour; GearMatic's skull still in the top right. Wear something down (or look at a damaged item): a bar on the slot's
+      left edge, shorter and yellow / red as it wears. Inspect someone: their item levels, after a moment for gear not seen before.
+      /mo > Upgrade markers > Gear slots show: Item level / Durability / Nothing change it at once.
 - [ ] **The WoW classic preset**: after a `/reload` the unit frames and cast bars are the classic ones and sit where they should (target of
       target, target's cast bar). Set Unit frames back to Blizzard: UI style still says WoW classic, also after a `/reload`.
 - [ ] **One row alone**: Style > Spoken window, Chattynator windows and Vendor window on something else: it shows in that addon.

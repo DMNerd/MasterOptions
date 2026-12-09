@@ -830,6 +830,22 @@ local OPTIONS = {
         set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.levelUpGear = v and true or false end,
     },
     {
+        -- (MasterOptionsDB.gearSlots: nil = both; Modules\Gear\GearSlots.lua)
+        kind = "choice", label = "Gear slots show", rec = "Item level and durability", since = 73,
+        needs = "MasterOptions_GearSlots", choices = { "Item level and durability", "Item level", "Durability", "Nothing" }, off = "Nothing",
+        tip = "On the gear slots of your character window: each item's level at the bottom of its slot, in its quality colour, and a bar up the slot's left edge once it's worn below full (green, yellow below half, red below a quarter). An inspected player's slots show the item levels. GearMatic's best-in-slot skull keeps its corner. Changes at once.",
+        get = function()
+            local m = MasterOptionsDB and MasterOptionsDB.gearSlots
+            return (m == "ilvl" and "Item level") or (m == "durability" and "Durability") or (m == "off" and "Nothing") or "Item level and durability"
+        end,
+        set = function(v)
+            MasterOptionsDB = MasterOptionsDB or {}
+            MasterOptionsDB.gearSlots = (v == "Item level" and "ilvl") or (v == "Durability" and "durability") or (v == "Nothing" and "off") or nil
+            local g = _G.MasterOptions_GearSlots
+            if g then g.Refresh() end
+        end,
+    },
+    {
         -- (Dungeon Journal 3.0.4's Track Reals: ForeverDungeonJournalDB.trackReals, through its FDJ.SetRealTrack)
         kind = "toggle", label = "Dungeon Journal: track Reals", rec = true, since = 66, needs = "ForeverDungeonJournal",
         tip = "Dungeon Journal shows on its dungeon cards how many Tarnished Undermine Reals you've looted there today, and in each boss list which bosses still have one for you (faded: looted). It starts over at the daily reset. The same as Track Reals on its Tarnished Undermine Real page.",
@@ -1246,6 +1262,8 @@ local MODULES = {
       tip = "When you level up, a chat line names the gear in your bags that needed this level and is an upgrade for you, or for your off-spec, and how big. Needs GearMatic, or Pawn with Pawn Forever, to judge it. Switch: Upgrade markers > Tell me which gear a new level unlocks." },
     { "DialogKey_Pawn", "Best quest reward pre-selected", { "DialogKey_Numy" }, since = 7,
       tip = "Pre-selects the best quest reward so DialogKey's key takes it (pick whose choice under Quests)." },
+    { "GearSlots", "Item level and durability on your gear slots", {}, since = 73,
+      tip = "Each item's level on the gear slots of your character window and of an inspected player's, and a durability bar on yours once an item is worn. What shows: Upgrade markers > Gear slots show." },
     { header = "Modules: selling (on / off after a reload)" },
     { "NeverSell", "One never-sell list for every addon", {}, since = 24,
       tip = "One never-sell list, kept the same in GearMatic (never auto-sold), Crafter's Journal (never offered for selling) and DeleteCheapestItem (never offered for deletion): add or remove an item in any of them, or with /mo never <item>, and it changes in all. /mo never lists it." },

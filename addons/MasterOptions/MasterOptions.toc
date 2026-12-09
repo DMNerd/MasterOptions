@@ -31,6 +31,7 @@ Modules\Gear\GearMatic_Baganator.lua
 Modules\Gear\CheapUpgrades_Baganator.lua
 Modules\Gear\CheapUpgrades_GearMatic.lua
 Modules\Gear\DialogKey_Pawn.lua
+Modules\Gear\GearSlots.lua
 Modules\AuctionHouse\AuctionHouse_TabOverflow.lua
 Modules\AuctionHouse\CraftersJournal_CheapDisenchants.lua
 Modules\AuctionHouse\CraftersJournal_CheapConsumables.lua
