@@ -39,6 +39,8 @@ Unreleased:
 - [ ] **Forever Fishing icons** (needs a game restart, new file): open the fishing bar: the tool row shows a fishing pole, a
       Shiny Bauble (or your lure's icon), a bag, Cooking, a book and a gear, the bar the Fishing icon; icons cut like action
       buttons (no doubled border). Sell your rod / lures: the purchase icons are game icons too. Module off + reload: its own.
+      The bar: dark dialog background, no navy or teal stripe, the fish in a slot, the key in a red button (pressed while
+      held), gold key text, red when no key is set; clicking it still asks for a key.
 - [ ] **Gear slots** (needs a game restart, new file): open the character window: each slot's item level at the bottom, in the
       item's colour; GearMatic's skull still in the top right. Wear something down (or look at a damaged item): a bar on the slot's
       left edge, shorter and yellow / red as it wears. Inspect someone: their item levels, after a moment for gear not seen before.

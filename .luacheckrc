@@ -8,7 +8,7 @@ unused_args = false
 
 -- Deliberate, one name in one file each:
 -- WoW's Lua 5.1 has unpack; the sandbox tests' newer Lua only table.unpack (`unpack or table.unpack`)
-files["addons/MasterOptions/Modules/Maps/OpenMapMiniMap_Border.lua"] = { ignore = { "143/table" } }
+files["addons/MasterOptions/Modules/Style/OpenMapMiniMap_Border.lua"] = { ignore = { "143/table" } }
 -- the reward pre-select writes the game's own choice field, QuestInfoFrame.itemChoice
 files["addons/MasterOptions/Modules/Gear/DialogKey_Pawn.lua"] = { ignore = { "122/QuestInfoFrame" } }
 

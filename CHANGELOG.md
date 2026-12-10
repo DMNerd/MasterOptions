@@ -9,6 +9,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- **Modules: style.** The modules that change how things look (the game's and addons' windows in classic grey, matching minimap
+  buttons, the action bar border round the minimap, Forever Fishing's bar) now have their own page in /mo.
 - **Pick up every quest for the dungeons you track** (with Dungeon Journal and Shortest Path). Track dungeons in Dungeon Journal,
   then click Pick up all beside its Track button, or type `/mo djquests`. One journey takes you to every quest giver in the
   shortest order:
@@ -41,7 +43,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 - **The game's icons on Forever Fishing's bar.** Its tackle bag, gems, sack, chef's hat, book, cog and gold fish are now the
   game's own icons: a fishing pole, a Shiny Bauble, a bag, Cooking, a book, a gear and Fishing. The icon of the lure you carry
-  stays. Switch: Modules: more (needs a game restart the first time).
+  stays. The bar itself looks like a loot roll: the game's dark dialog background inside its gold border in place of the navy
+  and teal, the icon in a slot, the key in a red game button. Ctrl-drag the bar or the tools to make them smaller.
+  Switch: Modules: more (needs a game restart the first time).
 - **Item level and durability on your gear slots.** The character window shows each item's level at the bottom of its slot, in its
   quality colour, and a bar up the slot's edge once it's worn: green, yellow below half, red below a quarter. An inspected
   player's slots show the item levels too. Your average item level sits after your level at the top of the window.

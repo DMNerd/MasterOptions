@@ -1,7 +1,8 @@
 -- Master Options module: runs with ForeverFishing.
 MasterOptions_Module("ForeverFishing_Icons", { "ForeverFishing" }, function(ADDON)
 
--- The game's own icons on Forever Fishing's fishing bar and its row of tools.
+-- The game's own icons on Forever Fishing's fishing bar and its row of tools, and the bar in the game's own art, like
+-- a loot roll: the dark dialog background inside its gold border, the icon in a slot, the key in a red game button.
 --
 -- Problem: Forever Fishing draws those buttons with pictures of its own (a tackle bag, a pile of gems, a sack, a chef's
 -- hat, a book, a cog, a gold fish), which don't look like anything else in the game.
@@ -9,6 +10,10 @@ MasterOptions_Module("ForeverFishing_Icons", { "ForeverFishing" }, function(ADDO
 -- Fix: each of its pictures shown as the game's icon for the same thing, cut like an action button's icon. It changes
 -- them as you fish (a rod or none, lures or none), so the swap is made every time it sets one (hooked on those icons).
 -- An item's own icon it shows (the lure you have) is left. Nothing of Forever Fishing's is changed but what's drawn.
+-- The bar: its navy surface and teal stripe faded out (it repaints them as it goes: their colour stays theirs, we only
+-- hide them) and the game's dialog background laid under them; its gold dialog border is the loot roll's already, and
+-- stays (Style > Addon windows greys it). The key button: the game's red button art, its teal writing gold - its red
+-- warning writing when no key is set stays.
 
 local S = MasterOptions_Shared
 local _, Check = S.ErrorReporters(ADDON)
@@ -64,6 +69,8 @@ local function Hook(t)
     Follow(t, t:GetTexture())
 end
 
+local Skin -- (below: the bar in the game's art)
+
 -- its buttons' icons: the tools (named, or kept on Forever Fishing) and the bar's own picture
 local function Apply()
     local FF = _G.ForeverFishing
@@ -85,6 +92,81 @@ local function Apply()
         for _, r in ipairs({ cast:GetRegions() }) do
             if type(r) == "table" and r.GetTexture and Swap(r:GetTexture()) then Hook(r) end
         end
+    end
+    Skin()
+end
+
+-- the bar in the game's art
+local DIALOG_BG = "Interface\\DialogFrame\\UI-DialogBox-Background"
+local SLOT = "Interface\\Buttons\\UI-Quickslot2"
+local BUTTON_UP, BUTTON_DOWN = "Interface\\Buttons\\UI-Panel-Button-Up", "Interface\\Buttons\\UI-Panel-Button-Down"
+local ACCENT = { 0.18, 0.78, 0.82 } -- (Forever Fishing's teal, as its key's writing has it)
+local GOLD = { 1, 0.82, 0 }
+
+local skinned = setmetatable({}, { __mode = "k" })
+local function Fade(t) if type(t) == "table" and t.SetAlpha then t:SetAlpha(0) end end
+
+-- a red game button's three pieces on a button of theirs (its pressed look while held)
+local function RedButton(b)
+    local parts = {}
+    for i, c in ipairs({ { 0, 0.09375 }, { 0.09375, 0.53125 }, { 0.53125, 0.625 } }) do
+        local t = b:CreateTexture(nil, "BACKGROUND", nil, 1)
+        t:SetTexture(BUTTON_UP)
+        t:SetTexCoord(c[1], c[2], 0, 0.6875)
+        parts[i] = t
+    end
+    local l, m, r = parts[1], parts[2], parts[3]
+    l:SetPoint("TOPLEFT"); l:SetPoint("BOTTOMLEFT"); l:SetWidth(12)
+    r:SetPoint("TOPRIGHT"); r:SetPoint("BOTTOMRIGHT"); r:SetWidth(12)
+    m:SetPoint("TOPLEFT", l, "TOPRIGHT"); m:SetPoint("BOTTOMRIGHT", r, "BOTTOMLEFT")
+    local function Look(file) for _, t in ipairs(parts) do t:SetTexture(file) end end
+    b:HookScript("OnMouseDown", function() Look(BUTTON_DOWN) end)
+    b:HookScript("OnMouseUp", function() Look(BUTTON_UP) end)
+end
+-- their teal writing as the game's gold (each time they set it)
+local function Close(a, b) return type(a) == "number" and math.abs(a - b) < 0.01 end
+local function GoldWriting(fs)
+    if type(fs) ~= "table" or not fs.SetTextColor then return end
+    local function Gold(self, r, g, b)
+        if Close(r, ACCENT[1]) and Close(g, ACCENT[2]) and Close(b, ACCENT[3]) then
+            busy = true
+            self:SetTextColor(GOLD[1], GOLD[2], GOLD[3])
+            busy = false
+        end
+    end
+    hooksecurefunc(fs, "SetTextColor", function(self, r, g, b) if not busy then Gold(self, r, g, b) end end)
+    if fs.GetTextColor then Gold(fs, fs:GetTextColor()) end
+end
+
+function Skin()
+    local cast, bind = _G.ForeverFishingStatusButton, _G.ForeverFishingBindButton
+    if type(cast) == "table" and cast.CreateTexture and not skinned[cast] then
+        skinned[cast] = true
+        Fade(rawget(cast, "surface")); Fade(rawget(cast, "stripe"))
+        local bg = cast:CreateTexture(nil, "BACKGROUND", nil, -1)
+        bg:SetTexture(DIALOG_BG, "REPEAT", "REPEAT")
+        if bg.SetHorizTile then bg:SetHorizTile(true); bg:SetVertTile(true) end
+        bg:SetAllPoints(cast)
+        -- the icon in a slot, as the tools have theirs
+        for _, r in ipairs({ cast:GetRegions() }) do
+            if type(r) == "table" and hooked[r] and r.GetWidth then
+                local slot = cast:CreateTexture(nil, "OVERLAY")
+                slot:SetTexture(SLOT)
+                local w = r:GetWidth() or 64
+                slot:SetSize(w * 83 / 48, w * 83 / 48)
+                slot:SetPoint("CENTER", r, "CENTER", 0, -1)
+            end
+        end
+    end
+    if type(bind) == "table" and bind.CreateTexture and not skinned[bind] then
+        skinned[bind] = true
+        Fade(rawget(bind, "surface"))
+        -- (its teal border: the frame with a backdrop on it)
+        for _, c in ipairs({ bind:GetChildren() }) do
+            if type(c) == "table" and c.SetBackdropBorderColor then Fade(c) end
+        end
+        RedButton(bind)
+        GoldWriting(bind.GetFontString and bind:GetFontString())
     end
 end
 

@@ -32,7 +32,6 @@ Modules\Gear\CheapUpgrades_Baganator.lua
 Modules\Gear\CheapUpgrades_GearMatic.lua
 Modules\Gear\DialogKey_Pawn.lua
 Modules\Gear\GearSlots.lua
-Modules\Style\ForeverFishing_Icons.lua
 Modules\AuctionHouse\AuctionHouse_TabOverflow.lua
 Modules\AuctionHouse\CraftersJournal_CheapDisenchants.lua
 Modules\AuctionHouse\CraftersJournal_CheapConsumables.lua
@@ -43,10 +42,11 @@ Modules\Maps\OpenMap_QuestieTownsfolk.lua
 Modules\Maps\OpenMap_LibraryBooks.lua
 Modules\Maps\OpenMap_ExploreRoute.lua
 Modules\Vendor\DeleteCheapestItem_Protect.lua
-Modules\Maps\OpenMapMiniMap_Border.lua
-Modules\Maps\MinimapButtons.lua
+Modules\Style\OpenMapMiniMap_Border.lua
+Modules\Style\MinimapButtons.lua
 Modules\Style\GameWindows.lua
 Modules\Style\AddonWindows.lua
+Modules\Style\ForeverFishing_Icons.lua
 Modules\Maps\ShortestPathForever_OpenMapMiniMap.lua
 Modules\Maps\ShortestPathForever_OpenMapFlightmap.lua
 Modules\Maps\ShortestPathForever_NpcMark.lua
