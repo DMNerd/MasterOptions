@@ -22,6 +22,9 @@ local _, Check = S.ErrorReporters(ADDON)
 local OWNER = "Master Options: library books" -- (Shortest Path's name for whose journey it is)
 local ICON = "Interface\\Icons\\INV_Misc_Book_09"
 local NPC_ICON = "Interface\\Icons\\INV_Misc_Book_11"
+-- The librarian's icon sits up and to the right of them, as a badge, by this much of its size: on the librarian's own
+-- spot it hid Questie's "?" for the book you hand in there, and the librarian's other quests.
+local BESIDE = 0.75
 local CROP = { 0.08, 0.92, 0.08, 0.92 }
 
 -- quest, book, what it looks like, map, x, y, how to get it, { map, x, y, how } of a second copy. Quests: QuestieDB. The last eight (LATE) go to another NPC
@@ -354,10 +357,14 @@ local function Draw()
     local missing, carried, done = Sort()
     handed, drawn = done, State(missing, carried)
     NextReward(done) -- (its rewards judged by the time you hover one)
-    local function Add(spot, icon, size, color)
+    local function Add(spot, icon, size, color, beside)
         local u, v = api.WorldFromMap(spot.map, spot.x, spot.y)
         if not u then return end
         local pin = stitch.AddPin(set, u, v, { texture = icon, coords = CROP, size = size, color = color }, spot)
+        if beside and pin.anchor then -- (AddPin puts every pin it hands out back on its spot)
+            pin:ClearAllPoints()
+            pin:SetPoint("CENTER", pin.anchor, "TOPLEFT", size * BESIDE, size * BESIDE)
+        end
         pin:SetScript("OnEnter", Enter)
         pin:SetScript("OnLeave", Leave)
         pin.OnClick = Click
@@ -369,7 +376,7 @@ local function Draw()
     for _, npc in ipairs(NPCS[Faction()]) do
         npc.carried = {}
         for _, b in ipairs(carried) do if Librarian(b) == npc then table.insert(npc.carried, b) end end
-        Add(npc, NPC_ICON, 18)
+        Add(npc, NPC_ICON, 18, nil, true)
     end
 end
 local function DrawNow() Check("the library books on OpenMap's map", pcall(Draw)) end
@@ -428,12 +435,18 @@ local function DrawMini()
         miniPool[#miniPool + 1] = pin
     end
     if state == "off" then return end
-    local function Add(spot, icon, size, color)
+    local function Add(spot, icon, size, color, beside)
         local x, y, instance = hbd:GetWorldCoordinatesFromZone(spot.x, spot.y, spot.map)
         if not (x and y and instance) then return end
         local pin = MiniPin()
         pin.data = spot
         pin:SetSize(size, size)
+        -- (HereBeDragons keeps the pin itself on the spot: the picture and where it takes the mouse are moved instead)
+        local d = beside and size * BESIDE or 0
+        pin.icon:ClearAllPoints()
+        pin.icon:SetPoint("CENTER", pin, "CENTER", d, d)
+        pin.icon:SetSize(size, size)
+        pin:SetHitRectInsets(d, -d, -d, d)
         pin.icon:SetTexture(icon)
         pin.icon:SetTexCoord(CROP[1], CROP[2], CROP[3], CROP[4])
         if color then pin.icon:SetVertexColor(color[1], color[2], color[3]) else pin.icon:SetVertexColor(1, 1, 1) end
@@ -446,7 +459,7 @@ local function DrawMini()
     for _, npc in ipairs(NPCS[Faction()]) do -- (a librarian only when you carry a book for them)
         npc.carried = {}
         for _, b in ipairs(carried) do if Librarian(b) == npc then table.insert(npc.carried, b) end end
-        if #npc.carried > 0 then Add(npc, NPC_ICON, 16) end
+        if #npc.carried > 0 then Add(npc, NPC_ICON, 16, nil, true) end
     end
 end
 local function DrawMiniNow() Check("the library books on the minimap", pcall(DrawMini)) end

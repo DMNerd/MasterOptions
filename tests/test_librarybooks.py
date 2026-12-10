@@ -138,8 +138,10 @@ L('''
   function CreateFrame(kind, ...) if kind ~= "Button" then return plain(kind, ...) end
     MADE = (MADE or 0) + 1
     local tex = { red = false, SetAllPoints = function() end, SetTexture = function(s, t) s.tex = t end, SetTexCoord = function() end,
-      SetVertexColor = function(s, r, g) s.red = g < 1 end }
+      SetVertexColor = function(s, r, g) s.red = g < 1 end, ClearAllPoints = function() end, SetSize = function() end,
+      SetPoint = function(s, p, rel, rp, x, y) s.dx, s.dy = x, y end }
     return { CreateTexture = function() return tex end, SetSize = function() end, Hide = function() end,
+      SetHitRectInsets = function(s, l, r, t, b) s.hit = { l, r, t, b } end,
       SetFrameLevel = function(s, l) s.level = l end, SetScript = function(s, k, fn) s[k] = fn end } end
   local PINS = { AddMinimapIconWorld = function(_, ref, pin, instance, x, y) ONMINI[pin] = instance .. ":" .. ("%.1f"):format(x) end,
     RemoveMinimapIcon = function(_, ref, pin) ONMINI[pin] = nil end }
@@ -153,6 +155,9 @@ check("minimap: each book you miss, the librarian you carry one for only; one on
       E('MiniCount() == 38 and Mini("Garion Wendell") ~= nil and Mini("Jennea Cannon") == nil and Mini("Goaz Scrolls") == nil and Mini("Ka-Boom!") == nil'), True)
 check("...where it is in the world, over the minimap, red above your level", E('''ONMINI[Mini("Conjurer's Codex")] == "0:554.0" and Mini("Conjurer's Codex").level == 8 and Mini("Undead Potatoes").icon.red
   and not Mini("Conjurer's Codex").icon.red'''), True)
+check("...the librarian's icon beside them (up and right, where the mouse takes it too), not over Questie's ?; a book's on its spot",
+      E('''Mini("Garion Wendell").icon.dx > 0 and Mini("Garion Wendell").icon.dy > 0 and Mini("Garion Wendell").hit[1] > 0
+  and Mini("Garion Wendell").hit[3] < 0 and Mini("Conjurer's Codex").icon.dx == 0'''), True)
 L('''Mini("Conjurer's Codex"):OnEnter(); ROUTE = nil; Mini("Conjurer's Codex"):OnClick()''')
 check("...its tooltip and click as on the map", E('Tip("Zone 1419") and #ROUTE == 1 and ROUTE[1].map == 1419'), True)
 L('WAS = MADE; BAG[#BAG + 1] = "Demons and You"; Fire("BAG_UPDATE_DELAYED"); Run(3)')

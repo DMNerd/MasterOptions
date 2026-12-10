@@ -55,9 +55,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Changed
 
-- **UI style WoW is now called WoW classic,** and your choice is kept. Pick it again to also get the grey game windows and
-  BetterBlizzFrames' classic unit frames and cast bars.
+- **UI style WoW is now called WoW classic,** and your choice is kept. Pick it again to also get the grey game windows.
 - **Details' bars get the game's font** when you pick Blizzard bronze or WoW classic. Change it in Details and it stays changed.
+
+### Fixed
+
+- **Questie's ? on a librarian shows again.** The library book icon on the librarian you carry a book for sat right over them, on
+  the world map and the minimap, and hid Questie's turn-in ?. It now sits up and to the right of the librarian.
 
 ## [2.35.0] - 2026-12-08
 

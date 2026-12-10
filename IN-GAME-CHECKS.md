@@ -10,6 +10,9 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- [ ] **Librarian beside Questie's ?**: carry a library book, then look at its librarian on the world map and on the minimap.
+      The book icon sits up and to the right of the librarian, and Questie's ? on them shows whole. Hover and click the book
+      icon: its tooltip and the way there as before.
 - [ ] **UI style leaves the unit frames**: /mo > Style > Unit frames and Cast bars on Blizzard, `/reload`: the player and target
       frames are the game's own again, whole (bars with their dark background, no world showing through). Pick UI style >
       WoW classic, then Blizzard bronze, `/reload` after each: Unit frames and Cast bars still say Blizzard, and the frames
