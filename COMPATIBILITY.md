@@ -11,6 +11,43 @@ addons Master Options works with, which changed since the check before, and what
 | Baganator | 872 | same | ok |
 | BetterBlizzFrames | v2.2.5 | same | ok |
 | BetterBlizzPlates | v2.2.7 | same | ok |
+| CraftersJournal | 0.77.0 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261210.15472.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| FarmLog | v0.3.0 | same | ok |
+| ForeverDungeonJournal | 3.0.6 | **updated** (was 3.0.5) | ok |
+| ForeverFishing | 0.9.315 | same | ok |
+| GearMatic | 6.18.1 | **updated** (was 6.18.0) | ok |
+| Chattynator | 246 | same | ok |
+| CheapUpgrades | 0.18.22 | same | ok |
+| LegacyForever | 2.5.32 | same | ok |
+| LFGForever | 3.7.0 | - | ok |
+| OpenMap | v0.8.17 | same | ok |
+| OpenMap_MiniMap | 1.5.0 | same | ok |
+| Questie | 12.19.1 | **updated** (was 12.19.0) | ok |
+| QuestieDB | 1.1.13 | **updated** (was 1.1.12) | ok |
+| ShortestPathForever | 1.57.1 | **updated** (was 1.57.0) | ok |
+| Spoken | 3.14.0 | same | ok |
+| Spoken_Bosses | 3.14.0 | same | ok |
+| Spoken_Places | 3.14.0 | same | ok |
+| STBU_OpenMapFlightmap | 1.0.11 | same | ok |
+| Syndicator | 295 | same | ok |
+| WhatsTraining | 12.0.0 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, OpenMap_Tweaks, Pawn, Pawn_Forever, Sparkles_Forever.
+
+**Notes:** Nothing to change. This was checked on the second computer, which has LFGForever and no Sparkles. GearMatic 6.18.1 scores more gear with special effects and counts tank set bonuses in full; Master Options shows GearMatic's own judgement, so it follows. Shortest Path 1.57.1 fixes its Follow Zygor; Master Options doesn't use it. LFGForever 3.7.0 (last checked at 3.6.0): the nine class boxes are back, plus a "Dungeon distance" filter, opt-in advanced messaging, and a taller window. The rows and filter panel Master Options reads are as they were, so its two LFG modules stay. Its whisper text is still sent only on your click, so Annoying mode leaves it. QuestieDB 1.1.13 has Forever quest data fixes, among them Blackrock Mountain's quests placed in Burning Steppes, which "Pick up all" uses as Questie's quest-giver fallback. Dungeon Journal 3.0.6 and Questie 12.19.1 come without notes: every name is still there.
+
+## 2026-12-10 - Master Options 2.35.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 359 | same | ok |
+| Baganator | 872 | same | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
 | Chattynator | 246 | same | ok |
 | CheapUpgrades | 0.18.22 | same | ok |
 | CraftersJournal | 0.77.0 | same | ok |
