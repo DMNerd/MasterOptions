@@ -10,6 +10,10 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- [ ] **UI style leaves the unit frames**: /mo > Style > Unit frames and Cast bars on Blizzard, `/reload`: the player and target
+      frames are the game's own again, whole (bars with their dark background, no world showing through). Pick UI style >
+      WoW classic, then Blizzard bronze, `/reload` after each: Unit frames and Cast bars still say Blizzard, and the frames
+      look the same.
 - [ ] **OpenMap or Legacy Forever**: after the login, /mo > Maps > Dungeon entrance icons says OpenMap. Open the map on a zone
       with a dungeon (Westfall): one icon on the entrance, not two. Pick LegacyForever: Legacy's pin there instead, OpenMap's
       gone. Places left to explore: pick OpenMap, then LegacyForever, then Off, reopening the map each time: only that addon's

@@ -748,12 +748,12 @@ local STYLES = {
       tip = "The background of Spoken's small window (Spoken window: Small window). Changes at once.",
       get = function() local f = SpokenFrame(); return f and (f.MinimalBackground or "parchment") end,
       set = function(v) local f = SpokenFrame(); if f then f.MinimalBackground = v; SpokenRefresh() end end },
-    -- BetterBlizzFrames. Its classic frames and cast bars change more than a colour: only as you pick a preset
-    { name = "BetterBlizzFrames", label = "Unit frames", bronze = "blizzard", wow = "classic", reload = true, pickOnly = true,
-      -- (its classic frames switch off big healthbars and retail textures: with those on, or No portrait, presets leave them)
-      keep = function() local db = BBF(); return db ~= nil and (db.noPortraitModes == true or db.bigHealthbars == true or db.retailTextures == true) end,
+    -- BetterBlizzFrames. Its classic frames and cast bars are other frames, not another colour (on WoW Forever its classic
+    -- frames came out half drawn: the bars' backgrounds gone, the name strip and health bar mismatched), so no preset
+    -- sets them since 2.36.0: only their own rows. (Until then WoW classic switched both to Classic as it was picked.)
+    { name = "BetterBlizzFrames", label = "Unit frames", reload = true,
       choices = { { "blizzard", "Blizzard" }, { "classic", "Classic" }, { "classicbronze", "Classic, bronze" }, { "noportrait", "No portrait" } },
-      tip = "The player, target and focus frames (BetterBlizzFrames). Blizzard: the game's own. Classic: the old frames from before Dragonflight, grey or with a bronze tint. No portrait: bars only. Classic frames turn off BetterBlizzFrames' big healthbars and retail textures, so with those (or No portrait) on, UI style leaves this row alone. Class colours and its other options stay as they are. Takes a reload.",
+      tip = "The player, target and focus frames (BetterBlizzFrames). Blizzard: the game's own. Classic: the old frames from before Dragonflight, grey or with a bronze tint. No portrait: bars only. Classic frames turn off BetterBlizzFrames' big healthbars and retail textures. UI style never changes this row. Class colours and its other options stay as they are. Takes a reload.",
       get = function()
           local db = BBF(); if not db then return nil end
           if db.classicFrames then
@@ -769,9 +769,9 @@ local STYLES = {
           if db.classicFrames then db.classicFramesBronzeTint = v == "classicbronze" end
           if v == "classicbronze" then db.classicFramesBronzeTintUnitFrames = true end
       end },
-    { name = "BetterBlizzFrames", label = "Cast bars", bronze = "blizzard", wow = "classic", reload = true, pickOnly = true,
+    { name = "BetterBlizzFrames", label = "Cast bars", reload = true,
       choices = { { "blizzard", "Blizzard" }, { "classic", "Classic" } },
-      tip = "The cast bars of you, your target, focus and party (BetterBlizzFrames): the game's own, or the old ones with the classic border. Their size and place stay as you have them. Takes a reload.",
+      tip = "The cast bars of you, your target, focus and party (BetterBlizzFrames): the game's own, or the old ones with the classic border. Their size and place stay as you have them. UI style never changes this row. Takes a reload.",
       get = function()
           local db = BBF(); if not db then return nil end
           local n = 0

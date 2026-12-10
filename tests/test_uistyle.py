@@ -101,13 +101,11 @@ res["...as BetterBlizzFrames reads it"] = E("BBF.removeBronzeTint and BBF.remove
 L('Pick("Action bar colour", "Bronze")')
 res["...and back: Blizzard bronze"] = (E("STYLE.get()"), E("BBF.removeBronzeTint")) == ("Blizzard bronze", False)
 L('Pick("UI style", "WoW classic")')
-res["WoW classic: classic unit frames and cast bars"] = (E("Row('Unit frames').get()"), E("Row('Cast bars').get()"), E("BBF.classicFrames")) == ("Classic", "Classic", True)
-L('Row("Unit frames").set("No portrait"); STYLE.set("WoW classic")')
-res["...No portrait: left alone by a preset"] = E("Row('Unit frames').get()") == "No portrait"
-L('Row("Unit frames").set("Blizzard"); STYLE.set("WoW classic", true)')
-L('Row("Unit frames").set("Blizzard"); BBF.bigHealthbars = true; STYLE.set("WoW classic")')
-res["...big healthbars on: left alone (classic frames would turn them off)"] = E("Row('Unit frames').get()") == "Blizzard"
-L('BBF.bigHealthbars = false')
+res["WoW classic: the unit frames and cast bars left as they were (other frames, not a colour)"] = (E("Row('Unit frames').get()"), E("Row('Cast bars').get()"), E("not BBF.classicFrames")) == ("Blizzard", "Blizzard", True)
+L('Row("Unit frames").set("Classic"); Row("Cast bars").set("Classic"); Pick("UI style", "Blizzard bronze")')
+res["...nor does Blizzard bronze take classic ones away"] = (E("Row('Unit frames').get()"), E("Row('Cast bars').get()")) == ("Classic", "Classic")
+res["...and they don't count for which preset is on"] = E("STYLE.get()") == "Blizzard bronze"
+L('Row("Unit frames").set("Blizzard"); Row("Cast bars").set("Blizzard"); MO.ApplyShared()')
 res["...and a login doesn't change the unit frames"] = E("Row('Unit frames').get()") == "Blizzard"
 # kept for every character: the preset and one skin, whichever was picked last
 L('Pick("Details windows", "Serenity"); MO.ApplyShared()')

@@ -24,6 +24,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   of its own:
   - Windows: the game's, Master Options, Baganator, Chattynator, Details, DeleteCheapestItem, Dungeon Journal, Extended Vendor Forever and Spoken.
   - BetterBlizzFrames: unit frames, cast bars, the colour of the action bars and cast bars, and its dark mode.
+    The unit frames and cast bars are different frames, not just another colour, so no preset changes them.
+    Pick them on their own rows.
   - Pick a preset and change what you like after it. UI style then says Mixed, and your change stays.
 - **UI style: Blizzard bronze.** The bronze frames WoW Forever draws its own windows with, in every addon that lets you choose.
   It's the recommended style for a new setup; the style you have stays until you pick another.
