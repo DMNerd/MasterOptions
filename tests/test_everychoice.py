@@ -13,7 +13,7 @@ MODULES = ["GearMatic_RepairGuard", "KeepFood", "RunningLow", "ExtendedVendor_Am
            "CraftersJournal_Baganator", "GearMatic_Baganator", "DialogKey_Pawn", "OpenMapMiniMap_Border", "MinimapButtons", "GameWindows", "AddonWindows", "GearSlots"]
 ADDONS = ["ShortestPathForever", "ExtendedVendorForever", "ForeverDungeonJournal", "ForeverFishing", "CraftersJournal", "OpenMap",
           "OpenMap_MiniMap", "OpenMap_Tweaks", "Questie", "Pawn", "Pawn_Forever", "Auctionator", "CheapUpgrades", "Syndicator",
-          "BetterBlizzFrames", "BetterBlizzPlates", "DeleteCheapestItem", "Spoken", "Spoken_Bosses", "LFGForever", "Chattynator", "Details", "DialogueUI"]
+          "BetterBlizzFrames", "BetterBlizzPlates", "DeleteCheapestItem", "Spoken", "Spoken_Bosses", "LFGForever", "Chattynator", "Details", "DialogueUI", "LegacyForever"]
 SETUP = r'''
 for _, n in ipairs(GONE) do LOADED[n] = false end
 Baganator = { API = { RequestItemButtonsRefresh = function() end } }
@@ -29,7 +29,8 @@ OpenMapTweaksDB = { gather = true, gatherMinimap = true }
 OpenMapMiniMapDB = { profile = {} }
 BetterBlizzFramesDB, BetterBlizzPlatesDB = BetterBlizzFramesDB or {}, BetterBlizzPlatesDB or {}
 Questie = { db = { profile = { townsfolkConfig = { Banker = true } } } }
-local wm = { db = { townsfolk = {}, flight = true, coords = true } }
+local wm = { db = { townsfolk = {}, flight = true, coords = true, unexplored = "show" } }
+LegacyForeverDB = {}
 OpenMap = { GetModule = function() return wm end }
 local track = { { name = "Banker", active = false }, { name = "Mailbox", active = false } }
 C_Minimap = { GetNumTrackingTypes = function() return #track end, GetTrackingInfo = function(i) return track[i] end,

@@ -191,7 +191,18 @@ local function GreyBag(frame)
     if type(border) ~= "table" or type(border.pieces) ~= "table" then return end
     for _, t in pairs(border.pieces) do GreyArt(t) end
 end
-local bagHooked
+-- FarmLog's folded bar (no name: known by its own fields), in the gold dialog border: its border pieces without colour.
+-- (Its windows are the game's portrait frames: Style > Game windows.)
+local function IsFarmBar(f)
+    return rawget(f, "clock") ~= nil and rawget(f, "perHour") ~= nil and rawget(f, "expandButton") ~= nil
+        and rawget(f, "TopLeftCorner") ~= nil
+end
+local farmBar
+local function GreyFarmBar(f)
+    farmBar = f
+    GreyEdges(f)
+end
+local bagHooked, farmHooked
 local function HookBags()
     local stub = _G.LibStub
     local lib = stub and stub.GetLibrary and stub:GetLibrary("LibMatic-UI-1.0", true)
@@ -199,10 +210,26 @@ local function HookBags()
         bagHooked = true
         hooksecurefunc(lib, "BagBorder", function(_, frame) if On() then Check("a bag window's border", pcall(GreyBag, frame)) end end)
     end
+    local farm = C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("FarmLog")
+    if farmBar then GreyEdges(farmBar) end -- (found before: grey again after "Their own")
     local f = EnumerateFrames and EnumerateFrames()
     while f do
-        if not (f.IsForbidden and f:IsForbidden()) and rawget(f, "bagBorder") then GreyBag(f) end
+        if not (f.IsForbidden and f:IsForbidden()) then
+            if rawget(f, "bagBorder") then GreyBag(f)
+            elseif farm and not farmBar and IsFarmBar(f) then GreyFarmBar(f) end
+        end
         f = EnumerateFrames(f)
+    end
+    -- (the bar is made the first time it's folded: its OnShow, set as it's made, looked for once after)
+    local mixin = _G.BackdropTemplateMixin
+    if farm and not farmBar and not farmHooked and type(mixin) == "table" and type(mixin.SetBackdrop) == "function" then
+        farmHooked = true
+        hooksecurefunc(mixin, "SetBackdrop", function(frame, backdrop)
+            if farmBar or not On() or type(backdrop) ~= "table" or backdrop.edgeFile ~= "Interface\\DialogFrame\\UI-DialogBox-Border" then return end
+            C_Timer.After(0, function()
+                if not farmBar and On() and IsFarmBar(frame) then Check("FarmLog's bar", pcall(GreyFarmBar, frame)) end
+            end)
+        end)
     end
 end
 

@@ -57,6 +57,16 @@ GM = Win("GearMaticSettingsWindow"); LIBMATIC:BagBorder(GM); ALL[#ALL + 1] = GM
 -- Forever Fishing's bar: its gold dialog border (a backdrop's pieces) on a frame in it
 BAR = Win("ForeverFishingBar"); ORNATE = Win(nil, BAR); ORNATE.TopEdge, ORNATE.LeftEdge = Tex(), Tex()
 ORNATE:SetBackdropBorderColor(0.95, 0.76, 0.43, 0.95)
+-- FarmLog's folded bar: no name, its own fields, the gold dialog border's pieces; made the first time it's folded
+C_AddOns = { IsAddOnLoaded = function(name) return name == "FarmLog" end }
+BackdropTemplateMixin.SetBackdrop = function(self, b) self.TopLeftCorner, self.TopEdge = Tex(), Tex() end
+function FarmBar()
+  local m = Win(nil); for k, v in pairs(BackdropTemplateMixin) do m[k] = v end
+  m:SetBackdrop({ edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border" })
+  m.clock, m.perHour, m.expandButton = {}, {}, {}
+  return m
+end
+LOOKALIKE = Win(nil); LOOKALIKE:SetBackdrop({ edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border" }); ALL[#ALL + 1] = LOOKALIKE
 ''')
 lua.execute(open(sys.argv[1], encoding="utf-8").read())
 L, E = lua.execute, lua.eval
@@ -84,6 +94,9 @@ check("Forever Fishing's bar: its gold border's pieces without colour", (E("ORNA
 check("GearMatic's bag border (LibMatic): its pieces without colour", (E("GM.bagBorder.pieces.TL.grey"), E("GM.bagBorder.pieces.Top.grey")), (True, True))
 L('GM2 = Win("GearMaticDropMap"); LIBMATIC:BagBorder(GM2)')
 check("...a bag window made after the pick too", E("GM2.bagBorder.pieces.TL.grey"), True)
+L('FARM = FarmBar(); RunTimers()')
+check("FarmLog's bar, folded after the pick: its gold border's pieces without colour", (E("FARM.TopLeftCorner.grey"), E("FARM.TopEdge.grey")), (True, True))
+check("...a frame in the same border that isn't it left", E("LOOKALIKE.TopEdge.grey"), False)
 L('''SURFACE, STRIPE, ELSEWHERE = Fill(BAR), Fill(BAR), Fill(OTHER)
   SURFACE:SetColorTexture(0.035, 0.105, 0.15, 0.98); STRIPE:SetColorTexture(0.18, 0.78, 0.82, 1); ELSEWHERE:SetColorTexture(0.035, 0.105, 0.15, 1)''')
 s_ = round(0.3 * 0.035 + 0.59 * 0.105 + 0.11 * 0.15, 3)
@@ -93,10 +106,13 @@ check("...a fill in another addon's frame left", c("unpack(ELSEWHERE.fill)"), (0
 L('MasterOptionsDB.addonWindows = "own"; MasterOptions_AddonWindows.Apply()')
 check("Their own: the bar's surface its colour, the borders' pieces their colour",
       (c("unpack(SURFACE.fill)"), E("ORNATE.TopEdge.grey"), E("GM.bagBorder.pieces.TL.grey")), ((0.035, 0.105, 0.15, 0.98), False, False))
+check("...FarmLog's bar's too", E("FARM.TopEdge.grey"), False)
 check("Their own: the colours they asked for back", (c("unpack(DJ.border)"), c("unpack(ROW.border)"), c("unpack(FISH.back)")),
       ((0.57, 0.43, 0.2, 1), (0.48, 0.4, 0.27, 1), (0.2, 0.12, 0.05, 1)))
 check("...the pictures their colour", (E("EDGE.grey"), E("PAPER.grey")), (False, False))
 L('ROW:SetBackdropBorderColor(0.6, 0.5, 0.1, 1)')
 check("...and what they set now stays theirs", c("unpack(ROW.border)"), (0.6, 0.5, 0.1, 1))
+L('MasterOptionsDB.addonWindows = "classic"; MasterOptions_AddonWindows.Apply()')
+check("Classic grey again: FarmLog's bar grey again", E("FARM.TopEdge.grey"), True)
 check("no errors", E("ERRS"), 0)
 check.done()

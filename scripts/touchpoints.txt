@@ -704,3 +704,16 @@ ForeverDungeonJournal|global|FDJ.QUEST_PREREQ_DETAILS = {|DungeonJournal_QuestRo
 ForeverDungeonJournal|config-key|startsInDungeon|DungeonJournal_QuestRoute.lua (picked up inside: left out)
 Questie|function|QuestieDB.QueryQuestSingle = LibQuestieDB.Quest.Get|DungeonJournal_QuestRoute.lua (a quest giver Dungeon Journal has no spot for)
 Questie|function|QuestieDB.QueryObjectSingle = LibQuestieDB.Object.Get|DungeonJournal_QuestRoute.lua
+# --- unreleased (LegacyForever 2.5.30, FarmLog 0.3.0): two marks on the same places, FarmLog's bar in classic grey
+LegacyForever|literal|LegacyForeverDB = LegacyForeverDB or {}|AddonSettings.lua (its switches, top level)
+LegacyForever|literal|showEntrances = true,|AddonSettings.lua (Dungeon entrance icons; nil reads as on)
+LegacyForever|literal|showAreas = true,|AddonSettings.lua (Places left to explore: its shading; nil reads as on)
+LegacyForever|literal|showOutlines = false,|AddonSettings.lua (Places left to explore: its terrain fill; nil reads as off)
+LegacyForever|literal|ns.Saved.Get("showEntrances")|AddonSettings.lua (read as it draws the map)
+OpenMap|literal|icons = { type = "toggle", name = ns.L["Dungeons and raids"]|AddonSettings.lua (Dungeon entrance icons: worldmap.icons)
+OpenMap|literal|explore = { type = "toggle", name = ns.L["Show places to explore"]|AddonSettings.lua (Places left to explore: worldmap.explore)
+OpenMap|function|function mod.SetUnexplored(v)|AddonSettings.lua (its "Darken" taken off for Legacy Forever's shading)
+OpenMap|function|function mod.Unexplored()|AddonSettings.lua
+FarmLog|literal|m.expandButton = ArrowButton(|AddonWindows.lua (its folded bar, known by its fields)
+FarmLog|literal|m.perHour = Text(|AddonWindows.lua
+FarmLog|literal|edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",|AddonWindows.lua (the bar's gold border: a backdrop's pieces, greyed)

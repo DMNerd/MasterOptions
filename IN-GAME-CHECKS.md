@@ -10,6 +10,13 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- [ ] **OpenMap or Legacy Forever**: after the login, /mo > Maps > Dungeon entrance icons says OpenMap. Open the map on a zone
+      with a dungeon (Westfall): one icon on the entrance, not two. Pick LegacyForever: Legacy's pin there instead, OpenMap's
+      gone. Places left to explore: pick OpenMap, then LegacyForever, then Off, reopening the map each time: only that addon's
+      marks of unexplored places show (OpenMap's outlines and pins, or Legacy's shading). No Lua error.
+- [ ] **FarmLog's bar in classic grey**: with Style > Addon windows on Classic grey, fold FarmLog's panel (/farm): the bar's
+      border is grey, not gold. Their own: gold again at once. Also check FarmLog's panel and Zones window have a grey frame
+      (Style > Game windows).
 - [ ] **Pick up all** (needs a game restart, a new file): track two dungeons in Dungeon Journal. Pick up all shows beside the Track
       button. Click it: chat names how many quests and givers, and a Shortest Path journey starts. Each giver is where the quest is
       offered. Accept a giver's quests: within a second or two the journey goes on to the next. `/mo djquests stop` ends it.

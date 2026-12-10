@@ -16,6 +16,43 @@ addons Master Options works with, which changed since the check before, and what
 | Details | #Details.20261208.15471.172 | same | ok |
 | DialogKey_Numy | v1.2.63 | same | ok |
 | ExtendedVendorForever | 1.8 | same | ok |
+| FarmLog | v0.3.0 | - | ok |
+| ForeverDungeonJournal | 3.0.4 | same | ok |
+| ForeverFishing | 0.9.315 | same | ok |
+| GearMatic | 6.17.5 | same | ok |
+| Chattynator | 246 | same | ok |
+| CheapUpgrades | 0.18.22 | same | ok |
+| LegacyForever | 2.5.30 | - | ok |
+| LFGForever | 3.6.0 | same | ok |
+| OpenMap | v0.8.17 | same | ok |
+| OpenMap_MiniMap | 1.5.0 | same | ok |
+| Questie | 12.19.0 | same | ok |
+| QuestieDB | 1.1.12 | same | ok |
+| ShortestPathForever | 1.56.2 | same | ok |
+| Spoken | 3.14.0 | same | ok |
+| Spoken_Bosses | 3.14.0 | same | ok |
+| Spoken_Places | 3.14.0 | same | ok |
+| STBU_OpenMapFlightmap | 1.0.10 | same | ok |
+| Syndicator | 295 | same | ok |
+| WhatsTraining | 11.4.11 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, OpenMap_Tweaks, Pawn, Pawn_Forever, Sparkles_Forever.
+
+**Notes:** Addons swapped. New: LegacyForever 2.5.30, FarmLog 0.3.0, ForeverQuestTint 0.7.6, ForeverLootSparkles, QuestieNoBG and QuestieTrace 1.15.0. Sparkles_Forever removed: Master Options skips its rows when it isn't loaded. Legacy Forever and OpenMap both marked dungeon entrances and places left to explore. Two Maps rows now pick one, and OpenMap is picked where both show (AddonSettings.lua: ENTRANCE_SOURCES, EXPLORE_SOURCES). FarmLog's folded bar has no name, so it's found by its fields and its gold border greyed under Style > Addon windows. ForeverQuestTint (it marks quests new to Forever, Dungeon Journal's too), ForeverLootSparkles (keeps the loot sparkle setting on), QuestieNoBG (Questie's icon pictures) and QuestieTrace (Questie's data collection, after your consent) touch nothing Master Options does. FarmLog prices by vendor or Auctionator, not Crafter's Journal: left as it is, since only a price hook from its author would fix that cleanly.
+
+## 2026-12-10 - Master Options 2.35.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 359 | same | ok |
+| Baganator | 872 | same | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
+| CraftersJournal | 0.77.0 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261208.15471.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
 | ForeverDungeonJournal | 3.0.4 | same | ok |
 | ForeverFishing | 0.9.315 | same | ok |
 | GearMatic | 6.17.5 | **updated** (was 6.17.3) | ok |

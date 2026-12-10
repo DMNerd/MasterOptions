@@ -31,7 +31,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   Crafter's Journal, the flight map, Forever Fishing and Sparkles paint into grey. What's picked or pointed at still stands out.
   Dungeon Journal keeps each dungeon's background colour. It changes at once, and WoW classic picks it.
   Also Forever Fishing's fishing bar (its gold border and dark blue surfaces; the coloured status stripe stays) and the bronze
-  bag frame round GearMatic's windows.
+  bag frame round GearMatic's windows, and FarmLog's folded bar (its gold border).
+- **OpenMap or Legacy Forever on the world map.** With both installed, each marked the same dungeon entrances and the same
+  places left to explore, so you saw two marks on one spot. Two rows under /mo > Maps pick one:
+  - **Dungeon entrance icons:** OpenMap's (with their levels and Dungeon entrance click) or Legacy Forever's pins.
+  - **Places left to explore:** OpenMap's places to explore and darkening, or Legacy Forever's shading and outlines.
+    OpenMap's "Hide unexplored areas" stays as you set it, and Explore this zone works with either.
+  Where both show, OpenMap is picked for you; where only one does, nothing changes.
 
 - **Item level and durability on your gear slots.** The character window shows each item's level at the bottom of its slot, in its
   quality colour, and a bar up the slot's edge once it's worn: green, yellow below half, red below a quarter. An inspected

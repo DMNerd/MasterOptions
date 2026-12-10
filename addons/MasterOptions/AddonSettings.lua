@@ -438,6 +438,53 @@ local function MapCoordsSet(v)
     if q then q.mapCoordinatesEnabled = v == "Questie" end
 end
 
+-- Legacy Forever's switches (LegacyForeverDB, top level; nil is its default: showAreas and showEntrances on, showOutlines
+-- off). It reads them each time it draws the map, so a change shows as the map next opens.
+local function LF() return Loaded("LegacyForever") and type(_G.LegacyForeverDB) == "table" and _G.LegacyForeverDB or nil end
+local LF_DEFAULT = { showAreas = true, showEntrances = true, showOutlines = false }
+local function LFOn(key)
+    local d = LF(); if not d then return false end
+    if d[key] == nil then return LF_DEFAULT[key] end
+    return d[key] == true
+end
+local function SetLF(key, on) local d = LF(); if d then d[key] = on and true or false end end
+-- OpenMap's world map switch, its map made again with it (its own options do the same: mod:Refresh)
+local function SetOpenMap(key, value)
+    local mod = OpenMapWM(); if not mod then return end
+    mod.db[key] = value
+    if type(mod.Refresh) == "function" then pcall(mod.Refresh, mod) end
+end
+
+-- Dungeon entrance icons: OpenMap's (worldmap.icons: with their levels; their click is Dungeon entrance click's) and
+-- Legacy Forever's pins (showEntrances: cleared or not, for its challenges) sit on the same entrances
+local ENTRANCE_SOURCES = {
+    { "OpenMap", function() local mod = OpenMapWM(); return mod ~= nil and mod.db.icons ~= false end,
+      function(on) SetOpenMap("icons", on) end },
+    { "LegacyForever", function() return LFOn("showEntrances") end, function(on) SetLF("showEntrances", on) end },
+}
+-- Places left to explore: OpenMap's places to explore (worldmap.explore: an outline and a pin per place) and darkening
+-- (unexplored = "dim"), and Legacy Forever's shading (showAreas) and terrain fill with a pin (showOutlines) mark the
+-- same places. OpenMap's "Hide" (Blizzard's blank parchment) isn't a mark: left as it is.
+local EXPLORE_SOURCES = {
+    { "OpenMap", function()
+          local mod = OpenMapWM(); if not mod then return false end
+          local dim = (type(mod.Unexplored) == "function" and mod.Unexplored() or mod.db.unexplored) == "dim"
+          return mod.db.explore == true or dim
+      end,
+      function(on)
+          local mod = OpenMapWM(); if not mod then return end
+          if not on and (type(mod.Unexplored) == "function" and mod.Unexplored() or mod.db.unexplored) == "dim" then
+              if type(mod.SetUnexplored) == "function" then pcall(mod.SetUnexplored, "show") else mod.db.unexplored = "show" end
+          end
+          SetOpenMap("explore", on)
+      end },
+    { "LegacyForever", function() return LFOn("showAreas") or LFOn("showOutlines") end,
+      function(on)
+          SetLF("showAreas", on)
+          if not on then SetLF("showOutlines", false) end
+      end },
+}
+
 -- ShortestPathForever's settings (ShortestPathForeverDB: its arrow reads them as it draws)
 local function SPF()
     return Loaded("ShortestPathForever") and type(_G.ShortestPathForeverDB) == "table" and _G.ShortestPathForeverDB or nil
@@ -936,6 +983,7 @@ MO.SyncIcons = SyncIcons
 MO.TownGet = TownGet
 MO.FlightGet, MO.FlightSet = FlightGet, FlightSet
 MO.MapCoordsGet, MO.MapCoordsSet = MapCoordsGet, MapCoordsSet
+MO.ENTRANCE_SOURCES, MO.EXPLORE_SOURCES = ENTRANCE_SOURCES, EXPLORE_SOURCES
 MO.ArrowGet, MO.ArrowSet, MO.ArrowTextGet, MO.ArrowTextSet = ArrowGet, ArrowSet, ArrowTextGet, ArrowTextSet
 MO.TargetsGet, MO.TargetsSet = TargetsGet, TargetsSet
 MO.MyProfessionsGet, MO.MyProfessionsSet, MO.MagePortalsGet, MO.MagePortalsSet = MyProfessionsGet, MyProfessionsSet, MagePortalsGet, MagePortalsSet

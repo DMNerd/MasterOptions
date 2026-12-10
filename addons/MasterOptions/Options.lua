@@ -479,6 +479,22 @@ local OPTIONS = {
             MasterOptionsDB.entranceClick = (v == "Dungeon Journal page" and "djpage") or (v == "OpenMap's map" and "openmap") or "djmap"
         end,
     },
+    -- OpenMap and Legacy Forever both mark dungeon entrances and the places left to explore (AddonSettings.lua:
+    -- ENTRANCE_SOURCES, EXPLORE_SOURCES). Recommended only where both show (conflictSince): one alone is left as it is.
+    (function()
+        local row = Multi("Dungeon entrance icons", "OpenMap", nil,
+            "OpenMap (each dungeon's and raid's entrance with its levels; clicking one: Dungeon entrance click above) and Legacy Forever (a pin per entrance for its challenges, cleared ones faded) put an icon on the same entrances. Pick one. Legacy Forever's map menu still lists its dungeons either way.",
+            MO.ENTRANCE_SOURCES, "Off")
+        row.needs, row.conflictSince = { "OpenMap", "LegacyForever" }, 75
+        return row
+    end)(),
+    (function()
+        local row = Multi("Places left to explore", "OpenMap", nil,
+            "OpenMap (Show places to explore: an outline and a pin for each place an Explore achievement still needs; and its \"Darken\" unexplored areas) and Legacy Forever (its shading of undiscovered areas, and \"Show where to discover areas\") mark the same places. Pick one. OpenMap's \"Hide unexplored areas\" is left as it is. Explore this zone (/mo explore) works with either.",
+            MO.EXPLORE_SOURCES, "Off")
+        row.needs, row.conflictSince = { "OpenMap", "LegacyForever" }, 75
+        return row
+    end)(),
     {
         kind = "choice", label = "Town NPC icons", rec = "Questie", since = 21, scope = "character",
         needs = "Questie", choices = { "Questie", "Game's tracking", "OpenMap + game's tracking" },
@@ -1329,7 +1345,7 @@ local MODULES = {
     { "GameWindows", "The game's windows in classic grey", {}, since = 73,
       tip = "Takes the bronze off the metal border of the game's own windows, and of addons that use the game's frame. Only while Style > Game windows says Classic grey." },
     { "AddonWindows", "Classic grey for addons' own windows", {}, since = 73,
-      tip = "Dungeon Journal, Crafter's Journal, the flight map, Forever Fishing and Sparkles paint their windows gold, bronze and brown themselves: each of those colours as the grey of the same brightness. Only while Style > Addon windows says Classic grey." },
+      tip = "Dungeon Journal, Crafter's Journal, the flight map, Forever Fishing and Sparkles paint their windows gold, bronze and brown themselves: each of those colours as the grey of the same brightness. FarmLog's folded bar loses its gold border too. Only while Style > Addon windows says Classic grey." },
     { "Chat_AddonWhispers","Hide not-online lines from addons' whispers", {}, since = 33,
       tip = "Hides \"No player named ... is currently playing\" when an addon's hidden whisper (OpenMap's map sharing, Questie's sync ...) went to someone who just logged off - you sent nothing. Your own whispers' answers always show. /mo whispers lists which addon whispered whom." },
 }
