@@ -10,6 +10,9 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- [ ] **Pick up all** (needs a game restart, a new file): track two dungeons in Dungeon Journal. Pick up all shows beside the Track
+      button. Click it: chat names how many quests and givers, and a Shortest Path journey starts. Each giver is where the quest is
+      offered. Accept a giver's quests: within a second or two the journey goes on to the next. `/mo djquests stop` ends it.
 - [ ] **Matching minimap buttons** (needs a game restart, new file): point at the minimap: every button has the same gold ring, the icon
       in its middle with no square corners and no gap (look at DeleteCheapestItem, Spoken, Crafter's Journal, Sparkles and CheapUpgrades).
       The gear, GearMatic's armour and Questie's ! aren't cut off. Click, right-click and drag one. /mo > Style > Minimap button style on

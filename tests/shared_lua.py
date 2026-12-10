@@ -110,6 +110,15 @@ function RunTimers() local t = TIMERS; TIMERS = {}; for _, fn in ipairs(t) do fn
 function Run(n) for _ = 1, (n or 10) do RunTimers() end end
 function Fire(e, ...) for _, f in ipairs(FRAMES) do if f.ev[e] and f.OnEvent then f.OnEvent(f, e, ...) end end end
 function MasterOptions_ReportError(_, _, e) ERRS = ERRS + 1; io.write("ERR ", tostring(e), "\n") end
+-- a fake Shortest Path journey API (Estimate: the test's): ROUTE (the stops handed over), OWNER, AT (its stop now), SENT (how
+-- many handed), WHY (Ended); none taken in a fight (COMBAT)
+function FakePath(estimate) ROUTE, AT, SENT, WHY = nil, 1, 0, nil
+  ShortestPathForever = { API = { Estimate = estimate,
+    NavigateRoute = function(owner, stops) if COMBAT then return false end ROUTE, OWNER, AT, SENT = stops, owner, 1, SENT + 1; return true end,
+    CurrentStop = function(owner) return ROUTE and owner == OWNER and AT or nil end, Ended = function() return WHY end,
+    Cancel = function(owner) local had = ROUTE ~= nil and owner == OWNER; ROUTE = nil; return had end } } end
+-- the /mo commands modules register: the table returned, by word
+function FakeCommands() local r = {}; MasterOptions_Modules = { RegisterCommand = function(w, fn) r[w] = fn end }; return r end
 '''
 
 

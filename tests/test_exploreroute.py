@@ -28,15 +28,10 @@ lua.execute(r'''
   function GetAchievementNumCriteria() return 5 end
   function GetAchievementCriteriaInfo(_, i) return AREAS[i], 0, CRIT[i] or false end
   -- Shortest Path: you at 0.32, a straight line
-  ROUTE, AT, NOWAY, SENT, WHY = nil, 1, {}, 0, nil
-  ShortestPathForever = { API = {
-    Estimate = function(m1, x1, _, _, x2) if NOWAY[x2] then return nil, "unreachable" end return 1000 * math.abs((m1 == "player" and 0.32 or x1) - x2) end,
-    NavigateRoute = function(owner, stops) if COMBAT then return false end ROUTE, OWNER, AT, SENT = stops, owner, 1, SENT + 1; return true end,
-    CurrentStop = function(owner) return ROUTE and owner == OWNER and AT or nil end, Ended = function() return WHY end,
-    Cancel = function(owner) local had = ROUTE ~= nil and owner == OWNER; ROUTE = nil; return had end } }
-  local registered = {}
-  MasterOptions_Modules = { RegisterCommand = function(w, fn) registered[w] = fn end }
-  function Cmd(rest) SAID = {}; registered.explore(rest); Run(500) end
+  NOWAY = {}
+  FakePath(function(m1, x1, _, _, x2) if NOWAY[x2] then return nil, "unreachable" end return 1000 * math.abs((m1 == "player" and 0.32 or x1) - x2) end)
+  local commands = FakeCommands()
+  function Cmd(rest) SAID = {}; commands.explore(rest); Run(500) end
   function Order() local t = {} for _, s in ipairs(ROUTE or {}) do t[#t + 1] = s.title end return table.concat(t, ", ") end
   function Left() local map, ach, pieces = M.Zone() local t = {} for _, p in ipairs((M.Unexplored(map, ach, pieces))) do t[#t + 1] = p.title end return table.concat(t, ", ") end
 ''')

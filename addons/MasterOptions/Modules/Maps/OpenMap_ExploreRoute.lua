@@ -101,18 +101,16 @@ end
 ---------------------------------------------------------------------------
 -- The journey
 ---------------------------------------------------------------------------
-local job = S.PathJob(function(err) Check("working out the way to explore the zone", false, err) end)
-local route -- under way: { map, ach, pieces, name, stops = as Shortest Path has them }
+local tour = S.Tour(OWNER, function(err) Check("working out the way to explore the zone", false, err) end)
+local job = tour.job
+local route -- under way: { map, ach, pieces, name } (its stops: tour.stops)
 
 local function MenuAgain()
     local api = _G.OpenMapAPI
     if type(api) == "table" and type(api.RefreshMenuToggles) == "function" then pcall(api.RefreshMenuToggles) end
 end
 
-local function Current()
-    local api = S.PathAPI()
-    return route and api and type(api.CurrentStop) == "function" and api.CurrentStop(OWNER) or nil
-end
+local Current = tour.Current
 
 local function ZoneName(map, ach)
     local info = C_Map.GetMapInfo(map)
@@ -130,26 +128,12 @@ local function Names(places)
 end
 
 local function Plan(api, map, ach, pieces, places)
-    local order, left, Cost, _, reason = S.NearestNext(api, places)
-    if #order == 0 then
+    local stops, total, none = tour.Plan(api, places, function(reason)
         Say(reason == "unreachable" and "Shortest Path finds no way to the places left to explore here."
             or ("no way to explore from here (Shortest Path: " .. tostring(reason) .. "). Try again outside, on foot."))
-        return
-    end
-    S.ImproveOrder(order, Cost, nil, function() coroutine.yield(0) end)
-    local stops, total, from = {}, 0, 0
-    for k, i in ipairs(order) do
-        stops[k] = places[i]
-        total, from = total + Cost(from, i), i
-    end
-    while InCombatLockdown() do coroutine.yield(1) end
-    if not api.NavigateRoute(OWNER, stops) then
-        Say("Shortest Path didn't take the way to explore the zone (are its journeys turned off?).")
-        return
-    end
-    route = { map = map, ach = ach, pieces = pieces, name = ZoneName(map, ach), stops = stops }
-    local none = {}
-    for k, i in ipairs(left) do none[k] = places[i] end
+    end, function() Say("Shortest Path didn't take the way to explore the zone (are its journeys turned off?).") end)
+    if not stops then return end
+    route = { map = map, ach = ach, pieces = pieces, name = ZoneName(map, ach) }
     Say(("exploring %s: %d place%s left%s. First: %s.%s"):format(route.name, #stops, #stops == 1 and "" or "s",
         total < S.PATH_FAR and (", about " .. S.Duration(total) .. " of travel") or "", stops[1].title,
         #none > 0 and (" No way found to: " .. Names(none) .. ".") or ""))
@@ -169,39 +153,21 @@ local function Start()
 end
 
 local function Stop()
-    local was = job.Stop()
+    local was = tour.Cancel()
     route = nil
-    local api = S.PathAPI()
-    if api and type(api.Cancel) == "function" and api.Cancel(OWNER) then was = true end
     Say(was and "exploring stopped." or "no exploring under way.")
     MenuAgain()
 end
 
--- something explored: the places done taken off the journey. A place Shortest Path has passed isn't gone back to; one
--- that's still unexplored then is named at the end
+-- something explored: the places done taken off the journey; one passed that's still unexplored is named at the end
 local function Follow()
-    if not route or job.Busy() then return end
-    local api, at = S.PathAPI(), Current()
-    local open, ahead, passed = {}, {}, {}
+    if not (route and tour.stops) or job.Busy() then return end
+    local open, passed = {}, {}
     local places, all = Unexplored(route.map, route.ach, route.pieces)
     for _, p in ipairs(places) do open[p.key] = true end
-    if at then
-        for i, stop in ipairs(route.stops) do
-            if open[stop.key] and i >= at then ahead[#ahead + 1] = stop end
-        end
-        if #ahead == #route.stops - at + 1 then return end -- (none of those ahead)
-        if #ahead > 0 then
-            if InCombatLockdown() then route.waiting = true return end -- (after the fight)
-            route.waiting = nil
-            if api.NavigateRoute(OWNER, ahead) then route.stops = ahead end
-            return
-        end
-        if InCombatLockdown() then route.waiting = true return end
-        api.Cancel(OWNER)
-    else
-        local why = type(api.Ended) == "function" and api.Ended(OWNER)
-        if why == "replaced" or why == "cancelled" or why == "cleared" then route = nil MenuAgain() return end -- (yours, or another journey)
-    end
+    local how = tour.Follow(open)
+    if how == "gone" then route = nil MenuAgain() return end -- (yours, or another journey)
+    if how ~= "ended" then return end
     for _, p in ipairs(places) do passed[#passed + 1] = p end
     Say(#passed == 0 and ("%s is explored: all %d places."):format(route.name, all)
         or ("%s: %d of %d places explored. Still to go: %s (/mo explore again)."):format(route.name, all - #passed, all, Names(passed)))
@@ -224,7 +190,7 @@ for _, e in ipairs({ "PLAYER_LOGIN", "MAP_EXPLORATION_UPDATED", "ZONE_CHANGED", 
                      "PLAYER_REGEN_ENABLED" }) do pcall(f.RegisterEvent, f, e) end
 f:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_REGEN_ENABLED" then
-        if route and route.waiting then FollowSoon() end
+        if route and tour.waiting then FollowSoon() end
     elseif event ~= "PLAYER_LOGIN" then
         if route then FollowSoon() end
     else

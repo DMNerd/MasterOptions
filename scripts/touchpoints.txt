@@ -690,3 +690,17 @@ GearMatic|literal|frame.bagBorder = border|AddonWindows.lua (the bag frame, read
 ForeverFishing|literal|Media\\Journal\\Layout\\|AddonWindows.lua (its frame pictures, greyed)
 ForeverFishing|literal|"QuestBG-Parchment"|AddonWindows.lua (its parchment, greyed)
 Sparkles_Forever|literal|"SparklesOptionsFrame"|AddonWindows.lua
+# --- DungeonJournal_QuestRoute (the way to the dungeon quests)
+ForeverDungeonJournal|config-key|db.trackedDungeons = list|DungeonJournal_QuestRoute.lua (the dungeons you track)
+ForeverDungeonJournal|function|FDJ.PrereqChainOf = function(questID)|DungeonJournal_QuestRoute.lua (a quest's earlier steps)
+ForeverDungeonJournal|function|FDJ.QuestTurnedIn = function(questID)|DungeonJournal_QuestRoute.lua
+ForeverDungeonJournal|function|FDJ.IsQuestUnavailable = function(quest)|DungeonJournal_QuestRoute.lua (its tracker's filters)
+ForeverDungeonJournal|function|function FDJ.QuestCountsForCharacter(quest)|DungeonJournal_QuestRoute.lua
+ForeverDungeonJournal|function|function FDJ.RPGQuestHidden(name, quest)|DungeonJournal_QuestRoute.lua
+ForeverDungeonJournal|function|function FDJ.UpdateQuestTrackButton(name)|DungeonJournal_QuestRoute.lua (Pick up all beside it)
+ForeverDungeonJournal|text|journal.questTrackButton = b|DungeonJournal_QuestRoute.lua (the Track button)
+ForeverDungeonJournal|global|FDJ.QUEST_START_MAPS = {|DungeonJournal_QuestRoute.lua (where each quest giver stands)
+ForeverDungeonJournal|global|FDJ.QUEST_PREREQ_DETAILS = {|DungeonJournal_QuestRoute.lua (a chain step's giver and level)
+ForeverDungeonJournal|config-key|startsInDungeon|DungeonJournal_QuestRoute.lua (picked up inside: left out)
+Questie|function|QuestieDB.QueryQuestSingle = LibQuestieDB.Quest.Get|DungeonJournal_QuestRoute.lua (a quest giver Dungeon Journal has no spot for)
+Questie|function|QuestieDB.QueryObjectSingle = LibQuestieDB.Object.Get|DungeonJournal_QuestRoute.lua

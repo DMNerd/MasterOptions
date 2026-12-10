@@ -9,6 +9,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- **Pick up every quest for the dungeons you track** (with Dungeon Journal and Shortest Path). Track dungeons in Dungeon Journal,
+  then click Pick up all beside its Track button, or type `/mo djquests`. One journey takes you to every quest giver in the
+  shortest order:
+  - Quests you've done or have in your log are skipped. If a quest needs an earlier one first, you go to that one.
+  - Givers standing together are one stop. A stop leaves the journey once you have its quests.
+  - Chat says what was left out: quests picked up inside the dungeon, started by an item, or above your level.
 - **Matching minimap buttons.** Addons drew their minimap buttons in different sizes, and some put a square icon in the round ring.
   Now every button has the same ring, with its icon centred and cut round. Each addon keeps its own picture, clicks and tooltip.
   To have them as before: Style > Minimap button style > Each addon's own. It changes at once.

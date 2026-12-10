@@ -137,6 +137,7 @@ purpose (no `.pkgmeta`).
 | ShortestPathForever / OpenMapPins | ShortestPathForever, OpenMap | One trip, one pin: every journey has an OpenMap pin at its destination, cleared however the trip ends; Shortest Path's own goal marker hidden meanwhile; Shift-click on an OpenMap pin journeys there (chat box open: shares it) |
 | DungeonJournal / SpokenBosses | ForeverDungeonJournal, Spoken_Bosses | Spoken_Bosses' dungeon and boss stories beside Dungeon Journal's map on the world map; `/mo story` tells what the last try did |
 | DungeonJournal / OpenMap | ForeverDungeonJournal, OpenMap | Map inside dungeons (OpenMap's own switch); Dungeon entrance click: Dungeon Journal's map, its page, or OpenMap's map (written to OpenMap's option too), closed again when the world map moves on |
+| DungeonJournal / QuestRoute | ForeverDungeonJournal, ShortestPathForever | Pick up all beside Dungeon Journal's Track button (or `/mo djquests`): one Shortest Path journey through the quest givers of every dungeon you track, in the shortest order; a quest's earlier steps first; a giver off the journey once you have its quests |
 | DungeonJournal / ShowOnMap | ForeverDungeonJournal, OpenMap | Dungeon Journal's Show on Map puts an OpenMap pin there, gone when Dungeon Journal clears its mark |
 | AuctionHouse / TabOverflow | — | The auction house's tab row kept to the window's width: the tabs that don't fit go into a More tab that lists them |
 | Chat / AddonWhispers | — | Hides "No player named ..." when an addon's hidden whisper went to someone who just logged off; `/mo whispers` lists which addon whispered whom |
@@ -180,6 +181,7 @@ off takes its command with it.
 | `/mo books [route \| route all \| skip \| stop \| show \| hide]` | Library books: what's left, and the shortest way through them |
 | `/mo restock` | What you're short of, up to how many you keep, as Auctionator's shopping list "Consumables"; chat says what to take from your bank, buy from a vendor and make |
 | `/mo fishing [go]` | Your Fishing skill and what the next rank needs; `go`: the journey there |
+| `/mo djquests [stop]` | The shortest way to pick up the quests of the dungeons you track in Dungeon Journal |
 | `/mo explore [stop]` | The shortest way through what you haven't explored in the zone you're in |
 | `/mo arrow` | Unlock or lock Shortest Path's direction arrow |
 | `/mo minimap`, `/mo options`, `/mo errors` | The minimap button; Master Options in the game's Options; caught errors, to copy |

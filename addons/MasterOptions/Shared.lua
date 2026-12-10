@@ -2140,3 +2140,64 @@ function S.PathJob(report)
         Busy = function() return job ~= nil end,
     }
 end
+
+-- A journey of numbered stops, started and followed (OpenMap_ExploreRoute, DungeonJournal_QuestRoute); each stop has a .key.
+--   tour.Plan(api, places, noWay(reason), refused()), in tour.job: the shortest order, handed to Shortest Path -> the stops,
+--     the travel time, the places there's no way to; nil when there was nothing to start (noWay or refused said why)
+--   tour.Follow(open): open[key] = still to do. nil: goes on (the stops done ahead left out; in a fight: after it,
+--     tour.waiting); "ended": nothing left ahead, the journey is over; "gone": you or another journey ended it
+--   tour.Cancel() -> one was under way; tour.stops: those under way (nil: none); tour.Current(): Shortest Path's stop number
+function S.Tour(owner, report)
+    local t = { job = S.PathJob(report) }
+    function t.Current()
+        local api = S.PathAPI()
+        return t.stops and api and type(api.CurrentStop) == "function" and api.CurrentStop(owner) or nil
+    end
+    function t.Plan(api, places, noWay, refused)
+        local order, none, Cost, _, reason = S.NearestNext(api, places)
+        if #order == 0 then noWay(reason) return nil end
+        S.ImproveOrder(order, Cost, nil, function() coroutine.yield(0) end)
+        local stops, total, from = {}, 0, 0
+        for k, i in ipairs(order) do
+            stops[k] = places[i]
+            total, from = total + Cost(from, i), i
+        end
+        while InCombatLockdown() do coroutine.yield(1) end
+        if not api.NavigateRoute(owner, stops) then refused() return nil end
+        t.stops, t.waiting = stops, nil
+        local missed = {}
+        for k, i in ipairs(none) do missed[k] = places[i] end
+        return stops, total, missed
+    end
+    function t.Cancel()
+        local was = t.job.Stop()
+        t.stops = nil
+        local api = S.PathAPI()
+        if api and type(api.Cancel) == "function" and api.Cancel(owner) then was = true end
+        return was
+    end
+    -- (a stop Shortest Path has passed isn't gone back to)
+    function t.Follow(open)
+        local api, at = S.PathAPI(), t.Current()
+        if at then
+            local ahead = {}
+            for i, stop in ipairs(t.stops) do
+                if open[stop.key] and i >= at then ahead[#ahead + 1] = stop end
+            end
+            if #ahead == #t.stops - at + 1 then return nil end -- (none of those ahead done)
+            if InCombatLockdown() then t.waiting = true return nil end
+            t.waiting = nil
+            if #ahead > 0 then
+                if api.NavigateRoute(owner, ahead) then t.stops = ahead end
+                return nil
+            end
+            api.Cancel(owner)
+        else
+            local why = type(api.Ended) == "function" and api.Ended(owner)
+            if why == "replaced" or why == "cancelled" or why == "cleared" then t.stops = nil return "gone" end
+        end
+        t.stops = nil
+        return "ended"
+    end
+    return t
+end
