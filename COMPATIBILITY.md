@@ -11,6 +11,43 @@ addons Master Options works with, which changed since the check before, and what
 | Baganator | 872 | same | ok |
 | BetterBlizzFrames | v2.2.5 | same | ok |
 | BetterBlizzPlates | v2.2.7 | same | ok |
+| Chattynator | 246 | same | ok |
+| CheapUpgrades | 0.18.22 | same | ok |
+| CraftersJournal | 0.77.0 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261210.15472.172 | **updated** (was #Details.20261208.15471.172) | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| FarmLog | v0.3.0 | same | ok |
+| ForeverDungeonJournal | 3.0.5 | **updated** (was 3.0.4) | ok |
+| ForeverFishing | 0.9.315 | same | ok |
+| GearMatic | 6.18.0 | **updated** (was 6.17.5) | ok |
+| LegacyForever | 2.5.32 | **updated** (was 2.5.30) | ok |
+| OpenMap | v0.8.17 | same | ok |
+| OpenMap_MiniMap | 1.5.0 | same | ok |
+| Questie | 12.19.0 | same | ok |
+| QuestieDB | 1.1.12 | same | ok |
+| ShortestPathForever | 1.57.0 | **updated** (was 1.56.2) | ok |
+| Sparkles_Forever | 0.6.2-beta | - | ok |
+| Spoken | 3.14.0 | same | ok |
+| Spoken_Bosses | 3.14.0 | same | ok |
+| Spoken_Places | 3.14.0 | same | ok |
+| STBU_OpenMapFlightmap | 1.0.11 | **updated** (was 1.0.10) | ok |
+| Syndicator | 295 | same | ok |
+| WhatsTraining | 12.0.0 | **updated** (was 11.4.11) | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, LFGForever, OpenMap_Tweaks, Pawn, Pawn_Forever.
+
+**Notes:** GearMatic 6.18.0 (new raid and effect items valued, Gear Map loot, 142 lines translated), Shortest Path 1.57.0 (opt-in "Take the flight automatically": Master Options flies nothing, its flight map module only marks the route, so no doubling), Legacy Forever 2.5.31-32 (hide a zone at 100%; nothing Master Options sets), WhatsTraining 12.0.0 (recipe sources, collapsing sections), Details (spec icon check, no raid check on Forever), Dungeon Journal 3.0.5 and STBU OpenMap Flightmap 1.0.11 (no changelog; every name still there): nothing to change. Sparkles back at 0.6.2-beta: its minimap markers are switched off in its code (AVAILABLE = false) and its skinnable-creature and name plate settings removed; Master Options stopped reading those long ago, so four stale lines for them (sparkleBobber, minimapResources, minimapAutoAlternate, masterEnabled) left touchpoints.txt. Its corpse enemy plates setting is still there, so the Problems check for it stays. LFGForever not installed: its two modules stay off.
+
+## 2026-12-10 - Master Options 2.35.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 359 | same | ok |
+| Baganator | 872 | same | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
 | CraftersJournal | 0.77.0 | same | ok |
 | DeleteCheapestItem | v1.14.1 | same | ok |
 | Details | #Details.20261208.15471.172 | same | ok |

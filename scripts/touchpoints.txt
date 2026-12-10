@@ -289,10 +289,6 @@ DeleteCheapestItem|config-key|HideEquipmentSetItems|Options.lua (DeleteCheapestI
 DeleteCheapestItem|literal|DCI.AUCTION_SOURCE_AUTO = "auto"|Options.lua (Automatic)
 DeleteCheapestItem|literal|{ key = "Auctionator",|Options.lua (its provider key)
 Sparkles_Forever|global|SparklesDB|MasterOptions.lua
-Sparkles_Forever|config-key|sparkleBobber|MasterOptions.lua (Fishing bobber mark)
-Sparkles_Forever|config-key|minimapResources|MasterOptions.lua (Problems)
-Sparkles_Forever|config-key|minimapAutoAlternate|MasterOptions.lua (Problems)
-Sparkles_Forever|config-key|masterEnabled|MasterOptions.lua (Problems)
 ShortestPathForever|frame|"ShortestPathForeverMinimapRoute"|ShortestPathForever_OpenMapMiniMap.lua
 ShortestPathForever|method|Minimap:CreateTexture|ShortestPathForever_OpenMapMiniMap.lua
 ShortestPathForever|literal|pcall(foreverMinimap.routeView)|ShortestPathForever_OpenMapMiniMap.lua (the far zoom's yards)
