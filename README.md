@@ -132,6 +132,7 @@ purpose (no `.pkgmeta`).
 | OpenMapMiniMap / Border | OpenMap_MiniMap | Square minimap framed with the action bar buttons' border (rounded corners), and a coordinates plate on its edge that moves clear of minimap buttons |
 | MinimapButtons | — | Every addon's minimap button in the same ring, its icon centred and cut round (Style > Minimap button style) |
 | GameWindows | — | The bronze off the metal border of the game's own windows, and of addons that use the game's frame (Style > Game windows: Classic grey) |
+| ForeverFishing_Icons | ForeverFishing | The game's own icons on Forever Fishing's fishing bar and tools in place of its own pictures |
 | GearSlots | — | Item level on the gear slots of your character window and an inspected player's, and a durability bar on yours once an item is worn (Upgrade markers > Gear slots show) |
 | AddonWindows | — | Dungeon Journal, Crafter's Journal, the flight map, Forever Fishing (and its fishing bar), Sparkles and GearMatic's bag frame in classic grey: each gold, bronze and brown they paint as the grey of the same brightness (Style > Addon windows) |
 | ShortestPathForever / OpenMapPins | ShortestPathForever, OpenMap | One trip, one pin: every journey has an OpenMap pin at its destination, cleared however the trip ends; Shortest Path's own goal marker hidden meanwhile; Shift-click on an OpenMap pin journeys there (chat box open: shares it) |

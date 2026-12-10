@@ -39,6 +39,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
     OpenMap's "Hide unexplored areas" stays as you set it, and Explore this zone works with either.
   Where both show, OpenMap is picked for you; where only one does, nothing changes.
 
+- **The game's icons on Forever Fishing's bar.** Its tackle bag, gems, sack, chef's hat, book, cog and gold fish are now the
+  game's own icons: a fishing pole, a Shiny Bauble, a bag, Cooking, a book, a gear and Fishing. The icon of the lure you carry
+  stays. Switch: Modules: more (needs a game restart the first time).
 - **Item level and durability on your gear slots.** The character window shows each item's level at the bottom of its slot, in its
   quality colour, and a bar up the slot's edge once it's worn: green, yellow below half, red below a quarter. An inspected
   player's slots show the item levels too. Your average item level sits after your level at the top of the window.

@@ -56,6 +56,7 @@ $tests = @(
     @("ShortestPathForever_OpenMapFlightmap (the journey's flight)", "test_spfflightmap.py", @((F "MasterOptions_ShortestPathForever_OpenMapFlightmap"))),
     @("ShortestPathForever_NpcMark (the journey's NPC marked)", "test_spfnpcmark.py", @((F "MasterOptions_ShortestPathForever_NpcMark"))),
     @("ShortestPathForever_Questie (Shift-click on a Questie icon)", "test_spfquestie.py", @((F "MasterOptions_ShortestPathForever_Questie"))),
+    @("ForeverFishing_Icons (the game's icons on its bar)", "test_fishingicons.py", @((F "MasterOptions_ForeverFishing_Icons"))),
     @("ForeverFishing_Training (the next Fishing rank)", "test_fishingtraining.py", @((F "MasterOptions_ForeverFishing_Training"))),
     @("TrainerSpells (your spec's spells at the trainer)", "test_trainerspells.py", @((F "MasterOptions_TrainerSpells"))),
     @("NeverSell (shared never-sell list)", "test_neversell.py", @((F "MasterOptions_NeverSell"))),

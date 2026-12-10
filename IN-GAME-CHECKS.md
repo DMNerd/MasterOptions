@@ -36,6 +36,9 @@ Unreleased:
       under the mouse still stand out; text and icons keep their colours. Their own: back at once, also in a window opened after.
       After a `/reload`: Forever Fishing's fishing bar has a grey border and grey surfaces (the status stripe keeps its colour),
       and GearMatic's options, Drop Map and Gear Map have a grey frame, not bronze.
+- [ ] **Forever Fishing icons** (needs a game restart, new file): open the fishing bar: the tool row shows a fishing pole, a
+      Shiny Bauble (or your lure's icon), a bag, Cooking, a book and a gear, the bar the Fishing icon; icons cut like action
+      buttons (no doubled border). Sell your rod / lures: the purchase icons are game icons too. Module off + reload: its own.
 - [ ] **Gear slots** (needs a game restart, new file): open the character window: each slot's item level at the bottom, in the
       item's colour; GearMatic's skull still in the top right. Wear something down (or look at a damaged item): a bar on the slot's
       left edge, shorter and yellow / red as it wears. Inspect someone: their item levels, after a moment for gear not seen before.

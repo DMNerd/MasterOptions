@@ -684,6 +684,13 @@ STBU_OpenMapFlightmap|literal|"STBU_OpenMapFlightContainer"|AddonWindows.lua
 ForeverFishing|literal|"ForeverFishingJournal"|AddonWindows.lua
 ForeverFishing|literal|"ForeverFishingSettings"|AddonWindows.lua
 ForeverFishing|literal|"ForeverFishingBar"|AddonWindows.lua (its fishing bar, by name)
+ForeverFishing|literal|FF.fishingGearIcon = MEDIA .. "Buttons\\FishingGear"|ForeverFishing_Icons.lua (its pictures, by path)
+ForeverFishing|literal|FF.castbarIcon = MEDIA .. "Castbar"|ForeverFishing_Icons.lua
+ForeverFishing|literal|"Interface\\AddOns\\ForeverFishing\\Media\\Cooking1"|ForeverFishing_Icons.lua
+ForeverFishing|literal|"Interface\\AddOns\\ForeverFishing\\Media\\TC01_Toys_and_Consumables"|ForeverFishing_Icons.lua
+ForeverFishing|literal|"ForeverFishingTools"|ForeverFishing_Icons.lua (its row of tools, by name)
+ForeverFishing|literal|"ForeverFishingStatusButton"|ForeverFishing_Icons.lua (the bar's picture is on it)
+ForeverFishing|literal|button.icon = button:CreateTexture(nil, "ARTWORK")|ForeverFishing_Icons.lua (each tool's icon: .icon)
 ForeverFishing|literal|"Interface\\DialogFrame\\UI-DialogBox-Gold-Border"|AddonWindows.lua (the bar's border: a backdrop's pieces, greyed)
 GearMatic|function|function lib:BagBorder(frame, opts)|AddonWindows.lua (LibMatic-UI-1.0: its bag frame's pieces, greyed)
 GearMatic|literal|frame.bagBorder = border|AddonWindows.lua (the bag frame, read off its window)
