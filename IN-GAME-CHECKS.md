@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased:
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.36.0:
 
 - [ ] **Librarian beside Questie's ?**: carry a library book, then look at its librarian on the world map and on the minimap.
       The book icon sits up and to the right of the librarian, and Questie's ? on them shows whole. Hover and click the book
@@ -57,8 +61,6 @@ Unreleased:
 - [ ] **The WoW classic preset**: after a `/reload` the unit frames and cast bars are the classic ones and sit where they should (target of
       target, target's cast bar). Set Unit frames back to Blizzard: UI style still says WoW classic, also after a `/reload`.
 - [ ] **One row alone**: Style > Spoken window, Chattynator windows and Vendor window on something else: it shows in that addon.
-
-Released, not confirmed yet:
 
 2.35.0:
 

@@ -7,6 +7,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [2.36.0] - 2026-12-10
+
 ### Added
 
 - **Modules: style.** The modules that change how things look (the game's and addons' windows in classic grey, matching minimap
@@ -1433,7 +1435,8 @@ Not released on its own: part of 2.6.0.
   them work together (until now separate `MasterOptions_<Addon>_<Addon>` addons). Each module runs only when the
   addons it works with are loaded.
 
-[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.35.0...HEAD
+[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.36.0...HEAD
+[2.36.0]: https://github.com/DMNerd/MasterOptions/compare/v2.35.0...v2.36.0
 [2.35.0]: https://github.com/DMNerd/MasterOptions/compare/v2.34.0...v2.35.0
 [2.34.0]: https://github.com/DMNerd/MasterOptions/compare/v2.33.0...v2.34.0
 [2.33.0]: https://github.com/DMNerd/MasterOptions/compare/v2.32.1...v2.33.0
