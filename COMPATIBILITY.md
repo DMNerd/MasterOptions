@@ -3,6 +3,43 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-12-11 - Master Options 2.36.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 359 | same | ok |
+| Baganator | 872 | same | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
+| Chattynator | 246 | same | ok |
+| CheapUpgrades | 0.18.22 | same | ok |
+| CraftersJournal | 0.77.0 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261210.15472.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| FarmLog | v0.3.0 | same | ok |
+| ForeverDungeonJournal | 3.0.6 | same | ok |
+| ForeverFishing | 0.9.315 | same | ok |
+| GearMatic | 6.18.2 | **updated** (was 6.18.1) | ok |
+| LegacyForever | 2.5.33 | **updated** (was 2.5.32) | ok |
+| OpenMap | v0.8.17 | same | ok |
+| OpenMap_MiniMap | 1.5.0 | same | ok |
+| Questie | 12.19.1 | same | ok |
+| QuestieDB | 1.1.13 | same | ok |
+| ShortestPathForever | 1.58.1 | **updated** (was 1.57.1) | ok |
+| Sparkles_Forever | 0.6.2-beta | - | ok |
+| Spoken | 3.14.0 | same | ok |
+| Spoken_Bosses | 3.14.0 | same | ok |
+| Spoken_Places | 3.14.0 | same | ok |
+| STBU_OpenMapFlightmap | 1.0.11 | same | ok |
+| Syndicator | 295 | same | ok |
+| WhatsTraining | 12.0.0 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, LFGForever, OpenMap_Tweaks, Pawn, Pawn_Forever.
+
+**Notes:** GearMatic 6.18.1 to 6.18.2: tank and TBC item values, no alt upgrade marker on grey items, the gear map profiler leaves script profiling alone: nothing we use. LegacyForever 2.5.33: shared Forever code only: nothing we use. ShortestPathForever 1.58.0 to 1.58.1: FojjiCore /way points start journeys, a RestedXP looping-step fix: nothing we use (Master Options doesn't touch /way). No fixes needed; touchpoint headings updated.
+
 ## 2026-12-10 - Master Options 2.35.0
 
 | Addon | Version | Since the last check | Names |

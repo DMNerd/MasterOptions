@@ -16,7 +16,8 @@
 # ForeverDungeonJournal 3.0.2, GearMatic 6.15.6, Chattynator 246, CheapUpgrades 0.18.20, OpenMap 0.8.17,
 # ShortestPathForever 1.52.3, Sparkles 0.6.2-beta; 2026-12-06: GearMatic 6.15.7, ShortestPathForever 1.54.0,
 # CraftersJournal 0.76.0, BetterBlizzFrames 2.2.5, BetterBlizzPlates 2.2.7; later that day: GearMatic 6.16.0,
-# ForeverDungeonJournal 3.0.3, QuestieDB 1.1.11, WhatsTraining 11.4.11.
+# ForeverDungeonJournal 3.0.3, QuestieDB 1.1.11, WhatsTraining 11.4.11; 2026-12-11: GearMatic 6.18.2, LegacyForever 2.5.33,
+# ShortestPathForever 1.58.1.
 
 
 # --- ExtendedVendorForever (1.8): Restock
@@ -24,7 +25,7 @@ ExtendedVendorForever|function|function E:GetRestockEntries()|ExtendedVendor_Amm
 ExtendedVendorForever|text|self.restockRun|ExtendedVendor_AmmoRestock.lua (not while it buys)
 ExtendedVendorForever|function|function E:QueueRestockRefresh()|ExtendedVendor_AmmoRestock.lua
 
-# --- ShortestPathForever (1.54.2): journey key, Cancel
+# --- ShortestPathForever (1.58.1): journey key, Cancel
 ShortestPathForever|config-key|journeyKey|ShortestPathForever_OpenMapPins.lua (ShortestPathForeverDB.journeyKey)
 ShortestPathForever|function|function API.Cancel(owner)|ShortestPathForever_OpenMapPins.lua (the trip's pin deleted)
 
@@ -130,7 +131,7 @@ Syndicator|function|function Syndicator.API.GetCurrentCharacter()|CraftersJourna
 Syndicator|literal|bank = byKey.bank or 0,|CraftersJournal_Tooltip.lua (a character's bank count)
 Syndicator|literal|warband = { 0 },|CraftersJournal_Tooltip.lua (the account bank)
 
-# --- GearMatic (6.17.0)
+# --- GearMatic (6.18.2)
 GearMatic|global|GearMaticDB|MasterOptions.lua, modules
 GearMatic|function|ns.AmmoForever = {|KeepFood.lua (GearMatic.AmmoForever.ammo[id].dps)
 GearMatic|function|function SI.IsBuiltinChosen(charKey)|CheapUpgrades_GearMatic.lua
