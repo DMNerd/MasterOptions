@@ -8,7 +8,11 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased (a new file: restart the game, not just /reload):
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.37.0 (new files: restart the game, not just /reload):
 
 - Best macros: /macro, this character's tab, shows MO Potion, MO Food (MO Drink and MO Mana with a mana bar, MO Bandage
   with bandages) with your best one's icon. Buy a better potion: MO Potion's icon changes. Use the last one: the macro stays,
@@ -26,8 +30,6 @@ Unreleased (a new file: restart the game, not just /reload):
   a talent of yours improves (rogue: Improved Eviscerate, Dirty Deeds) gold, its tooltip "your talent ... uses it".
 - Price age: at the auction house, Cheap Consumables' and Pattern Market's "Prices: ..." line is green after a scan and
   yellow "old: scan again" once older than Crafter's Journal's /cj options > Auction house setting.
-
-Released, not confirmed yet:
 
 2.36.0:
 
