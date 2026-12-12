@@ -37,7 +37,12 @@ lua.execute(r'''
   -- CheapUpgrades' welcome box (Options:MaybeAskSpec) and GearMatic's Main spec pick
   ASKED = 0
   CheapUpgrades.Options = { MaybeAskSpec = function() ASKED = ASKED + 1 end, Load = function() end }
-  GearMatic.ScaleImport.SetMainSpec = function() end
+  -- (as GearMatic: every pick ends in InvalidateSpecLogicCache, through its table; its settings call their own copy of SetMainSpec)
+  local SI = GearMatic.ScaleImport
+  SI.InvalidateSpecLogicCache = function() end
+  SI.SetMainSpec = function() SI.InvalidateSpecLogicCache() end
+  SETTINGS_PICK = SI.SetMainSpec
+  if not hooksecurefunc then function hooksecurefunc(t, n, fn) local old = t[n]; t[n] = function(...) local r = old(...); fn(...); return r end end end
   -- the player, and dual spec: the talent set in use
   function UnitName() return "Me" end; function GetRealmName() return "" end; function UnitClass() return "Druid", "DRUID" end
   SET = 1; C_SpecializationInfo = { GetActiveSpecGroup = function() return SET end }
@@ -100,8 +105,8 @@ res["GearMatic's spec changes: followed, the old one no longer watched"] = (
     E("CheapUpgrades.chardb.spec") == "BALANCE" and E("CheapUpgrades.chardb.watchSpecs.BEAR") is None)
 L('CheapUpgrades.chardb.spec = "RESTO"; CUR = "Feral_DPS"; Fire("PLAYER_TALENT_UPDATE"); RunTimers()')
 res["a spec you picked in CheapUpgrades stays yours"] = E("CheapUpgrades.chardb.spec") == "RESTO"
-L('CheapUpgrades.chardb.spec = "BALANCE"; GearMatic.ScaleImport.SetMainSpec("Feral_DPS"); RunTimers()')
-res["a Main spec picked in GearMatic: followed"] = E("CheapUpgrades.chardb.spec") == "CAT"
+L('CheapUpgrades.chardb.spec = "BALANCE"; SETTINGS_PICK("Feral_DPS"); RunTimers()')
+res["a Main spec picked in GearMatic, in its settings too (their own copy of SetMainSpec): followed"] = E("CheapUpgrades.chardb.spec") == "CAT"
 # dual spec: each set's spec remembered; the other set's is the off-spec - exactly the two watched, a third unticked
 L('SET = 2; CUR = "Balance"; Fire("ACTIVE_TALENT_GROUP_CHANGED"); RunTimers()')
 W = lambda: ",".join(sorted(k for k, v in E("CheapUpgrades.chardb.watchSpecs").items() if v))

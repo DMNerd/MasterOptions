@@ -345,7 +345,7 @@ CheapUpgrades|literal|1% = 14 crit, 10 hit, haste|CheapUpgrades_GearMatic.lua (t
 CheapUpgrades|literal|key = "SVMELEE"|CheapUpgrades_GearMatic.lua (spec keys)
 GearMatic|function|function SI.PawnLiveScaleName|CheapUpgrades_GearMatic.lua (stands aside while GearMatic is on Pawn's scale)
 GearMatic|function|function SI.IsCurrentSpecScale(scale, activeIdx)|CheapUpgrades_GearMatic.lua (CheapUpgrades follows GearMatic's spec)
-GearMatic|function|function SI.SetMainSpec(token)|CheapUpgrades_GearMatic.lua (a Main spec pick followed)
+GearMatic|function|function SI.InvalidateSpecLogicCache()|CheapUpgrades_GearMatic.lua (a Main spec pick or the hit cap followed)
 CheapUpgrades|function|function Options:MaybeAskSpec()|CheapUpgrades_GearMatic.lua (its welcome box, answered from GearMatic)
 CheapUpgrades|literal|CU.chardb.specAsked = true|CheapUpgrades_GearMatic.lua
 CheapUpgrades|literal|CU.chardb.watchSpecs[spec.key] = true|CheapUpgrades_GearMatic.lua

@@ -8,6 +8,43 @@ addons Master Options works with, which changed since the check before, and what
 | Addon | Version | Since the last check | Names |
 |---|---|---|---|
 | Auctionator | 359 | same | ok |
+| Baganator | 873 | **updated** (was 872) | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
+| CraftersJournal | 0.78.0 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261210.15472.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| FarmLog | v0.3.0 | same | ok |
+| ForeverDungeonJournal | 3.0.8 | **updated** (was 3.0.7) | ok |
+| ForeverFishing | 0.9.315 | same | ok |
+| GearMatic | 6.21.0 | **updated** (was 6.18.2) | ok |
+| Chattynator | 248 | same | ok |
+| CheapUpgrades | 0.18.23 | same | ok |
+| LegacyForever | 2.5.33 | same | ok |
+| LFGForever | 3.7.0 | same | ok |
+| OpenMap | v0.8.18 | same | ok |
+| OpenMap_MiniMap | 1.6.0 | same | ok |
+| Questie | 12.20.0 | **updated** (was 12.19.1) | ok |
+| QuestieDB | 1.1.14 | **updated** (was 1.1.13) | ok |
+| ShortestPathForever | 1.59.1 | same | ok |
+| Spoken | 3.14.0 | same | ok |
+| Spoken_Bosses | 3.14.0 | same | ok |
+| Spoken_Places | 3.14.0 | same | ok |
+| STBU_OpenMapFlightmap | 1.0.13 | **updated** (was 1.0.12) | ok |
+| Syndicator | 295 | same | ok |
+| WhatsTraining | 12.0.0 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, OpenMap_Tweaks, Pawn, Pawn_Forever, Sparkles_Forever.
+
+**Notes:** GearMatic 6.18.2 to 6.21.0: a Pre-raid list in the Gear Map, upgrade percents measured against the best reachable gear, the Naxxramas tier sets for every class that can wear them, dual-spec off-spec upgrades kept from the sell and disenchant icons, and a Main spec per talent set (`SI.SetMainSpec(token, group)`). Its settings page calls its own copy of SetMainSpec, which Master Options' wrapper never saw, so a Main spec picked there didn't reach Cheap Upgrades until the next talent event: CheapUpgrades_GearMatic now follows `SI.InvalidateSpecLogicCache`, which every pick ends in (and the hit cap changing, which GearMatic folds into its weights); the check's name moved with it. `BestGoldVariant` can now say pending: Master Options doesn't call it. Baganator 873: bag slot fixes and "Spell Targeting Item" as a reason to open the bags; nothing Master Options sets. Questie 12.20.0, QuestieDB 1.1.14, Dungeon Journal 3.0.8 and STBU OpenMap Flightmap 1.0.13 come without notes: every name is still there.
+
+## 2026-12-12 - Master Options 2.36.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 359 | same | ok |
 | Baganator | 872 | same | ok |
 | BetterBlizzFrames | v2.2.5 | same | ok |
 | BetterBlizzPlates | v2.2.7 | same | ok |

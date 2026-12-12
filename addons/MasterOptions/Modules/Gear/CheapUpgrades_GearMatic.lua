@@ -316,9 +316,13 @@ local SyncSoon = MasterOptions_Shared.Debounce(function()
     if not ok then Report("setting CheapUpgrades' spec from GearMatic", err) end
 end, 1)
 
--- a new Main spec picked in GearMatic
+-- GearMatic's spec or weights changed: a Main spec picked (its question or its settings - those call their own copy of
+-- SetMainSpec, so it's InvalidateSpecLogicCache, which every pick ends in), the hit cap met or lost. Before 6.21.0's
+-- settings it was SetMainSpec alone. (Sync changes nothing when the weights are the same.)
 local si = _G.GearMatic and _G.GearMatic.ScaleImport
-if type(si) == "table" and type(si.SetMainSpec) == "function" then
+if type(si) == "table" and type(si.InvalidateSpecLogicCache) == "function" and hooksecurefunc then
+    hooksecurefunc(si, "InvalidateSpecLogicCache", function() SyncSoon(1) end)
+elseif type(si) == "table" and type(si.SetMainSpec) == "function" then
     local set = si.SetMainSpec
     si.SetMainSpec = function(...)
         local r = set(...)

@@ -38,6 +38,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Fixed
 
+- **A Main spec picked in GearMatic's settings reached Cheap Upgrades only later.** GearMatic 6.21.0's settings page
+  sets it its own way: Cheap Upgrades now follows the pick wherever you make it, and GearMatic's weights changing as you
+  reach or lose the hit cap.
 - **Cheap Upgrades and GearMatic disagreed while you level.** Cheap Upgrades counts hit, crit and Agility's crit for less
   below level 60, on top of the GearMatic weights it gets, which are for your level already: at 47 a ring GearMatic called
   a 7% downgrade (it gave up 0.4% hit) was Cheap Upgrades' "small upgrade". The GearMatic profile now counts as
