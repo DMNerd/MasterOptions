@@ -38,7 +38,7 @@ read_globals = {
     "CreateFrame", "DisableAddOn", "EnableAddOn", "GetAddOnDependencies", "GetAddOnEnableState", "GetAddOnInfo",
     "GetAddOnMetadata", "GetBuildInfo", "GetCVar", "GetCoinTextureString", "GetInventoryItemDurability", "GetInventoryItemID","GetItemInfo", "GetItemInfoInstant", "GetMoney", "GetNumAddOns",
     "GetNumQuestChoices", "GetNumSkillLines", "GetNumMacros", "GetMacroIndexByName", "GetMacroInfo", "EditMacro", "CreateMacro", "GetProfessionInfo", "GetProfessions", "GetQuestItemInfo",
-    "GetQuestItemLink", "GetLocale", "GetRealmName", "GetSkillLineInfo", "GetSpellInfo", "GetTime", "IsShiftKeyDown", "strsplit", "ChatEdit_GetActiveWindow", "ChatFrameMixin","IsAltKeyDown", "IsControlKeyDown", "EnumerateFrames", "GetMouseFoci", "C_QuestLog", "C_TooltipInfo", "GetTrainerServiceInfo", "IsTradeskillTrainer","GetTrackingTexture",
+    "GetQuestItemLink", "GetLocale", "GetRealmName", "GetSkillLineInfo", "GetSpellInfo", "GetTime", "IsShiftKeyDown", "strsplit", "ChatEdit_GetActiveWindow", "ChatFrameMixin","IsAltKeyDown", "IsControlKeyDown", "EnumerateFrames", "GetMouseFoci", "C_QuestLog", "C_TooltipInfo", "GetTrainerServiceInfo", "GetNumTrainerServices", "GetNumTalentTabs", "GetNumTalents", "GetTalentInfo", "IsTradeskillTrainer","GetTrackingTexture",
     "HideUIPanel", "InCombatLockdown", "IsAddOnLoadOnDemand", "IsAddOnLoaded", "IsEquippableItem", "IsInInstance",
     "IsInRaid", "GetNumGroupMembers", "UnitIsUnit", "UnitOnTaxi", "UnitPosition", "C_CVar", "IsModifierKeyDown", "IsResting", "ReloadUI", "UnitClass", "UnitFactionGroup", "UnitLevel", "UnitPowerMax", "UnitGUID", "UnitName", "UseContainerItem",
     "GameTooltip_Hide", "QuestInfoItem_OnClick", "QuestInfo_GetRewardButton",

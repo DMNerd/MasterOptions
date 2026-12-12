@@ -1,9 +1,9 @@
 -- Master Options module: needs no other addon to run; GearMatic or CheapUpgrades says which spec you are.
 MasterOptions_Module("TrainerSpells", {}, function(ADDON)
 
--- The spells your spec uses, marked in the class trainer's window: a yellow star on the icon of a spell for your spec, a blue one
--- for your off-spec only; its tooltip says so too. Every rank of it. Not on what you know already, nor on a spell you told What's
--- Training to ignore.
+-- The spells your spec uses, marked in the class trainer's window: a gold star on the icon of a spell especially for you (your
+-- spec's own, or one your talents use), a silver one on what the whole class wants, a blue one for your off-spec only; its tooltip
+-- says so too. Every rank of it. Not on what you know already, nor on a spell you told What's Training to ignore.
 -- The lists: what the WoW Forever guides of Method (rotation and levelling pages, patch 1.60.1, November and December 2026) have
 -- each spec use; Discipline: Warcraft Tavern's levelling guide. And what any of the class wants besides (armour, resurrection, cures,
 -- an interrupt). No star doesn't mean useless: just not one of these.
@@ -155,17 +155,75 @@ local function Read(list, into)
     end
     return whole
 end
-local kept = {} -- [spec, with or without a dagger] = its set
-local function Set(class, spec, dagger)
-    local key = spec .. (dagger and "+dagger" or "")
-    if kept[key] then return kept[key] end
+local kept = {} -- [class's list key: "all", a spec, a spec with a dagger] = its set
+local function Set(class, key)
+    if kept[class .. key] then return kept[class .. key] end
     local set = {}
-    local a, b, c = Read(SPELLS[class].all, set), Read(SPELLS[class][spec], set), Read(dagger and SPELLS[class][spec .. "+dagger"], set)
-    if a and b and c then kept[key] = set end
+    if Read(SPELLS[class][key], set) then kept[class .. key] = set end
     return set
 end
 
--- what a row of the trainer's is to you: "main", "off" or nil; and the spec's name
+---------------------------------------------------------------------------
+-- Your talents: a spell a talent you've put points in is (its higher ranks) or names in its own name (Improved Eviscerate),
+-- or one of at most two this trainer's spells its text names (Dirty Deeds: Cheap Shot and Garrote). A talent naming more
+-- (Lethality: every builder) says too little about which you use.
+---------------------------------------------------------------------------
+local function Has(text, name)
+    return type(text) == "string" and text:find("%f[%w]" .. name:gsub("%p", "%%%0") .. "%f[%W]") ~= nil
+end
+local scan
+local function Describe(tab, i)
+    local info = C_TooltipInfo
+    if info and type(info.GetTalent) == "function" then
+        local ok, data = pcall(info.GetTalent, tab, i)
+        if ok and type(data) == "table" and type(data.lines) == "table" then
+            local t = {}
+            for _, l in ipairs(data.lines) do t[#t + 1] = l.leftText or "" end
+            return table.concat(t, "\n")
+        end
+    end
+    if not scan then
+        local ok, tip = pcall(CreateFrame, "GameTooltip", "MasterOptionsTalentScan", nil, "GameTooltipTemplate")
+        if not (ok and type(tip) == "table" and tip.SetTalent and tip.NumLines) then return nil end
+        scan = tip
+    end
+    scan:SetOwner(WorldFrame, "ANCHOR_NONE")
+    scan:SetTalent(tab, i)
+    local t = {}
+    for n = 1, scan:NumLines() do
+        local fs = _G["MasterOptionsTalentScanTextLeft" .. n]
+        t[#t + 1] = fs and fs:GetText() or ""
+    end
+    scan:Hide()
+    return table.concat(t, "\n")
+end
+local talented -- [a trainer's spell name] = the talent of yours that uses it (worked out again after a change)
+local function Talented()
+    if talented then return talented end
+    local out, services = {}, {}
+    for i = 1, (GetNumTrainerServices and GetNumTrainerServices() or 0) do
+        local name = GetTrainerServiceInfo(i)
+        if type(name) == "string" and name ~= "" then services[#services + 1] = name end
+    end
+    for tab = 1, (GetNumTalentTabs and GetNumTalentTabs() or 0) do
+        for i = 1, (GetNumTalents and GetNumTalents(tab) or 0) do
+            local talent, _, _, _, rank = GetTalentInfo(tab, i)
+            if type(talent) == "string" and (tonumber(rank) or 0) > 0 then
+                local text, named = Describe(tab, i), {}
+                for _, s in ipairs(services) do
+                    if Has(talent, s) then out[s] = out[s] or talent
+                    elseif Has(text, s) then named[#named + 1] = s end
+                end
+                if #named <= 2 then for _, s in ipairs(named) do out[s] = out[s] or talent end end
+            end
+        end
+    end
+    talented = out
+    return out
+end
+
+-- what a row of the trainer's is to you: "spec" (your spec's own), "talent" (a talent of yours uses it), "class" (every one of
+-- your class wants it), "off" (your off-spec's) or nil; then the spec's or talent's name, and the spec's if both
 local function Mark(index)
     local _, class = UnitClass("player")
     if not SPELLS[class] or (IsTradeskillTrainer and IsTradeskillTrainer()) then return nil end
@@ -180,12 +238,16 @@ local function Mark(index)
         if ok and ignored == true then return nil end
     end
     local name, dagger = SpellName(id), HoldsDagger()
-    local function In(spec)
-        local set = spec and SPELLS[class][spec] and Set(class, spec, dagger)
+    local function InList(key)
+        local set = key and SPELLS[class][key] and Set(class, key)
         return set and (set[id] or (name and set[name])) and true or false
     end
+    local function In(spec) return spec and (InList(spec) or (dagger and InList(spec .. "+dagger"))) or false end
     local main, off = Spec(class), S.OffSpec()
-    if In(main) then return "main", SPEC_NAMES[main] end
+    local talent = name and Talented()[name] or nil
+    if In(main) then return "spec", SPEC_NAMES[main], talent end
+    if talent then return "talent", talent end
+    if InList("all") then return "class" end
     if main and off ~= main and In(off) then return "off", SPEC_NAMES[off] end
 end
 
@@ -207,18 +269,31 @@ local function Draw(row, element)
         star:SetPoint("CENTER", row.icon, "TOPLEFT", 4, -4)
         stars[row] = star
     end
-    star:SetDesaturated(mark == "off")
-    if mark == "off" then star:SetVertexColor(0.3, 0.65, 1) else star:SetVertexColor(1, 1, 1) end
+    -- gold: especially for you (your spec's own, or your talents'); silver: what the whole class wants; blue: the off-spec's
+    star:SetDesaturated(mark == "off" or mark == "class")
+    if mark == "off" then star:SetVertexColor(0.3, 0.65, 1)
+    elseif mark == "class" then star:SetVertexColor(0.85, 0.85, 0.9)
+    else star:SetVertexColor(1, 1, 1) end
     star:Show()
 end
 
 local function Tip(tip, index)
-    local mark, spec = Mark(index)
+    local mark, what, talent = Mark(index)
     if not mark then return end
-    if mark == "main" then tip:AddLine("Recommended for " .. spec, 1, 0.82, 0)
-    else tip:AddLine("Recommended for your off-spec, " .. spec, 0.3, 0.65, 1) end
+    if mark == "spec" then
+        tip:AddLine("Recommended for " .. what .. (talent and (", and your talent " .. talent .. " uses it") or ""), 1, 0.82, 0)
+    elseif mark == "talent" then tip:AddLine("Recommended: your talent " .. what .. " uses it", 1, 0.82, 0)
+    elseif mark == "class" then tip:AddLine("Good for every " .. (UnitClass("player") or "one of your class"), 0.85, 0.85, 0.9)
+    else tip:AddLine("Recommended for your off-spec, " .. what, 0.3, 0.65, 1) end
     tip:Show()
 end
+
+-- talents or the trainer changed: your talents' spells worked out again
+local changed = CreateFrame("Frame")
+for _, e in ipairs({ "TRAINER_SHOW", "TRAINER_UPDATE", "CHARACTER_POINTS_CHANGED", "PLAYER_TALENT_UPDATE", "SPELLS_CHANGED" }) do
+    pcall(changed.RegisterEvent, changed, e)
+end
+changed:SetScript("OnEvent", function() talented = nil end)
 
 local hooked = false
 local function Hook()

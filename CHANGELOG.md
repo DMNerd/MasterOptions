@@ -25,6 +25,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   (ticked while one is under way; untick to stop it), Back to where you farmed (your best zones), and Way to the
   Fishing trainer. Open Master Options and Hide this button are there too (right-click used to hide the button).
 
+### Changed
+
+- **Trainer stars follow your talents, in two colours.** A gold star is especially for you: your spec's own spells and
+  now also the ones your talents use (a talent you've put points in that is the spell, or names it: Improved Eviscerate
+  stars Eviscerate, Dirty Deeds stars Cheap Shot and Garrote). A silver star is what the whole class wants (armour,
+  resurrection, cures); blue is still your off-spec. The tooltip says which. A talent naming many spells (Lethality)
+  counts for none of them.
+
 ### Fixed
 
 - **Cheap Upgrades and GearMatic disagreed while you level.** Cheap Upgrades counts hit, crit and Agility's crit for less

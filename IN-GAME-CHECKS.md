@@ -22,6 +22,8 @@ Unreleased (a new file: restart the game, not just /reload):
 - Minimap button menu: right-click Master Options' button: the routes (Explore, Legacy, dungeon quests, library books)
   as boxes, Back to where you farmed with your zones, Way to the Fishing trainer, Open, Hide. Tick Explore: the journey
   starts; right-click again: it's ticked; untick: it stops. With the OpenMap_MiniMap tray the button there does the same.
+- Trainer stars: at your class trainer, your spec's spells gold, armour/cures and the like silver, off-spec blue. A spell
+  a talent of yours improves (rogue: Improved Eviscerate, Dirty Deeds) gold, its tooltip "your talent ... uses it".
 
 Released, not confirmed yet:
 
