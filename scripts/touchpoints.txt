@@ -481,7 +481,7 @@ CraftersJournal|literal|local entry = scan and scan.items[itemID]|CraftersJourna
 CraftersJournal|literal|if entry and entry.minUnit then|CraftersJournal_CheapDisenchants.lua
 CraftersJournal|function|function ES:RealmKey()|CraftersJournal_CheapDisenchants.lua (its scan for this realm: db.scans[key])
 CraftersJournal|function|function ES:CurrentScan(key)|Shared.lua (S.CraftersJournalScan: the scan it works with, yours or the community's)
-CraftersJournal|literal|items = items, community = true }|Shared.lua (S.AuctionScan: named as the community's)
+CraftersJournal|literal|items = items, community = true|Shared.lua (S.AuctionScan: named as the community's)
 CraftersJournal|function|function Earn.ActiveBatch()|CraftersJournal_Keep.lua (the Earn money batch you started: lines { recipeID, crafts, done, buy, made })
 CraftersJournal|literal|made = { { itemID, recipeID, per } }|CraftersJournal_Keep.lua (a batch line's fields)
 CraftersJournal|function|function ES:RecipeByID(id)|CraftersJournal_Keep.lua (a batch's recipes: r, out)

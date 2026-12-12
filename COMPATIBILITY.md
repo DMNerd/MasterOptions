@@ -11,6 +11,43 @@ addons Master Options works with, which changed since the check before, and what
 | Baganator | 872 | same | ok |
 | BetterBlizzFrames | v2.2.5 | same | ok |
 | BetterBlizzPlates | v2.2.7 | same | ok |
+| CraftersJournal | 0.78.0 | **updated** (was 0.77.0) | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261210.15472.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| FarmLog | v0.3.0 | same | ok |
+| ForeverDungeonJournal | 3.0.7 | same | ok |
+| ForeverFishing | 0.9.315 | same | ok |
+| GearMatic | 6.18.2 | same | ok |
+| Chattynator | 248 | same | ok |
+| CheapUpgrades | 0.18.23 | same | ok |
+| LegacyForever | 2.5.33 | same | ok |
+| LFGForever | 3.7.0 | same | ok |
+| OpenMap | v0.8.18 | same | ok |
+| OpenMap_MiniMap | 1.6.0 | same | ok |
+| Questie | 12.19.1 | same | ok |
+| QuestieDB | 1.1.13 | same | ok |
+| ShortestPathForever | 1.59.1 | **updated** (was 1.59.0) | ok |
+| Spoken | 3.14.0 | same | ok |
+| Spoken_Bosses | 3.14.0 | same | ok |
+| Spoken_Places | 3.14.0 | same | ok |
+| STBU_OpenMapFlightmap | 1.0.12 | same | ok |
+| Syndicator | 295 | same | ok |
+| WhatsTraining | 12.0.0 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, OpenMap_Tweaks, Pawn, Pawn_Forever, Sparkles_Forever.
+
+**Notes:** Crafter's Journal 0.78.0: recipes from Forever's latest patch, route switches for vendor and auction house recipes, AH sales from the mail into Investments, and its button over the auction house now scans only when prices are old (with their age written above it). Its community prices gained a `ladders` field after `community = true`: the check's literal was shortened to match, as Master Options only reads the `community` flag. The Scan and Shopping list buttons Master Options moves to Auctionator's page keep their names (`CraftersJournalAHButton`, `ahListButton`, `PlaceScanButtons`). It now names the addon behind another addon's scan (Cheap Disenchants' shows as MasterOptions) and starts Auctionator's 15-minute wait with its own scan, which Cheap Disenchants already asks. Shortest Path 1.59.1: later walks drawn as walked paths again; nothing Master Options hands it changed.
+
+## 2026-12-12 - Master Options 2.36.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 359 | same | ok |
+| Baganator | 872 | same | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
 | CraftersJournal | 0.77.0 | same | ok |
 | DeleteCheapestItem | v1.14.1 | same | ok |
 | Details | #Details.20261210.15472.172 | same | ok |
