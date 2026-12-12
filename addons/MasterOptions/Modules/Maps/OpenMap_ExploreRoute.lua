@@ -184,6 +184,10 @@ S.Command("explore", function(rest)
     if word == "stop" then Check("stopping the exploring", pcall(Stop))
     else Check("exploring the zone", pcall(Start)) end
 end, "explore [stop] - the shortest way through what you haven't explored in this zone")
+S.MenuItem("explore", { text = "Explore this zone", order = 10,
+    on = function() return job.Busy() or Current() ~= nil end,
+    run = function() Check("exploring the zone", pcall(Start)) end,
+    stop = function() Check("stopping the exploring", pcall(Stop)) end })
 
 local f = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_LOGIN", "MAP_EXPLORATION_UPDATED", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED_NEW_AREA",

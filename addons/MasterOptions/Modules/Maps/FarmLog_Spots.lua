@@ -159,6 +159,19 @@ S.Command("farm", function(rest)
     local word = (rest or ""):lower():match("^%s*(%S*)")
     Check("your best farming spots", pcall(List, word))
 end, "farm [go | N] - your best farming zones (FarmLog), and the way back to where you farmed")
+-- the menu: the best five zones you have a spot in, the way back to each
+S.MenuItem("farm", { text = "Back to where you farmed", order = 50,
+    items = function()
+        local out = {}
+        shown = Zones()
+        for i, z in ipairs(shown) do
+            if z.spot and #out < 5 then
+                out[#out + 1] = { text = ("%s (%s an hour)"):format(z.name, S.Money(math.floor(z.perHour))),
+                                  run = function() Check("the way to where you farmed", pcall(Go, i)) end }
+            end
+        end
+        return out
+    end })
 
 if type(SetItemRef) == "function" then
     hooksecurefunc("SetItemRef", function(link)

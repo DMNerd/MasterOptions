@@ -117,8 +117,10 @@ function FakePath(estimate) ROUTE, AT, SENT, WHY = nil, 1, 0, nil
     NavigateRoute = function(owner, stops) if COMBAT then return false end ROUTE, OWNER, AT, SENT = stops, owner, 1, SENT + 1; return true end,
     CurrentStop = function(owner) return ROUTE and owner == OWNER and AT or nil end, Ended = function() return WHY end,
     Cancel = function(owner) local had = ROUTE ~= nil and owner == OWNER; ROUTE = nil; return had end } } end
--- the /mo commands modules register: the table returned, by word
-function FakeCommands() local r = {}; MasterOptions_Modules = { RegisterCommand = function(w, fn) r[w] = fn end }; return r end
+-- the /mo commands modules register: the table returned, by word; their minimap menu lines: MENU, by id
+function FakeCommands() local r = {}; MENU = {}
+  MasterOptions_Modules = { RegisterCommand = function(w, fn) r[w] = fn end, RegisterMenuItem = function(id, item) MENU[id] = item end }
+  return r end
 '''
 
 

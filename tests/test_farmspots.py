@@ -53,5 +53,8 @@ check("...Elwynn: its money and items at the vendor price (1g + 100 x 13c), an h
 check("...a [Go] link where there's a spot", E('Said("|Haddon:MasterOptions:farm:2|h[Go]")'), True)
 L("Cmd('2')")
 check("go: a Shortest Path journey to the spot", E("ROUTE and ROUTE[1].map == 1429 and math.abs(ROUTE[1].x - 0.32) < 0.001 and ROUTE[1].title"), "Farming: Elwynn Forest")
+L("ROUTE = nil; SUBS = MENU.farm.items(); SUBS[2].run()")
+check("the minimap button's menu: the zones with a spot, gold an hour, each the way there",
+      E("SUBS[2].text .. ' > ' .. ROUTE[1].title"), "Elwynn Forest (1g 13s 0c an hour) > Farming: Elwynn Forest")
 check("no errors", E("ERRS"), 0)
 check.done()

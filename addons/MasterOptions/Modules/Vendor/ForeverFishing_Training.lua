@@ -163,6 +163,8 @@ S.Command("fishing", function(rest)
         Say(w and Text(w) or "you haven't learned Fishing.")
     end))
 end, "fishing [go] - your Fishing skill and what the next rank needs; go: the journey there")
+S.MenuItem("fishing", { text = "Way to the Fishing trainer", order = 60,
+    run = function() Check("the way to the Fishing trainer", pcall(Go)) end })
 
 local f = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "SKILL_LINES_CHANGED", "PLAYER_LEVEL_UP", "BAG_UPDATE_DELAYED" }) do f:RegisterEvent(e) end

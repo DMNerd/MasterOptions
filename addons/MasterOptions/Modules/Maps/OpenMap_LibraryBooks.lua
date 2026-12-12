@@ -770,6 +770,10 @@ local function Command(rest)
     end
 end
 S.Command("books", Command, "books [route | route all | skip | stop | show | hide | minimap] - library books: what's left, and the shortest way through them")
+S.MenuItem("books", { text = "Library book route", order = 40,
+    on = function() return job.Busy() or UnderWay() ~= nil end,
+    run = function() Check("the library book route", pcall(Route, false)) end,
+    stop = function() Check("stopping the library book route", pcall(Stop)) end })
 
 -- where the librarians stand, by QuestieDB (they moved, or our spot is off): ours when it doesn't know
 local function Librarians()

@@ -206,11 +206,24 @@ ev:SetScript("OnEvent", function()
             type = "launcher",
             label = "Master Options",
             icon = "Interface\\AddOns\\MasterOptions\\Minimap",
-            OnClick = function(_, button)
-                if button == "RightButton" then
+            OnClick = function(self, button)
+                local function Hide()
                     MasterOptionsDB.minimap.hide = true
                     DBI:Hide("MasterOptions")
                     print("|cffffd200Master Options:|r minimap button hidden. /mo minimap brings it back.")
+                end
+                if button == "RightButton" then
+                    -- the routes and the like the running modules bring (Modules.lua's FillMenu); without
+                    -- Blizzard's menus (an older client) right-click hides the button, as before
+                    local menu = _G.MenuUtil
+                    if not (type(menu) == "table" and type(menu.CreateContextMenu) == "function") then Hide() return end
+                    menu.CreateContextMenu(self, function(_, root)
+                        root:CreateTitle("Master Options")
+                        local mods = _G.MasterOptions_Modules
+                        if mods and mods.FillMenu and mods.FillMenu(root) > 0 then root:CreateDivider() end
+                        root:CreateButton("Open Master Options", function() win:Show() end)
+                        root:CreateButton("Hide this button", Hide)
+                    end)
                 else
                     win:SetShown(not win:IsShown())
                 end
@@ -234,7 +247,7 @@ ev:SetScript("OnEvent", function()
                     tt:AddLine("No doubled-up settings", 0.4, 1, 0.4)
                 end
                 if np > 0 then tt:AddLine(np .. " addon problem" .. (np > 1 and "s" or ""), 1, 0.33, 0.33) end
-                tt:AddLine("|cffffffffClick|r to open, |cffffffffRight-click|r to hide this button", 0.7, 0.7, 0.7)
+                tt:AddLine("|cffffffffClick|r to open, |cffffffffRight-click|r for routes and more", 0.7, 0.7, 0.7)
             end,
         })
         DBI:Register("MasterOptions", obj, MasterOptionsDB.minimap)

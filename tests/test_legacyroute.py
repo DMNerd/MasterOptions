@@ -56,5 +56,7 @@ L("OBJ[2] = { key = '1:9', x = 0.4, text = 'Obj9' }; Cmd(''); SAID = {}; ROUTE, 
 check("another journey in its place: nothing said, not taken back", E("#SAID == 0 and ROUTE == nil"), True)
 L("TOGGLE.set(true); Run(500); HAD = ROUTE ~= nil; TOGGLE.set(false)")
 check("the menu's switch starts and stops it", E("HAD and ROUTE == nil"), True)
+L("MENU.legacy.run(); Run(500); HAD = MENU.legacy.on(); MENU.legacy.stop()")
+check("the minimap button's menu: ticked while under way, starts and stops it", E("HAD and ROUTE == nil and not MENU.legacy.on()"), True)
 check("no errors", E("ERRS"), 0)
 check.done()

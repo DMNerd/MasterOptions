@@ -89,6 +89,46 @@ function M.RegisterCommand(word, fn, usage)
     commands[word:lower()] = { fn = fn, usage = usage }
 end
 function M.Command(word) return commands[(word or ""):lower()] end
+-- The minimap button's right-click menu: what a module brings (MasterOptions_Shared.MenuItem, there only while
+-- it runs). item = { text, order, run = fn(), on = fn() -> under way? (a check box: ticking it runs, unticking
+-- stops), stop = fn(), shown = fn() -> show it now?, items = fn() -> { { text, run }, ... } (a submenu) }
+local menuItems = {}
+function M.RegisterMenuItem(id, item)
+    menuItems[id] = item
+end
+local function Safe(fn, ...)
+    local ok, v = pcall(fn, ...)
+    if not ok then print("|cffff5555Master Options:|r " .. tostring(v)) end
+    return ok and v
+end
+-- fills a menu (Blizzard's MenuUtil root) with the modules' items, by order; how many went in
+function M.FillMenu(root)
+    local out = {}
+    for id, item in pairs(menuItems) do
+        if type(item) == "table" and (not item.shown or Safe(item.shown)) then out[#out + 1] = { id = id, item = item } end
+    end
+    table.sort(out, function(a, b)
+        local x, y = a.item.order or 100, b.item.order or 100
+        if x ~= y then return x < y end
+        return a.id < b.id
+    end)
+    for _, e in ipairs(out) do
+        local item = e.item
+        if item.items then
+            local sub = root:CreateButton(item.text)
+            local subs = Safe(item.items) or {}
+            for _, s in ipairs(subs) do sub:CreateButton(s.text, function() Safe(s.run) end) end
+            if #subs == 0 then sub:CreateButton("|cff808080(none yet)|r", function() end) end
+        elseif item.on then
+            root:CreateCheckbox(item.text, function() return Safe(item.on) and true or false end, function()
+                if Safe(item.on) then Safe(item.stop) else Safe(item.run) end
+            end)
+        else
+            root:CreateButton(item.text, function() Safe(item.run) end)
+        end
+    end
+    return #out
+end
 function M.Commands()
     local out = {}
     for word, c in pairs(commands) do out[#out + 1] = { word = word, usage = c.usage } end

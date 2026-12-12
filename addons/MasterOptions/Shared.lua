@@ -182,6 +182,12 @@ function S.ReplayAddonLoaded(frame, addon)
     if h then h(frame, "ADDON_LOADED", addon) end
 end
 
+-- A module's line in the minimap button's right-click menu (Modules.lua's RegisterMenuItem says what item holds)
+function S.MenuItem(id, item)
+    local m = _G.MasterOptions_Modules
+    if m and m.RegisterMenuItem then m.RegisterMenuItem(id, item) end
+end
+
 -- This character, as Master Options keys it in its saves: "First Last-Realm" (WoW Forever: first and last name,
 -- and an empty realm name)
 function S.CharacterKey()

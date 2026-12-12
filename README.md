@@ -191,7 +191,7 @@ off takes its command with it.
 | `/mo djquests [stop]` | The shortest way to pick up the quests of the dungeons you track in Dungeon Journal |
 | `/mo explore [stop]` | The shortest way through what you haven't explored in the zone you're in |
 | `/mo arrow` | Unlock or lock Shortest Path's direction arrow |
-| `/mo minimap`, `/mo options`, `/mo errors` | The minimap button; Master Options in the game's Options; caught errors, to copy |
+| `/mo minimap`, `/mo options`, `/mo errors` | The minimap button (click: open; right-click: the routes - explore, Legacy, dungeon quests, library books, farming, Fishing trainer - and hide); Master Options in the game's Options; caught errors, to copy |
 
 ## Supported addons
 

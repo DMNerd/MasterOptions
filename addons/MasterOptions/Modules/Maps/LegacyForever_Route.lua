@@ -149,6 +149,10 @@ S.Command("legacy", function(rest)
     if word == "stop" then Check("stopping the Legacy route", pcall(Stop))
     else Check("the way through the Legacy objectives", pcall(Start)) end
 end, "legacy [stop] - the shortest way through the Legacy objectives you haven't done in this zone")
+S.MenuItem("legacy", { text = "Legacy route through this zone", order = 20,
+    on = function() return job.Busy() or tour.Current() ~= nil end,
+    run = function() Check("the way through the Legacy objectives", pcall(Start)) end,
+    stop = function() Check("stopping the Legacy route", pcall(Stop)) end })
 
 local f = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_REGEN_ENABLED" }) do pcall(f.RegisterEvent, f, e) end

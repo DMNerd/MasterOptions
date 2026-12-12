@@ -20,6 +20,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - **Your best farming spots** (with FarmLog). `/mo farm` lists FarmLog's zones, most gold an hour first, with [Go]: a
   Shortest Path journey back to where you farmed there. While a FarmLog session runs, where you are is noted, and kept
   for the zone when you stop it.
+- **Routes from the minimap button.** Right-click Master Options' minimap button for the routes the running modules
+  bring: Explore this zone, Legacy route through this zone, Quests of the dungeons you track and Library book route
+  (ticked while one is under way; untick to stop it), Back to where you farmed (your best zones), and Way to the
+  Fishing trainer. Open Master Options and Hide this button are there too (right-click used to hide the button).
 
 ### Fixed
 

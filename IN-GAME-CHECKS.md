@@ -19,6 +19,9 @@ Unreleased (a new file: restart the game, not just /reload):
   takes you back there.
 - Cheap Upgrades on the rogue: the Field Researcher's Loop is no longer an upgrade over the Pyrewood Signet Ring (as
   GearMatic says); its weights in Cheap Upgrades show Agility at 1.
+- Minimap button menu: right-click Master Options' button: the routes (Explore, Legacy, dungeon quests, library books)
+  as boxes, Back to where you farmed with your zones, Way to the Fishing trainer, Open, Hide. Tick Explore: the journey
+  starts; right-click again: it's ticked; untick: it stops. With the OpenMap_MiniMap tray the button there does the same.
 
 Released, not confirmed yet:
 

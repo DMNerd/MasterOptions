@@ -266,6 +266,10 @@ S.Command("djquests", function(rest)
     if word == "stop" then Check("stopping the way to the dungeon quests", pcall(Stop))
     else Check("the way to the dungeon quests", pcall(Start)) end
 end, "djquests [stop] - the shortest way to pick up the quests of the dungeons you track in Dungeon Journal")
+S.MenuItem("djquests", { text = "Quests of the dungeons you track", order = 30,
+    on = function() return tour.job.Busy() or tour.stops ~= nil end,
+    run = function() Check("the way to the dungeon quests", pcall(Start)) end,
+    stop = function() Check("stopping the way to the dungeon quests", pcall(Stop)) end })
 
 local fdj = FDJ()
 if fdj and type(fdj.UpdateQuestTrackButton) == "function" then
