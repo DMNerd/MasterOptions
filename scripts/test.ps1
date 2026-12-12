@@ -62,6 +62,7 @@ $tests = @(
     @("NeverSell (shared never-sell list)", "test_neversell.py", @((F "MasterOptions_NeverSell"))),
     @("DialogKey_Pawn (quest reward picked)", "test_questreward.py", @((F "MasterOptions_DialogKey_Pawn"))),
     @("RunningLow (what you normally carry, nearly used up)", "test_runninglow.py", @((F "MasterOptions_RunningLow"))),
+    @("BestMacros (macros with your best potion, food, drink, bandage, lockbox)", "test_bestmacros.py", @((F "MasterOptions_BestMacros"))),
     @("KeepFood (your best food kept)", "test_keepfood.py", @((F "MasterOptions_KeepFood"))),
     @("ExtendedVendor_SellGuard (its selling keeps what's protected)", "test_evfguard.py", @((F "MasterOptions_ExtendedVendor_SellGuard"))),
     @("KeepCooking (what your Cooking levels from kept)", "test_keepcooking.py", @((F "MasterOptions_KeepCooking"))),

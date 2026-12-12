@@ -7,6 +7,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Macros that always use your best.** This character's macros MO Potion, MO Mana, MO Food, MO Drink, MO Bandage
+  (on yourself) and, for a rogue, MO Lockbox (Pick Lock on a locked box in your bags) are written again after every bag
+  change with the best you have, as the KeepFood module ranks it. Drag them onto your bars from /macro. With none left
+  a macro keeps the last one, so its count shows 0. A macro you delete isn't made again until `/mo macros`. In a fight
+  the change waits till it's over.
+
 ## [2.36.0] - 2026-12-10
 
 ### Added

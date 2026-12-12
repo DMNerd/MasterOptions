@@ -8,7 +8,12 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased: nothing yet.
+Unreleased (a new file: restart the game, not just /reload):
+
+- Best macros: /macro, this character's tab, shows MO Potion, MO Food (MO Drink and MO Mana with a mana bar, MO Bandage
+  with bandages) with your best one's icon. Buy a better potion: MO Potion's icon changes. Use the last one: the macro stays,
+  count 0. Rogue: MO Lockbox opens a locked box in your bags (Pick Lock, then click the box). Delete one: not back
+  until `/mo macros`, which lists what each uses.
 
 Released, not confirmed yet:
 
