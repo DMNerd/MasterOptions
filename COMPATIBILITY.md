@@ -3,6 +3,43 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-12-12 - Master Options 2.36.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 359 | same | ok |
+| Baganator | 872 | same | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
+| CraftersJournal | 0.77.0 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261210.15472.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| FarmLog | v0.3.0 | same | ok |
+| ForeverDungeonJournal | 3.0.7 | **updated** (was 3.0.6) | ok |
+| ForeverFishing | 0.9.315 | same | ok |
+| GearMatic | 6.18.2 | same | ok |
+| Chattynator | 248 | **updated** (was 246) | ok |
+| CheapUpgrades | 0.18.23 | **updated** (was 0.18.22) | ok |
+| LegacyForever | 2.5.33 | same | ok |
+| LFGForever | 3.7.0 | - | ok |
+| OpenMap | v0.8.18 | **updated** (was v0.8.17) | ok |
+| OpenMap_MiniMap | 1.6.0 | **updated** (was 1.5.0) | ok |
+| Questie | 12.19.1 | same | ok |
+| QuestieDB | 1.1.13 | same | ok |
+| ShortestPathForever | 1.59.0 | **updated** (was 1.58.1) | ok |
+| Spoken | 3.14.0 | same | ok |
+| Spoken_Bosses | 3.14.0 | same | ok |
+| Spoken_Places | 3.14.0 | same | ok |
+| STBU_OpenMapFlightmap | 1.0.12 | **updated** (was 1.0.11) | ok |
+| Syndicator | 295 | same | ok |
+| WhatsTraining | 12.0.0 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, OpenMap_Tweaks, Pawn, Pawn_Forever, Sparkles_Forever.
+
+**Notes:** Nothing to change. Shortest Path 1.58.0 to 1.59.0: FojjiCore's /way starts journeys, routes show sooner, a later walk is drawn as a straight hint until you reach it, and Thunder Bluff's lifts go to their own landing. Master Options' journeys (Explore this zone, Pick up all, library books) hand Shortest Path their stops, and it draws them as it likes, so nothing changes for them. OpenMap 0.8.18: "Find a place" can come off the title bar, and an opt-in "Highlight quest in log on click". Also fixed: capitals' townsfolk with "Only places you've found", townsfolk icons no longer flash, and no "Scale must be > 0" errors. Nothing Master Options sets or reads changed; Town NPC icons and Flight masters work as before. OpenMap_MiniMap 1.6.0 has no notes: the six settings Master Options writes (shape, border, gatherPins, pinFlights, buttonTray, hoverButtons) are still used there. Chattynator 248: name and realm display fixes; the skin Master Options sets is as it was. Dungeon Journal 3.0.7, CheapUpgrades 0.18.23 and STBU OpenMap Flightmap 1.0.12 come without notes: every name is still there.
+
 ## 2026-12-11 - Master Options 2.36.0
 
 | Addon | Version | Since the last check | Names |
