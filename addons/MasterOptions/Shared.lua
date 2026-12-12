@@ -998,6 +998,18 @@ function S.AuctionScan()
     return s.items, tonumber(s.time), s.community and "Crafter's Journal's community prices" or "Crafter's Journal's scan"
 end
 
+-- after how many seconds auction prices are old: Crafter's Journal's option (Auction house > when prices are old, since
+-- 0.78.0), else an hour (its default)
+function S.AuctionStaleSeconds()
+    local cj = _G.CraftersJournal
+    local cp = type(cj) == "table" and cj.CommunityPrices
+    if type(cp) == "table" and type(cp.StaleSeconds) == "function" then
+        local ok, s = pcall(cp.StaleSeconds)
+        if ok and type(s) == "number" and s > 0 then return s end
+    end
+    return 3600
+end
+
 -- an item's lowest auction price per item (copper): Crafter's Journal's last scan, else Auctionator's price; nil: neither
 -- has one. (`addon`: the caller's name, as Auctionator's API wants it)
 function S.AuctionPrice(itemID, addon, items)
@@ -1090,12 +1102,16 @@ do
         if liveAt and liveAt >= (at or 0) then return liveName, liveAt end
         if at then return name, at end
     end
-    -- "Prices: Auctionator's quick scan, 5 min ago" ("" without any)
+    -- "Prices: Auctionator's quick scan, 5 min ago" ("" without any): green while fresh, yellow with "old: scan again" once
+    -- older than Crafter's Journal says prices go old (its option, 0.78.0; an hour without it)
     function Now.Text()
         local name, when = Now.Source()
         if not name then return "" end
-        local ago = math.floor((time() - when) / 60)
-        return ("Prices: %s, %s"):format(name, ago < 1 and "just now" or ago < 120 and (ago .. " min ago") or (math.floor(ago / 60) .. " h ago"))
+        local age = time() - when
+        local ago = math.floor(age / 60)
+        local text = ("Prices: %s, %s"):format(name, ago < 1 and "just now" or ago < 120 and (ago .. " min ago") or (math.floor(ago / 60) .. " h ago"))
+        if age >= S.AuctionStaleSeconds() then return "|cffffd200" .. text .. " - old: scan again|r" end
+        return "|cff40ff40" .. text .. "|r"
     end
     function Now.OnChange(fn) listeners[#listeners + 1] = fn end
     S.AuctionNow = Now

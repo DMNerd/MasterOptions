@@ -32,6 +32,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   stars Eviscerate, Dirty Deeds stars Cheap Shot and Garrote). A silver star is what the whole class wants (armour,
   resurrection, cures); blue is still your off-spec. The tooltip says which. A talent naming many spells (Lethality)
   counts for none of them.
+- **How old the prices are, on the auction house tabs.** Cheap Consumables and Pattern Market write their prices' age
+  in green while fresh and in yellow with "old: scan again" once they're older than Crafter's Journal says prices go old
+  (its own option, Auction house; an hour unless you change it).
 
 ### Fixed
 

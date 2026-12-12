@@ -730,3 +730,5 @@ FarmLog|literal|zones[zona] = { time, sessions, last, money, items = { [itemID] 
 FarmLog|literal|local key = cur.zone ~= "" and cur.zone or "?"|FarmLog_Spots.lua (a session's zone key, as Stop adds it)
 FarmLog|literal|z.time, z.sessions, z.money, z.last = z.time + sum.elapsed, z.sessions + 1, z.money + cur.money, time()|FarmLog_Spots.lua (last: the session was added)
 FarmLog|literal|return { started = time(), elapsed = 0, runSince = time(), zone =|FarmLog_Spots.lua (a session: started, runSince, zone)
+CraftersJournal|function|function CP.StaleSeconds()|Shared.lua (S.AuctionStaleSeconds: when prices are old, its option)
+CraftersJournal|literal|ES.CommunityPrices = CP|Shared.lua (S.AuctionStaleSeconds: CraftersJournal.CommunityPrices)

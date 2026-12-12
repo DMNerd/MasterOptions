@@ -24,6 +24,8 @@ Unreleased (a new file: restart the game, not just /reload):
   starts; right-click again: it's ticked; untick: it stops. With the OpenMap_MiniMap tray the button there does the same.
 - Trainer stars: at your class trainer, your spec's spells gold, armour/cures and the like silver, off-spec blue. A spell
   a talent of yours improves (rogue: Improved Eviscerate, Dirty Deeds) gold, its tooltip "your talent ... uses it".
+- Price age: at the auction house, Cheap Consumables' and Pattern Market's "Prices: ..." line is green after a scan and
+  yellow "old: scan again" once older than Crafter's Journal's /cj options > Auction house setting.
 
 Released, not confirmed yet:
 

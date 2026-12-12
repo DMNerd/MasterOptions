@@ -113,4 +113,9 @@ L('CraftersJournal = { RealmKey = function() return "r" end, db = { scans = { r 
 check("before 0.77.0: your saved scan", E('(function() local i, at, n = MasterOptions_Shared.AuctionScan(); return i[1].minUnit .. ":" .. at .. ":" .. n end)()'), "10:5:Crafter's Journal's scan")
 L('function CraftersJournal:CurrentScan() return { time = 9, community = true, items = { [1] = { minUnit = 8 } } } end')
 check("since: the one it works with, named as the community's", E('(function() local i, at, n = MasterOptions_Shared.AuctionScan(); return i[1].minUnit .. ":" .. at .. ":" .. n end)()'), "8:9:Crafter's Journal's community prices")
+# the tabs' price line: green while fresh, yellow "old" past Crafter's Journal's cut-off (its option), an hour without it
+L('NOWT = 100000; time = function() return NOWT end; function CraftersJournal:CurrentScan() return { time = NOWT - 1800, items = {} } end')
+check("prices half an hour old, its default (an hour): green", E("MasterOptions_Shared.AuctionNow.Text()"), "|cff40ff40Prices: Crafter's Journal's scan, 30 min ago|r")
+L('CraftersJournal.CommunityPrices = { StaleSeconds = function() return 900 end }')
+check("...its option at 15 min: old, scan again", E("MasterOptions_Shared.AuctionNow.Text()"), "|cffffd200Prices: Crafter's Journal's scan, 30 min ago - old: scan again|r")
 check.done()
