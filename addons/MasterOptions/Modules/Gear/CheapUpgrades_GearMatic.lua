@@ -15,8 +15,9 @@ MasterOptions_Module("CheapUpgrades_GearMatic", { "CheapUpgrades", "GearMatic" }
 -- rating point, CheapUpgrades per 1% (WoW Forever's table, as CheapUpgrades' Scoring.lua uses it: 1% = 14 crit,
 -- 10 hit, haste or expertise, 12 dodge, 15 parry, 5 block rating). Spell power and spell damage are one stat
 -- there (the larger value, never added). Stats it has no line for (weapon skill, armor penetration) are left
--- out. Counted with CheapUpgrades' own rules (hit and expertise caps, levelling), as its built-in weights are -
--- GearMatic's are below the caps the same way.
+-- out. Shown against the spec's largest main stat (a rogue's Agility). Counted with CheapUpgrades' hit and expertise
+-- caps, as its built-in weights are - GearMatic's are below the caps the same way; but not made smaller again while
+-- you level (Unlevel, below): GearMatic's weights are for your level already.
 --
 -- While GearMatic itself scores with Pawn's scale (Master Options' "GearMatic stat weights: Pawn"), this stands
 -- aside: CheapUpgrades then follows Pawn too (its "use Pawn's weights"), so both still agree.
@@ -64,8 +65,8 @@ local function Convert(gw, known)
         end
     end
     local main
-    for _, s in ipairs(MAIN) do
-        if (out[s] or 0) > 0 then main = out[s] break end
+    for _, s in ipairs(MAIN) do -- (the largest: a rogue's Agility, not the Strength it also weighs)
+        if (out[s] or 0) > (main or 0) and (s ~= "STAMINA" or not main) then main = out[s] end
     end
     if not main then return nil end
     local any = false
@@ -75,6 +76,40 @@ local function Convert(gw, known)
         if out[s] ~= 0 then any = true end
     end
     return any and out or nil
+end
+
+-- CheapUpgrades counts a stat for less while you level (Scoring.LevelWeight: hit, crit and the other percent stats x
+-- level/60, Agility's crit share too); GearMatic's weights are for your level already. So each weight is set to what,
+-- after CheapUpgrades' level rules, comes back to GearMatic's (player report 2026-12-12: at 47 a ring with 0.4% hit
+-- was GearMatic's -7% and CheapUpgrades' +4%). The rules are affine in a stat's own weight: two tries solve it.
+-- Without CheapUpgrades' Scoring functions: as they are.
+local function Unlevel(w, class, specKey)
+    local cu = _G.CheapUpgrades
+    local sc = cu and cu.Scoring
+    local level = UnitLevel and UnitLevel("player") or 60
+    if not (sc and type(sc.LevelWeight) == "function" and type(sc.LevelFactor) == "function"
+        and type(sc.AddLevelKeys) == "function") or (level or 60) >= 60 then return w end
+    local factor = sc.LevelFactor(level)
+    local function Eff(stat, v)
+        local c = {}
+        for k, x in pairs(w) do c[k] = x end
+        c[stat] = v
+        c = sc.AddLevelKeys(c, class, specKey)
+        local ok, e = pcall(sc.LevelWeight, c, stat, factor, level)
+        return ok and type(e) == "number" and e or nil
+    end
+    local out = {}
+    for stat, want in pairs(w) do
+        out[stat] = want
+        if want > 0 then
+            local e1, e2 = Eff(stat, want), Eff(stat, want * 2)
+            local slope = e1 and e2 and (e2 - e1) / want
+            if slope and slope > 1e-6 and math.abs(e1 - want) > 1e-6 then
+                out[stat] = math.floor((want + (want - e1) / slope) * 10000 + 0.5) / 10000
+            end
+        end
+    end
+    return out
 end
 
 local Token = MasterOptions_Shared.GearMaticSpecToken
@@ -163,6 +198,7 @@ local function Sync()
     for specKey, gw in pairs(weights) do
         local w = Convert(gw, known)
         if w then
+            w = Unlevel(w, class, specKey)
             local p = P:Get(class, specKey, PROFILE)
             if not p then
                 P:Create(specKey, PROFILE, w, class)

@@ -14,6 +14,11 @@ Unreleased (a new file: restart the game, not just /reload):
   with bandages) with your best one's icon. Buy a better potion: MO Potion's icon changes. Use the last one: the macro stays,
   count 0. Rogue: MO Lockbox opens a locked box in your bags (Pick Lock, then click the box). Delete one: not back
   until `/mo macros`, which lists what each uses.
+- Legacy route: in a zone with Legacy objectives, `/mo legacy`: a numbered journey; do one, it comes off; the next join.
+- Farming spots: start a FarmLog session, farm a few minutes, stop it; `/mo farm` lists the zone with [Go], which
+  takes you back there.
+- Cheap Upgrades on the rogue: the Field Researcher's Loop is no longer an upgrade over the Pyrewood Signet Ring (as
+  GearMatic says); its weights in Cheap Upgrades show Agility at 1.
 
 Released, not confirmed yet:
 

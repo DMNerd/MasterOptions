@@ -13,7 +13,7 @@ MODULES = ["GearMatic_RepairGuard", "KeepFood", "RunningLow", "ExtendedVendor_Am
            "CraftersJournal_Baganator", "GearMatic_Baganator", "DialogKey_Pawn", "OpenMapMiniMap_Border", "MinimapButtons", "GameWindows", "AddonWindows", "GearSlots", "ForeverFishing_Icons"]
 ADDONS = ["ShortestPathForever", "ExtendedVendorForever", "ForeverDungeonJournal", "ForeverFishing", "CraftersJournal", "OpenMap",
           "OpenMap_MiniMap", "OpenMap_Tweaks", "Questie", "Pawn", "Pawn_Forever", "Auctionator", "CheapUpgrades", "Syndicator",
-          "BetterBlizzFrames", "BetterBlizzPlates", "DeleteCheapestItem", "Spoken", "Spoken_Bosses", "LFGForever", "Chattynator", "Details", "DialogueUI", "LegacyForever"]
+          "BetterBlizzFrames", "BetterBlizzPlates", "DeleteCheapestItem", "Spoken", "Spoken_Bosses", "LFGForever", "Chattynator", "Details", "DialogueUI", "LegacyForever", "FarmLog"]
 SETUP = r'''
 for _, n in ipairs(GONE) do LOADED[n] = false end
 Baganator = { API = { RequestItemButtonsRefresh = function() end } }

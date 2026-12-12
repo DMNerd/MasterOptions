@@ -714,6 +714,11 @@ LegacyForever|literal|showEntrances = true,|AddonSettings.lua (Dungeon entrance 
 LegacyForever|literal|showAreas = true,|AddonSettings.lua (Places left to explore: its shading; nil reads as on)
 LegacyForever|literal|showOutlines = false,|AddonSettings.lua (Places left to explore: its terrain fill; nil reads as off)
 LegacyForever|literal|ns.Saved.Get("showEntrances")|AddonSettings.lua (read as it draws the map)
+LegacyForever|literal|function API.Targets(map, limit)|LegacyForever_Route.lua (the zone's unfinished objectives, five at a time)
+LegacyForever|literal|target.place = { map = map, x = entry.x, y = entry.y }|LegacyForever_Route.lua (an objective's place, 0-1)
+LegacyForever|literal|function API.ZoneSummary(map)|LegacyForever_Route.lua (the zone you're in, its name)
+LegacyForever|literal|API.Subscribe = hub.Subscribe|LegacyForever_Route.lua (targets changed: one done)
+LegacyForever|literal|LegacyForever = { API = API }|LegacyForever_Route.lua
 OpenMap|literal|icons = { type = "toggle", name = ns.L["Dungeons and raids"]|AddonSettings.lua (Dungeon entrance icons: worldmap.icons)
 OpenMap|literal|explore = { type = "toggle", name = ns.L["Show places to explore"]|AddonSettings.lua (Places left to explore: worldmap.explore)
 OpenMap|function|function mod.SetUnexplored(v)|AddonSettings.lua (its "Darken" taken off for Legacy Forever's shading)
@@ -721,3 +726,7 @@ OpenMap|function|function mod.Unexplored()|AddonSettings.lua
 FarmLog|literal|m.expandButton = ArrowButton(|AddonWindows.lua (its folded bar, known by its fields)
 FarmLog|literal|m.perHour = Text(|AddonWindows.lua
 FarmLog|literal|edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",|AddonWindows.lua (the bar's gold border: a backdrop's pieces, greyed)
+FarmLog|literal|zones[zona] = { time, sessions, last, money, items = { [itemID] = n },|FarmLog_Spots.lua (its zones' totals, read)
+FarmLog|literal|local key = cur.zone ~= "" and cur.zone or "?"|FarmLog_Spots.lua (a session's zone key, as Stop adds it)
+FarmLog|literal|z.time, z.sessions, z.money, z.last = z.time + sum.elapsed, z.sessions + 1, z.money + cur.money, time()|FarmLog_Spots.lua (last: the session was added)
+FarmLog|literal|return { started = time(), elapsed = 0, runSince = time(), zone =|FarmLog_Spots.lua (a session: started, runSince, zone)

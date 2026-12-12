@@ -53,7 +53,7 @@ res = {
     "Balance: hit per rating -> per 1% (7 x 10 / 6)": close(E('Prof("BALANCE").weights.HIT'), 11.6667),
     "Balance: from GearMatic's spec line, not the Pawn copy": not close(E('Prof("BALANCE").weights.SPELL_POWER'), 99 / 6),
     "weapon skill left out (no such stat)": E('next(Prof("BALANCE").weights, nil) ~= nil and Prof("BALANCE").weights.WEAPONSKILL_MH_1 == nil'),
-    "Feral_DPS -> Cat, against strength (first main stat)": close(E('Prof("CAT").weights.STRENGTH'), 1.0) and close(E('Prof("CAT").weights.AGILITY'), 1.2),
+    "Feral_DPS -> Cat, against its largest main stat (agility, not strength)": close(E('Prof("CAT").weights.AGILITY'), 1.0) and close(E('Prof("CAT").weights.STRENGTH'), 5 / 6),
     "Feral_Tank -> Bear, dodge per 1% (x12)": close(E('Prof("BEAR").weights.DODGE'), 12 / 2),
     "Restoration from the bundled pool": close(E('Prof("RESTO").weights.HEALING'), 1.0),
     "used where you had nothing": all(E('CheapUpgrades.chardb.profile.%s' % k) == "GearMatic" for k in ("BALANCE", "CAT", "RESTO")),
@@ -126,6 +126,24 @@ L('MasterOptions_Shared.SetOffSpec(nil)')
 L('MasterOptionsDB.cuFollowSpec = false; CheapUpgrades.chardb.specAsked = nil; CheapUpgrades.Options:MaybeAskSpec()')
 res["row off: CheapUpgrades asks itself"] = E("ASKED") == 1
 L('MasterOptionsDB.cuFollowSpec = nil')
+# levelling: CheapUpgrades makes percent stats (and Agility's crit share) smaller below 60; GearMatic's are for your level
+L(r"""
+  CheapUpgrades.Scoring = {
+    LevelFactor = function(l) return math.max(0.3, math.min(1, l / 60)) end,
+    AddLevelKeys = function(w) if (w.FERAL_ATTACK_POWER or 0) < (w.AGILITY or 0) and not w.AGILITY_NONCRIT then w.AGILITY_NONCRIT = w.FERAL_ATTACK_POWER end return w end,
+    LevelWeight = function(w, s, f) if s == "CRIT" or s == "HIT" or s == "DODGE" then return w[s] * f end
+      if s == "AGILITY" and w.AGILITY_NONCRIT then return w.AGILITY_NONCRIT + (w.AGILITY - w.AGILITY_NONCRIT) * f * 1.2 end return w[s] or 0 end }
+  function Counted(spec, s) local w = {} for k, v in pairs(Prof(spec).weights) do w[k] = v end
+    CheapUpgrades.Scoring.AddLevelKeys(w); return CheapUpgrades.Scoring.LevelWeight(w, s, CheapUpgrades.Scoring.LevelFactor(30)) end
+  LEVEL = 30; function UnitLevel() return LEVEL end
+  Fire("PLAYER_LEVEL_UP"); RunTimers()
+""")
+res["at 30: crit as CheapUpgrades counts it is GearMatic's (4.2 x 14 / 6)"] = close(E('Counted("CAT", "CRIT")'), 9.8) and close(E('Prof("CAT").weights.CRIT'), 19.6)
+res["...Agility too (its crit share)"] = close(E('Counted("CAT", "AGILITY")'), 1.0) and not close(E('Prof("CAT").weights.AGILITY'), 1.0)
+res["...strength, with no level rule: as it is"] = close(E('Prof("CAT").weights.STRENGTH'), 5 / 6)
+L('LEVEL = 60; Fire("PLAYER_LEVEL_UP"); RunTimers()')
+res["at 60: GearMatic's as they are"] = close(E('Prof("CAT").weights.CRIT'), 9.8) and close(E('Prof("CAT").weights.AGILITY'), 1.0)
+L('CheapUpgrades.Scoring = nil')
 L('GearMatic.ScaleImport = nil; Fire("PLAYER_LEVEL_UP"); RunTimers()')
 res["GearMatic not ready: nothing done, no error"] = E("ERRS") == 0
 for k, v in res.items():

@@ -78,6 +78,8 @@ $tests = @(
     @("OpenMap_QuestieTownsfolk (one townsfolk menu)", "test_omtownsfolk.py", @((F "MasterOptions_OpenMap_QuestieTownsfolk"))),
     @("OpenMap_LibraryBooks (books on the map, the route)", "test_librarybooks.py", @((F "MasterOptions_OpenMap_LibraryBooks"))),
     @("OpenMap_ExploreRoute (the way through the unexplored)", "test_exploreroute.py", @((F "MasterOptions_OpenMap_ExploreRoute"))),
+    @("LegacyForever_Route (the way through the Legacy objectives)", "test_legacyroute.py", @((F "MasterOptions_LegacyForever_Route"))),
+    @("FarmLog_Spots (best farming spots, the way back)", "test_farmspots.py", @((F "MasterOptions_FarmLog_Spots"))),
     @("DungeonJournal_QuestRoute (the way to the dungeon quests)", "test_djquestroute.py", @((F "MasterOptions_DungeonJournal_QuestRoute"))),
     @("Chat_AddonWhispers (not-online lines)", "test_addonwhispers.py", @((F "MasterOptions_Chat_AddonWhispers"))),
     @("CraftersJournal_Keep (plan materials kept)", "test_cjkeep.py", @((F "MasterOptions_CraftersJournal_Keep"))),

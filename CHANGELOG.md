@@ -14,6 +14,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   change with the best you have, as the KeepFood module ranks it. Drag them onto your bars from /macro. With none left
   a macro keeps the last one, so its count shows 0. A macro you delete isn't made again until `/mo macros`. In a fight
   the change waits till it's over.
+- **The shortest way through a zone's Legacy objectives** (with Legacy Forever and Shortest Path). `/mo legacy`, or Legacy
+  route through this zone in OpenMap's menu: the unfinished Legacy objectives that have a place, as one journey in the
+  shortest order. Legacy Forever hands out five at a time: one done comes off the journey and the next ones join it.
+- **Your best farming spots** (with FarmLog). `/mo farm` lists FarmLog's zones, most gold an hour first, with [Go]: a
+  Shortest Path journey back to where you farmed there. While a FarmLog session runs, where you are is noted, and kept
+  for the zone when you stop it.
+
+### Fixed
+
+- **Cheap Upgrades and GearMatic disagreed while you level.** Cheap Upgrades counts hit, crit and Agility's crit for less
+  below level 60, on top of the GearMatic weights it gets, which are for your level already: at 47 a ring GearMatic called
+  a 7% downgrade (it gave up 0.4% hit) was Cheap Upgrades' "small upgrade". The GearMatic profile now counts as
+  GearMatic does, and is shown against your main stat (Agility for a rogue, not Strength).
 
 ## [2.36.0] - 2026-12-10
 
