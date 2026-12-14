@@ -3,6 +3,43 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-12-14 - Master Options 2.37.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 359 | same | ok |
+| Baganator | 874 | **updated** (was 873) | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
+| CraftersJournal | 0.78.0 | same | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261210.15472.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| FarmLog | v0.3.0 | same | ok |
+| ForeverDungeonJournal | 3.0.9 | **updated** (was 3.0.8) | ok |
+| ForeverFishing | 0.9.330 | **updated** (was 0.9.315) | ok |
+| GearMatic | 7.0.0 | **updated** (was 6.21.0) | ok |
+| Chattynator | 249 | **updated** (was 248) | ok |
+| CheapUpgrades | 0.18.23 | same | ok |
+| LegacyForever | 2.5.35 | **updated** (was 2.5.33) | ok |
+| LFGForever | 3.8.0 | **updated** (was 3.7.0) | ok |
+| OpenMap | v0.8.19 | **updated** (was v0.8.18) | ok |
+| OpenMap_MiniMap | 1.6.2 | **updated** (was 1.6.0) | ok |
+| Questie | 12.20.0 | same | ok |
+| QuestieDB | 1.1.14 | same | ok |
+| ShortestPathForever | 1.59.3 | **updated** (was 1.59.1) | ok |
+| Spoken | 3.14.0 | same | ok |
+| Spoken_Bosses | 3.14.0 | same | ok |
+| Spoken_Places | 3.14.0 | same | ok |
+| STBU_OpenMapFlightmap | 1.0.13 | same | ok |
+| Syndicator | 295 | same | ok |
+| WhatsTraining | 12.0.0 | same | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, OpenMap_Tweaks, Pawn, Pawn_Forever, Sparkles_Forever.
+
+**Notes:** Nothing to change. GearMatic 7.0.0 is mostly Retail (a GearMatic Score, Best in Slot map, Gear Upgrades at the auction house); on Forever: the Score under your level and in the inspect window, Gear Map fixes, weights re-measured past the hit cap (CheapUpgrades_GearMatic passes them on as they change), and its "GearMatic: iLvl N" unit tooltip line removed (Master Options doesn't read it). Chattynator 249 marks its saved variables private (`## PrivateSavedVariables: 1`); this client ignores the directive (the word isn't in Wow.exe), so CHATTYNATOR_CONFIG stays global and Master Options' Chattynator settings still apply. If a client ever honours it, Chattynator keeps its settings in its own table and those rows go unavailable. Chattynator also fixed last names hiding in instances. Baganator 874: an open/close error fix. OpenMap 0.8.19: Hyjal Summit and Barrow Deeps entrances, the mouse wheel zooms again, the window keeps its size with the quest log, and Shortest Path's destination pin no longer covered. Shortest Path 1.59.2 and 1.59.3: faster map with town services, trainer pins follow your level, shared code. Legacy Forever 2.5.35: Zephras Isle shows its completion. LFG Forever 3.8.0: a dungeon search box, Compact mode per character, Apply groups in the Raid manager. Dungeon Journal 3.0.9, Forever Fishing 0.9.330 and OpenMap MiniMap 1.6.2 come without notes: every name is still there.
+
 ## 2026-12-12 - Master Options 2.36.0
 
 | Addon | Version | Since the last check | Names |
