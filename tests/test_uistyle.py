@@ -86,6 +86,12 @@ res["...Action bar: square with the dark border under our frame, the frame on"] 
 res["...and the row says so"] = E("LOOK.get()") == "Action bar"
 L('LOOK.set("WoW classic")')
 res["...WoW classic: round, WOW Default, our frame off"] = (E("LOOK.get()"), E("MasterOptions_MinimapBorderDB.on")) == ("WoW classic", False)
+L('LOOK.set("WoW Forever")')
+res["...WoW Forever: round, OpenMap's forever border, our frame off"] = E(
+    "LOOK.get() .. ':' .. OpenMapMiniMapDB.profile.shape .. '/' .. OpenMapMiniMapDB.profile.border .. '/' .. tostring(MasterOptions_MinimapBorderDB.on)") == "WoW Forever:round/forever/false"
+L('LOOK.set("Action bar"); BAR = OpenMapMiniMapDB.profile.border; LOOK.set("WoW Forever"); LOOK.set("OpenMap\'s own")')
+res["...and back: a square map, its border one a square map can have"] = E(
+    "BAR .. '/' .. LOOK.get() .. '/' .. OpenMapMiniMapDB.profile.shape .. '/' .. OpenMapMiniMapDB.profile.border") == "dark/OpenMap's own/square/gold"
 # the old name, "WoW", kept for every character: read as WoW classic at the next login, not lost
 L('''MasterOptionsDB.syncChars, MasterOptionsDB.seedPending = true, nil; STYLE.set("Dark")
   MasterOptionsDB.shared = { ["UI style"] = "WoW" }; MO.ApplyShared()''')

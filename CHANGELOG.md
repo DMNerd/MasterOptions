@@ -7,6 +7,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Minimap look: WoW Forever** (with OpenMap MiniMap 2). The game's own round minimap: its bronze ring, and the zone bar
+  above with the tracking button, clock and calendar. Style > Minimap look; WoW classic stays the default. The UI style
+  presets don't pick it.
+
 ### Fixed
 
 - **Automatic Greed asked nobody about your alts.** GearMatic 7.1.0 only looks at characters you set as alts (its Settings >

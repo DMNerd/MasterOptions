@@ -127,6 +127,9 @@ local function KeepRow(key, label, rec, since, tip)
     }
 end
 
+-- OpenMap_MiniMap's borders that are one of the game's own round minimaps -> their name in Minimap look
+local GAME_LOOKS = { wow = "WoW classic", forever = "WoW Forever" }
+
 local OPTIONS = {
     { header = "This account" },
     {
@@ -1146,11 +1149,12 @@ local OPTIONS = {
         -- (since 51: WoW classic, OpenMap_MiniMap's own "WoW Classic" border - the classic round minimap - is the
         -- default; Master Options' action-bar frame round the square map stays a choice)
         kind = "choice", label = "Minimap look", rec = "WoW classic", since = 51, reload = true,
-        needs = "OpenMap_MiniMap", choices = { "WoW classic", "Action bar", "OpenMap's own" }, off = "OpenMap's own",
-        tip = "WoW classic: OpenMap_MiniMap's classic round minimap (its WoW Classic border) - the ring, the zone's name on a plate above it, the clock below, and the tracking button, calendar and mail round the ring. Action bar: OpenMap's square minimap and its zone bar framed with the same border as your action bar buttons, with Master Options' coordinates (Minimap coordinates). OpenMap's own: its square map with its thin dark border or gold frame (UI style picks which). Takes a reload.",
+        needs = "OpenMap_MiniMap", choices = { "WoW classic", "WoW Forever", "Action bar", "OpenMap's own" }, off = "OpenMap's own",
+        tip = "WoW classic: OpenMap_MiniMap's classic round minimap (its WoW Classic border) - the ring, the zone's name on a plate above it, the clock below, and the tracking button, calendar and mail round the ring. WoW Forever: the game's own round minimap (its WoW Forever border) - the bronze ring, and the zone bar above it with the tracking button, clock and calendar. Action bar: OpenMap's square minimap and its zone bar framed with the same border as your action bar buttons, with Master Options' coordinates (Minimap coordinates). OpenMap's own: its square map with its thin dark border or gold frame (UI style picks which). Takes a reload.",
         get = function()
             local p = OMM()
-            if p and p.border == "wow" then return "WoW classic" end
+            local look = p and p.shape == "round" and GAME_LOOKS[p.border]
+            if look then return look end
             local d = _G.MasterOptions_MinimapBorderDB
             local square = not p or (p.shape or "square") == "square"
             return (square and not (type(d) == "table" and d.on == false)) and "Action bar" or "OpenMap's own"
@@ -1160,12 +1164,12 @@ local OPTIONS = {
             MasterOptions_MinimapBorderDB = MasterOptions_MinimapBorderDB or {}
             MasterOptions_MinimapBorderDB.on = (v == "Action bar")
             if p then
-                if v == "WoW classic" then
-                    p.shape, p.border = "round", "wow"
+                if v == "WoW classic" or v == "WoW Forever" then
+                    p.shape, p.border = "round", v == "WoW Forever" and "forever" or "wow"
                 else
-                    -- (square; its WoW Classic border is a round map's: the dark border instead, or the gold one)
+                    -- (square; the game's own looks are a round map's: the dark border instead, or the gold one)
                     p.shape = "square"
-                    if p.border == "wow" or p.border == nil then p.border = (v == "OpenMap's own") and "gold" or "dark" end
+                    if GAME_LOOKS[p.border] or p.border == nil then p.border = (v == "OpenMap's own") and "gold" or "dark" end
                 end
             end
             local b = _G.MasterOptions_MinimapBorder
@@ -1193,7 +1197,7 @@ local OPTIONS = {
         kind = "choice", label = "Minimap coordinates", rec = "Inside, top right", since = 39,
         needs = "MasterOptions_OpenMapMiniMap_Border",
         choices = { "Inside, top right", "Top left", "Top center", "Top right", "Bottom left", "Bottom center", "Bottom right", "Game's place" },
-        tip = "Inside, top right: just the numbers, in the minimap's top-right corner - no tab, no background. Or the coordinates in a small tab sticking out of the minimap's frame, like the zone bar (same background and border): on its top or bottom edge, at the left, centre or right. When the minimap is so close to the top (or bottom) of the screen that the tab would stick off it, the tab goes on the other edge, and this row says so - move the minimap away from the screen's edge to have it where you picked. Shown while the game's coordinates setting is on (Edit Mode's minimap \"show coordinates\", or OpenMap's \"Coordinates under the map\"). Game's place: the game's own line on the map's bottom edge, where OpenMap's bottom row of addon buttons covers it. With the WoW classic minimap (Minimap look) the game's own line is used. Changes at once.",
+        tip = "Inside, top right: just the numbers, in the minimap's top-right corner - no tab, no background. Or the coordinates in a small tab sticking out of the minimap's frame, like the zone bar (same background and border): on its top or bottom edge, at the left, centre or right. When the minimap is so close to the top (or bottom) of the screen that the tab would stick off it, the tab goes on the other edge, and this row says so - move the minimap away from the screen's edge to have it where you picked. Shown while the game's coordinates setting is on (Edit Mode's minimap \"show coordinates\", or OpenMap's \"Coordinates under the map\"). Game's place: the game's own line on the map's bottom edge, where OpenMap's bottom row of addon buttons covers it. With the WoW classic or WoW Forever minimap (Minimap look) the game's own line is used. Changes at once.",
         -- (the row's short text: says so when the tab had to go on the other edge)
         desc = function()
             local b = _G.MasterOptions_MinimapBorder

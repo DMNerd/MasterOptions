@@ -734,4 +734,5 @@ CraftersJournal|function|function CP.StaleSeconds()|Shared.lua (S.AuctionStaleSe
 CraftersJournal|literal|ES.CommunityPrices = CP|Shared.lua (S.AuctionStaleSeconds: CraftersJournal.CommunityPrices)
 GearMatic|function|function C.IsAltSet(charKey)|GearMatic_LootRolls.lua (no alt set: nobody asked, no Greed for you)
 GearMatic|function|function C.IsAltUpgradeIgnored(charKey)|GearMatic_LootRolls.lua (an ignored character isn't asked)
+OpenMap_MiniMap|literal|{ "forever", L["WoW Forever"] }|Options.lua (Minimap look), OpenMapMiniMap_Border.lua
 OpenMap_MiniMap|literal|local p = Named(db.use)|Shared.lua (S.OpenMapMiniMapProfile: the named profile in use)

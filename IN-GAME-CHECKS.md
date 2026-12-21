@@ -10,6 +10,8 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 Unreleased:
 
+- WoW Forever minimap: /mo > Style > Minimap look: WoW Forever, reload: the bronze ring, zone bar above, the game's
+  coordinates line. Then Action bar, reload: square with our frame again. WoW classic: as before.
 - OpenMap MiniMap 2: with a named profile picked on its Profiles page, /mo > Style > Minimap look shows and changes that
   profile's look (after the reload).
 
