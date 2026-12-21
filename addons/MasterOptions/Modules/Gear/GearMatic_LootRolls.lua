@@ -17,7 +17,7 @@ MasterOptions_Module("GearMatic_LootRolls", { "GearMatic" }, function(ADDON)
 --   grey   "Not an upgrade - sells for 1g 20s"
 -- Opt-in (Upgrade markers > Greed on gear none of your characters wants): equippable gear that is no upgrade for you
 -- or an alt, not best in slot, doesn't bind on pickup and that you may Greed on is rolled Greed for you. Off by default.
--- Left to you: gear for later (above), and everything while GearMatic's alt checks are off - then nobody asked your alts.
+-- Left to you: gear for later (above), and everything while GearMatic's alt checks are off or no alt is set there - then nobody asked your alts.
 -- The roll frames are the game's; ForeverLootRollMover's vote counts sit right of the buttons, this under the name.
 -- Gamepad loot cards aren't marked.
 
@@ -33,6 +33,25 @@ local function Coins(c)
 end
 
 local function AutoGreedOn() return MasterOptionsDB and MasterOptionsDB.lootRollAutoGreed == true end
+
+-- whether GearMatic asks your other characters at all: its alt checks on, and since 7.1.0 at least one set as an alt
+-- (Settings > Ignore Characters > Set as alt; none is until you do). No other character, or all of them ignored: nobody to ask
+local function AltsAsked()
+    local p = S.GearMaticProfile()
+    if type(p) == "table" and p.altDetectionEnabled == false then return false end
+    local gm, db = S.GearMatic(), _G.GearMaticDB
+    local c = type(gm) == "table" and gm.Compat
+    if type(c) ~= "table" or type(c.IsAltSet) ~= "function" then return true end -- (before 7.1.0: every one was asked)
+    local me = type(c.CurrentCharKey) == "function" and c.CurrentCharKey() or nil
+    local others = false
+    for key in pairs(type(db) == "table" and type(db.chars) == "table" and db.chars or {}) do
+        if key ~= me and not (type(c.IsAltUpgradeIgnored) == "function" and c.IsAltUpgradeIgnored(key)) then
+            if c.IsAltSet(key) then return true end
+            others = true
+        end
+    end
+    return not others
+end
 
 -- what the roll's item is to you: { who = "you" | "alt" | "bop" | nil, pct, skull, recipe = "you" | "alt" | nil,
 -- needed, sell, gear, bop, canGreed }, or nil while the item (or the judge) isn't ready yet
@@ -71,8 +90,7 @@ local function Verdict(rollID)
     end
     -- no upgrade for the spec you play: one for another spec of yours? (GearMatic_SpecKeep: GearMatic per spec scale)
     if out.gear and not out.who then out.later = S.GearForLater(link, nil, true) end
-    local p = S.GearMaticProfile()
-    out.altsAsked = not (type(p) == "table" and p.altDetectionEnabled == false)
+    out.altsAsked = AltsAsked()
     local specs = _G.MasterOptions_GearMaticSpecKeeps
     if out.who ~= "you" and out.gear and type(specs) == "table" and type(specs.BestFor) == "function" then
         local best = specs.BestFor(link)[1]

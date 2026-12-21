@@ -736,11 +736,14 @@ do
 end
 
 ---------------------------------------------------------------------------
--- OpenMap_MiniMap: the profile in use - this character's own (OpenMap keys it on the first name), or the shared one
+-- OpenMap_MiniMap: the profile in use - the named one its Profiles page has picked (2.x: db.use, in db.profiles; the same
+-- for every character), before that this character's own (OpenMap keyed it on the first name), or the shared one (Default)
 ---------------------------------------------------------------------------
 function S.OpenMapMiniMapProfile()
     local db = _G.OpenMapMiniMapDB
     if type(db) ~= "table" then return nil end
+    local named = db.use and type(db.profiles) == "table" and db.profiles[db.use]
+    if type(named) == "table" then return named end
     local first = UnitName("player")
     local c = first and type(db.char) == "table" and db.char[first .. "-" .. (GetRealmName() or "")]
     if type(c) == "table" and c.own and type(c.profile) == "table" then return c.profile end

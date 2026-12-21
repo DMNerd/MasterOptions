@@ -125,5 +125,19 @@ run("Fire('PLAYER_EQUIPMENT_CHANGED')")
 check("...again when your gear changes", ev("FRESH"), 1)
 run("GearMatic.db = { profile = { autoDetect = false } }; ROLLS[10] = { item = 104, bop = false, greed = true }; Open(GroupLootFrame1, 10)")
 check("GearMatic's marks turned off: it can't say, so no Greed", ev("#ROLLED"), 0)
+# GearMatic 7.1.0: only characters set as alts are asked - with others and none set, nobody was
+run("""ALTSET, IGN = {}, {}
+  GearMatic.db = nil; GearMatic.UPGRADE_COLOR_GREEN = nil
+  GearMatic.BagOverlay = { MarkerVerdict = function() return { upgrade = false, alt = false, skull = false } end }
+  GearMatic.Compat = { CurrentCharKey = function() return "me" end, IsAltSet = function(k) return ALTSET[k] == true end,
+    IsAltUpgradeIgnored = function(k) return IGN[k] == true end }
+  GearMaticDB = { chars = { me = {}, bank = {} } }
+  ROLLS[20] = { item = 104, bop = false, greed = true }
+  function Asked() Fire("PLAYER_EQUIPMENT_CHANGED"); return MasterOptions_LootRolls.Verdict(20).altsAsked end""")
+asked = [ev("Asked()")]
+for change in ("ALTSET.bank = true", "ALTSET.bank = nil; IGN.bank = true", "IGN.bank = nil; GearMaticDB.chars.bank = nil"):
+    run(change)
+    asked.append(ev("Asked()"))
+check("alts asked: none set no; one set, the others ignored, or no other character yes", asked, [False, True, True, True])
 check("no errors", ev("ERRS"), 0)
 check.done()

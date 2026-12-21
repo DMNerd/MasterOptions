@@ -562,7 +562,7 @@ Auctionator|function|function Auctionator.API.v1.CreateShoppingList(callerID, na
 Auctionator|function|function Auctionator.API.v1.ConvertToSearchString(callerID, term)|CraftersJournal_Auctionator.lua
 
 # --- 2.26.0 (Look > Minimap look: WoW classic - OpenMap_MiniMap's own classic round minimap)
-OpenMap_MiniMap|literal|{ "wow", L["WOW Default"] }|Options.lua (Minimap look), AddonSettings.lua (UI style), OpenMapMiniMap_Border.lua
+OpenMap_MiniMap|literal|{ "wow", L["WoW Classic"] }|Options.lua (Minimap look), AddonSettings.lua (UI style), OpenMapMiniMap_Border.lua
 
 # --- Extended Vendor Forever (1.8; added in 2.26.0: ExtendedVendor_SellGuard, NeverSell, Vendor and bank rows)
 ExtendedVendorForever|global|EVF = {}|ExtendedVendor_SellGuard.lua, NeverSell.lua
@@ -732,3 +732,6 @@ FarmLog|literal|z.time, z.sessions, z.money, z.last = z.time + sum.elapsed, z.se
 FarmLog|literal|return { started = time(), elapsed = 0, runSince = time(), zone =|FarmLog_Spots.lua (a session: started, runSince, zone)
 CraftersJournal|function|function CP.StaleSeconds()|Shared.lua (S.AuctionStaleSeconds: when prices are old, its option)
 CraftersJournal|literal|ES.CommunityPrices = CP|Shared.lua (S.AuctionStaleSeconds: CraftersJournal.CommunityPrices)
+GearMatic|function|function C.IsAltSet(charKey)|GearMatic_LootRolls.lua (no alt set: nobody asked, no Greed for you)
+GearMatic|function|function C.IsAltUpgradeIgnored(charKey)|GearMatic_LootRolls.lua (an ignored character isn't asked)
+OpenMap_MiniMap|literal|local p = Named(db.use)|Shared.lua (S.OpenMapMiniMapProfile: the named profile in use)

@@ -8,7 +8,10 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased: nothing yet.
+Unreleased:
+
+- OpenMap MiniMap 2: with a named profile picked on its Profiles page, /mo > Style > Minimap look shows and changes that
+  profile's look (after the reload).
 
 Released, not confirmed yet:
 

@@ -795,7 +795,7 @@ local STYLES = {
       tip = "BetterBlizzFrames' dark mode: its darker unit frames, action bars and more, as ticked in its own options. It goes over the bronze and the grey. Takes a reload.",
       get = function() local db = BBF(); if db then return db.darkModeUi == true end end,
       set = function(v) local db = BBF(); if db then db.darkModeUi = v end end },
-    -- (OpenMap's minimap: WoW = its classic round minimap (its "WOW Default" border: the ring, name plate and clock),
+    -- (OpenMap's minimap: WoW = its classic round minimap (its "WoW Classic" border: the ring, name plate and clock),
     -- Dark = square with the thin dark border, its default. Its row is Style > Minimap look, which can put Master Options'
     -- action-bar frame round a square one instead. Blizzard bronze leaves the minimap as it is)
     { name = "OpenMap_MiniMap", label = "OpenMap minimap (shape / border)", wow = "round / wow", dark = "square / dark", reload = true, pickOnly = true,

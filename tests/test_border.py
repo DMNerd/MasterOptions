@@ -210,5 +210,8 @@ check("...a tab chosen again: the inside numbers gone, the tab back", E("MasterO
 
 L('MasterOptions_MinimapBorderDB.on = true; OpenMapMiniMapDB.profile.shape = "round"; MasterOptions_MinimapBorder.Apply(); Run()')
 check("round minimap: left alone", E("MasterOptionsMinimapBorder.shown == false and Edge.texture.alpha == 1"), True)
+# OpenMap_MiniMap 2.x: named profiles, the one in use by db.use
+L('OpenMapMiniMapDB.profiles = { Raid = { shape = "square" } }; OpenMapMiniMapDB.use = "Raid"; P = MasterOptions_Shared.OpenMapMiniMapProfile')
+check("a named profile in use: that one; one that is gone: Default", E("P() == OpenMapMiniMapDB.profiles.Raid and (function() OpenMapMiniMapDB.use = 'Gone'; return P() == OpenMapMiniMapDB.profile end)()"), True)
 
 check.done()

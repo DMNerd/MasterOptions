@@ -3,6 +3,43 @@
 Every update check (`scripts\check-addons.ps1 -Log`, see UPDATING.md), newest first: the versions of the
 addons Master Options works with, which changed since the check before, and what was done about it.
 
+## 2026-12-21 - Master Options 2.37.0
+
+| Addon | Version | Since the last check | Names |
+|---|---|---|---|
+| Auctionator | 360 | **updated** (was 359) | ok |
+| Baganator | 877 | **updated** (was 874) | ok |
+| BetterBlizzFrames | v2.2.5 | same | ok |
+| BetterBlizzPlates | v2.2.7 | same | ok |
+| CraftersJournal | 0.80.6 | **updated** (was 0.78.0) | ok |
+| DeleteCheapestItem | v1.14.1 | same | ok |
+| Details | #Details.20261210.15472.172 | same | ok |
+| DialogKey_Numy | v1.2.63 | same | ok |
+| ExtendedVendorForever | 1.8 | same | ok |
+| FarmLog | v0.3.0 | same | ok |
+| ForeverDungeonJournal | 3.0.14 | **updated** (was 3.0.9) | ok |
+| ForeverFishing | 0.9.330 | same | ok |
+| GearMatic | 7.5.1 | **updated** (was 7.0.0) | ok |
+| Chattynator | 250 | **updated** (was 249) | ok |
+| CheapUpgrades | 0.18.26 | **updated** (was 0.18.23) | ok |
+| LegacyForever | 2.5.37 | **updated** (was 2.5.35) | ok |
+| LFGForever | 4.0.0 | **updated** (was 3.8.0) | ok |
+| OpenMap | v0.8.19.2 | **updated** (was v0.8.19) | ok |
+| OpenMap_MiniMap | 2.1.3 | **updated** (was 1.6.2) | 1 MISSING: { "wow", L["WOW Default"] } |
+| Questie | 12.21.0 | **updated** (was 12.20.0) | ok |
+| QuestieDB | 1.1.15 | **updated** (was 1.1.14) | ok |
+| ShortestPathForever | 1.59.5 | **updated** (was 1.59.3) | ok |
+| Spoken | 3.15.1 | **updated** (was 3.14.0) | ok |
+| Spoken_Bosses | 3.15.1 | **updated** (was 3.14.0) | ok |
+| Spoken_Places | 3.15.1 | **updated** (was 3.14.0) | ok |
+| STBU_OpenMapFlightmap | 1.0.16 | **updated** (was 1.0.13) | ok |
+| Syndicator | 296 | **updated** (was 295) | ok |
+| WhatsTraining | 12.1.1 | **updated** (was 12.0.0) | ok |
+
+Not installed (skipped): BetterBetterBlizzPlates, OpenMap_Tweaks, Pawn, Pawn_Forever, Sparkles_Forever.
+
+**Notes:** Two things changed here. OpenMap MiniMap 2.1.3: "WOW Default" is now called "WoW Classic" (still the value `wow`; the check's literal and the texts follow; that was the missing name) with a "WoW Forever" look beside it, and named profiles (`db.use`, `db.profiles`) replace the per-character ones: S.OpenMapMiniMapProfile reads the one in use. GearMatic 7.5.1: since 7.1.0 only characters set as alts are asked (`Compat.IsAltSet`), so GearMatic_LootRolls' opt-in Greed waits while there are others and none is set; gear for alts is likewise kept from selling only for the ones set. It also marks the icon on loot rolls (ours is a line under the name), shows a BiS drop alert, and puts its Gear Upgrades tab after Auctionator's. Crafter's Journal 0.80.6: a Farming tab (/cj farm) with gold an hour and spots on the map, beside FarmLog's; Farming spots still reads FarmLog. OpenMap 0.8.19.2 and Questie 12.21.0: Questie's icons placed through its own API. LFG Forever 4.0.0: gamepad fixes, whispers in a popup, ratings to share. Shortest Path 1.59.5: fewer needless flights. QuestieDB 1.1.15: quest data. Auctionator 360, Baganator 877, Chattynator 250, Syndicator 296, WhatsTraining 12.1.1, Legacy Forever 2.5.37: small fixes. Dungeon Journal 3.0.14, Cheap Upgrades 0.18.26, Spoken 3.15.1 and STBU OpenMap Flightmap 1.0.16 come without notes: every name is still there.
+
 ## 2026-12-14 - Master Options 2.37.0
 
 | Addon | Version | Since the last check | Names |

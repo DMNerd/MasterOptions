@@ -821,7 +821,7 @@ local OPTIONS = {
         -- (MasterOptionsDB.lootRollAutoGreed: true = on; Modules\Gear\GearMatic_LootRolls.lua)
         kind = "toggle", label = "Greed on gear none of your characters wants", rec = false, since = 62,
         needs = "MasterOptions_GearMatic_LootRolls",
-        tip = "Rolls Greed for you on a group loot roll for gear that is no upgrade for you or any of your other characters (GearMatic; Pawn with Pawn Forever), isn't best in slot, isn't a recipe or something your Crafter's Journal plans need, and doesn't bind on pickup. Chat says what it rolled on. Everything else waits for your click. Off by default.",
+        tip = "Rolls Greed for you on a group loot roll for gear that is no upgrade for you or your alts (GearMatic; Pawn with Pawn Forever), isn't best in slot, isn't a recipe or something your Crafter's Journal plans need, and doesn't bind on pickup. Chat says what it rolled on. GearMatic only asks the characters you set as alts (its Settings > Ignore Characters > Set as alt): with other characters and none set, nothing is rolled for you. Everything else waits for your click. Off by default.",
         get = function() return MasterOptionsDB and MasterOptionsDB.lootRollAutoGreed == true or false end,
         set = function(v) MasterOptionsDB = MasterOptionsDB or {}; MasterOptionsDB.lootRollAutoGreed = v and true or nil end,
     },
@@ -1143,11 +1143,11 @@ local OPTIONS = {
         end,
     },
     {
-        -- (since 51: WoW classic, OpenMap_MiniMap's own "WOW Default" border - the classic round minimap - is the
+        -- (since 51: WoW classic, OpenMap_MiniMap's own "WoW Classic" border - the classic round minimap - is the
         -- default; Master Options' action-bar frame round the square map stays a choice)
         kind = "choice", label = "Minimap look", rec = "WoW classic", since = 51, reload = true,
         needs = "OpenMap_MiniMap", choices = { "WoW classic", "Action bar", "OpenMap's own" }, off = "OpenMap's own",
-        tip = "WoW classic: OpenMap_MiniMap's classic round minimap (its WOW Default border) - the ring, the zone's name on a plate above it, the clock below, and the tracking button, calendar and mail round the ring. Action bar: OpenMap's square minimap and its zone bar framed with the same border as your action bar buttons, with Master Options' coordinates (Minimap coordinates). OpenMap's own: its square map with its thin dark border or gold frame (UI style picks which). Takes a reload.",
+        tip = "WoW classic: OpenMap_MiniMap's classic round minimap (its WoW Classic border) - the ring, the zone's name on a plate above it, the clock below, and the tracking button, calendar and mail round the ring. Action bar: OpenMap's square minimap and its zone bar framed with the same border as your action bar buttons, with Master Options' coordinates (Minimap coordinates). OpenMap's own: its square map with its thin dark border or gold frame (UI style picks which). Takes a reload.",
         get = function()
             local p = OMM()
             if p and p.border == "wow" then return "WoW classic" end
@@ -1163,7 +1163,7 @@ local OPTIONS = {
                 if v == "WoW classic" then
                     p.shape, p.border = "round", "wow"
                 else
-                    -- (square; its WOW Default border is a round map's: the dark border instead, or the gold one)
+                    -- (square; its WoW Classic border is a round map's: the dark border instead, or the gold one)
                     p.shape = "square"
                     if p.border == "wow" or p.border == nil then p.border = (v == "OpenMap's own") and "gold" or "dark" end
                 end

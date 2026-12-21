@@ -542,9 +542,9 @@ PlaceCoords = function()
     local c = Coords()
     local mode = CoordsMode()
     -- (OpenMap_MiniMap's look off: the game's line - until 2.9.0 it stayed see-through with no tab: no coordinates;
-    -- its classic minimap (WOW Default border): the game's line too - that look is the classic one, left as it is)
+    -- its classic minimap (WoW Classic border): the game's line too - that look is the classic one, left as it is)
     local p = OpenMapProfile()
-    if mode == "game" or not OpenMapLook() or (p and p.border == "wow") then
+    if mode == "game" or not OpenMapLook() or (p and (p.border == "wow" or p.border == "forever")) then
         if tab then tab:Hide() end
         if inner then inner:Hide() end
         if c then c:SetAlpha(1) end

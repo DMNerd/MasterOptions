@@ -7,6 +7,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Fixed
+
+- **Automatic Greed asked nobody about your alts.** GearMatic 7.1.0 only looks at characters you set as alts (its Settings >
+  Ignore Characters > Set as alt), and none is until you do. Greed on gear none of your characters wants now leaves the
+  roll to you while you have other characters and none is set. (Off by default, as before.)
+- **OpenMap MiniMap's named profiles.** Its version 2 keeps the profile you pick by name: Master Options' minimap settings
+  now read and change the one in use, not always the Default one.
+
 ## [2.37.0] - 2026-12-12
 
 ### Added
