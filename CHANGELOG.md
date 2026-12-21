@@ -7,6 +7,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [2.38.0] - 2026-12-21
+
 ### Added
 
 - **Minimap look: WoW Forever** (with OpenMap MiniMap 2). The game's own round minimap: its bronze ring, and the zone bar
@@ -1490,7 +1492,8 @@ Not released on its own: part of 2.6.0.
   them work together (until now separate `MasterOptions_<Addon>_<Addon>` addons). Each module runs only when the
   addons it works with are loaded.
 
-[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.37.0...HEAD
+[Unreleased]: https://github.com/DMNerd/MasterOptions/compare/v2.38.0...HEAD
+[2.38.0]: https://github.com/DMNerd/MasterOptions/compare/v2.37.0...v2.38.0
 [2.37.0]: https://github.com/DMNerd/MasterOptions/compare/v2.36.0...v2.37.0
 [2.36.0]: https://github.com/DMNerd/MasterOptions/compare/v2.35.0...v2.36.0
 [2.35.0]: https://github.com/DMNerd/MasterOptions/compare/v2.34.0...v2.35.0

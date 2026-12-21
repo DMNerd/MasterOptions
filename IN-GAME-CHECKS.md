@@ -8,15 +8,17 @@ The standing checks after any update are in [UPDATING.md](UPDATING.md), step 4.
 
 ## Waiting
 
-Unreleased:
+Unreleased: nothing yet.
+
+Released, not confirmed yet:
+
+2.38.0:
 
 - WoW Forever minimap: /mo > Style > Minimap look: WoW Forever, reload: the bronze ring, zone bar above, the game's
   coordinates line. Then Action bar, reload: square with our frame again. WoW classic: as before.
   UI style: Blizzard bronze (picked again from another style) gives the bronze minimap after the reload.
 - OpenMap MiniMap 2: with a named profile picked on its Profiles page, /mo > Style > Minimap look shows and changes that
   profile's look (after the reload).
-
-Released, not confirmed yet:
 
 2.37.0 (new files: restart the game, not just /reload):
 
