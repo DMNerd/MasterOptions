@@ -797,8 +797,8 @@ local STYLES = {
       set = function(v) local db = BBF(); if db then db.darkModeUi = v end end },
     -- (OpenMap's minimap: WoW = its classic round minimap (its "WoW Classic" border: the ring, name plate and clock),
     -- Dark = square with the thin dark border, its default. Its row is Style > Minimap look, which can put Master Options'
-    -- action-bar frame round a square one instead. Blizzard bronze leaves the minimap as it is)
-    { name = "OpenMap_MiniMap", label = "OpenMap minimap (shape / border)", wow = "round / wow", dark = "square / dark", reload = true, pickOnly = true,
+    -- action-bar frame round a square one instead. Blizzard bronze = the game's own bronze ring, its "WoW Forever" border)
+    { name = "OpenMap_MiniMap", label = "OpenMap minimap (shape / border)", bronze = "round / forever", wow = "round / wow", dark = "square / dark", reload = true, pickOnly = true,
       get = function()
           local p = OMM(); if not p then return nil end
           return (p.shape or "square") .. " / " .. (p.border or "dark")
@@ -875,7 +875,7 @@ UIStyleSet = function(v, atLogin)
     end
 end
 UIStyleTip = function()
-    local lines = { "A preset: sets the rows below in one go, and each can then be changed on its own (this row says Mixed). Blizzard bronze: the bronze frames WoW Forever draws its own windows with. WoW classic: the older grey everywhere, with BetterBlizzFrames' classic unit frames and cast bars. Dark: each addon's dark skin. Some change after a reload. Now:" }
+    local lines = { "A preset: sets the rows below in one go, and each can then be changed on its own (this row says Mixed). Blizzard bronze: the bronze frames WoW Forever draws its own windows with, and its own bronze minimap. WoW classic: the older grey everywhere, with BetterBlizzFrames' classic unit frames and cast bars. Dark: each addon's dark skin. Some change after a reload. Now:" }
     for _, s in ipairs(STYLES) do
         if (s.bronze ~= nil or s.wow ~= nil) and StyleAvailable(s) then
             lines[#lines + 1] = s.label .. ": |cffffffff" .. StyleText(s, s.get()) .. "|r"

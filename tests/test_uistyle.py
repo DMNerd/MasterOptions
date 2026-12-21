@@ -53,7 +53,10 @@ L('DWIN.skin = "Minimalistic"; REDRAWN = 0; STYLE.set("Blizzard bronze")')
 res["Blizzard bronze: the bronze on in BetterBlizzFrames, DeleteCheapestItem and Spoken"] = E(
     "BBF.removeBronzeTint == false and BBF.darkModeUi == false and DCI().HideBronzeTheme == false and SP.BronzeTint == true and REDRAWN > 0") is True
 res["...Details: the WoW skin, then the game's font"] = E("DWIN.skin .. '/' .. DWIN.row_info.font_face") == "WoW Interface/Friz Quadrata TT"
-res["...the minimap left as it is"] = E("OpenMapMiniMapDB.profile.border") == "sky"
+MAP = "OpenMapMiniMapDB.profile.shape .. '/' .. OpenMapMiniMapDB.profile.border"
+res["...OpenMap's minimap: the game's own bronze ring"] = E(MAP) == "round/forever"
+L('OpenMapMiniMapDB.profile.border = "wow"; STYLE.set("Blizzard bronze", true)')
+res["...a login leaves the minimap you picked since, still Blizzard bronze"] = (E(MAP), E("STYLE.get()")) == ("round/wow", "Blizzard bronze")
 res["...Master Options' windows bronze"] = E("MasterOptionsDB.windowLook") == "bronze"
 WIN = "BRONZE._shown, ART._shown, HIDDEN._shown, MasterOptionsFrame.title._shown, MasterOptionsFrame.CloseButton.level"
 res["...the bronze frame over it, the grey art and title hidden, the close button above the border"] = E(WIN) == (True, False, False, False, 523)
